@@ -2,6 +2,14 @@
 
 [Current priorities and pending decisions](HANDOFF.md#current-priorities-and-pending-decisions) · [Live delivery board](https://github.com/orgs/shady-labs/projects/1/views/2) · [Roadmap](https://github.com/shady-labs/downbad-interface/blob/master/IDEAS.md)
 
+## Admin reports
+
+Open [Reports](https://cockblock.vercel.app/admin#reports) from the platform admin dashboard after a fresh passkey sign-in. Search by title, summary, date or category. Open a report, select a section and expand a row. Longer sections support search and a priority filter where available. Select a screenshot to fetch it, click again to zoom, and press Escape to close it. A copied report link still requires platform administrator access.
+
+The archive loads only on its tab. The reader displays structured text, HTTPS links and separately authorized images. It does not run scripts from source reports. A report read appears in the admin audit log. Keep original files and imports outside the repository. See the [private import procedure](https://github.com/shady-labs/downbad-infra/blob/master/README.md#admin-reports).
+
+For local verification after a build, run `node scripts/check-reports.mjs` with Playwright and Chrome available. The fixture uses loopback and sample data only. [Light mobile](docs/reports/light320.png) · [Graphite desktop](docs/reports/graphite1366.png)
+
 ## Add a check to the intended server
 
 Open **Infrastructure → your server**. **Device uptime** automatically shows whether the agent is checking in. No extra monitor is needed.

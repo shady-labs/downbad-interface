@@ -1,0 +1,113 @@
+import { useCallback, useEffect, useState } from 'react';
+import type { AdminReport, ReportEntry, ReportImage, ReportSummary } from '../shared/contracts';
+import { Heading, Loading, Modal } from '../shared/components';
+import { Input } from '../shared/controls';
+import type { Request } from '../shared/http';
+import { useResource } from '../shared/useResource';
+
+const root = '/admin/reports';
+const identifier = /^[a-z0-9-]{1,64}$/;
+const back = <a href="#reports" className="link-inline">← All reports</a>;
+
+function Retry({refresh}: {refresh(): void}) {
+  return <p role="alert">Couldn’t load this report view. <button className="button secondary compact" onClick={refresh}>Retry</button></p>;
+}
+
+function Archive({request}: {request: Request}) {
+  const [query, search] = useState('');
+  const load = useCallback((signal: AbortSignal) =>
+    request<{items: ReportSummary[]}>(root, 'GET', undefined, signal), [request]);
+  const {data, error, refresh} = useResource(load, 0);
+  if (error) return <Retry refresh={refresh}/>;
+  if (!data) return <Loading inline label="Loading reports…"/>;
+  const items = data.items.filter(item => [item.title, item.summary, item.category, item.date]
+    .join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+  return <div className="reports">
+    <Heading title="Reports" description="Product audits, release reviews and benchmarks.">
+      {!!data.items.length && <Input type="search" aria-label="Search reports" placeholder="Search reports" value={query} onChange={e => search(e.target.value)}/>}
+    </Heading>
+    {!items.length && <p role="status">{query ? 'No matching reports.' : 'No reports yet.'}</p>}
+    <div className="report-list">
+      {items.map(item => <a key={item.slug} href={'#reports?' + item.slug} className="card card-body">
+        <small>{item.category} · <time dateTime={item.date}>{item.date}</time></small>
+        <h2>{item.title} <span aria-hidden="true">→</span></h2>
+        <p>{item.summary}</p>
+      </a>)}
+    </div>
+  </div>;
+}
+
+function Capture({slug, image, close}: {slug: string; image: ReportImage; close(): void}) {
+  const [failed, setFailed] = useState(false);
+  const [zoom, setZoom] = useState(false);
+  return <Modal title={image.label} close={close}>
+    {image.detail && <p>{image.detail}</p>}
+    {failed ? <p role="alert">Screenshot unavailable. <button className="button secondary compact" onClick={() => setFailed(false)}>Retry</button></p> :
+      <div className="capture-view">
+        <button type="button" aria-label="Zoom screenshot" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
+          <img src={root + '/' + slug + '/images/' + image.asset} alt={image.label} onError={() => setFailed(true)}/>
+        </button>
+      </div>}
+  </Modal>;
+}
+
+function Entry({row, open}: {row: ReportEntry; open(image: ReportImage): void}) {
+  return <details className="card report-entry">
+    <summary>{row.priority && <strong>{row.priority}</strong>} {row.title}</summary>
+    <div>
+      {row.area && <small>{row.area}</small>}
+      <p>{row.text}</p>
+      {row.recommendation && <><h3>Recommendation</h3><p>{row.recommendation}</p></>}
+      {row.retest && <><h3>Retest</h3><p>{row.retest}</p></>}
+      {!!row.images?.length && <div className="actions">{row.images.map((image, index) =>
+        identifier.test(image.asset) && <button key={image.asset + ':' + index} className="button secondary compact" onClick={() => open(image)}>{image.label}</button>)}</div>}
+      {!!row.links?.length && <div className="actions">{row.links.map((link, index) =>
+        /^https:\/\//.test(link.href) && <a className="link-inline" key={link.href + ':' + index} href={link.href} target="_blank" rel="noreferrer">{link.label} ↗</a>)}</div>}
+    </div>
+  </details>;
+}
+
+function Reader({slug, request}: {slug: string; request: Request}) {
+  const load = useCallback((signal: AbortSignal) =>
+    request<AdminReport>(root + '/' + slug, 'GET', undefined, signal), [request, slug]);
+  const {data, error, refresh} = useResource(load, 0);
+  const [index, select] = useState(0);
+  const [query, search] = useState('');
+  const [priority, filter] = useState('');
+  const [capture, open] = useState<ReportImage>();
+  if (error) return <>{back}<Retry refresh={refresh}/></>;
+  if (!data) return <Loading inline label="Loading report…"/>;
+  const {introduction, sections} = data.document;
+  const section = sections[index];
+  if (!section) return <>{back}<p role="status">No sections available.</p></>;
+  const priorities = [...new Set(section.entries.map(row => row.priority).filter(Boolean))].sort();
+  const rows = section.entries.filter(row => (!priority || row.priority === priority) &&
+    [row.title, row.area, row.text, row.recommendation, row.retest].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+  return <div className="reports">
+    {back}
+    <Heading title={data.title} description={introduction}/>
+    {sections.length > 1 && <div className="actions" role="group" aria-label="Report sections">
+      {sections.map((s, i) => <button className="button secondary compact" key={s.title} aria-pressed={index === i}
+        onClick={() => {select(i); search(''); filter('');}}>{s.title}</button>)}
+    </div>}
+    {section.entries.length > 4 && <div className="actions">
+      <Input type="search" aria-label="Search section" placeholder="Search this section" value={query} onChange={e => search(e.target.value)}/>
+      {!!priorities.length && <select className="console-input" value={priority} aria-label="Priority" onChange={e => filter(e.target.value)}>
+        <option value="">All priorities</option>{priorities.map(p => <option key={p}>{p}</option>)}
+      </select>}
+      <small role="status">{rows.length} of {section.entries.length}</small>
+    </div>}
+    <div className="report-entries" key={index}>
+      {!rows.length && <p>No matching entries.</p>}
+      {rows.map(row => <Entry key={row.title} row={row} open={open}/>)}
+    </div>
+    {capture && <Capture slug={slug} image={capture} close={() => open(undefined)}/>}
+  </div>;
+}
+
+export default function Reports({slug, request}: {slug: string; request: Request}) {
+  useEffect(() => { window.scrollTo(0, 0); }, [slug]);
+  if (!slug) return <Archive request={request}/>;
+  if (!identifier.test(slug)) return <>{back}<p role="alert">Invalid report link.</p></>;
+  return <Reader slug={slug} request={request}/>;
+}
