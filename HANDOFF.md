@@ -1,5 +1,11 @@
 # down bad web handoff
 
+## God Mode and alert creation
+
+In Alerts, Create alert and Quick actions → New alert use the same channel picker. Empty workspaces also get two direct choices. The monitor shortcut carries its selection into the picker. The server shortcut keeps the specific server in the email form. Keep webhooks usable during an email outage.
+
+Deploy after the visit-aware API. Keep the workspace header on the admin email management path in both shared/http.ts and the gateway. The visit context supplies the slug. Keep recipient confirmation separate and signed out. Run scripts/check-email.mjs for keyboard, mobile, both themes, visits and regular sessions. Test with simulated deliveries only. Verify both production aliases after merge, then update skills. Roll back the dashboard first.
+
 ## Sprint 4.10 · Email alerts
 
 Deploy the compatible API and migration 019 first. BREVO_API_KEY and BREVO_SENDER_EMAIL belong only on the API. If configuration is absent, the dashboard keeps webhook creation, history, removal and disable controls available. A first report unlocks an optional setup link. Server and monitor email rules are private to a signed-in workspace. No credential or email addresses go to an assistant or demo provider.

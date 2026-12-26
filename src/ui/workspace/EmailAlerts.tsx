@@ -1,6 +1,5 @@
 import {useCallback, useEffect, useState} from 'react';
-import type {ReactNode} from 'react';
-import {ActionForm, Heading, Modal, Pill, Table, field, time} from '../shared/components';
+import {ActionForm, Modal, Pill, Table, field, time} from '../shared/components';
 import {Input, Dropdown, Option} from '../shared/controls';
 import type {EmailAlerts, EmailRecipient, EmailRule, List, Monitor, Server} from '../shared/contracts';
 import {errorMessage, type Request} from '../shared/http';
@@ -15,7 +14,7 @@ function sameTarget(a?:Server|Monitor,b?:Server|Monitor) {
   return !!a && !!b && a.id===b.id && a.name===b.name &&
     (!('target' in a || 'target' in b) || ('target' in a && 'target' in b && a.target===b.target));
 }
-type Edit={kind:'new';server?:string}|{kind:'rule';item:EmailRule}|{kind:'recipient';item:EmailRecipient};
+type Edit={kind:'new';initial?:{source:EmailRule['source'];id:string}}|{kind:'rule';item:EmailRule}|{kind:'recipient';item:EmailRecipient};
 
 function RecipientForm({api,demo,refresh}:{api:Request;demo:boolean;refresh():void}) {
   const [sent,notify]=useState(false);
@@ -34,12 +33,12 @@ function RecipientForm({api,demo,refresh}:{api:Request;demo:boolean;refresh():vo
 }
 
 function NewRule({api,demo,recipients,refresh,close,targets,initial,saved}:{
-  api:Request;demo:boolean;recipients:EmailRecipient[];targets:Targets;initial?:string;
+  api:Request;demo:boolean;recipients:EmailRecipient[];targets:Targets;initial?:{source:EmailRule['source'];id:string};
   refresh():void;close():void;saved():void;
 }) {
   type Choice={source:EmailRule['source'];id:string;target?:Server|Monitor};
   const [selection,select]=useState<Choice|undefined>(()=>initial?
-    {source:'servers',id:initial,target:targets.servers.find(t=>t.id===initial)}:undefined);
+    {...initial,target:targets[initial.source].find(t=>t.id===initial.id)}:undefined);
   const {source,id,target}=selection??{source:'servers' as const,id:'',target:undefined};
   const servers=source==='servers';
   const missing=Boolean(id && !sameTarget(target,targets[source].find(t=>t.id===id)));
@@ -100,14 +99,8 @@ function NewRule({api,demo,recipients,refresh,close,targets,initial,saved}:{
   </Modal>;
 }
 
-export function EmailPanel({api,demo,revision,monitors,children}:{
-  api:Request;demo:boolean;revision:number;monitors:Monitor[];children:ReactNode;
-}) {
+export function useEmailAlerts(api:Request, revision:number) {
   const [edit,open]=useState<Edit>();
-  const [pending,setPending]=useState(false);
-  const [notice,message]=useState('');
-  const [failure,fail]=useState('');
-  const [showAll,more]=useState(false);
   const load=useCallback(async (signal:AbortSignal)=>{
     const data=await api<EmailAlerts>(path,'GET',undefined,signal);
     if(!Array.isArray(data.rules) || !Array.isArray(data.recipients) || !Array.isArray(data.deliveries))
@@ -117,15 +110,27 @@ export function EmailPanel({api,demo,revision,monitors,children}:{
   },[api]);
   const {data,error,refresh}=useResource(load,revision,edit?.kind==='new'?6000:15000);
   const ready=data?.configured && !error;
-  const targets={servers:data?.servers??[],monitors};
+
   const close=()=>open(undefined);
   useEffect(()=>{
     if(!data)return;
     const server=new URLSearchParams(location.hash.split('?')[1]).get('server');
     if(!server)return;
     history.replaceState(history.state,'','#alerts');
-    if(data.configured)open({kind:'new',server});
+    if(data.configured)open({kind:'new',initial:{source:'servers',id:server}});
   },[data]);
+  return {data,error,refresh,ready,edit,open,close};
+}
+
+export function EmailPanel({api,demo,monitors,email}:{
+  api:Request;demo:boolean;monitors:Monitor[];email:ReturnType<typeof useEmailAlerts>;
+}) {
+  const {data,error,refresh,ready,edit,open,close}=email;
+  const targets={servers:data?.servers??[],monitors};
+  const [pending,setPending]=useState(false);
+  const [notice,message]=useState('');
+  const [failure,fail]=useState('');
+  const [showAll,more]=useState(false);
   async function act(url:string,method:'PATCH'|'POST'|'DELETE',result:string,body?:object) {
     setPending(true);fail('');message('');
     try { await api(path+url,method,body);message(result);refresh(); }
@@ -133,11 +138,6 @@ export function EmailPanel({api,demo,revision,monitors,children}:{
     finally { setPending(false); }
   }
   return <>
-    <Heading title="Alerts" description="Choose how to hear about problems and recovery.">
-      <div className="actions">{children}
-        {ready && <button className="button primary" onClick={()=>open({kind:'new'})}>New email alert</button>}
-      </div>
-    </Heading>
     {notice && <p role="status">{notice}</p>}
     {failure && <p role="alert">{failure}</p>}
     {error && <p role="alert">Email alerts unavailable. <button className="button quiet compact" onClick={refresh}>Retry</button></p>}
@@ -177,7 +177,7 @@ export function EmailPanel({api,demo,revision,monitors,children}:{
         }))}/>
         {data.deliveries.length>3 && <button className="button quiet compact" onClick={()=>more(!showAll)}>{showAll?'Show fewer emails':'All email deliveries'}</button>}
       </>}
-      {edit?.kind==='new' && ready && <NewRule api={api} demo={demo} refresh={refresh} initial={edit.server} recipients={data.recipients}
+      {edit?.kind==='new' && ready && <NewRule api={api} demo={demo} refresh={refresh} initial={edit.initial} recipients={data.recipients}
         targets={targets} close={close} saved={()=>{close();refresh();message('Email alert saved. Use Send test to check delivery.');}}/>}
       {edit && edit.kind!=='new' && <Modal title={edit.kind==='rule'?'Delete email alert?':'Remove recipient?'} close={close}>
         <ActionForm label={edit.kind==='rule'?'Delete alert':'Remove recipient'} close={close} submit={async()=>{

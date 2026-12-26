@@ -86,7 +86,7 @@ The sprint numbers describe a proposed sequence. Only [Shipped](#shipped) record
 | 4.7 | Product quality and reliability | Make destructive actions explicit, flag incomplete evidence and recover interrupted setup |
 | 4.8 | Unified onboarding | Choose the target, verify coverage and link servers to uptime checks |
 | 4.9 | One browser approval | Create or reuse and link private uptime checks after host enrollment |
-| 4.10 | Private email alerts | Verify recipients, choose server and monitor rules, review delivery attempts and retain webhooks |
+| 4.10 | Private email alerts | Use one alert picker for email and webhooks, verify recipients, choose server or monitor rules and support audited God Mode visits |
 | 4.8 (conditional) | Performance and scalability | Use repeated measurements to choose the first bottleneck to address |
 | 5 | Security dashboard, asset inventory and findings | Connect one asset, understand coverage and verify a fix |
 | 5.5 | Host, Docker, runtime and change monitoring | Review changes on enrolled machines with explicit consent |

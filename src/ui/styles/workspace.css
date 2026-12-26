@@ -328,3 +328,10 @@
 .skill-disclosure summary {cursor:pointer;font-weight:650}
 .skill-disclosure p {margin:.75rem 0}
 @media(max-width:40rem){.automation {grid-template-columns:minmax(0,1fr)}}
+
+.react-dashboard .alert-channels {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%, 15rem),1fr));
+  gap:.75rem;
+  margin-top:1rem;
+}

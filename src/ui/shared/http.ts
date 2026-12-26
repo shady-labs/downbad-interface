@@ -20,7 +20,7 @@ export function makeRequest(demo?: DemoSource, workspace?: string): Request {
       method, redirect: path.startsWith('/app/api/developers/requests/') ? 'error' : 'follow', credentials: 'same-origin', cache: 'no-store', signal,
       headers: {
         ...(payload === undefined ? {} : { 'Content-Type': 'application/json' }),
-        ...(workspace && path.startsWith('/app/api/') ? { 'X-Downbad-Workspace': workspace } : {}),
+        ...(workspace && (path.startsWith('/app/api/') || /^\/admin\/workspace\/[^/]+\/api\/email-alerts(?:\/|$)/.test(path)) ? { 'X-Downbad-Workspace': workspace } : {}),
       },
       body: payload === undefined ? undefined : JSON.stringify(payload),
     });

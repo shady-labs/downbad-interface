@@ -221,11 +221,11 @@ test('dashboard, REST and MCP preserve optional workspace scope and legacy reque
   });
   const base = await listen(t, createSite(upstream));
   const headers = {'X-Downbad-Workspace':'alpha'};
-  for (const path of ['/app/api/monitors','/app/api/servers/one/updates','/app/api/developers','/v1/monitors','/mcp']) {
+  for (const path of ['/app/api/monitors','/app/api/servers/one/updates','/admin/workspace/visit/api/email-alerts','/admin/workspace/visit/api/email-alerts/rules/id/test','/app/api/developers','/v1/monitors','/mcp']) {
     assert.deepEqual(await (await fetch(base+path,{headers,method:'POST'})).json(),{slug:'alpha'});
     assert.deepEqual(await (await fetch(base+path)).json(),{slug:null});
   }
-  for (const path of ['/app/auth/session','/health']) {
+  for (const path of ['/app/auth/session','/health','/admin/manage','/admin/workspace/visit/api/email-verification']) {
     assert.deepEqual(await (await fetch(base+path,{headers})).json(),{slug:null});
   }
 });
