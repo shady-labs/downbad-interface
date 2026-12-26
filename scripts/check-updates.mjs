@@ -84,6 +84,7 @@ try {
     rows=[beta];
     await refresh();
     await dialog.waitFor({state:'hidden'});
+    await button('View current servers').click();
     await button('Agent updates').click();
     const command=dialog.getByLabel('Enable updates command');
     assert.match(await command.inputValue(),/Get-FileHash.*updates enable/);

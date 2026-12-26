@@ -38,7 +38,11 @@ try {
   });
   await page.getByRole('dialog').getByRole('button',{name:'Add backup passkey'}).click();
   await page.getByText('Backup passkey saved.').waitFor();
-  await page.getByText('Saved passkeys (2)').waitFor();
+  await page.getByText('Saved passkeys (2)').click();
+  await page.getByText('Edit label').last().click();
+  await page.getByLabel('Passkey label (optional)').last().fill('Backup laptop');
+  await button('Save label').last().click();
+  await page.getByText('Backup laptop',{exact:true}).waitFor();
   await page.keyboard.press('Escape');
   await button('Workspace & account').click();
   await button('Sign out').click();

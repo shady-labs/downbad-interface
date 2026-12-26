@@ -1,27 +1,29 @@
+import {utcTime} from './monitorFlow';
 import {checkState} from './monitorState';
 import {DiagnosticCopy} from './DiagnosticCopy';
 import {locations, probeEvidence, compareLatency, monitorReport, deploymentSlots, markDeployments} from './diagnostics';
 import { useCallback, useState, type ReactNode } from 'react';
-import { Chart, Ranges, stamp, type Point } from '../shared/charts/Chart';
+import { Chart, Ranges, type Point } from '../shared/charts/Chart';
 import type { Check, Deployment, List, Monitor, MonitorAnalytics, RadarBucket } from '../shared/contracts';
 import type { Request } from '../shared/http';
 import { useResource } from '../shared/useResource';
-import { Loading, Pill, Table, time } from '../shared/components';
+import { Loading, Pill, Table } from '../shared/components';
 
 const spans = ['Live','1h','6h','24h','7d','30d','90d'];
 const ms=(n?:number|null)=>n==null?'—':n+' ms';
 const uptime=(ok:number,n:number)=>n? Math.floor(ok*10000/n)/100+'%':'—';
 const tone=(state:string)=>state==='operational'?'healthy':state==='down'?'down':state==='pending'?'neutral':'degraded';
 
-function readings(checks:Check[]):Point[] {
+function stamp(start:number,end?:number){return utcTime(start)+(end?' – '+utcTime(end):'');}
+function readings(checks:Check[],type:Monitor['type']):Point[] {
   const peak=Math.max(1,...checks.map(c=>c.latency??0));
   return checks.slice().reverse().map(c=>({
-    key:c.time,stamp:stamp(c.time),level:c.state==='pending'?null:Math.max(1,(c.latency??0)*10/peak),tone:tone(c.state),
-    rows:[['Response',ms(c.latency)],['Status',c.state]],
+    key:c.time,stamp:stamp(c.time),level:c.state==='pending'?null:type==='heartbeat'?5:Math.max(1,(c.latency??0)*10/peak),tone:tone(c.state),
+    rows:type==='heartbeat'?[['Status',c.state]]:[[type==='tcp'?'Connection':'Response',ms(c.latency)],['Status',c.state]],
   }));
 }
-export function CheckStrip({checks}:{checks:Check[]}) {
-  return <Chart points={readings(checks)} className="console-checks" label="Recent checks"/>;
+export function CheckStrip({checks,type}:{checks:Check[];type:Monitor['type']}) {
+  return <Chart points={readings(checks,type)} className="console-checks" label="Recent checks"/>;
 }
 
 function summary(checks:Check[]) {
@@ -48,13 +50,13 @@ function demoBins(checks:Check[],range:string):MonitorAnalytics {
   return {...s,slots,width,until,buckets,min:s.min??null,max:s.max??null};
 }
 
-function history(data:MonitorAnalytics):Point[]{
+function history(data:MonitorAnalytics,job:boolean):Point[]{
   const max=Math.max(1,...data.buckets.map(b=>b.latency??0));
   return Array.from({length:data.slots},(_,slot):Point=>{
     const b=data.buckets.find(b=>b.slot===slot);
     const t=data.until-(data.slots-slot)*data.width;
-    return {stamp:stamp(t,t+data.width),level:b?Math.max(1,(b.latency??0)*10/max):null,tone:b?tone(b.state):'neutral',
-      rows:b?[['Avg latency',ms(b.latency)],['Uptime',uptime(b.passing,b.total)],['Checks',b.total],['Worst state',b.state]]:[['History','No checks']]};
+    return {stamp:stamp(t,t+data.width),level:b?job?5:Math.max(1,(b.latency??0)*10/max):null,tone:b?tone(b.state):'neutral',
+      rows:b?job?[['Checks',b.total],['Passing',b.passing],['Worst state',b.state]]:[['Avg latency',ms(b.latency)],['Uptime',uptime(b.passing,b.total)],['Checks',b.total],['Worst state',b.state]]:[['History','No checks']]};
   });
 }
 
@@ -67,33 +69,40 @@ export function CheckHistory({api,item,demo,outdated,children}:{api:Request;item
       api<List<Check>>(base+'/checks?limit=24','GET',undefined,signal),
       span==='Live'||demo?null:api<MonitorAnalytics>(base+'/analytics?range='+span,'GET',undefined,signal)
     ]);
-    return {checks:logs.items,stats:demo && span!=='Live'?demoBins(logs.items,span):stats,span};
-  },[api,item.id,span,demo]);
-  const {data,error,refresh}=useResource(load,0,demo?5000:20000);
+    return {target:item.target,region:item.region,checks:logs.items,stats:demo && span!=='Live'?demoBins(logs.items,span):stats,span};
+  },[api,item.id,item.target,item.region,span,demo]);
+  const {data:result,error,refresh}=useResource(load,0,demo?5000:20000);
+  const data=result&&result.target===item.target&&result.region===item.region&&result.span===span?result:undefined;
   const loadDeployments=useCallback((signal:AbortSignal)=>api<List<Deployment>>('/deployments','GET',undefined,signal),[api]);
   const deployments=useResource(loadDeployments,0,30000);
   const checks=data?.checks??[], stats=data?.stats;
   const groups=deploymentSlots(deployments.data?.items??[],checks,stats??undefined);
   const visibleEvents=Array.from(groups.values()).flat().sort((a,b)=>b.created-a.created);
-  const comparison=visibleEvents.length ? compareLatency(checks,visibleEvents[0]) : null;
+  const job=item.type==='heartbeat';
+  const tcp=item.type==='tcp';
+  const comparison=!job&&visibleEvents.length ? compareLatency(checks,visibleEvents[0]) : null;
   const s=stats??summary(checks);
   const latest=checks[0]??item.recentChecks?.[0];
+  const heartbeat=demo?item.checkedAt:item.lastHeartbeatAt;
+  const due=heartbeat??(heartbeat===null?item.createdAt:undefined);
   const last=probeEvidence(latest);
   const failure=checks.find(c=>c.state==='down');
   const stale=!item.paused && checks[0] && Date.now()-checks[0].time>(item.intervalSeconds+90)*1000;
   return <>
-    {item.type==='http' && item.coverageGap && <p role="status">Coverage gap · {time(item.coverageGap)} · No target result from {locations[item.region??'iad1']}. Previous checks are shown below.</p>}
+    {item.type==='http' && item.coverageGap && <p role="status">Coverage gap · {utcTime(item.coverageGap)} · No target result from {locations[item.region??'iad1']}. Previous checks are shown below.</p>}
     <section className="card observation" aria-label="Latest observation">
       <div><small>Latest result</small><strong><Pill state={item.paused?'paused':latest?.state??checkState(item)}/> {last.httpStatus?'HTTP '+last.httpStatus:latest?.detail}</strong></div>
-      <div><small>{item.type==='heartbeat'?'Last heartbeat':'Response time'}</small>
-        <strong>{item.type==='heartbeat' ? !latest && 'Waiting' : ms(last.durationMs)} {latest && <time title={time(latest.time)}>{new Date(latest.time).toISOString().slice(11,19)} UTC</time>}</strong></div>
-      <div><small>Check location</small><strong>{last.region?locations[last.region]:'Location unavailable'}</strong></div>
+      {job?<><div><small>Last heartbeat</small><strong>{heartbeat?utcTime(heartbeat):heartbeat===null?'Waiting':'Unavailable'}</strong></div>
+      <div><small>Expected every {item.intervalSeconds}s</small><strong>{item.paused?'Paused':due?'Next due · '+utcTime(due+item.intervalSeconds*1000):'Due time unavailable'}</strong></div></>:<>
+      <div><small>{tcp?'TCP connection time':'Response time'}</small>
+        <strong>{ms(last.durationMs)} {latest && <time title={utcTime(latest.time)}>{utcTime(latest.time)}</time>}</strong></div>
+      <div><small>Check location</small><strong>{last.region?locations[last.region]:tcp?'TCP probe':'Location unavailable'}</strong></div></>}
     </section>
     {(error || outdated || stale || checkState(item)==='stale') && <p role="status">Stale · Showing the last available observation.</p>}
     <section className="card card-body history-panel">
       <div className="history-heading">
-        <div><h2 className="card-title">Response history</h2>
-          <small>{demo?'Simulated · ':''}{item.paused?'Paused · ':''}{!data?'Loading checks…':stats?'Average response':!checks.length?'Waiting for first check':'Latest '+checks.length+(checks.length===1?' check':' checks')}</small></div>
+        <div><h2 className="card-title">{job?'Heartbeat history':tcp?'Connection history':'Response history'}</h2>
+          <small>{demo?'Simulated · ':''}{item.paused?'Paused · ':''}{!data?'Loading checks…':stats?job?'Heartbeat results':tcp?'Average connection time':'Average response':!checks.length?'Waiting for first check':'Latest '+checks.length+(checks.length===1?' check':' checks')}</small></div>
         <Ranges options={spans.map(s=>[s,s] as const)} value={span} onChange={setSpan}/>
       </div>
       {error && <p role="alert">Refresh failed. <button onClick={refresh}>Retry</button></p>}
@@ -102,20 +111,21 @@ export function CheckHistory({api,item,demo,outdated,children}:{api:Request;item
       {item.type==='http' && latest && <p className="hint" aria-label="Last HTTP observation">
         HTTP {last.httpStatus??'unknown'} · {last.durationMs===null?'Duration unknown':ms(last.durationMs)} · {last.reason} · {last.slowMs===null?'Slow threshold unknown':last.slowMs===0?'Slow warning disabled':'Slow at '+ms(last.slowMs)+' or more'}
       </p>}
-      {stats && <p className="hint">{stats.total} checks · {span}{stats.since && stats.observed ? ' · '+time(stats.since)+' – '+time(stats.observed):''}</p>}
-      <Chart key={span} points={markDeployments(stats?history(stats):readings(checks),groups)} label={item.name+' response'} className="metric-plot"/>
+      {stats && <p className="hint">{stats.total} checks · {span}{stats.since && stats.observed ? ' · '+stamp(stats.since,stats.observed):''}</p>}
+      <Chart key={span} points={markDeployments(stats?history(stats,job):readings(checks,item.type),groups)} label={item.name+(job?' heartbeats':tcp?' connection':' response')} className="metric-plot"/>
       {visibleEvents.length>0 && <small className="hint">◆ {visibleEvents.length} workspace deployment{visibleEvents.length===1?'':'s'} · inspect a marker for details</small>}
-      {comparison && <p className="hint">Recent average response around {visibleEvents[0].commit.slice(0,8)} · {comparison.beforeMs} ms before ({comparison.beforeCount} samples) · {comparison.afterMs} ms after ({comparison.afterCount} samples). Timing alone does not establish cause.</p>}
+      {comparison && <p className="hint">Recent average {tcp?'connection':'response'} around {visibleEvents[0].commit.slice(0,8)} · {comparison.beforeMs} ms before ({comparison.beforeCount} samples) · {comparison.afterMs} ms after ({comparison.afterCount} samples). Timing alone does not establish cause.</p>}
       {deployments.error && <small role="alert">Deployment history unavailable or stale.</small>}
-      <div className="history-heading"><small className="history-legend"><span>Operational</span><span>Degraded</span><span>Down</span></small><div className="actions"><DiagnosticCopy report={monitorReport(item,checks,visibleEvents)}/></div></div>
-      {failure && <small>Latest failure · {time(failure.time)} {failure.detail}</small>}
-      <details><summary>Statistics &amp; percentiles</summary><dl className="monitor-stats">{Object.entries({'Uptime':uptime(s.passing,s.total),'Passing':s.passing,'Failed':s.total-s.passing,'Avg':ms(s.average),'Min':ms(s.min),'Max':ms(s.max),P95:ms(s.p95),P99:ms(s.p99)}).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></details>
+      <div className="history-heading"><small className="history-legend"><span>Operational</span><span>Degraded</span><span>Down</span></small><div className="actions"><small>Latest {checks.length} checks · UTC · Independent of chart range</small>
+        <DiagnosticCopy label="Copy latest checks for AI" report={monitorReport(item,checks,visibleEvents)}/></div></div>
+      {failure && <small>Latest failure in these checks · {utcTime(failure.time)} {failure.detail}</small>}
+      <details><summary>{job?'Heartbeat statistics':'Statistics & percentiles'}</summary><dl className="monitor-stats">{Object.entries({'Uptime':uptime(s.passing,s.total),'Passing':s.passing,'Failed':s.total-s.passing,...(job?{}:{'Avg':ms(s.average),'Min':ms(s.min),'Max':ms(s.max),P95:ms(s.p95),P99:ms(s.p99)})}).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></details>
     </>}
     </section>
     <div className="monitor-columns"><div>
-    {data && <Table title="Recent checks" columns={['Time','Status','Result']} rows={checks.slice(0,all?24:3).map((c,i)=>({
-      id:c.time+':'+i,cells:[<time title={time(c.time)}>{new Date(c.time).toISOString().slice(11,19)} UTC</time>,<Pill state={c.state}/>,
-        [c.detail || (c.httpStatus && 'HTTP '+c.httpStatus), (c.durationMs??c.latency)!=null && ms(c.durationMs??c.latency)].filter(Boolean).join(' · ') || '—']
+    {data && <Table title={job?"Latest heartbeat results · UTC":"Recent checks · UTC"} columns={['Time','Status','Result']} rows={checks.slice(0,all?24:3).map((c,i)=>({
+      id:c.time+':'+i,cells:[<time title={utcTime(c.time)}>{utcTime(c.time)}</time>,<Pill state={c.state}/>,
+        [c.detail || (c.httpStatus && 'HTTP '+c.httpStatus), !job && (c.durationMs??c.latency)!=null && ms(c.durationMs??c.latency)].filter(Boolean).join(' · ') || '—']
     }))}/>}
     {checks.length>3 && <button className="button quiet" onClick={()=>showAll(!all)}>{all?'Show fewer':'Show all '+checks.length+' checks'}</button>}
     </div><div className="monitor-side">{children}</div></div>

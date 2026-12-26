@@ -57,6 +57,7 @@ export function ApprovalLink() {
           feed.refresh();
         }
       }}>
+      <svg aria-hidden="true" className="console-icon" viewBox="0 0 16 16"><path d="M2 2h12v12H2zM4 8l3 3 5-6"/></svg>
       <span>Approvals</span> <strong>{count > 99 ? '99+' : count}</strong>
     </a>}
   </>;

@@ -2,16 +2,20 @@ export function Changelog() {
   return <>
 <p>{"What’s new in down bad"}</p>
 <section>
+<h2>Keep monitoring and access decisions separate</h2>
+<p>From a server, choose <a href="/app#infrastructure?uptime=1">Add uptime check</a> to create or review a link. For assistant read access, follow the <a href="/app#developers?mcp">client setup</a>. Manage script credentials separately under <a href="/app#developers?api">API keys</a>.</p>
+</section>
+<section>
 <h2>Send the right alerts to your inbox</h2>
 <p>Where email is configured, choose one server or monitor, verify recipients and tune what triggers an alert. Test deliveries from Alerts or <a href="/demo#alerts">try a simulation</a>. <a href="/docs#alerts">Read the guide →</a></p>
 </section>
 <section>
 <h2>Review the endpoint your assistant picked</h2>
-<p>Agent v1.5.0 can prefill a public URL or TCP endpoint for your approval on Windows, macOS and Linux. Check the host, workspace and endpoint, then choose Connect &amp; monitor. Already reporting? Use Add uptime coverage on your existing server. <a href="/docs#servers">See setup instructions →</a></p>
+<p>Agent v1.5.0 can prefill a public URL or TCP endpoint for your approval on Windows, macOS and Linux. Check the host, workspace and endpoint, then choose Connect &amp; monitor. Already reporting? Use Add uptime check on your existing server. <a href="/docs#servers">See setup instructions →</a></p>
 </section>
 <section>
 <h2>One approval for server health and uptime</h2>
-<p>Choose Both during enrollment and review the endpoint. Connect &amp; monitor links a private uptime check automatically once the server reports. Already connected? Use Add uptime coverage on your server. <a href="/docs#servers">How it works →</a></p>
+<p>Choose Both during enrollment and review the endpoint. Connect &amp; monitor links a private uptime check automatically once the server reports. Already connected? Use Add uptime check on your server. <a href="/docs#servers">How it works →</a></p>
 </section>
 <section>
 <h2>See uptime and server health together</h2>

@@ -2,6 +2,16 @@
 
 [Current priorities and pending decisions](HANDOFF.md#current-priorities-and-pending-decisions) · [Live delivery board](https://github.com/orgs/shady-labs/projects/1/views/2) · [Roadmap](https://github.com/shady-labs/downbad-interface/blob/master/IDEAS.md)
 
+## Add a check to the intended server
+
+Open **Infrastructure → server → Add uptime check**. Verify the server name, then enter the public URL or TCP endpoint and choose **Add & link**. For other settings, choose **Advanced setup**. To share an existing check, choose it explicitly, inspect its target and other connections, then confirm the link. A match needs review. An existing link opens its monitor. Changing the selection invalidates the review.
+
+Use **Monitors → New monitor** for a standalone check. Edit settings on the detail page. Replacing a target can discard history and links. Choose **Create separate monitor** to retain them. Scheduled jobs show their last heartbeat and next deadline.
+
+**Review alerts** opens the rules for that source. Verify email ownership before creating a rule. Review recipients before sending a test. Replacing a rule saves its successor before disabling the original, so both can briefly send. Check both rules if the second step fails.
+
+[44 UX checks and sample screens](docs/ux-review) · [New monitor in Light](docs/ux-review/monitor-new-light-1366.png) · [Link review on a Graphite phone](docs/ux-review/links-review-graphite-390.png)
+
 Open a monitor name to bookmark its details at `#monitors?monitor=<id>`. The latest individual check stays visible above grouped history. Expand **Monitor settings** for editing, alerts or deletion. **Status Pages → Post status** shows the audience and a live preview. Choose **Post update** on the timeline for an existing incident. Automatic incidents have read-only history.
 
 [Monitor screenshots](docs/detail-pages/monitor-light-1366.png) · [Phone composer](docs/detail-pages/post-graphite-390.png) · [All sample screens](docs/detail-pages). Run `node scripts/check-detail-pages.mjs` after building with Playwright and Chrome installed. The script uses a local synthetic demo. Set `SCREEN_DIR` to save screenshots.
@@ -24,13 +34,13 @@ Select **Set up alerts** on a reporting server or open **Alerts → Create alert
 
 The API operator configures Brevo. Keep provider credentials off the web project. The React dashboard owns rule setup in `workspace/EmailAlerts.tsx`, the one-time opt-in page in `pages/VerifyEmail.tsx` and typed requests in `shared/http.ts`. Use `node scripts/check-email.mjs` after building for an isolated browser check.
 
-Agent [v1.5.0](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.0) can send your confirmed public URL or TCP endpoint for review with the hostname and OS. Check all three in the browser before approving. A new Windows Administrator session can lose the suggested endpoint. Choose **Both** and enter it there if needed. Keep reporting machines installed and use **Add uptime coverage** instead.
+Agent [v1.5.0](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.0) can send your confirmed public URL or TCP endpoint for review with the hostname and OS. Check all three in the browser before approving. A new Windows Administrator session can lose the suggested endpoint. Choose **Both** and enter it there if needed. Keep reporting machines installed and use **Add uptime check** instead.
 
 ## Sprint 4.9 · Connect & monitor
 
 For server health plus uptime, choose **Both** on the enrollment page. Enter a public URL or TCP host:port you control if the installer hasn't supplied it. Review the hostname, workspace and endpoint, then press **Connect & monitor** once. The browser can close after approval. Keep the installer running. Once the server reports, down bad links a matching active private monitor or creates and links a new one. Check the timestamp of the uptime result separately.
 
-For a server already reporting, choose **Infrastructure → server → Add uptime coverage → Add & link**. Repeating this for the same active private endpoint reuses the existing check. Resolve paused, public, ambiguous matches or quota problems in Monitors. Setup adds no public listing, assistant access or notification rules. Existing workspace alerts may apply.
+For a server already reporting, choose **Infrastructure → server → Add uptime check → Add & link**. If this endpoint already exists, review the exact match before linking it. Resolve paused, public, ambiguous matches or quota problems in Monitors. Setup adds no public listing, assistant access or notification rules. Existing workspace alerts may apply.
 
 Test both confirmation paths with the [browser fixture](scripts/check-coverage.mjs) and check assistant refresh and recovery using [the assistant test](scripts/check-assistants.mjs).
 
@@ -38,7 +48,7 @@ Test both confirmation paths with the [browser fixture](scripts/check-coverage.m
 
 ## What are you monitoring?
 
-Choose **Add monitoring** in the sidebar. A monitor checks a URL, port or heartbeat. Infrastructure shows what is happening inside a machine. For manual linking, open **Linked monitors** on the server. A single check can serve several hosts. Unlinking preserves both histories.
+Choose **Add monitoring** in the sidebar. A monitor checks a URL, port or heartbeat. Infrastructure shows what is happening inside a machine. For manual linking, open **Uptime checks** on the server. A single check can serve several hosts. Unlinking preserves both histories.
 
 For a cloud VM, use a trusted session on that instance. You can identify it yourself or load a filtered list from the AWS, Google Cloud or Azure CLI. The picker works in memory. It never connects to your cloud account. Verify the account, region, hostname and OS yourself. Server enrollment asks for a new account or a returning passkey, then resumes your request. No MCP connection is needed.
 
@@ -52,9 +62,9 @@ Choose a website, a machine or a status page when you create a workspace. You ca
 
 - **Monitor a website.** Enter a public URL. The display name is optional. Open Customize to change timing or visibility. Select the monitor name for history, deployment markers and alerts. A stale result means the last check is older than the configured interval plus 90 seconds. Editing a name keeps history. Changing the target requires consent to clear checks and is blocked during an automatic outage. Create a separate monitor to keep both histories.
 - **Connect a machine.** Choose Set up with AI or Install manually on the target host. Keep private checks local. A current CPU sample does not establish that Docker inventory is complete. Look at the observation time and limit. If setup stops, inspect the existing server before retrying. Only an expired, unused enrollment can be cleared. An active machine never needs to be replaced for a missing first report.
-- **Share status.** Add a manual component, preview and publish. Select incident impact separately from investigation progress. On a published page everyone with its link can read the update. Page-wide incidents can coexist with passing individual checks.
+- **Share status.** Choose Add service, then Set status manually or select a monitor. Preview the saved page and its history before publishing. Select incident impact separately from investigation progress. On a published page everyone with its link can read the update. Page-wide incidents can coexist with passing individual checks.
 - **Test a webhook.** Open Alerts, save a rule and select Send test. Check the matching delivery time, result and details. Demo deliveries are simulated. Turning a rule off cancels outstanding automatic retries. Already dispatched requests can still arrive.
-- **Protect access.** In Workspace & account → Passkeys, verify an existing passkey and add another. Test it before retiring the original. Sign in on the same domain. There is no password or email reset.
+- **Protect access.** In Workspace & account → Passkeys, verify an existing passkey and add another. Label the backup and check last use. Test it before retiring the original. Sign in on the same domain. There is no password or email reset.
 - **Connect an assistant if useful.** Integrations groups Assistants, API & CLI, Connections and Activity. Monitoring continues without an assistant. Browser authorization is a separate decision.
 
 [Light dashboard](docs/sprint47/monitors-light-1366.png) · [Graphite dashboard](docs/sprint47/monitors-graphite-1366.png) · [Light phone](docs/sprint47/infrastructure-light-390.png) · [Graphite phone](docs/sprint47/infrastructure-graphite-390.png)
@@ -75,7 +85,7 @@ Before removing a managed Linux reporter, disable its schedule. For Docker run `
 
 The installer opens `/connect#request=…`. Check the hostname and workspace before choosing **Connect machine**. Compatible desktops verify through a temporary loopback listener. Allow local network access only for setup you started. Use a private code on SSH, another device or when the browser blocks verification. Do not share the link, code or proof.
 
-Wait for the first report in Infrastructure. Closing your browser or coding assistant leaves monitoring running. **Skip** takes you to the server list. **Connect AI assistant** opens Integrations → Assistants for a separate authorization. A skill supplies instructions only.
+Wait for the first report in Infrastructure. Closing your browser or coding assistant leaves monitoring running. Open Integrations → Assistants separately if you want assistant access. A skill supplies instructions only.
 
 [v1.5.0 downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.0) · [Review a machine](docs/developers/connect-light.png) · [First report](docs/developers/connect-graphite.png)
 

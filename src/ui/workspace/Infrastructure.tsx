@@ -1,3 +1,5 @@
+import {query,describeMonitor,monitorRoute,serverRoute} from './monitorFlow';
+import {unchanged} from './links';
 import {Linked} from './Linked';
 import {AgentUpdates} from './AgentUpdates';
 import { MachineSetup, ServerProgress } from './MachineSetup';
@@ -6,7 +8,7 @@ import {serverReport} from './diagnostics';
 import { Input, Textarea } from '../shared/controls';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, CopyValue, Heading, Loading, Modal, Pill, field, time } from '../shared/components';
-import type { List, Server } from '../shared/contracts';
+import type { List, Server, Monitor } from '../shared/contracts';
 import { ServerMetrics } from './ServerMetrics';
 import { installOptions, installCommand, systems, suggestedSystem, type System } from './installation';
 import { useResource } from '../shared/useResource';
@@ -14,17 +16,28 @@ import type { FeatureProps } from './resources';
 
 type Dialog = 'add' | { name: string; command: string; system: System };
 
-export default function Infrastructure({ api, cloudTarget, workspace, demo, pilot, revision, command, consumeCommand }: FeatureProps) {
+export default function Infrastructure({ api, both, cloudTarget, workspace, demo, pilot, revision, command, consumeCommand }: FeatureProps) {
   const load = useCallback((signal: AbortSignal) => api<List<Server>>('/servers', 'GET', undefined, signal), [api]);
   const { data, error, refresh } = useResource(load, revision, 5000);
   const [system, setSystem] = useState<System>(() => suggestedSystem(navigator.platform));
   const [selection, setSelection] = useState(()=>new URLSearchParams(location.hash.split('?')[1]).get('server'));
   const [dialog, setDialog] = useState<Dialog>();
-  const [setup, setSetup]=useState<{docker?:boolean;cloud?:boolean;target?:string}>({});
+  const [setup, setSetup]=useState<{docker?:boolean;cloud?:boolean;target?:string;both?:boolean}>({});
   const [confirmedOS,confirmOS]=useState(false);
-  const [requested,request]=useState(selection);
+  const [choosing,choose]=useState(()=>query().get('uptime')==='1'&&!query().has('server'));
+  const [initial,expand]=useState(()=>query().get('uptime')==='1'&&query().has('server'));
+  const [origin,setOrigin]=useState<string|null>(null);
+  const [notice,notify]=useState('');
+  const loadMonitor=useCallback((signal:AbortSignal)=>origin ? api<List<Monitor>>('/monitors','GET',undefined,signal) : Promise.resolve({items:[] as Monitor[]}),[api,origin]);
+  const monitors=useResource(loadMonitor,0);
+  const pairing=monitors.data?.items.find(m=>m.id===origin);
+  function selectServer(id:string,open=false){
+    expand(open);choose(false);find('');setSelection(id);
+    if(location.hash!==serverRoute(id))location.hash=serverRoute(id);
+  }
+
   function setupServer(docker=false,cloud=false,target?:string) {
-    setSetup({docker,cloud,target});
+    setSetup({docker,cloud,target,both});
     setSystem(docker?'linux':suggestedSystem(navigator.platform));
     confirmOS(!cloud);
     setDialog('add');
@@ -34,10 +47,14 @@ export default function Infrastructure({ api, cloudTarget, workspace, demo, pilo
       if(location.hash.split('?')[0]!=='#infrastructure')return;
       const params=new URLSearchParams(location.hash.split('?')[1]);
       if(params.get('new')==='1') {
-        history.replaceState(history.state,'','#infrastructure');
+        setOrigin(params.get('monitor'));
         setupServer();
-      } else if(params.has('server')){
-        setSelection(params.get('server'));request(params.get('server'));
+      } else {
+        choose(params.get('uptime')==='1'&&!params.has('server'));
+        if(params.get('uptime')==='1'&&params.has('server'))expand(true);
+        setSelection(params.get('server'));
+        setOrigin(null);
+        setDialog(current=>current==='add'?undefined:current);
       }
     };
     open();
@@ -53,19 +70,25 @@ export default function Infrastructure({ api, cloudTarget, workspace, demo, pilo
   const [updates, manage] = useState<{workspace:string; id:string; name:string}>();
   const [remove, confirm] = useState<{workspace:string; id:string; name:string}>();
   const [search, find] = useState('');
-  const close = () => { setDialog(undefined); confirm(undefined); manage(undefined); };
+  const close = () => {
+    if(dialog==='add'&&origin)location.hash=monitorRoute(origin);
+    else if(dialog==='add'&&query().has('new')) location.hash='infrastructure';
+    setDialog(undefined);confirm(undefined);manage(undefined);
+  };
   const servers = data?.items ?? [];
-  const selected = servers.find(server => server.id === selection) ?? (requested ? undefined : servers[0]);
+  const selected = choosing ? undefined : selection===null ? servers[0] : servers.find(server=>server.id===selection);
   const matching = servers.filter(s => s.name.toLowerCase().includes(search.toLowerCase()));
-  const valid = remove && !error && remove.workspace === workspace &&
+  const valid = remove && !error && remove.workspace === workspace && selected?.id===remove.id &&
     servers.some(server => server.id === remove.id && server.name === remove.name);
   useEffect(() => {
     if (remove && !valid) confirm(undefined);
   }, [remove, valid]);
   useEffect(() => {
-    if(selected?.id===requested) request(null);
-    if (selected && selected.id !== selection) setSelection(selected.id);
-  }, [selected, selection,requested]);
+    if (selected && selection===null && !dialog && location.hash==='#infrastructure') {
+      history.replaceState(history.state,'',serverRoute(selected.id));
+      setSelection(selected.id);
+    }
+  }, [selected, selection,dialog]);
   const match = updates && !dialog && !error && updates.workspace === workspace &&
     selected?.id === updates.id && selected.name === updates.name;
   useEffect(() => {
@@ -78,13 +101,17 @@ export default function Infrastructure({ api, cloudTarget, workspace, demo, pilo
     </Heading>
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
     {!data && !error && <Loading inline label="Loading infrastructure…" />}
-    {data && !selected && requested && <p role="alert">That server is unavailable in this workspace. Check your workspace before installing again.
-      <button type="button" className="button secondary compact" onClick={()=>{request(null);setSelection(null);history.replaceState(history.state,'','#infrastructure');}}>View current servers</button></p>}
-    {data && !selected && !requested && <p className="hint">Install the down bad agent to track CPU, memory, disk and network traffic.</p>}
+    {notice && <p role="status">{notice}</p>}
+    {data && choosing && <section className="card card-body"><h2>Which server needs an uptime check?</h2>
+      {servers.length===0&&<p>Connect a server or <a className="link-inline" href="#monitors?new=1">create a standalone monitor</a>.</p>}
+      <div className="actions">{servers.map(s=><button type="button" key={s.id} className="button secondary" onClick={()=>selectServer(s.id,true)}>{s.name} · {s.id.slice(-8)}</button>)}</div></section>}
+    {data && !selected && !choosing && selection!==null && <p role="alert">That server is unavailable in this workspace. Check your workspace before installing again.
+      <button type="button" className="button secondary compact" onClick={()=>{location.hash='infrastructure';}}>View current servers</button></p>}
+    {data && !selected && !choosing && selection===null && <p className="hint">Install the down bad agent to track CPU, memory, disk and network traffic.</p>}
     {selected && <section className="server-console" aria-label="Server telemetry">
       <div className="server-picker">
         {servers.length > 4 && <Input aria-label="Find server" placeholder="Find server" value={search} onChange={e => find(e.target.value)}/>}
-        <select className="console-input" aria-label="Select server" value={selected.id} onChange={e=>{setSelection(e.target.value);find('');}}>
+        <select className="console-input" aria-label="Select server" value={selected.id} onChange={e=>{selectServer(e.target.value);}}>
           {!matching.includes(selected) && <option value={selected.id}>{selected.name}</option>}
           {matching.map(s=><option key={s.id} value={s.id}>{s.name} · {s.state}</option>)}
         </select>
@@ -97,12 +124,12 @@ export default function Infrastructure({ api, cloudTarget, workspace, demo, pilo
           : event.key === 'ArrowRight' ? (index + 1) % servers.length : undefined;
         if (next === undefined) return;
         event.preventDefault();
-        setSelection(servers[next].id);
+        selectServer(servers[next].id);
         event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
       }}>
         {servers.map(server => <button type="button" role="tab" id={'server-tab-' + server.id} key={server.id}
           aria-selected={selected.id === server.id} aria-controls="server-telemetry"
-          tabIndex={selected.id === server.id ? 0 : -1} onClick={() => setSelection(server.id)}>
+          tabIndex={selected.id === server.id ? 0 : -1} onClick={() => selectServer(server.id)}>
           {server.name}<Pill state={server.state} />
         </button>)}
       </div>
@@ -110,7 +137,7 @@ export default function Infrastructure({ api, cloudTarget, workspace, demo, pilo
         <header className="server-heading">
           <div><h2 className="selected-server">{selected.name}</h2>{sample && <p className="hint">Last agent report {time(sample.time)}</p>}</div>
           <div className="actions">
-            <a className="button secondary compact" href={'#alerts?server='+encodeURIComponent(selected.id)}>Set up alerts</a>
+            <a className="button secondary compact" href={'#alerts?server='+encodeURIComponent(selected.id)}>Review alerts</a>
             {(sample || selected.agent) && <button className="button secondary compact" disabled={!!error}
               onClick={()=>manage({workspace,id:selected.id,name:selected.name})}>
               Agent updates{selected.agent?.state==='available' ? ' · Available' :
@@ -121,25 +148,42 @@ export default function Infrastructure({ api, cloudTarget, workspace, demo, pilo
               <button className="button quiet compact" onClick={() => confirm({workspace,id:selected.id,name:selected.name})}>Remove server</button>
             </details></div>
         </header>
-        <Linked key={workspace+':'+selected.id} api={api} revision={revision} source={selected} demo={demo} pilot={pilot} disabled={!!error}/>
+        <Linked initial={initial} workspace={workspace} key={workspace+':'+selected.id} api={api} revision={revision} source={selected} demo={demo} pilot={pilot} disabled={!!error}/>
         {sample ? <ServerMetrics api={demo?undefined:api} server={selected.id} sample={sample} history={selected.history}
-          live={!error && selected.state !== 'offline'} /> : <ServerProgress server={selected} api={api} refresh={refresh} />}
+          live={!error && selected.state !== 'offline'} /> : <ServerProgress server={selected} api={api} refresh={refresh} onRecovered={()=>{notify('Expired setup cleared. Choose Add server to start again.');location.hash='infrastructure';}} />}
       </div>
     </section>}
     {dialog === 'add' && <Modal title={demo ? 'Add simulated server' : 'Add server'} close={close}>
       {setup.docker && !demo && <p>Run on the Docker host. Choose Linux or macOS for container discovery. Windows supports host metrics only. Signed updates are on by default.</p>}
       {setup.cloud && <p className="hint">Confirm the remote machine{setup.target && <> · <strong>{setup.target}</strong></>}. Use its own terminal or an authorized remote session. Choose the remote operating system.</p>}
-      <MachineSetup demo={demo} remote={setup.cloud} docker={setup.docker}><ActionForm label={demo ? 'Add server' : 'Get install command'} close={close} submit={async form => {
+      {origin&&(!pairing||monitors.error?<p role="alert">{monitors.data||monitors.error?'This monitor is unavailable. Return to the original workspace.':'Checking monitor…'}</p>:
+        <div className="link-review"><strong>Link to {pairing.name}</strong><p>{describeMonitor(pairing)} · {workspace}</p>
+          <p>Creating the server will also link this existing check. Its endpoint and other links stay unchanged.</p></div>)}
+      {(!origin||!!pairing&&!monitors.error)&&<MachineSetup both={setup.both} demo={demo} remote={setup.cloud} docker={setup.docker||!!origin}><ActionForm label={demo ? 'Add server' : 'Get install command'} close={close} submit={async form => {
         if(!demo&&!confirmedOS) throw new Error('Select the operating system of the target server.');
         const name=field(form,'name').trim();
         const current=await api<List<Server>>('/servers');
         if(current.items.some(s=>s.name.toLowerCase()===name.toLowerCase())) throw new Error('A server with this name exists. Review its latest report before adding another.');
+        if(pairing){
+          const latest=await api<List<Monitor>>('/monitors');
+          if(!unchanged(pairing,latest.items.find(m=>m.id===pairing.id)))throw new Error('The monitor changed. Review its target again.');
+        }
         const options = installOptions(form);
         const result = await api<Server>('/servers', 'POST', { name, ...(demo ? {} : { install: true }) });
-        request(null);
-        setSelection(result.id);
-        if (demo) close();
+        const route=serverRoute(result.id);
+        history.replaceState(history.state,'',route);
+        selectServer(result.id);
+        setOrigin(null);
+        if (demo) setDialog(undefined);
         else setDialog({ name: result.name, system, command: installCommand(system, location.origin, result.code, options) });
+        if(pairing){
+          try{
+            await api('/links','POST',{serverId:result.id,monitorId:pairing.id,target:pairing.target??'',linked:true});
+            notify(pairing.name+' linked to '+result.name+'. '+(demo?'Simulated report received.':'Wait for the first agent report.'));
+          }catch{
+            notify(result.name+' was created. Check its connections and retry only the link to '+pairing.name+' using Add uptime check.');
+          }
+        }
         refresh();
       }}>
         {!demo && <fieldset className="agent-os">
@@ -156,7 +200,7 @@ export default function Infrastructure({ api, cloudTarget, workspace, demo, pilo
           <label>Private checks<Textarea name="checks" rows={3} spellCheck={false} placeholder="api http://127.0.0.1:8080/health" /></label>
           <p className="hint">Use up to eight checks, one name and private IP or localhost URL per line.</p>
         </details>}
-      </ActionForm></MachineSetup>
+      </ActionForm></MachineSetup>}
     </Modal>}
     {typeof dialog === 'object' && <Modal title={'Connect ' + dialog.name} close={close}>
       <p>Run in <strong>{systems[dialog.system].shell}</strong> on the target {systems[dialog.system].label} machine. This private command works once and expires in 15 minutes.</p>
@@ -166,9 +210,9 @@ export default function Infrastructure({ api, cloudTarget, workspace, demo, pilo
     </Modal>}
     {match && <AgentUpdates server={selected} api={api} demo={demo} close={close} refresh={refresh}/>}
     {remove && valid && <Modal title={'Remove ' + remove.name + '?'} close={close}>
-      <ActionForm label="Remove server" close={close} submit={async () => { if (!valid) return; await api('/servers/' + encodeURIComponent(remove.id), 'DELETE'); close(); refresh(); }}>
+      <ActionForm label="Remove server" close={close} submit={async () => { if (!valid) return; await api('/servers/' + encodeURIComponent(remove.id), 'DELETE'); close(); notify(remove.name+' removed. Uninstall the agent on the machine if it is still running.');location.hash='infrastructure'; refresh(); }}>
         <p><strong>{remove.name}</strong> · {remove.workspace} · {remove.id}</p>
-        <p>This revokes the agent token and permanently removes its metrics. Linked monitors keep running independently.</p>
+        <p>This revokes the agent token and permanently removes its metrics. Linked monitors keep running independently. Removing this server does not uninstall the local agent. Stop and uninstall it on the machine separately. <a className="link-inline" href="/docs#servers" target="_blank" rel="noreferrer">Removal guide ↗</a></p>
       </ActionForm>
     </Modal>}
   </>;

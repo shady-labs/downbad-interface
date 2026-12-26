@@ -35,7 +35,7 @@ test('public UI and demo work without an API or secrets', async t => {
   assert.ok(html.includes('/demo?outage=1'));
   assert.doesNotMatch(html, /orbit-labs|Last 60 checks/);
   assert.match(html, /<title>down bad · Uptime monitoring/);
-  for (const text of ['Try live demo','Simulate outage','/docs#mcp']) assert.ok(html.includes(text));
+  for (const text of ['Explore simulated workspace','Simulate outage','/docs#mcp']) assert.ok(html.includes(text));
   assert.match(await (await fetch(base + '/app')).text(), /data-page="workspace"/);
   const docs = await (await fetch(base + '/docs')).text();
   for (const id of ['api','mcp']) assert.ok(docs.includes('id="' + id + '"'));

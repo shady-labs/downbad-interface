@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
-import {ActionForm, time} from '../shared/components';
+import {Input} from '../shared/controls';
+import {ActionForm, field, time} from '../shared/components';
 import {type Request} from '../shared/http';
 import {useResource} from '../shared/useResource';
 
@@ -24,7 +25,7 @@ export function friendlyPasskeyError(error: unknown) {
 
 export function Passkeys({request}:{request:Request}) {
   const path='/app/auth/passkeys/';
-  const load=useCallback((signal:AbortSignal)=>request<{passkeys:{createdAt:number}[]}>(path+'list','POST',{},signal),[request]);
+  const load=useCallback((signal:AbortSignal)=>request<{passkeys:{createdAt:number;id?:string;label?:string;lastUsed?:number}[]}>(path+'list','POST',{},signal),[request]);
   const {data,error,refresh}=useResource(load,0);
   const [saved,setSaved]=useState(false);
   const pending=useRef<AbortController|null>(null);
@@ -51,7 +52,19 @@ export function Passkeys({request}:{request:Request}) {
     <PasskeyHelp/>
     {error && <p role="alert">Couldn’t check your passkeys. <button className="button secondary compact" onClick={refresh}>Retry</button></p>}
     {data && <details><summary>Saved passkeys ({data.passkeys.length})</summary>
-      {data.passkeys.map(({createdAt},index)=><p key={index}>Added {time(createdAt)}</p>)}</details>}
+      {data.passkeys.map(({id,label,createdAt,lastUsed},index)=><section key={id??index} className="card card-body">
+        <strong>{label||'Unnamed passkey'}</strong>
+        <p>Created {time(createdAt)} · Last used {lastUsed?time(lastUsed):'not recorded'}</p>
+        {id && <details key={label}><summary>Edit label</summary>
+          <ActionForm label="Save label" submit={async form=>{
+            const response=await request<{ok:boolean}>(path+'label','POST',{id,label:field(form,'label').trim()});
+            if(!response.ok)throw new Error('Could not save this label.');
+            refresh();
+          }}>
+            <label>Passkey label (optional)<Input name="label" defaultValue={label??''} maxLength={48} autoComplete="off" placeholder="Backup security key"/></label>
+          </ActionForm>
+        </details>}
+      </section>)}</details>}
     <p>Verify with an existing passkey first. Then choose a different device or security key in the second prompt.</p>
     {saved && <p role="status">Backup passkey saved.</p>}
     <ActionForm label="Add backup passkey" submit={add}><p className="hint">Before replacing your device, open {location.host} in a private window and test signing in with the backup. Keep this session open.</p></ActionForm>

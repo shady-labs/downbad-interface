@@ -1,3 +1,4 @@
+import {affectedService, serviceIncident, summary} from '../shared/status-summary';
 import { useCallback, useEffect, useState } from 'react';
 import { Chart, Ranges, type Point } from '../shared/charts/Chart';
 import { useResource } from '../shared/useResource';
@@ -7,18 +8,6 @@ import { stateNames } from '../shared/components';
 
 const dayMs = 86400000;
 const dateLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-
-function summary({ components, incidents }: StatusSnapshot) {
-  const open = incidents.filter(item => item.state !== 'resolved');
-  if (components.some(item => item.state === 'down') || open.some(item => item.impact === 'major')) return ['down', 'Service disruption'];
-  if (components.some(item => item.state === 'degraded') || open.some(item => item.impact === 'minor')) return ['degraded', 'Some services are degraded'];
-  if (components.some(item => item.state === 'maintenance') || open.some(item => item.impact === 'maintenance')) return ['maintenance', 'Maintenance in progress'];
-  if (components.some(item => item.state === 'stale')) return ['pending','Some checks are overdue'];
-  if (components.some(item => item.state === 'pending')) return ['pending', 'Waiting for service checks'];
-  if (components.some(item => item.state === 'paused')) return ['pending', 'Some checks are paused'];
-  if (components.some(item => item.state === 'operational')) return ['operational', 'All services operational'];
-  return ['pending', 'Service status unavailable'];
-}
 
 function percentage(value: number) {
   return value === 100 ? '100%' : value > 99.995 ? '>99.99%' : value.toFixed(2) + '%';
@@ -41,7 +30,7 @@ function History({ item, today, days }: { item: Service; today:number; days:numb
       level:value==null?null:value===100?10:Math.max(1,10-Math.ceil(10*Math.sqrt(1-value/100))),
       tone:bin && bin.passing<bin.total || value===0?'down':bin?.degraded || value!=null && value<100?'degraded':'healthy',
       stamp:legacy?dateLabel.format(time)+' UTC':utc(time)+' – '+utc(time+width),
-      rows:value==null?[['History','No checks']]:bin?[['Uptime',percentage(value)],['Checks',bin.total],['Failed',bin.total-bin.passing]]:[['Uptime',percentage(value)]],
+      rows:value==null?[['History','No checks']]:bin?[['Uptime',percentage(value)],['Checks',bin.total],['Failed',bin.total-bin.passing],...(bin.degraded?[['Performance','Slow responses detected'] as [string,string]]:[])]:[['Uptime',percentage(value)]],
     };
   });
   const uptime=w?(w.total?100*w.passing/w.total:null):days===90?item.uptime:null;
@@ -109,7 +98,7 @@ export function Status({ page:initial, slug }: { page: StatusSnapshot; slug: str
   const past = page.incidents.filter(item => item.state === 'resolved');
   const healthy = page.components.filter(item => item.state === 'operational').length;
   const notice = (item: Incident, index: number) =>
-    <Notice key={item.id ?? index} item={item} affected={item.componentId ? names.get(item.componentId) : undefined} />;
+    <Notice key={item.id ?? index} item={item} affected={names.get(affectedService(item)??'')??'Page-wide'} />;
   return <main>
     <header>
       <div className="row eyebrow"><span>Service status</span><div>{error ? "Stale · retrying" : data ? "Page refreshed" : "Snapshot"} <Timestamp time={timestamp} /></div></div>
@@ -122,13 +111,13 @@ export function Status({ page:initial, slug }: { page: StatusSnapshot; slug: str
       </svg>
       <div><strong>{headline}</strong>
         <div className="counts">
-          {page.components.length > 0 && <span>{healthy} of {page.components.length} operational</span>}
+          {page.components.length > 0 && !active.length && <span>{healthy} of {page.components.length} operational</span>}
           <span>{active.length || 'No'} active {active.length === 1 ? 'incident' : 'incidents'}</span>
         </div>
       </div>
     </div>
     {active.length > 0 && <section>
-      <h2 className="card-title">Active incidents</h2>{active.some(i=>!i.componentId&&!i.monitorId)&&healthy===page.components.length&&healthy>0 && <p>Page-wide incident · Individual services are operational.</p>}{active.map(notice)}
+      <h2 className="card-title">Active incidents</h2>{active.some(i=>!affectedService(i))&&healthy===page.components.length&&healthy>0 && <p>Page-wide incident · Individual services are operational.</p>}{active.map(notice)}
     </section>}
     <section>
       <h2 className="card-title row">Services
@@ -140,6 +129,7 @@ export function Status({ page:initial, slug }: { page: StatusSnapshot; slug: str
           <div className="row"><strong>{item.name}</strong>
             <span className={'pill ' + item.state}>{item.state === 'down' ? 'Unavailable' : stateNames[item.state] ?? item.state}</span>
           </div>
+          {serviceIncident(item,active) && <p>Reported incident · {serviceIncident(item,active)?.title}. {item.source==='manual'?'The badge shows the last manual status.':'The badge shows the measured check result.'}</p>}
           {item.source !== 'manual' && item.checkedAt && <small>Last check · <Timestamp time={item.checkedAt}/>{item.freshness==='stale'?' · Overdue':''}</small>}
           {item.source !== 'manual' && <History item={item} today={today} days={days} />}
         </li>)}</ul> : <p>No services published.</p>}

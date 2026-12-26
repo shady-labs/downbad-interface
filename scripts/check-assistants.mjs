@@ -83,8 +83,8 @@ try{
     const badge=page.locator('.approval-link');
     await see('Connect MCP to alpha?');
     assert.equal(await badge.count(),0);
-    const picker=page.getByRole('combobox',{name:'Workspace'});
-    await picker.press('Enter');await picker.press('End');await picker.press('Enter');
+    await page.getByRole('button',{name:'Workspace: Alpha'}).press('Enter');
+    await page.getByRole('button',{name:'Beta',exact:true}).press('Enter');
     await see('Connect MCP to beta?');
     await badge.waitFor();
     await see('changes:propose');
@@ -106,8 +106,8 @@ try{
     await button('Approve connection').press('Enter');
     await see('Approved. Return to your terminal');
     assert.equal(decision,'approve');
-    await button('Revoke').press('Enter');
-    await button('Revoke key').press('Enter');
+    await button('Disconnect').press('Enter');
+    await button('Disconnect client').press('Enter');
     await button('Show inactive clients').click();
     await see('Revoked');
     assert.ok(revoked);
@@ -131,7 +131,7 @@ try{
       if(action==='cancel') {
         await page.locator('dialog[open]').evaluate(async d=>Promise.all(d.getAnimations().map(a=>a.finished)));
         await screen('proposal');
-        await button('Cancel proposal').press('Enter');
+        await button('Reject proposal').press('Enter');
         await see('Proposal cancelled.');
       } else {
         await approve.evaluate(e=>{e.click();e.click();});
@@ -151,6 +151,7 @@ try{
     await page.getByRole('link',{name:'1 pending approval'}).waitFor();
     extra=[];
     await button('Connections').click();
+    await see('Connected clients');
     await badge.press('Enter');
     await see('Pending proposals');
     await page.waitForFunction(()=>document.activeElement?.id==='pending-approvals');
@@ -209,6 +210,23 @@ try{
       assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),expected);
       await screen(name==='Windows'?'windows':'shell');
     }
+    await button('Assistants').press('Enter');
+    await page.getByRole('combobox').press('Enter');
+    await page.getByRole('combobox').press('End');
+    await page.getByRole('combobox').press('Enter');
+    await button('Show Cursor setup').click();
+    await page.getByText('Install the CLI for Cursor').click();
+    await page.getByText('downbad login --mcp',{exact:true}).waitFor();
+    assert.equal(await page.getByText(cliCommands.verify,{exact:true}).count(),0);
+    await button('API & CLI').click();
+    await button('API keys').click();
+    await see('Script keys');
+    await page.goBack();
+    await button('API keys').waitFor();
+    await page.goBack();
+    await see('Verify in Cursor');
+    await page.getByText('Alternative · Hosted HTTP').click();
+    await button('Test key access').waitFor();
     assert.ok(!logs.join('').includes(code));
     assert.ok(!(await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage,document.cookie]))).includes(code));
     assert.deepEqual(errors,[]);

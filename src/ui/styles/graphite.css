@@ -1,4 +1,4 @@
-:root {
+:root, .status-review[data-theme="graphite"] {
   color-scheme: dark;
   font-family: var(--mono);
   --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
@@ -37,4 +37,4 @@
   --radius-panel: 2px;
   --fast: 110ms steps(2, end);
 }
-:root { --console-purple: #ba9bf5; --console-purple-panel: #2a233a; }
+:root, .status-review[data-theme="graphite"] { --console-purple: #ba9bf5; --console-purple-panel: #2a233a; }

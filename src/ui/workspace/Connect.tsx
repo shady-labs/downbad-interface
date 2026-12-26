@@ -56,6 +56,13 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
   },[api,id,path,workspace]);
   const {data,error,refresh,updatedAt}=useResource(load,0);
   const [decision,setDecision]=useState<'approve'|'deny'>();
+  const [reconfirm,requestChoice]=useState(()=>{
+    try{return sessionStorage.getItem('downbad.coverage-reset')==='yes'}catch{return false}
+  });
+  function confirmChoice(){
+    requestChoice(false);
+    try{sessionStorage.removeItem('downbad.coverage-reset')}catch{/* Temporary browser preference only. */}
+  }
   const [both,setBoth]=useState(false);
   const [custom,setCustom]=useState('');
   const target=data?.monitorTarget??(both?custom:'');
@@ -83,7 +90,10 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
   },[stage,expired,error,message,refresh,updatedAt,waitingForCheck,data?.expires]);
 
   async function select(slug:string) {
-    if (slug===workspace || pending.current || !retire()) return;
+    if(slug===workspace || pending.current)return;
+    if(!window.confirm('Switch workspace? This clears your coverage selection, typed endpoint and code. You will need to review setup again.'))return;
+    if(!retire())return;
+    try{sessionStorage.setItem('downbad.coverage-reset','yes')}catch{/* Switch warning already shown. */}
     try {
       await request('/app/auth/workspace/select','POST',{slug});
       announceChange('session');
@@ -92,7 +102,7 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
   }
   async function decide(choice:'approve'|'deny') {
     if (!data || pending.current || stage || enrollmentID(location.hash)!==id) return;
-    if(choice==='approve'&&combined&&!validEndpoint(target))return;
+    if(choice==='approve'&&(reconfirm||(combined&&!validEndpoint(target))))return;
     if (data.expires<=Date.now()) { setExpired(true); return; }
     const {signal}=pending.current=new AbortController();
     const value=code.current?.value.toUpperCase();
@@ -153,26 +163,27 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
     <p role="alert">Check for an existing server with this machine name in Infrastructure. If registered, check its service and keep the existing history.</p>
     {data.name && <FindServer api={api} name={data.name}/>}
   </>;
-  if (stage==='reported') return <>
-    <small>FIRST REPORT RECEIVED</small>
-    <h1>Your machine is monitored.</h1>
-    <p role="status"><strong>{data.name}</strong> sent its first report to {account.workspace.name}. The agent runs in the background. You can close the browser and assistant.</p>
-    <div className="actions"><a className="button primary" href={destination}>View server</a>
-      {data.serverId && validID(data.serverId) && <a className="button secondary" href={'/app#alerts?server='+data.serverId}>Set up alerts</a>}</div>
-    {data.monitorTarget ? <>
-      <strong dir="ltr">{data.monitorTarget}</strong>
-      {data.coverage?<CoverageResult coverage={data.coverage}/>:<p role="alert">Uptime setup unconfirmed. Review linked monitors on the server.</p>}
-    </> : <div className="setup-next">
-      <strong>Want to check uptime too?</strong>
-      <p>Infrastructure tracks server health. Link an existing check from the server, or add a URL or port to test availability from outside.</p>
-      <a className="button secondary" href={'/app#monitors?new=1&server='+data.serverId}>Add uptime check</a>
-    </div>}
-    {!data.monitorTarget && <aside>
-      <p>Optional · Let an assistant read selected workspace data through MCP.</p>
-      <div className="actions"><a className="button secondary" href="/app#developers?mcp">Connect AI assistant</a>
-        <a className="button quiet" href={'/app#infrastructure?server='+data.serverId}>Skip</a></div>
-    </aside>}
-  </>;
+  if (stage==='reported') {
+    const c=data.coverage;
+    const failed=data.monitorTarget&&(!c||c.state==='failed');
+    const pendingCheck=data.monitorTarget&&!failed&&(!c?.checkedAt||c.state!=='linked');
+    const issue=data.monitorTarget&&!failed&&!pendingCheck&&!['up','operational'].includes(c?.status??'');
+    return <>
+      <small>FIRST REPORT RECEIVED</small>
+      <h1>{failed?'Finish uptime setup':pendingCheck?'Waiting for uptime':issue?'Review the uptime result':'Your machine is monitored.'}</h1>
+      <p role="status"><strong>{data.name}</strong> sent its first report to {account.workspace.name}. The agent runs in the background.</p>
+      {data.monitorTarget&&<>
+        <strong dir="ltr">{data.monitorTarget}</strong>
+        {c?<CoverageResult coverage={c}/>:<p role="alert">Uptime setup unconfirmed. Review linked monitors on the server.</p>}
+      </>}
+      <div className="actions">
+        {failed&&data.serverId&&validID(data.serverId)&&<a className="button primary" href={destination+'&uptime=1'}>Finish uptime setup</a>}
+        <a className={'button '+(failed?'secondary':'primary')} href={destination}>View server</a>
+        {data.serverId && validID(data.serverId) && <a className="button secondary" href={'/app#alerts?server='+data.serverId}>Set up alerts</a>}
+      </div>
+      {!data.monitorTarget&&<p className="hint">Server health only. To check an endpoint too, open the server and choose Add uptime check.</p>}
+    </>;
+  }
   if (stage) return <>
     <small>{account.workspace.name} / {data.name}</small>
     <h1>Connecting your machine…</h1>
@@ -194,9 +205,11 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
     <p>The agent privately reports CPU, memory, disk, network and system details. Signed updates install automatically.</p>
     <p>Only approve your own request. No AI or MCP access.</p>
     <form onSubmit={event=>{event.preventDefault(); void decide('approve');}}>
+      {reconfirm&&<p role="status">Workspace changed. Your previous choices and any typed endpoint were cleared. Review the destination and confirm coverage again.</p>}
+      {reconfirm&&data.monitorTarget&&<button type="button" className="button secondary" onClick={confirmChoice}>Confirm both for {account.workspace.name}</button>}
       {!data.monitorTarget && <div className="coverage-options" role="group" aria-label="Monitoring coverage">
-        <button className="button secondary compact" type="button" disabled={busy} aria-pressed={!both} onClick={()=>{setBoth(false);setFailure('');}}>Server only</button>
-        <button className="button secondary compact" type="button" disabled={busy} aria-pressed={both} onClick={()=>{setBoth(true);setFailure('');}}>Both</button>
+        <button className="button secondary compact" type="button" disabled={busy} aria-pressed={!reconfirm&&!both} onClick={()=>{confirmChoice();setBoth(false);setFailure('');}}>Server only</button>
+        <button className="button secondary compact" type="button" disabled={busy} aria-pressed={both} onClick={()=>{confirmChoice();setBoth(true);setFailure('');}}>Both</button>
         <span className="hint">{both?'Includes uptime':'Choose Both to include uptime'}</span>
       </div>}
       {combined && <Endpoint value={target} change={data.monitorTarget?undefined:setCustom} busy={busy} pilot={!!account.workspace.pilot}/>}
@@ -207,7 +220,7 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
         <p className="hint">Use only the code from your installer. Keep it private.</p>
       </>}
       <div className="actions">
-        <button className="button primary" disabled={busy||(combined&&!validEndpoint(target))}>{busy?'Please wait…':combined?'Connect & monitor':'Connect machine'}</button>
+        <button className="button primary" disabled={busy||reconfirm||(combined&&!validEndpoint(target))}>{busy?'Please wait…':combined?'Connect & monitor':'Connect machine'}</button>
         <button type="button" className="button secondary" disabled={busy} onClick={()=>void decide('deny')}>Deny</button>
         {data.port!==undefined && <button type="button" className="button quiet compact" disabled={busy}
           onClick={()=>{setManual(!manual);setFailure('');}}>{automatic?'Use a code':'Use local access'}</button>}

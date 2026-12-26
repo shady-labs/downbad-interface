@@ -14,27 +14,41 @@ function Limits({api}:{api:Request}){
   return data && typeof data.monitorLimit==='number' ? <p className="hint">Workspace limits · {data.monitorLimit} monitors · {data.serverLimit} servers · {data.hookLimit} webhooks</p> : null;
 }
 
-function ExistingHosts({api}:{api:Request}){
-  const load=useCallback((signal:AbortSignal)=>api<List<Server>>('/servers','GET',undefined,signal),[api]);
-  const {data,error}=useResource(load,0);
-  if(error) return <p>Unable to check existing servers. <a href="#infrastructure">Review Infrastructure</a> before installing.</p>;
-  if(!data?.items.length) return null;
-  const count=data.items.filter(item=>item.history.length>0).length;
-  return <a className="button secondary task-choice" href="#infrastructure">View Infrastructure
-    <small>{count} of {data.items.length} servers have reported. Check existing installations here →</small></a>;
-}
-
 export function FirstSteps({start}:{start():void}){
   const flow=useContext(SetupContext);
-  if(!flow || flow.skipped) return <section className="dev-tools">
+  if(!flow) return <EmptyMonitors start={start}/>;
+  return <StartHere flow={flow} start={start}/>;
+}
+
+function EmptyMonitors({start}:{start():void}){
+  return <section className="dev-tools">
     <h1 className="page-heading">Monitors</h1>
     <p className="hint">No monitors yet. Add a website, TCP port or scheduled job whenever you’re ready.</p>
     <div><button className="button primary" onClick={start}>New monitor</button></div>
   </section>;
+
+}
+
+function StartHere({flow,start}:{flow:NonNullable<React.ContextType<typeof SetupContext>>;start():void}){
+  const load=useCallback((signal:AbortSignal)=>flow.api<List<Server>>('/servers','GET',undefined,signal),[flow.api]);
+  const {data,error,refresh}=useResource(load,0);
+  if(error)return <p role="alert">Couldn’t check existing servers. <button className="button secondary" onClick={refresh}>Retry</button> <a href="#infrastructure">View Infrastructure</a></p>;
+  if(!data)return <p role="status">Checking existing servers…</p>;
+  if(data.items.length)return <section className="dev-tools">
+    <h1 className="page-heading">Monitors</h1>
+    <p>No monitors yet. Server health and public uptime are separate.</p>
+    {data.items.map(server=><div key={server.id} className="card card-body">
+      <h3>{server.name}</h3>
+      <p>{server.history.length?'Host reports received':'Waiting for first report'}</p>
+      <div className="actions"><a className="button primary" href={'#infrastructure?server='+encodeURIComponent(server.id)}>View server</a>
+       {server.history.length>0&&<a className="button secondary" href={'#monitors?new=1&server='+encodeURIComponent(server.id)}>Add uptime check</a>}</div>
+    </div>)}
+    <button className="button secondary" onClick={start}>New monitor</button>
+  </section>;
+  if(flow.skipped)return <EmptyMonitors start={start}/>;
   return <section className="first-steps dev-tools" aria-label="Choose your first task">
     <h1 className="page-heading">Welcome to {flow.name}</h1>
     <p>Check uptime from outside, or connect a server for CPU and memory. You can link them at any time.</p>
-    <ExistingHosts api={flow.api}/>
     <div className="card card-body dev-tools">
       <h3>Monitor a website</h3>
       <p>Paste a public URL to start private uptime checks.</p>

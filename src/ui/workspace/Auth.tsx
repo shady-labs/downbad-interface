@@ -46,10 +46,11 @@ export default function Auth({ request, complete, initialLogin, admin, connect, 
         <h2>Let’s connect your server.</h2>
         <p>New to down bad? Create a workspace with a passkey. You’ll return here to review the installation.</p>
         <button className="button primary" onClick={()=>{setLogin(false);choose(false);}}>Create a free account</button>
-        <button className="button secondary" onClick={()=>{setLogin(true);choose(false);}}>Already have an account? Sign in</button>
+        <button className="button quiet compact" onClick={()=>{setLogin(true);choose(false);}}>Already have an account? Sign in</button>
         <small>Keep the installer open. Account access alone won’t install anything.</small>
       </div> : <>
-      {!admin && <div className="switcher" aria-label="Account access">
+      {connect && !admin && <button type="button" className="button quiet compact" onClick={()=>setLogin(!login)}>{login?"Need a workspace? Create account":"Already registered? Sign in"}</button>}
+      {!admin && !connect && <div className="switcher" aria-label="Account access">
         <button type="button" className={!login ? 'active' : ''} aria-pressed={!login} onClick={() => setLogin(false)}>Create account</button>
         <button type="button" className={login ? 'active' : ''} aria-pressed={login} onClick={() => setLogin(true)}>Sign in</button>
       </div>}

@@ -107,7 +107,7 @@ export function RadarHero({feed}: {feed: Feed}) {
         <div>{days ? 'High avg' : 'Slowest'}<strong>{ms(times.at(-1))}</strong></div>
       </div>
       {windowStats && item && <small>{period(days||1)} uptime based on {windowStats.total} checks · {coverage(windowStats.since,windowStats.observed??item.checked??windowStats.since)} observed</small>}
-      <div className="pane-footer"><a href="/radar/down-bad">Check history ↗</a><a href="/demo?outage=1">Simulate outage ↗</a></div>
+      <div className="pane-footer"><a href="/radar/down-bad">Check history ↗</a><a href="/demo?outage=1">Simulate outage in demo ↗</a></div>
     </div>
   </section>;
 }
@@ -169,7 +169,7 @@ export function Radar({path,feed}: {path?:string; feed: Feed}) {
       <div><div className="radar-tag" data-live={!!live}><i /> down bad radar {live && '· Live'}</div>
       {path ? <h1>who’s down bad<br/>right now?<span /></h1> : <h2>live checks<span>.</span></h2>}
       {items?.length ? <p>{healthy} of {items.length} operational · {latest ? 'Last check ' + new Date(latest).toLocaleTimeString() : 'Pending'}</p> : null}</div>
-      {path ? <Scope items={items ?? []} now={now}/> : <a className="button secondary" href="/radar">View all monitors ↗</a>}
+      {path ? <Scope items={items ?? []} now={now}/> : <a className="button secondary" href="/radar">View public radar ↗</a>}
     </div>}
     {error && <p role="alert">radar unavailable. {items ? 'Showing the last snapshot. ' : ''}Retrying in {refreshSeconds} seconds.</p>}
     {path && !items && !error && <Loading inline label="Loading live checks…" />}

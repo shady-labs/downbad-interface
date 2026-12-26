@@ -63,10 +63,14 @@ function Permissions() {
 
 function Keys({data, revoke}: {data: DeveloperOverview; revoke(key:DeveloperKey):void}) {
   const now = Date.now();
-  const active = data.keys.filter(key => !key.revoked && key.expires > now).length;
+  const [history,showHistory]=useState(false);
+  const scripts=data.keys.filter(k=>!k.client||k.client==='key');
+  const active=(key:DeveloperKey)=>!key.revoked && key.expires>now;
   return <>
-    <p className="hint">Active credentials · {active} / 25</p>
-    <Table title="Workspace keys" columns={['Key','Permissions','Last used','Expires','Access']} rows={data.keys.map(key => ({
+    <p className="hint">Active credentials · {data.keys.filter(active).length} / 25 shared by scripts and <a href="#developers?connections">connected clients</a>.</p>
+    {scripts.some(k=>!active(k)) && <button className="button compact quiet" aria-pressed={history}
+      onClick={()=>showHistory(!history)}>{history?'Active only':'Show inactive keys'}</button>}
+    <Table title="Script keys" columns={['Key','Permissions','Last used','Expires','Access']} rows={scripts.filter(k=>history||active(k)).map(key => ({
       id:key.id, cells:[
         <><strong>{key.name}</strong><small>#{key.id.slice(0,8)} · {time(key.created)}</small></>,
         <div className="dev-scopes">{key.scopes.map(scope => <code key={scope}>{scope}</code>)}</div>,
@@ -81,6 +85,8 @@ function Keys({data, revoke}: {data: DeveloperOverview; revoke(key:DeveloperKey)
 
 export default function Developers({api,demo,revision,workspace}:FeatureProps) {
   const activity = useActivity();
+  const [client,setClient]=useState('Codex');
+  const [expanded,setExpanded]=useState(false);
   const [request,setRequest] = useState(()=>demo?'':requestID(location.hash));
   const [section,setSection] = useState<Section>(request?'Connections':currentTab());
   const [notice,setNotice] = useState('');
@@ -97,8 +103,8 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
     return ()=>window.removeEventListener('hashchange',onHash);
   },[demo]);
   function chooseSection(next:Section) {
-    history.replaceState(null,'',links[next]);
-    setSection(next);
+    if(request){history.replaceState(null,'',links[next]);setSection(next);}
+    else if(location.hash!==links[next]) { setSection(next); location.hash=links[next]; }
   }
   const active=groups.find(group=>(group.items as Section[]).includes(section))!;
   const close = () => setDialog(undefined);
@@ -145,12 +151,12 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
     {section==='Skills' && <button className="button compact quiet" onClick={()=>chooseSection('MCP')}>← Assistants</button>}
     {section==='API keys' && <div className="actions">
       <button className="button primary" onClick={()=>setDialog({kind:'issue'})}>Create API key</button>
-      <p className="hint">For scripts and automation. Revoke any key here.</p></div>}
-    {keyRevision > 0 && <p role="status">Developer access changed. Check active keys before retrying.</p>}
+      <p className="hint">Create and revoke credentials for scripts and automation.</p></div>}
+    {notice && <p role="status">{notice}</p>}
+    {!notice && keyRevision > 0 && <p role="status">Developer access changed. Check active keys before retrying.</p>}
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
     {!data && !error && ['API keys','Connections','Deployments','Audit log'].includes(section) && <Loading inline label="Loading developer tools…"/>}
     {section==='Connections' && <>
-      {notice && <p role="status">{notice}</p>}
       <p className="hint">Workspace · {workspace}</p>
       <button className="button compact secondary" onClick={refresh}>Refresh clients</button>
       {data && <Connections keys={data.keys} revoke={key=>setDialog({kind:'revoke',key})}/>}
@@ -172,7 +178,7 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
       <Snippet code="downbad deployments record --environment production --commit $(git rev-parse HEAD)"/>
     </>}
     {section==='MCP' && <>
-      <MCP key={access} api={api} demo={demo}/>
+      <MCP client={client} expanded={expanded} setClient={setClient} setExpanded={setExpanded} key={access} api={api} demo={demo}/>
       <details className="skill-disclosure"><summary>Optional skills</summary>
         <p>Skills give your assistant instructions without granting workspace access.</p>
         <button className="button secondary compact" onClick={()=>chooseSection('Skills')}>Browse skills →</button>
@@ -188,7 +194,6 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
         const issued = await api<IssuedKey>('/developers','POST',{
           name:field(form,'name').trim(), scopes, expiresInDays:Number(field(form,'expires'))
         });
-        chooseSection('API keys');
         setDialog({kind:'issued',token:issued.token});
         refresh();
       }}>
@@ -205,12 +210,14 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
       <CopyValue label="API key" value={dialog.token}/>
       <div className="actions end"><button className="button primary" onClick={close}>Done</button></div>
     </Modal>}
-    {dialog?.kind==='revoke' && <Modal close={close} title="Revoke API key?">
-      <ActionForm close={close} label="Revoke key" submit={async () => {
+    {dialog?.kind==='revoke' && <Modal close={close} title={(dialog.key.client==='mcp'||dialog.key.client==='cli'?'Disconnect ':'Revoke ')+dialog.key.name+'?'}>
+      <ActionForm close={close} label={dialog.key.client==='mcp'||dialog.key.client==='cli'?'Disconnect client':'Revoke key'} submit={async () => {
         await api('/developers/'+encodeURIComponent(dialog.key.id),'DELETE');
         activity.refresh();
         if (!demo) announceChange('keys');
         resetKeys();
+        setNotice(dialog.key.name+' · Access revoked. Other credentials remain active. '+
+          (dialog.key.client==='mcp'||dialog.key.client==='cli'?'Log in again to reconnect.':'Create a new key to restore access.'));
       }}><p>Anything using <strong>{dialog.key.name} (#{dialog.key.id.slice(0,8)})</strong> will lose access immediately.</p></ActionForm>
     </Modal>}
     {dialog?.kind==='deployment' && <Modal close={close} title="Record deployment">

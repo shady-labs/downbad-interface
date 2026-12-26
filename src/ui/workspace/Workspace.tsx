@@ -1,7 +1,8 @@
+import {requestID, validID} from './connection';
 import {SetupContext} from './FirstSteps';
 import {Passkeys} from './Passkeys';
 import {AccessState, announceChange, useAccess, useAccessChanges} from '../shared/access';
-import { Dropdown, Option, Input } from '../shared/controls';
+import { Input } from '../shared/controls';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActionForm, Brand, Loading, Modal, field } from '../shared/components';
 import type { Account, Session } from '../shared/contracts';
@@ -24,13 +25,25 @@ const sections = {
   developers: { label: 'Integrations', icon: 'M5 4L1 8l4 4M11 4l4 4-4 4M10 1L6 15', Page: lazy(() => import('./Developers')) },
 };
 type Section = keyof typeof sections;
-const shortcuts: { section: Section; action: FeatureCommand; label: string }[] = [
-  { section: 'monitors', action: 'new-monitor', label: 'New monitor' },
-  { section: 'infrastructure', action: 'add-server', label: 'Add server' },
-  { section: 'alerts', action: 'new-alert', label: 'New alert' },
-  { section: 'status', action: 'new-component', label: 'Add component' },
-  { section: 'status', action: 'post-incident', label: 'Post status' },
-  { section: 'status', action: 'page-settings', label: 'Page settings' },
+type Task = {section:Section; label:string; detail:string; aliases:string; action?:FeatureCommand; hash?:string; step?:'cloud'|'ai'};
+const shortcuts:Task[]=[
+  {section:'monitors',hash:'#monitors?new=1',label:'New monitor',detail:'Check a public URL or TCP port',aliases:'website uptime http ip endpoint add website'},
+  {section:'monitors',hash:'#monitors?new=1&type=heartbeat',label:'Scheduled job',detail:'Watch for a missing heartbeat',aliases:'cron heartbeat'},
+  {section:'infrastructure',hash:'#infrastructure?uptime=1',label:'Add uptime check',detail:'Select a server and create or link a monitor',aliases:'link monitor existing'},
+  {section:'infrastructure',action:'add-server',label:'Add server',detail:'Install the agent on a host',aliases:'vps machine cpu memory'},
+  {section:'infrastructure',action:'add-docker',label:'Docker containers',detail:'Set up container monitoring',aliases:'container discovery'},
+  {section:'infrastructure',step:'cloud',label:'Cloud VM',detail:'Find a remote server',aliases:'aws ec2 azure google cloud gcp'},
+  {section:'infrastructure',step:'ai',label:'Set up with AI',detail:'Get the monitoring prompt',aliases:'assistant setup'},
+  {section:'alerts',label:'Review alerts',detail:'Check rules and deliveries',aliases:'email webhook recipients'},
+  {section:'alerts',action:'new-alert',label:'Create alert',detail:'Choose a source and destination',aliases:'new alert email webhook notifications'},
+  {section:'status',action:'new-component',label:'Add service',detail:'Show a service on a status page',aliases:'service'},
+  {section:'status',action:'post-incident',label:'Post status',detail:'Report an incident or post an update',aliases:'outage downtime'},
+  {section:'status',action:'page-settings',label:'Page settings',detail:'Review appearance and publication',aliases:'theme visibility'},
+  {section:'developers',hash:'#developers?api',label:'API keys',detail:'Create or revoke a script key',aliases:'developer token'},
+  {section:'developers',hash:'#developers?approvals',label:'Approvals',detail:'Review pending proposals',aliases:'assistant activity'},
+  {section:'developers',hash:'#developers?mcp',label:'Connect an assistant',detail:'Set up MCP for a selected client',aliases:'codex cursor claude'},
+  {section:'developers',hash:'#developers?cli',label:'Install CLI',detail:'Get the signed command line tool',aliases:'shell powershell'},
+  {section:'developers',hash:'#developers?config',label:'Monitor a project',detail:'Preview and apply configuration',aliases:'plan yaml config'},
 ];
 type Demo = ReturnType<typeof createDemo>;
 
@@ -44,20 +57,27 @@ function WorkspaceLayout({ account, request, demo, visit }: {
 }) {
   const [section, setSection] = useState(currentSection);
   const [revision, setRevision] = useState(0);
-  const [dialog, setDialog] = useState<'link' | 'quick' | 'tools' | 'switch' | 'passkeys' | 'demo' | 'monitoring'>();
+  const [dialog, setDialog] = useState<'link' | 'quick' | 'switch' | 'passkeys' | 'demo' | 'monitoring'>();
+  const [initialStep,chooseStep]=useState<'cloud'|'ai'>();
   const [search, setSearch] = useState('');
-  const [command, setCommand] = useState<{ section: Section; action: FeatureCommand; target?: string }>();
+  const [command, setCommand] = useState<{ section: Section; action: FeatureCommand; both?:boolean; target?: string }>();
   const consumeCommand = useCallback(() => setCommand(undefined), []);
   const {request: guarded, retire, deny, message} = useAccess(demo, account.workspace.slug);
   const [notice, setNotice] = useState('');
 
-  const [skipped, skipSetup] = useState(false);
+  const skipKey='downbad.skip-setup.'+account.workspace.slug;
+  const [skipped, skipSetup] = useState(()=>{try{return localStorage.getItem(skipKey)==='yes'}catch{return false}});
+  function dismissSetup(){
+    skipSetup(true);
+    try{localStorage.setItem(skipKey,'yes')}catch{/* Keep the choice for this page. */}
+  }
   const [menu, setMenu] = useState(false);
   const compact = usePreferences(state => state.compact);
   const toggleCompact = usePreferences(state => state.toggleCompact);
   const { Page } = sections[section];
   const available = (Object.keys(sections) as Section[]).filter(key => !visit || key !== 'developers');
   const main = useRef<HTMLElement>(null);
+  const incidentDrafts = useMemo(() => new Map<string, unknown>(), [account.workspace.slug]);
   const api: Request = useMemo(() => (path, method, payload, signal) =>
     guarded((visit ? visit + '/api' : '/app/api') + path, method, payload, signal), [guarded, visit]);
   const refresh = () => setRevision(value => value + 1);
@@ -66,7 +86,8 @@ function WorkspaceLayout({ account, request, demo, visit }: {
     try {
       await request('/admin/manage', 'POST', { action: 'exit', target: visit?.split('/').at(-1) });
       announceChange('session');
-      location.replace('/admin');
+      const origin=new URLSearchParams(location.search).get('from')??'';
+      location.replace('/admin'+(/^#(?:fleet(?:\?missing)?|monitoring(?:\?(?:failed|late))?|workspaces(?:\?incidents)?)$/.test(origin)?origin:''));
     } catch { deny(); }
   }, [request, visit, retire, deny]);
   useEffect(() => {
@@ -97,26 +118,29 @@ function WorkspaceLayout({ account, request, demo, visit }: {
       await request('/app/auth' + path, 'POST', body);
       announceChange('session');
       if (path === '/sign-out') location.replace('/app?login');
-      else location.reload();
+      else {
+        // Only a pending authorization can follow the user into a different workspace.
+        if (!validID(requestID(location.hash))) history.replaceState(null, '', '/app');
+        location.reload();
+      }
     } catch { deny(); }
   }
 
   if (message !== undefined) return <AccessState message={message} admin={Boolean(visit)}/>;
   const tools = <>
         {account.admin && !visit && <a className="button quiet compact" href="/admin">God Mode</a>}
-        {!demo && !visit && <button className="button quiet compact" onClick={() => setDialog('link')}>Link workspace</button>}
+        {!demo && !visit && <details><summary>Advanced</summary>
+          <button className="button quiet compact" onClick={() => setDialog('link')}>Claim a legacy workspace</button>
+        </details>}
         {!demo && !visit && <button className="button quiet compact" onClick={()=>setDialog('passkeys')}>Passkeys</button>}
         <ThemeButton />
         {demo ? <a className="button quiet compact" href="/">Exit demo</a> : <button className="button quiet compact" onClick={() => void accountAction('/sign-out')}>Sign out</button>}
         <a href="/docs">Documentation</a>
   </>;
   const needle=search.trim().toLowerCase();
-  const aliases:Partial<Record<FeatureCommand,string>>={
-    'new-monitor':'website url tcp http endpoint job', 'add-server':'vps machine host docker agent',
-    'new-alert':'email webhook notifications', 'post-incident':'incident outage downtime',
-  };
-  const matches=shortcuts.filter(item=>(item.label+' '+(aliases[item.action]??'')).toLowerCase().includes(needle));
-  const destinations=available.filter(key=>(sections[key].label+' '+(key==='developers'?'ai mcp assistant api cli developers':key==='alerts'?'email recipients':'')).toLowerCase().includes(needle));
+  const matches=shortcuts.filter(item=>available.includes(item.section)&&
+    (item.label+' '+item.aliases+' '+item.detail).toLowerCase().includes(needle));
+  const destinations=available.filter(key=>(sections[key].label+' '+(key==='developers'?'developers':'')).toLowerCase().includes(needle));
   const toggleLabel = compact ? 'Expand sidebar' : 'Collapse sidebar';
   const dashboard = <div className={compact ? 'dashboard compact-rail react-dashboard' : 'dashboard react-dashboard'} id="dashboard">
     <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to main content</a>
@@ -135,11 +159,8 @@ function WorkspaceLayout({ account, request, demo, visit }: {
         {Array.from(account.workspace.name.trim())[0]?.toUpperCase()}
       </button>
       <div className="workspace-control">
-        <label><span className="visually-hidden">Workspace</span>
-          <Dropdown aria-label="Workspace" value={account.workspace.slug} disabled={Boolean(demo || visit)}
-            onValueChange={slug => void accountAction('/workspace/select', { slug })}>
-            {account.workspaces.map(item => <Option key={item.slug} value={item.slug}>{item.name}</Option>)}
-          </Dropdown></label>
+        <button className="button secondary compact workspace-picker" aria-label={'Workspace: '+account.workspace.name}
+          aria-haspopup="dialog" onClick={()=>setDialog('switch')}><span>{account.workspace.name}</span> ▾</button>
       </div>
       <button className="button secondary compact mobile-menu" aria-label="Menu" aria-expanded={menu} aria-controls="workspace-navigation" onClick={()=>setMenu(!menu)}>
         <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3h14M1 8h14M1 13h14"/></svg>
@@ -153,7 +174,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
         </a>)}
       </nav>
       <div className="react-rail-actions">
-        <button className="button primary compact add-monitoring" type="button" title="Add monitoring" aria-label="Add monitoring" onClick={()=>setDialog('monitoring')}>
+        <button className="button primary compact add-monitoring" type="button" title="Add monitoring" aria-label="Add monitoring" onClick={()=>{chooseStep(undefined);setDialog('monitoring');}}>
           <svg aria-hidden="true" className="console-icon" viewBox="0 0 16 16"><path d="M8 1v14M1 8h14"/></svg>
           <span>+ Add monitoring</span>
         </button>
@@ -162,7 +183,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
           <span>Quick actions</span>
         </button>
         <button className="rail-shortcut" type="button" title="Workspace tools" aria-label="Workspace tools"
-          aria-haspopup="dialog" onClick={()=>setDialog('tools')}>
+          aria-haspopup="dialog" onClick={()=>setDialog('switch')}>
           <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true">
             <path d="M1 4h3m3 0h8M1 12h8m3 0h3"/><circle cx="5.5" cy="4" r="1.8"/><circle cx="10.5" cy="12" r="1.8"/>
           </svg>
@@ -176,6 +197,8 @@ function WorkspaceLayout({ account, request, demo, visit }: {
         <span>Changes are live and logged</span><button className="button secondary compact" onClick={() => void exitVisit()}>Exit workspace</button></section>}
       {demo && <section className="demo-tools" aria-label="Demo controls">
         <strong>Simulated data</strong>
+        <small>Changes reset on reload.</small>
+        <a className="button secondary compact" href="/app">Create a workspace</a>
         <button className="button secondary compact" onClick={() => {
           const failed = demo.toggle();
           setNotice(failed ? 'API down. Check Alerts and Status Pages.' : 'API restored. The incident is resolved.');
@@ -186,19 +209,19 @@ function WorkspaceLayout({ account, request, demo, visit }: {
       {notice && <p role="status">{notice} {demo?.outage && <><a className="link-inline" href="#alerts">View alert</a> · <a className="link-inline" href="#status">View incident</a></>}</p>}
       {!available.includes(section) ? <p role="alert">Developer access requires a direct workspace session.</p> :
       <SetupContext.Provider value={visit||demo?null:{
-        name:account.workspace.name,api,skipped,skip:()=>skipSetup(true),backup:()=>setDialog('passkeys'),
+        name:account.workspace.name,api,skipped,skip:dismissSetup,backup:()=>setDialog('passkeys'),
         server:()=>{setCommand({section:'infrastructure',action:'add-server'});location.hash='infrastructure';},
         page:()=>{location.hash='status';},
       }}><Suspense fallback={<Loading inline />}><Page key={account.workspace.slug + ':' + section}
-        command={command?.section === section ? command.action : undefined} consumeCommand={consumeCommand}
-        visit={Boolean(visit)} cloudTarget={command?.section===section ? command.target : undefined} workspace={account.workspace.slug} api={api} demo={Boolean(demo)} pilot={Boolean(account.workspace.pilot)} revision={revision} /></Suspense></SetupContext.Provider>}
+        incidentDrafts={incidentDrafts} command={command?.section === section ? command.action : undefined} consumeCommand={consumeCommand}
+        visit={Boolean(visit)} both={command?.section===section&&command.both} cloudTarget={command?.section===section ? command.target : undefined} workspace={account.workspace.slug} api={api} demo={Boolean(demo)} pilot={Boolean(account.workspace.pilot)} revision={revision} /></Suspense></SetupContext.Provider>}
     </main>
     {dialog==='monitoring' && <Suspense fallback={<Loading inline/>}>
-      <AddMonitoring demo={Boolean(demo)} close={()=>setDialog(undefined)} start={(action,target)=>{
+      <AddMonitoring initialStep={initialStep} demo={Boolean(demo)} close={()=>setDialog(undefined)} start={(action,target,both)=>{
         const section=action==='new-monitor'?'monitors':'infrastructure';
         setMenu(false);
         setDialog(undefined);
-        setCommand({section,action,target});
+        setCommand({section,action,target,both});
         location.hash=section;
       }}/>
     </Suspense>}
@@ -209,9 +232,6 @@ function WorkspaceLayout({ account, request, demo, visit }: {
     </Modal>}
     {dialog==='passkeys' && !demo && !visit && <Modal title="Passkeys" close={()=>setDialog(undefined)}>
       <Passkeys request={request}/>
-    </Modal>}
-    {dialog === 'tools' && <Modal title="Workspace tools" close={()=>setDialog(undefined)}>
-      <div className="rail-menu-body">{tools}</div>
     </Modal>}
     {dialog === 'switch' && <Modal title="Workspace &amp; account" close={()=>setDialog(undefined)}>
       <div className="rail-menu-body">
@@ -224,23 +244,33 @@ function WorkspaceLayout({ account, request, demo, visit }: {
         {tools}
       </div>
     </Modal>}
-    {dialog === 'link' && <Modal title="Link an existing workspace" close={() => setDialog(undefined)}>
-      <ActionForm label="Link workspace" close={() => setDialog(undefined)} submit={async data => {
-        await accountAction('/workspace/link', { key: field(data, 'key').trim() });
+    {dialog === 'link' && <Modal title="Claim a legacy workspace" close={() => setDialog(undefined)}>
+      <p>Use the original workspace key for an unclaimed workspace or one you already own. This adds it to your account and opens it. Invitations and developer keys cannot claim ownership.</p>
+      <ActionForm label="Claim workspace" close={() => setDialog(undefined)} submit={async data => {
+        try {await guarded('/app/auth/workspace/link','POST',{key:field(data,'key').trim()});}
+        catch(err){
+          if(err instanceof HttpError && [400,404,409].includes(err.status))
+            throw new Error(err.status===409?'This workspace already belongs to another account.':'Check the original workspace key and try again.');
+          deny(); return;
+        }
+        if(retire()){announceChange('session');location.replace('/app');}
       }}>
-        <label>Workspace API key<Input name="key" type="password" autoComplete="off" maxLength={47} required /></label>
+        <label>Legacy workspace key<Input name="key" type="password" autoComplete="off" maxLength={47} required /></label>
       </ActionForm>
     </Modal>}
     {dialog === 'quick' && <Modal title="Quick actions" close={() => setDialog(undefined)}>
-      <label>Find a section<Input type="search" placeholder="Try URL, VPS or webhook" value={search} onChange={event => setSearch(event.target.value)} /></label>
+      <label>Find a section<Input type="search" placeholder="Try link monitor, AWS or API key" value={search} onChange={event => setSearch(event.target.value)} /></label>
       {!destinations.length && !matches.length && <p role="status">No actions found. <button className="button secondary compact" onClick={()=>setSearch('')}>Clear search</button></p>}
       <div className="actions">{destinations
         .map(key => <a className="button secondary compact" key={key} href={'#' + key} onClick={() => setDialog(undefined)}>{sections[key].label}</a>)}
         {matches.map(item =>
-          <a key={item.action} className="button secondary compact" href={'#' + item.section} onClick={() => {
+          <a key={item.label} className="button secondary task-choice" href={item.hash??'#'+item.section} onClick={event => {
+            if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+            setMenu(false);
+            if(item.step){event.preventDefault();chooseStep(item.step);setDialog('monitoring');return;}
             setDialog(undefined);
-            setCommand(item);
-          }}>{item.label}</a>)}
+            setCommand(item.action?{section:item.section,action:item.action}:undefined);
+          }}>{item.label}<small>{sections[item.section].label} · {item.detail}</small></a>)}
       </div>
     </Modal>}
   </div>;

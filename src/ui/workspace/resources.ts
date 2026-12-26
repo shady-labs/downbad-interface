@@ -8,8 +8,10 @@ export interface FeatureProps {
   demo: boolean;
   visit?: boolean;
   cloudTarget?: string;
+  both?: boolean;
   pilot: boolean;
   revision: number;
+  incidentDrafts?: Map<string, unknown>;
   command?: FeatureCommand;
   consumeCommand?(): void;
 }

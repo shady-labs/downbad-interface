@@ -18,3 +18,5 @@
 @import './app/coverage.css';
 @import './app/email.css';
 @import './app/detail-pages.css';
+@import './app/monitor-flow.css';
+@import './app/alerts-status.css';

@@ -1,12 +1,13 @@
 import {announceChange} from '../shared/access';
 import {approvalsHash, useActivity, usePending, type Feed} from './ActivityFeed';
 import {useCallback, useEffect, useRef, useState} from 'react';
-import {Loading, Modal, Pill, Table, time} from '../shared/components';
-import type {AssistantActivity as History, AssistantPlan} from '../shared/contracts';
+import {Loading, Modal, Table, time} from '../shared/components';
+import type {AssistantActivity as History, AssistantPlan,List,Monitor,Webhook} from '../shared/contracts';
 import {HttpError, type Request} from '../shared/http';
 import {useResource} from '../shared/useResource';
 import {validID} from './connection';
 
+import {describeChange} from './proposal';
 type Props={api:Request;workspace:string;revision:number};
 
 type PageProps = Props & {cursor:string;move(cursor:string):void};
@@ -36,6 +37,19 @@ function ActivityPage({api,workspace,cursor,move,feed}:PageProps & {feed:Feed}) 
     if (cursor) latest.refresh();
   }
   const [plan,setPlan]=useState<AssistantPlan>();
+  const needsMonitor=data?.plans?.some(p=>p.action==='monitor.slowMs');
+  const needsWebhook=data?.plans?.some(p=>p.action==='alert.enabled');
+  const resources=useCallback(async (signal:AbortSignal)=>{
+    const [monitors,hooks]=await Promise.all([
+      needsMonitor?api<List<Monitor>>('/monitors','GET',undefined,signal):undefined,
+      needsWebhook?api<List<Webhook>>('/webhooks','GET',undefined,signal):undefined,
+    ]);
+    return {monitors:monitors?.items??[],hooks:hooks?.items??[]};
+  },[api,needsMonitor,needsWebhook]);
+  const lookup=useResource(resources,updatedAt);
+  const describe=(item:AssistantPlan)=>describeChange(item,lookup.error?undefined:lookup.data);
+  const change=plan&&describe(plan);
+  const current=plan&&data?.plans?.some(p=>p.id===plan.id && p.state==='pending' && p.digest===plan.digest);
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState('');
   const [locked,setLocked]=useState<number>();
@@ -43,7 +57,7 @@ function ActivityPage({api,workspace,cursor,move,feed}:PageProps & {feed:Feed}) 
   function close() { if (!pending.current) setPlan(undefined); }
   async function decide(decision:'approve'|'cancel') {
     if (!plan || pending.current || !validID(plan.id) || !plan.digest || locked===updatedAt ||
-        (decision==='approve' && !data?.writesEnabled)) return;
+        !current|| (decision==='approve' && (!data?.writesEnabled || !change?.name))) return;
     if (!(plan.expires>Date.now())) {
       setNotice('This proposal expired. Request a new plan.');
       setPlan(undefined);
@@ -54,7 +68,7 @@ function ActivityPage({api,workspace,cursor,move,feed}:PageProps & {feed:Feed}) 
     setBusy(true);
     try {
       const result=await api<{state:string}>('/developers/plans/'+plan.id,'POST',{decision,workspace,digest:plan.digest});
-      setNotice('Proposal '+result.state+'.');
+      setNotice('Proposal '+result.state+'. '+(result.state==='applied'?change?.title+' · '+change?.after:'No edit was applied.'));
     } catch (err) {
       setNotice(err instanceof HttpError && err.status===409
         ? 'The proposal changed or is no longer pending. Ask for a fresh plan.'
@@ -76,14 +90,14 @@ function ActivityPage({api,workspace,cursor,move,feed}:PageProps & {feed:Feed}) 
   return <>
     <div className="actions">
       {!cursor && <h2>{proposals.length ? proposals.length+' approval'+(proposals.length===1?'':'s')+' waiting' : 'No approvals waiting'}</h2>}
-      <Pill state={data.writesEnabled?'attention':'paused'}>{data.writesEnabled?'Approval required':'Changes disabled'}</Pill>
+      <span className="hint">Policy · {data.writesEnabled?'Only you can apply your proposals':'Changes disabled'}</span>
       <span className="hint">Workspace · {workspace}</span>
       <button className="button compact secondary" onClick={refresh}>Refresh</button>
     </div>
     {notice && <p role="status">{notice}</p>}
     {proposals.length>0 && <div id="pending-approvals" ref={list} tabIndex={-1}>
       <Table title="Pending proposals" columns={['Action','Resource','Expires','Decision']}
-      rows={proposals.map(p=>({id:p.id,cells:[p.action,p.target,time(p.expires),review(p)]}))}/></div>}
+      rows={proposals.map(p=>({id:p.id,cells:[describe(p).title,<>{describe(p).name||'Checking resource…'}<small>#{p.target.slice(0,8)}</small></>,time(p.expires),review(p)]}))}/></div>}
     <Table title="Assistant activity" columns={['Time','Client','Tool','Decision','Outcome','Change']}
       rows={(data.events??[]).map(item=>{
         const linked=plans.find(p=>p.id===item.planId);
@@ -95,19 +109,24 @@ function ActivityPage({api,workspace,cursor,move,feed}:PageProps & {feed:Feed}) 
       {cursor && <button className="button compact" onClick={()=>move('')}>Newest</button>}
       {data.nextCursor && <button className="button compact" onClick={()=>move(data.nextCursor)}>Older events</button>}
     </div>
-    {plan && <Modal close={close} title="Review proposal">
+    {plan && change && <Modal close={close} title={change.title}>
       <div className="dev-tools">
-        <strong>{workspace} · {plan.action}</strong>
-        <div>Resource · <bdi>{plan.target}</bdi></div>
-        <div>Visibility · <bdi>{plan.visibility}</bdi></div>
-        <div>Current<pre className="dev-response">{plan.before || '—'}</pre></div>
-        <div>Proposed<pre className="dev-response">{plan.after || '—'}</pre></div>
+        <p>Workspace · <bdi>{workspace}</bdi></p>
+        <strong><bdi>{change.name||'Resource unavailable'}</bdi></strong>
+        <details><summary>Resource ID · #{plan.target.slice(0,8)}</summary><bdi>{plan.target}</bdi></details>
+        <div className="two-fields">
+          <div>{plan.state==='pending'?'Current':'Before'}<pre className="dev-response">{change.before}</pre></div>
+          <div>Proposed<pre className="dev-response">{change.after}</pre></div>
+        </div>
+        <p>{change.effect} <bdi>{plan.visibility}</bdi></p>
+        {plan.state==='pending' && (!current||!change.name) && <p role="alert">Couldn’t confirm this resource. Close this review and refresh before trying again.</p>}
         <p>{plan.state} · Expires {time(plan.expires)}</p>
-        {plan.state==='pending' && plan.expires>Date.now() && validID(plan.id) && plan.digest &&
+        {current && plan.expires>Date.now() && validID(plan.id) && plan.digest &&
           <div className="actions">
-            <button className="button secondary" disabled={busy} onClick={()=>void decide('cancel')}>Cancel proposal</button>
-            <button className="button primary" disabled={busy || !data.writesEnabled}
+            <button className="button secondary" disabled={busy} onClick={()=>void decide('cancel')}>Reject proposal</button>
+            <button className="button primary" disabled={busy || !data.writesEnabled || !change.name}
               onClick={()=>void decide('approve')}>Approve and apply</button>
+            <button className="button quiet" disabled={busy} onClick={close}>Close review</button>
           </div>}
       </div>
     </Modal>}

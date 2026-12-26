@@ -1,3 +1,4 @@
+import {CLI} from './CLI';
 import {machinePrompt} from '../shared/machine';
 import { useEffect, useRef, useState } from 'react';
 import { ActionForm, field } from '../shared/components';
@@ -23,7 +24,7 @@ function ReadTest({api, demo, path}: {api: Request; demo: boolean; path: string}
   useEffect(() => () => controller.current?.abort(), []);
   const mcp = path === '/mcp';
   return <>
-    <ActionForm label={mcp ? 'Test connection' : 'Send request'} submit={async form => {
+    <ActionForm label={mcp ? 'Test key access' : 'Send request'} submit={async form => {
       setResult(undefined);
       const token = field(form, 'token').trim();
       if (input.current) input.current.value = '';
@@ -37,7 +38,7 @@ function ReadTest({api, demo, path}: {api: Request; demo: boolean; path: string}
         <label>Developer key for this request<Input ref={input} type="password" name="token" required
           placeholder="dbk_…" autoComplete="off" spellCheck={false} /></label>}
     </ActionForm>
-    {result && <div><p role="status">{demo ? 'Demo' : 'Connected'} · {mcp ? 'Available tools' : 'Response'}</p>
+    {result && <div><p role="status">{demo ? 'Demo' : 'Key accepted'} · {mcp ? 'Available tools' : 'Response'}</p>
       <pre className="dev-response" tabIndex={0}>{result}</pre></div>}
   </>;
 }
@@ -56,9 +57,9 @@ export function Explorer({api, demo}: {api: Request; demo: boolean}) {
   </section>;
 }
 
-export function MCP({api, demo}: {api: Request; demo: boolean}) {
-  const [expanded, setExpanded]=useState(false);
-  const [client, setClient] = useState('Codex');
+export function MCP({api,demo,client,expanded,setClient,setExpanded}: {
+  api:Request;demo:boolean;client:string;expanded:boolean;setClient(value:string):void;setExpanded(value:boolean):void;
+}) {
   const url = location.origin+'/mcp';
   const code = client === 'Codex'
     ? '[mcp_servers.downbad]\nurl = "'+url+'"\nbearer_token_env_var = "DOWNBAD_TOKEN"'
@@ -72,9 +73,11 @@ export function MCP({api, demo}: {api: Request; demo: boolean}) {
       </Dropdown></label>
       {!expanded ? <div className="actions">
         <button className="button primary" onClick={()=>setExpanded(true)}>Show {client} setup</button>
-        <a className="button quiet" href="#infrastructure">Add server</a>
+        <a className="button quiet" href="#infrastructure">View infrastructure</a>
       </div> : <>
-      <p>Install the <a href="#developers?cli">CLI</a>. Run this command yourself and review access in your browser.</p>
+      <details><summary>Install the CLI for {client}</summary>
+        <CLI demo={demo} assistant={client}/></details>
+      <p>Once installed, run this command yourself. Review the workspace and read permissions in your browser.</p>
       <Snippet code="downbad login --mcp"/>
       <p>In {client}, set the local MCP executable to <code>downbad</code> with <code>mcp</code> as its only argument.</p>
       <a href="/docs#mcp">MCP setup guide ↗</a></>}
@@ -87,7 +90,7 @@ export function MCP({api, demo}: {api: Request; demo: boolean}) {
           <p>Give {client} a <a href="#developers?api">read-only key</a> through <code>DOWNBAD_TOKEN</code>. Keep it out of chat and source control.</p>
           <strong>{client === 'Codex' ? '~/.codex/config.toml' : client === 'Cursor' ? '~/.cursor/mcp.json' : '.mcp.json'}</strong>
           <Snippet key={client} code={code}/>
-          <p>List tools available to this key at <code>{url}</code>.</p>
+          <p>This lists tools available to the key at <code>{url}</code>. Verify setup separately inside {client}.</p>
           <ReadTest key={client} api={api} demo={demo} path="/mcp"/>
         </div>
       </details>

@@ -38,6 +38,7 @@ export interface Check {
 }
 
 export interface Monitor {
+  lastHeartbeatAt?:number|null;
   region?: Region;
   coverageGap?: number;
   timeoutSeconds?: number;
@@ -217,7 +218,7 @@ export interface AdminOverview {
   workspaces: WorkspaceRow[];
   users: UserRow[];
   servers: { id: string; workspace: string; name: string; seen?: number; cpu?: number; used: number; memory: number; disk_used: number; disk: number }[];
-  monitors: { id: string; workspace: string; name: string; kind: string; paused: boolean; state: string; failures: number; checked?: number }[];
+  monitors: { id: string; workspace: string; name: string; kind: string; paused: boolean; state: string; failures: number; checked?: number; due?: number }[];
   deliveries: { id: string; workspace: string; event: string; state: string; attempts: number; created: number }[];
   audit: { id: string; created: number; handle?: string; action: string; target: string; detail: string }[];
 }

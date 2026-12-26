@@ -13,7 +13,7 @@ function Installer({demo,windows}:{demo:boolean;windows:boolean}) {
   return <p role="status">Signed installer unavailable. Use the manual build below. <button className="button compact secondary" onClick={refresh}>Check again</button></p>;
 }
 
-export function CLI({demo}:{demo:boolean}) {
+export function CLI({demo,assistant}:{demo:boolean;assistant?:string}) {
   const [windows,setWindows]=useState(()=>/Windows/i.test(navigator.userAgent));
   return <div className="dev-grid">
     <section className="card card-body dev-tools">
@@ -27,14 +27,14 @@ export function CLI({demo}:{demo:boolean}) {
       <p>Use an authenticated GitHub CLI with <code>gh attestation verify</code> support.</p>
       <Installer key={String(windows)} demo={demo} windows={windows}/>
       <details><summary>Manual build</summary>
-      <p>Use Git and Go 1.25+ in a new directory. Review the checkout before installing.</p>
+      <p>Use Git and Go 1.27.5 or newer. Automatic Go toolchain selection may download the required version. With GOTOOLCHAIN=local, install it first. Review the checkout before installing.</p>
       <Snippet code={cliCommands.manual}/></details>
     </section>
     <section className="card card-body dev-tools">
-      <h2>2 · Verify and connect</h2>
+      <h2>2 · Verify{!assistant && ' and connect'}</h2>
       <p>Add <code>$HOME/.local/bin</code> to PATH, or your Go bin directory for manual builds. Expect the published release version from the signed installer or dev for a local build. Check the <a href="https://github.com/shady-labs/downbad-infra/releases">release</a>.</p>
-      <Snippet code={cliCommands.verify}/>
-      <p>Open the login link from your terminal. Select one workspace, check the permissions and enter your terminal code. Review access under Connections.</p>
+      <Snippet code={assistant?'downbad version':cliCommands.verify}/>
+      {assistant?<p>Return to {assistant} setup below for the assistant login. A separate CLI login is unnecessary.</p>:<p>Open the login link from your terminal. Select one workspace, check the permissions and enter your terminal code. Review access under Connections.</p>}
       <a href="/docs#cli">CLI guide ↗</a>
     </section>
   </div>;

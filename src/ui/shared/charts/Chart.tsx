@@ -54,11 +54,16 @@ export function Chart({points,label,className='',line=false,animate=false}: {
     const dismiss = (e:Event) => { if(!node.contains(e.target as Node)) setActive(null); };
     document.addEventListener('pointerdown',dismiss);
     window.addEventListener('resize',fit);
-    window.addEventListener('scroll',dismiss,true);
+    function handleScroll(e:Event){
+      const rect=node.getBoundingClientRect();
+      if(document.activeElement===node && rect.bottom>0 && rect.top<innerHeight)fit();
+      else dismiss(e);
+    }
+    window.addEventListener('scroll',handleScroll,true);
     return ()=>{
       document.removeEventListener('pointerdown',dismiss);
       window.removeEventListener('resize',fit);
-      window.removeEventListener('scroll',dismiss,true);
+      window.removeEventListener('scroll',handleScroll,true);
     };
   },[visible,index,point,line,points.length]);
   if(!point) return <small>No readings</small>;

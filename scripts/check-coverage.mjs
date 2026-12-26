@@ -19,17 +19,21 @@ try{
     const button=name=>page.getByRole('button',{name,exact:true});
     const connect=()=>page.goto(origin+'/connect#request='+id);
     const issues=[],posts=[];
-    let proposed=true, outcome;
+    let proposed=true, outcome, selected=workspace;
+    const other={...workspace,name:"Second workspace",slug:"second"};
     await page.addInitScript(t=>localStorage.setItem('overline.theme',t),theme);
     page.on('pageerror',e=>issues.push(e.name));
     await page.route('**/*',route=>{
       const req=route.request(),url=new URL(req.url());
       if(url.origin!==origin||req.url().includes('example.com')){issues.push('Unexpected destination');return route.abort();}
       const json=data=>route.fulfill({json:data});
-      if(url.pathname==='/app/auth/session')return json({user:{name:'Sam'},workspace,workspaces:[workspace]});
+      if(url.pathname==='/app/auth/session')return json({user:{name:'Sam'},workspace:selected,workspaces:[workspace,other]});
+      if(url.pathname==='/app/auth/workspace/select'&&req.method()==='POST'){
+        assert.deepEqual(req.postDataJSON(),{slug:other.slug});selected=other;return json({});
+      }
       if(url.pathname==='/app/api/developers/requests/'+id){
         if(req.method()==='POST'){posts.push(req.postDataJSON());return json({});}
-        return json({id,client:'machine',workspace:workspace.slug,name:'api-mumbai',environment:origin,platform:'linux',
+        return json({id,client:'machine',workspace:selected.slug,name:'api-mumbai',environment:origin,platform:'linux',
           scopes:['agent:enroll'],expires:Date.now()+300000,monitorTarget:proposed?target:undefined,
           ...(outcome?{stage:'reported',serverId:id,coverage:outcome}:{})});
       }
@@ -68,9 +72,25 @@ try{
     outcome={state:'failed',error:'Monitor changed.'};
     await page.reload();
     await page.getByText(/Uptime setup needs attention/).waitFor();
+    assert.equal(await page.getByText('Your machine is monitored.').count(),0);
+    await page.getByRole('link',{name:'Finish uptime setup'}).waitFor();
+    outcome={state:'linked',created:false,monitorId:id,status:'up',checkedAt:Date.now()};
+    await page.reload();
+    await page.getByText('Your machine is monitored.').waitFor();
+    outcome=undefined;proposed=false;
+    await page.reload();
+    await button('Both').click();
+    await field.fill(target);
+    page.once('dialog',dialog=>dialog.accept());
+    await page.getByRole('combobox',{name:'Workspace'}).click();
+    await page.getByRole('option',{name:/Second workspace/}).click();
+    await page.getByText(/Workspace changed/).waitFor();
+    assert.ok(await button('Connect machine').isDisabled());
+    await button('Both').click();
+    assert.equal(await field.inputValue(),'');
     assert.equal(posts.length,2);
     await page.goto(origin+'/demo#infrastructure');
-    await button('Add uptime coverage').click();
+    await button('Add uptime check').click();
     await field.fill(target);
     await button('Add & link').click();
     await page.getByText('Uptime monitor created and linked.').waitFor();
