@@ -60,15 +60,15 @@ export function Modal({ title, close, children }: { title: string; close(): void
   </dialog>;
 }
 
-export function ActionForm({ submit, label, children, close }: {
-  submit(data: FormData): Promise<void>; label: string; children: ReactNode; close?(): void;
+export function ActionForm({ submit, label, children, close, disabled }: {
+  submit(data: FormData): Promise<void>; label: string | null; children: ReactNode; close?(): void; disabled?: boolean;
 }) {
   const inFlight = useRef(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (inFlight.current) return;
+    if (!label || disabled || inFlight.current) return;
     const data = new FormData(event.currentTarget);
     inFlight.current = true;
     setPending(true);
@@ -82,7 +82,7 @@ export function ActionForm({ submit, label, children, close }: {
     {error && <p className="error-message" role="alert">{error}</p>}
     <div className="actions end">
       {close && <button type="button" className="button quiet" onClick={close}>Cancel</button>}
-      <button className="button primary" disabled={pending}>{pending ? 'Working…' : label}</button>
+      {label && <button className="button primary" disabled={pending || disabled}>{pending ? 'Working…' : label}</button>}
     </div>
   </form>;
 }

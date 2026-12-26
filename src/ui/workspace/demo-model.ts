@@ -54,7 +54,7 @@ export function createDemo(initialOutage = false) {
     m.checkedAt=time;
     m.status=state;
     m.recentChecks.unshift({time,state,detail,latency,...(m.type==='http'?{region:m.region??'iad1',httpStatus:failed?503:200,durationMs:latency,slowMs:500}:{})});
-    m.recentChecks.length=Math.min(20,m.recentChecks.length);
+    m.recentChecks.length=Math.min(24,m.recentChecks.length);
   }
   function sample(server: Server,i: number,time: number,high=false) {
     const x=time/30000+i*7;
@@ -81,7 +81,7 @@ export function createDemo(initialOutage = false) {
   for(let n=59;n>=0;n--) {
     servers.forEach((s,i)=>sample(s,i,start-n*30000));
     if(n<=16 && n>16-burst.length) primary.history.at(-1)!.cpu=burst[16-n];
-    if(n<20) monitors.forEach((m,i)=>check(m,i,start-n*120000, i===0 && (n===12 || n===13)));
+    if(n<24) monitors.forEach((m,i)=>check(m,i,start-n*120000, i===0 && (n===12 || n===13)));
   }
   function deliver(h: Webhook,event: string,detail: string) {
     deliveries.unshift({subscription:h.id,event,state:'delivered',detail,created:Date.now()});

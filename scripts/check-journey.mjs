@@ -30,7 +30,8 @@ try {
   await submit();
   await see('Waiting for first check');
   console.log('Monitor creation');
-  await button('example.com').click();
+  await page.getByRole('link',{name:'example.com'}).click();
+  await page.getByText('Monitor settings',{exact:false}).click();
   await button('Edit monitor').click();
   await page.locator('[name=target]').fill('https://example.org/');
   await page.locator('dialog [type=checkbox][required]').check();
@@ -51,11 +52,11 @@ try {
   await modal.locator('[name=name]').fill('Checkout');
   await submit();
   await see('Checkout');
-  await button('Post incident').click();
-  await modal.locator('[name=title]').fill('Orders delayed');
-  await modal.locator('[name=impact]').focus();await page.keyboard.press('m');await page.keyboard.press('Tab');
-  await modal.locator('[name=message]').fill('Investigating orders');
-  await submit();
+  await button('Post status').click();
+  await page.locator('[name=title]').fill('Orders delayed');
+  await page.locator('[name=impact]').focus();await page.keyboard.press('m');await page.keyboard.press('Tab');
+  await page.locator('[name=message]').fill('Investigating orders');
+  await button('Publish incident').click();
   await see('Orders delayed');
   await button('Preview status page').click();
   await submit();

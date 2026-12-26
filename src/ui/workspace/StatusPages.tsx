@@ -1,22 +1,30 @@
-import {DiagnosticCopy} from './DiagnosticCopy';
-import {incidentReport} from './diagnostics';
+import {PostStatus, type StatusData} from './PostStatus';
 import { Dropdown, Option, Input, Textarea } from '../shared/controls';
 import { useCallback, useEffect, useState } from 'react';
-import { ActionForm, Heading, Loading, Modal, Pill, Table, field, stateNames, time } from '../shared/components';
+import { ActionForm, Heading, Loading, Modal, Pill, Table, stateNames, time } from '../shared/components';
 import type { Incident, List, Page, Service, Services } from '../shared/contracts';
 import { useResource } from '../shared/useResource';
 import type { FeatureProps } from './resources';
 
 const serviceStates = ['operational', 'degraded', 'down', 'maintenance'];
-const incidentStates = ['investigating', 'identified', 'monitoring', 'resolved'];
-type Mode = { kind: 'component' | 'remove'; item?: Service } | { kind: 'incident'; item?: Incident } | { kind: 'settings' | 'preview' };
+
+type Mode = { kind: 'component' | 'remove'; item?: Service } | { kind: 'settings' | 'preview' };
 
 function StateOptions({ values }: { values: string[] }) {
   return <>{values.map(state => <Option key={state} value={state}>{stateNames[state]}</Option>)}</>;
 }
 
 export default function StatusPages({ api, revision, demo, command, consumeCommand }: FeatureProps) {
-  const load = useCallback(async (signal: AbortSignal) => {
+  const [hash,setHash] = useState(location.hash);
+  const [focus,setFocus] = useState('');
+  useEffect(()=>{
+    const navigate=()=>{setHash(location.hash);setMode(undefined);};
+    window.addEventListener('hashchange',navigate);
+    return ()=>window.removeEventListener('hashchange',navigate);
+  },[]);
+  const query=new URLSearchParams(hash.split('?')[1]);
+  const post=query.get('post');
+  const load = useCallback(async (signal: AbortSignal):Promise<StatusData> => {
     const [page, services, incidents] = await Promise.all([
       api<Page>('/status-page', 'GET', undefined, signal),
       api<Services>('/status-page/components', 'GET', undefined, signal),
@@ -29,11 +37,16 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
   useEffect(() => {
     if (!data || !command) return;
     if (command === 'new-component') setMode({ kind: 'component' });
-    else if (command === 'post-incident') setMode({ kind: 'incident' });
+    else if (command === 'post-incident') location.hash='status?post=new';
     else if (command === 'page-settings') setMode({ kind: 'settings' });
     else return;
     consumeCommand?.();
   }, [data, command, consumeCommand]);
+  useEffect(()=>{
+    if(post || !focus || !data) return;
+    const row=document.getElementById('timeline-'+focus);
+    if(row){row.focus();row.scrollIntoView({block:'center'});setFocus('');}
+  },[post,focus,data]);
   const close = () => setMode(undefined);
   const done = () => { close(); refresh(); };
   if (!data) return error ? <p role="alert">{error} <button onClick={refresh}>Retry</button></p> : <Loading inline label="Loading status page…" />;
@@ -42,9 +55,12 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
   const audience = demo ? 'Simulated updates only. No public posts.' : page.enabled
     ? 'Public · Anyone with the link can read this update immediately.'
     : 'Draft · Visitors will see this update when you publish the page.';
+  if(post==='new' || post==='update') return <PostStatus key={hash} api={api} data={data} load={load}
+    update={post==='update'} id={query.get('incident')} audience={audience} error={error} refresh={refresh}
+    done={id=>{setFocus(id);refresh();location.hash='status';}}/>;
   return <>
     <Heading title="Status Pages" description={demo?'Simulated · Only you can see this preview.':page.enabled?'Anyone with the link can view updates.':'Only your workspace can see this draft.'}>
-      <button className={page.enabled && !empty ? 'button primary':'button secondary'} onClick={() => setMode({ kind: 'incident' })}>Post incident</button>
+      <button className={page.enabled && !empty ? 'button primary':'button secondary'} onClick={() => location.hash='status?post=new'}>Post status</button>
     </Heading>
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
     <section className="publishing-strip" aria-label="Public status page">
@@ -64,10 +80,10 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
             <button className="button quiet compact" onClick={() => setMode({ kind: 'remove', item })}>Remove</button></div>] })),
         ...services.monitors.map(item => ({ id: item.id, cells: [item.name, <Pill state={item.freshness==='stale'&&item.state!=='down'?'stale':item.state} />, 'Monitor', <a href={'#monitors?monitor='+encodeURIComponent(item.id)}>View monitor</a>] })),
       ]} />
-      <section className="card"><div className="table-header"><h2 className="card-title">Incident log</h2></div>
-        {incidents.length ? <ul className="incident-feed">{incidents.map(item => <li className="incident-entry" key={item.id}>
+      <section className="card"><div className="table-header"><h2 className="card-title">Timeline</h2></div>
+        {incidents.length ? <ul className="incident-feed">{incidents.map(item => <li className="incident-entry" id={'timeline-'+item.id} tabIndex={-1} key={item.id}>
           <div className="incident-entry-header"><Pill state={item.state} /><h3>{item.title}</h3></div>
-          <div className="incident-entry-meta">{time(item.opened)} <button className="button quiet compact" onClick={() => setMode({ kind: 'incident', item })}>Details</button></div>
+          <div className="incident-entry-meta">{time(item.opened)} <button className="button quiet compact" onClick={() => location.hash='status?post=update&incident='+encodeURIComponent(item.id)}>{item.automatic?'Details':'Post update'}</button></div>
         </li>)}</ul> : <p className="card-body hint">No incidents posted yet.</p>}
       </section>
     </div>
@@ -95,38 +111,6 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
         <label>Public page theme<Dropdown name="theme" defaultValue={page.theme}><Option value="light">Light</Option><Option value="graphite">Graphite</Option></Dropdown></label>
         <label className="checkbox"><Input name="enabled" type="checkbox" defaultChecked={page.enabled} />Publish this status page</label>
       </ActionForm>
-    </Modal>}
-    {mode?.kind === 'incident' && <Modal title={mode.item?.title ?? 'Post incident'} close={close}>
-      {mode.item && <div className="actions"><DiagnosticCopy report={incidentReport(mode.item)}/></div>}
-      {mode.item && <ol className="incident-timeline">{mode.item.updates.map((update, index) =>
-        <li key={update.time + ':' + index}><strong>{stateNames[update.state] ?? update.state}</strong> <small>{time(update.time)}</small><p>{update.message}</p></li>)}</ol>}
-      {mode.item?.automatic ? <p className="hint">Monitoring updates this incident automatically.</p> :
-        <ActionForm label={mode.item ? 'Post update' : 'Post incident'} close={close} submit={async form => {
-          const state = field(form, 'state');
-          const message = field(form, 'message');
-          if (mode.item) await api('/incidents/' + mode.item.id + '/updates', 'POST', { state, message });
-          else {
-            const [kind, id] = field(form, 'affected').split(':');
-            await api('/incidents', 'POST', { title: field(form, 'title'), impact: field(form, 'impact'), state, message, published: true,
-              componentId: kind === 'component' ? id : undefined, monitorId: kind === 'monitor' ? id : undefined });
-          }
-          done();
-        }}>
-          {!mode.item && <>
-            <label>Title<Input name="title" required maxLength={100} /></label>
-            <label>Affected component<Dropdown name="affected" defaultValue="page"><Option value="page">Page-wide</Option>
-              {services.items.map(item => <Option key={item.id} value={'component:' + item.id}>{item.name}</Option>)}
-              {services.monitors.map(item => <Option key={item.id} value={'monitor:' + item.id}>{item.name}</Option>)}
-            </Dropdown></label>
-            <label>Impact on customers<select className="console-input" name="impact" required defaultValue="">
-              <option value="" disabled>Choose impact</option><option value="minor">Minor</option><option value="major">Major</option><option value="maintenance">Maintenance</option>
-            </select></label>
-            <small>Page-wide incidents appear above services. Individual checks can still pass.</small>
-          </>}
-          <label>Investigation progress<Dropdown name="state" defaultValue={mode.item?.state ?? 'investigating'}><StateOptions values={incidentStates} /></Dropdown></label>
-          <p className="hint">{audience}</p>
-          <label>Message<Textarea name="message" rows={4} required maxLength={1500} /></label>
-        </ActionForm>}
     </Modal>}
     {mode?.kind === 'preview' && <Modal title="Status page preview" close={close}>
       {!demo && !page.enabled && <ActionForm label="Publish page" close={close} submit={async () => {
