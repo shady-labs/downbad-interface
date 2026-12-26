@@ -21,8 +21,8 @@ case "$(uname -s)" in
     job="gui/$(id -u)/dev.shadylabs.downbad"
     if launchctl print "$job" >/dev/null 2>&1 || [ -e "$HOME/Library/LaunchAgents/dev.shadylabs.downbad.plist" ]; then stop 'Agent already exists. Check Infrastructure.'; fi
     case "$(uname -m)" in
-      arm64) arch=arm64; digest=fe71e4d32473de94c66ebaeb961271209d93be909117ae483ca23c5ee9a8215b ;;
-      x86_64) arch=amd64; digest=837d3e0e1d6f5e3f69361e1d7e57738d768b21e2c524d6e87569aaf83a0c3c2e ;;
+      arm64) arch=arm64; digest=9d929aa69987858fc0e941aab8fd073f847649670098f9aa5a480b267a0ae7b8 ;;
+      x86_64) arch=amd64; digest=7397bf4b598f1875f2ce78b1f0982f75632825afeb6dc56fafe921c4e800e406 ;;
       *) stop 'Unsupported Mac architecture.';;
     esac
     ;;
@@ -34,10 +34,10 @@ dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 # Fetch the pinned installer before asking for workspace access.
 if [ "$platform" = linux ]; then
-  curl -qfsSL --proto '=https' --proto-redir '=https' --max-time 120 "https://github.com/shady-labs/downbad-agent/releases/download/v1.4.0/install.sh" -o "$dir/install"
-  echo "85919f10b7c46831c258858cb06233f65d8244f6d52299efc478c17254598e52  $dir/install" | sha256sum -c - >/dev/null
+  curl -qfsSL --proto '=https' --proto-redir '=https' --max-time 120 "https://github.com/shady-labs/downbad-agent/releases/download/v1.5.0/install.sh" -o "$dir/install"
+  echo "391d2cc0d7113e2beeb76f830a21faf96d9a8090d3b32f0eb5b773c89c820bd4  $dir/install" | sha256sum -c - >/dev/null
 else
-  curl -qfsSL --proto '=https' --proto-redir '=https' --max-time 120 "https://github.com/shady-labs/downbad-agent/releases/download/v1.4.0/downbad-agent-darwin-$arch" -o "$dir/install"
+  curl -qfsSL --proto '=https' --proto-redir '=https' --max-time 120 "https://github.com/shady-labs/downbad-agent/releases/download/v1.5.0/downbad-agent-darwin-$arch" -o "$dir/install"
   echo "$digest  $dir/install" | shasum -a 256 -c - >/dev/null
   chmod 700 "$dir/install"
 fi

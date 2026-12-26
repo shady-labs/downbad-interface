@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use signed agent v1.5.0 downloads for all six desktop and server targets. Review a suggested public endpoint in the browser or enter it there if Windows elevation cleared the suggestion.
+
 - Cover assistant outage and retry by keyboard during the onboarding regression checks.
 
 - Choose Both during enrollment to link a private uptime check automatically after the first server report. Reuse a compatible check without changing its schedule. The existing-server shortcut works without a reinstall.

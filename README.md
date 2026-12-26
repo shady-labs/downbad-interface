@@ -1,5 +1,7 @@
 # down bad web
 
+Agent [v1.5.0](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.0) can send your confirmed public URL or TCP endpoint for review with the hostname and OS. Check all three in the browser before approving. A new Windows Administrator session can lose the suggested endpoint. Choose **Both** and enter it there if needed. Keep reporting machines installed and use **Add uptime coverage** instead.
+
 ## Sprint 4.9 · Connect & monitor
 
 For server health plus uptime, choose **Both** on the enrollment page. Enter a public URL or TCP host:port you control if the installer hasn't supplied it. Review the hostname, workspace and endpoint, then press **Connect & monitor** once. The browser can close after approval. Keep the installer running. Once the server reports, down bad links a matching active private monitor or creates and links a new one. Check the timestamp of the uptime result separately.
@@ -51,7 +53,7 @@ The installer opens `/connect#request=…`. Check the hostname and workspace bef
 
 Wait for the first report in Infrastructure. Closing your browser or coding assistant leaves monitoring running. **Skip** takes you to the server list. **Connect AI assistant** opens Integrations → Assistants for a separate authorization. A skill supplies instructions only.
 
-[v1.4.0 downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.4.0) · [Review a machine](docs/developers/connect-light.png) · [First report](docs/developers/connect-graphite.png)
+[v1.5.0 downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.0) · [Review a machine](docs/developers/connect-light.png) · [First report](docs/developers/connect-graphite.png)
 
 Existing agents keep running. Earlier installers still require a private code.
 
@@ -111,11 +113,11 @@ Browse the [proposed roadmap](IDEAS.md#proposed-roadmap) and [questions for the 
 
 Give your assistant on the target computer one prompt.
 
-> Monitor this machine using https://cockblock.vercel.app/get-started.md
+> Set up monitoring for me using https://cockblock.vercel.app/get-started.md
 
-The native download links and hashes come from the same [signed release](https://github.com/shady-labs/downbad-agent/releases/tag/v1.4.0). The compatibility helper at `/enroll.sh` also checks that release’s Linux installer before requesting access. When rotating versions, update the two enrollment scripts and the signed manifest fixtures alongside the native pins. The manual Linux setup command continues to use the API’s reviewed installer. Pre-v1.4.0 installations need the one-time enable command.
+The native download links and hashes come from the same [signed release](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.0). The compatibility helper at `/enroll.sh` also checks that release’s Linux installer before requesting access. When rotating versions, update the two enrollment scripts and the signed manifest fixtures alongside the native pins. The manual Linux setup command continues to use the API’s reviewed installer. Pre-v1.4.0 installations need the one-time enable command.
 
-The prompt stays readable while the buttons load. The assistant should confirm the intended host, match OS and CPU to one of the six [agent downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.4.0), check its SHA-256 against the published guide and get permission before running the executable with the single argument `enroll`. Leave the OS and browser prompts to the person installing.
+The prompt stays readable while the buttons load. The assistant should confirm the intended host, match OS and CPU to one of the six [agent downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.0), check its SHA-256 against the published guide and get permission before running the executable with the single argument `enroll`. Leave the OS and browser prompts to the person installing.
 
 - Windows runs the EXE directly as Administrator. No PowerShell script or execution policy change is needed.
 - macOS runs the executable as the signed-in desktop user and registers a LaunchAgent.
