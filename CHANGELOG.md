@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Cover assistant outage and retry by keyboard during the onboarding regression checks.
+
 - Choose Both during enrollment to link a private uptime check automatically after the first server report. Reuse a compatible check without changing its schedule. The existing-server shortcut works without a reinstall.
 
 - Choose a website, server, cloud VM, Docker host or assistant from Add monitoring. Resume enrollment through sign-up or sign-in and verify the first host report.

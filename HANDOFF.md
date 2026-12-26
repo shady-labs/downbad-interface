@@ -2,6 +2,8 @@
 
 ## Sprint 4.9 · One browser decision
 
+The assistant outage check focuses Refresh before making the fixture unavailable. This avoids a background poll detaching the control during the previous pointer wait after sidebar resizing. The browser still must render the failure, hide the badge and recover on retry. Run the disposable combined rehearsal with --both for proposed HTTPS and --manual for a browser-entered TCP check.
+
 Ship API migration 018 and check runtime and worker health before rolling out the web. Roll back web first, keep SQL additive. The web works with published agent v1.4.0 by offering Both and an endpoint field in /connect. [Agent #36](https://github.com/shady-labs/downbad-agent/pull/36) adds optional prefill in source. Never instruct assistants to set the endpoint environment variable on a binary without support. A new signed release and verification of all downstream pins are separate release steps. [Skills #27](https://github.com/shady-labs/downbad-skills/pull/27) follows the live guide.
 
 - `Connect.tsx` reviews an exact, immutable proposal or an optional browser entry. Existing host-only approval is unchanged. The signed-in browser posts one decision to the same device request. No separate monitor permission or MCP key. Keep the code and endpoint out of URLs, logs and persistent browser storage.

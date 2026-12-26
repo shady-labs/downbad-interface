@@ -184,8 +184,12 @@ try{
       await button('Expand sidebar').press('Enter');
       await fits();
     } else assert.equal(await collapse.count(),0);
+    // A background poll can consume the simulated outage before a pointer
+    // click stabilizes after the sidebar resize. Focus before changing the
+    // fixture, then trigger the existing keyboard action without pointer delay.
+    await button('Refresh').focus();
     unavailable=true;
-    await button('Refresh').click();
+    await page.keyboard.press('Enter');
     await see('Activity unavailable.');
     await badge.waitFor({state:'detached'});
     unavailable=false;

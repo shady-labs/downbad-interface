@@ -6,6 +6,8 @@ For server health plus uptime, choose **Both** on the enrollment page. Enter a p
 
 For a server already reporting, choose **Infrastructure → server → Add uptime coverage → Add & link**. Repeating this for the same active private endpoint reuses the existing check. Resolve paused, public, ambiguous matches or quota problems in Monitors. Setup adds no public listing, assistant access or notification rules. Existing workspace alerts may apply.
 
+Test both confirmation paths with the [browser fixture](scripts/check-coverage.mjs) and check assistant refresh and recovery using [the assistant test](scripts/check-assistants.mjs).
+
 [Approval and result screens](docs/connect-monitor) · [Setup guide](https://cockblock.vercel.app/get-started.md)
 
 ## What are you monitoring?
