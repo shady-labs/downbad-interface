@@ -38,7 +38,8 @@ try {
   await see('example.org');
   console.log('Explicit replacement');
   await page.goto(origin+'/app#alerts');
-  await button('Create webhook alert').click();
+  await button('Create alert').click();
+  await modal.getByRole('button',{name:'Webhook',exact:true}).click();
   await page.locator('dialog [name=name]').fill('Support');
   await page.locator('dialog [name=url]').fill('https://example.org/notify');
   await submit();

@@ -48,7 +48,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
   const [search, setSearch] = useState('');
   const [command, setCommand] = useState<{ section: Section; action: FeatureCommand; target?: string }>();
   const consumeCommand = useCallback(() => setCommand(undefined), []);
-  const {request: guarded, retire, deny, message} = useAccess(demo, visit ? undefined : account.workspace.slug);
+  const {request: guarded, retire, deny, message} = useAccess(demo, account.workspace.slug);
   const [notice, setNotice] = useState('');
 
   const [skipped, skipSetup] = useState(false);
@@ -113,7 +113,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
   const needle=search.trim().toLowerCase();
   const aliases:Partial<Record<FeatureCommand,string>>={
     'new-monitor':'website url tcp http endpoint job', 'add-server':'vps machine host docker agent',
-    'new-alert':'webhook notifications', 'post-incident':'outage downtime',
+    'new-alert':'email webhook notifications', 'post-incident':'outage downtime',
   };
   const matches=shortcuts.filter(item=>(item.label+' '+(aliases[item.action]??'')).toLowerCase().includes(needle));
   const destinations=available.filter(key=>(sections[key].label+' '+(key==='developers'?'ai mcp assistant api cli developers':key==='alerts'?'email recipients':'')).toLowerCase().includes(needle));

@@ -5,7 +5,13 @@ import {createServer} from 'node:http';
 import {chromium} from 'playwright';
 import {createSite} from '../src/site.mjs';
 
-const site=createServer(createSite('http://127.0.0.1:1',undefined,'')).listen(0,'127.0.0.1');
+const visit='/admin/workspace/synthetic';
+const upstream=createServer((req,res)=>{
+  res.writeHead(req.url===visit ? 204 : 404);
+  res.end();
+}).listen(0,'127.0.0.1');
+await once(upstream,'listening');
+const site=createServer(createSite('http://127.0.0.1:'+upstream.address().port,undefined,'')).listen(0,'127.0.0.1');
 await once(site,'listening');
 const origin='http://127.0.0.1:'+site.address().port;
 const browser=await chromium.launch({channel:'chrome'});
@@ -20,12 +26,13 @@ try {
   const host={id:'db',name:'db-london',history:[],state:'pending'};
   const hosts=[{...host,id:'api',name:'api-mumbai'},host];
   const proof='a'.repeat(43);
-  let confirms=0,posts=0;
+  let confirms=0,posts=0,visiting=false;
   await p.route('**/*',route=>{
-    const request=route.request(),url=new URL(request.url()),path=url.pathname.replace('/app/api','');
+    const request=route.request(),url=new URL(request.url()),path=url.pathname.replace(visiting?visit+'/api':'/app/api','');
+    if(visiting)assert.ok(!path.startsWith('/app/api/'));
     if(url.origin!==origin)return route.abort();
     const json=data=>route.fulfill({json:data});
-    if(path==='/app/auth/session')return json({user:{name:'Dev'},workspace,workspaces:[workspace]});
+    if(path==='/app/auth/session'||path===visit+'/context')return json({user:{name:'Dev'},workspace,workspaces:[workspace]});
     if(path==='/email-verification'){
       assert.equal(request.method(),'POST');
       assert.equal(request.headers()['cookie'],undefined);
@@ -52,14 +59,14 @@ try {
       else throw Error('Unknown write');
       return json({ok:true});
     }
-    if(url.pathname.startsWith('/app/api/'))return json({items:[]});
+    if(url.pathname.startsWith('/app/api/')||url.pathname.startsWith(visit+'/api/'))return json({items:[]});
     return route.continue();
   });
   const button=name=>p.getByRole('button',{name,exact:true});
   const fit=async name=>{
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
       [...document.querySelectorAll('dialog')].every(d=>d.scrollWidth<=d.clientWidth)),name);
-    if(process.env.SCREEN_DIR)await p.screenshot({path:process.env.SCREEN_DIR+'/'+name+'-'+theme+'-'+width+'.png'});
+    if(process.env.SCREEN_DIR)await p.screenshot({animations:'disabled',path:process.env.SCREEN_DIR+'/'+name+'-'+theme+'-'+width+'.png'});
   };
   await p.goto(origin+'/app#verify-email='+proof);
   await button('Verify email').waitFor();
@@ -67,7 +74,14 @@ try {
   await button('Verify email').press('Enter');await p.getByText('Email verified.').waitFor();
   assert.equal(confirms,1);
   await p.getByText('Open Alerts →').click();
-  await button('New email alert').waitFor();
+  await p.getByText('No alerts yet').waitFor();
+  const choose=async name=>{
+    await button('Create alert').press('Enter');
+    await p.getByRole('dialog').getByRole('button',{name,exact:true}).press('Enter');
+  };
+  await button('Webhook').click();
+  await p.getByText('New webhook alert').waitFor();
+  await p.keyboard.press('Escape');
   await p.goto(origin+'/app#infrastructure?server=db');
   await p.getByText('Set up alerts',{exact:true}).click();
   const dialog=p.getByRole('dialog');
@@ -98,13 +112,40 @@ try {
   status.configured=false;
   await p.reload();await p.getByText(/Email delivery isn’t configured/).waitFor();
   assert.equal(await button('New email alert').count(),0);
-  await button('Create webhook alert').waitFor();
+  assert.ok(await button('Email').isDisabled());
+  await choose('Webhook');
+  await dialog.getByText('New webhook alert').waitFor();
+  await p.keyboard.press('Escape');
+  status.configured=true;
+  status.recipients=[];
+  status.deliveries=[];
+  visiting=true;
+  await p.goto(origin+visit+'#alerts');
+  await p.getByText('No alerts yet').waitFor();
+  await p.getByText(/God Mode · Orbit Labs/).waitFor();
+  await fit('empty');
+  await button('Create alert').press('Enter');
+  await dialog.getByRole('button',{name:'Email',exact:true}).waitFor();
+  await fit('choose');
+  await dialog.getByRole('button',{name:'Email',exact:true}).press('Enter');
+  await dialog.locator('input[type=email]').fill('ops@example.org');
+  await button('Send verification').click();
+  await dialog.getByText(/Waiting for verification/).waitFor();
+  assert.equal(await button('Save email alert').count(),0);
+  assert.equal(posts,6);
+  await p.keyboard.press('Escape');
+  await p.goto(origin+visit+'#alerts?monitor=sample');
+  await p.reload();
+  await dialog.getByRole('button',{name:'Email',exact:true}).click();
+  await dialog.getByText('Monitor · Sample API').first().waitFor();
+  await p.keyboard.press('Escape');
+  visiting=false;
   await p.goto(origin+'/demo#alerts?server=gone');
   await dialog.getByText(/That server or monitor is unavailable/).waitFor();
   assert.equal(await button('Save email alert').count(),0);
   // A missing source must never select all by default.
   await dialog.getByRole('button',{name:'Close'}).click();
-  await button('New email alert').click();
+  await choose('Email');
   assert.equal(await button('Save email alert').count(),0);
   await dialog.getByRole('combobox',{name:'Source'}).click();
   await dialog.getByRole('option',{name:'All monitors'}).click();
@@ -113,7 +154,7 @@ try {
   await p.getByText('Email alert saved.',{exact:false}).waitFor();
   await p.getByRole('table',{name:'Email alerts'}).getByRole('button',{name:'Send test'}).click();
   await p.getByText('Simulated test recorded.').waitFor();
-  assert.equal(posts,5);assert.deepEqual(errors,[]);
+  assert.equal(posts,6);assert.deepEqual(errors,[]);
   await p.close();console.log('PASS',theme,width);
  }
-}finally{await browser.close();site.closeAllConnections();site.close();}
+}finally{await browser.close();site.closeAllConnections();site.close();upstream.closeAllConnections();upstream.close();}

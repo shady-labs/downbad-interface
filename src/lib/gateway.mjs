@@ -34,7 +34,8 @@ export function gateway(origin, appOrigin) {
     if (target.pathname === '/v1/agent/report' && req.method === 'POST' && req.headers['downbad-agent']) {
       headers.set('downbad-agent', req.headers['downbad-agent']);
     }
-    if ((target.pathname.startsWith('/app/api/') || target.pathname.startsWith('/v1/') ||
+    if ((/^\/admin\/workspace\/[^/]+\/api\/email-alerts(?:\/|$)/.test(target.pathname) ||
+        target.pathname.startsWith('/app/api/') || target.pathname.startsWith('/v1/') ||
         target.pathname === '/mcp') && req.headers['x-downbad-workspace'] !== undefined) {
       headers.set('x-downbad-workspace', req.headers['x-downbad-workspace']);
     }

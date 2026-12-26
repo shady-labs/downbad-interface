@@ -2,9 +2,11 @@
 
 ## Sprint 4.10 · Email alerts
 
-Select **Set up alerts** on a reporting server or open **Alerts → New email alert**. Choose a source, send a verification to an expected recipient and ask them to confirm in their inbox. Select verified addresses, choose conditions, save and use **Send test**. Review the result under **Email deliveries**. A provider acknowledgement is separate from inbox receipt. Webhooks remain available without email configuration.
+Select **Set up alerts** on a reporting server or open **Alerts → Create alert → Email**. Choose a source, send a verification to an expected recipient and ask them to confirm in their inbox. Select verified addresses, choose conditions, save and use **Send test**. Review the result under **Email deliveries**. A provider acknowledgement is separate from inbox receipt. Webhooks remain available without email configuration.
 
-[Setup and limits](https://cockblock.vercel.app/docs#alerts) · [Simulated alerts](https://cockblock.vercel.app/demo#alerts) · [Mobile setup](docs/email/email-light-390.png) · [Delivery history](docs/email/delivery-graphite-1366.png)
+**Create alert** also offers **Webhook**. An empty workspace shows both choices directly. During a God Mode visit, check the workspace banner first. Changes are live and logged. Only the recipient can confirm an email address.
+
+[Empty workspace](docs/email/empty-graphite-1366.png) · [Channel picker](docs/email/choose-light-390.png) · [Setup and limits](https://cockblock.vercel.app/docs#alerts) · [Simulated alerts](https://cockblock.vercel.app/demo#alerts) · [Mobile setup](docs/email/email-light-390.png) · [Delivery history](docs/email/delivery-graphite-1366.png)
 
 The API operator configures Brevo. Keep provider credentials off the web project. The React dashboard owns rule setup in `workspace/EmailAlerts.tsx`, the one-time opt-in page in `pages/VerifyEmail.tsx` and typed requests in `shared/http.ts`. Use `node scripts/check-email.mjs` after building for an isolated browser check.
 

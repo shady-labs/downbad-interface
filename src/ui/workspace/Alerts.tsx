@@ -1,4 +1,4 @@
-import { EmailPanel } from './EmailAlerts';
+import { EmailPanel, useEmailAlerts } from './EmailAlerts';
 import { Dropdown, Option, Input } from '../shared/controls';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, Heading, Loading, Modal, Pill, Table, field, time } from '../shared/components';
@@ -16,7 +16,7 @@ export function AlertForm({ api, demo, monitors, infrastructure, selected, close
   monitors: Monitor[]; selected?:string; infrastructure?: boolean; close(): void; saved(): void;
 }) {
   const [source, setSource] = useState(infrastructure ? 'servers' : selected || 'all-monitors');
-  return <ActionForm label="Create alert" close={close} submit={async data => {
+  return <ActionForm label="Save webhook alert" close={close} submit={async data => {
     await api('/webhooks', 'POST', {
       name: field(data, 'name'), url: demo ? undefined : field(data, 'url'),
       monitorId: source === 'servers' || source === 'all-monitors' ? null : source,
@@ -37,7 +37,7 @@ export function AlertForm({ api, demo, monitors, infrastructure, selected, close
   </ActionForm>;
 }
 
-export default function Alerts({ api, demo, revision, visit, command, consumeCommand }: FeatureProps) {
+export default function Alerts({ api, demo, revision, command, consumeCommand }: FeatureProps) {
   const [testId,track] = useState<{id?:string;rule:string}>();
   const [fast,watch] = useState(false);
   useEffect(()=>{
@@ -55,19 +55,26 @@ export default function Alerts({ api, demo, revision, visit, command, consumeCom
     return { monitors: monitors.items, rules: rules.items, deliveries: deliveries.items };
   }, [api]);
   const { data, error, refresh } = useResource(load, revision, fast ? 3000 : demo ? 5000 : 20000, true);
-  const [dialog, setDialog] = useState<'new' | Webhook>();
+  const email = useEmailAlerts(api, revision);
+  const [dialog, setDialog] = useState<'choose' | 'new' | Webhook>();
   useEffect(() => {
-    if (data && command === 'new-alert') {
-      setDialog('new');
+    if (command === 'new-alert') {
+      setDialog('choose');
       consumeCommand?.();
     }
-  }, [data, command, consumeCommand]);
+  }, [command, consumeCommand]);
   const [origin,setOrigin] = useState(()=>new URLSearchParams(location.hash.split('?')[1]).get('monitor'));
   const [all,expand] = useState(false);
-  const selected = data?.monitors.find(item=>item.id===origin);
-  useEffect(()=>{if(selected) setDialog('new');},[selected?.id]);
-  const [notice, setNotice] = useState('');
   const [failure, setFailure] = useState('');
+  const selected = data?.monitors.find(item=>item.id===origin);
+  useEffect(()=>{
+    if (origin && data && !selected) {
+      setFailure('That monitor is unavailable. Choose a source when creating an alert.');
+      setOrigin(null);
+    }
+    if (selected) setDialog('choose');
+  },[selected?.id, origin, !!data]);
+  const [notice, setNotice] = useState('');
   const [pending, setPending] = useState<string>();
   const close = () => {setOrigin(null);setDialog(undefined);};
   async function update(rule: Webhook, test: boolean) {
@@ -85,10 +92,30 @@ export default function Alerts({ api, demo, revision, visit, command, consumeCom
     } catch (error) { setFailure(errorMessage(error)); }
     finally { setPending(undefined); }
   }
-  const webhook=<button className="button secondary" onClick={() => setDialog('new')}>{data?.rules.length?'New webhook':'Create webhook alert'}</button>;
+  const empty = data && !error && !data.rules.length && email.data && !email.error && !email.data.rules.length;
+  const channels = <div className="alert-channels">
+    <button className="button secondary task-choice" aria-label="Email" disabled={!email.ready}
+      onClick={() => {
+        email.open({kind:'new',initial:origin ? {source:'monitors',id:origin} : undefined});
+        close();
+      }}>Email<small>{email.ready ? 'Send to a verified inbox.' : email.error || email.data ? 'Email is unavailable.' : 'Checking availability…'}</small></button>
+    <button className="button secondary task-choice" aria-label="Webhook" disabled={!!origin && !selected}
+      onClick={() => setDialog('new')}>Webhook<small>Send events to an HTTPS endpoint.</small></button>
+  </div>;
   return <>
-    {visit?<Heading title="Alerts" description="Webhook rules for this workspace.">{webhook}</Heading>:
-      <EmailPanel api={api} demo={demo} revision={revision} monitors={data?.monitors??[]}>{webhook}</EmailPanel>}
+    <Heading title="Alerts" description="Get notified when something breaks or recovers.">
+      <button className="button primary" onClick={() => setDialog('choose')}>Create alert</button>
+    </Heading>
+    {empty && <section className="card card-body">
+      <h2 className="card-title">No alerts yet</h2>
+      <p className="hint">Choose where to send your first alert.</p>
+      {channels}
+    </section>}
+    {dialog === 'choose' && <Modal title="Create alert" close={close}>
+      <p>{selected ? 'Alerts for '+selected.name : 'How would you like to be notified?'}</p>
+      {channels}
+    </Modal>}
+    <EmailPanel api={api} demo={demo} monitors={data?.monitors ?? []} email={email}/>
     {notice && !testId && <p role="status">{notice}</p>}
     {failure && <p role="alert">{failure}</p>}
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
@@ -116,7 +143,7 @@ export default function Alerts({ api, demo, revision, visit, command, consumeCom
     {dialog === 'new' && <Modal title="New webhook alert" close={close}>
       <AlertForm api={api} demo={demo} monitors={data?.monitors ?? []} selected={selected?.id} close={close} saved={()=>{track(undefined);setNotice('Alert saved. Choose Send test to check delivery.');refresh();}} />
     </Modal>}
-    {dialog && dialog !== 'new' && <Modal title="Delete alert?" close={close}>
+    {typeof dialog === 'object' && <Modal title="Delete alert?" close={close}>
       <ActionForm label="Delete alert" close={close} submit={async () => { await api('/webhooks/' + dialog.id, 'DELETE'); close(); refresh(); }}>
         <p>This removes {dialog.name} from your workspace.</p>
       </ActionForm>
