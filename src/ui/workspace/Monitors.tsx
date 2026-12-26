@@ -19,7 +19,7 @@ function visibilityLabel(item: Monitor) {
   return item.published ? 'Listed on status page' : 'Off status page';
 }
 const monitorTypes = { http: 'Website', tcp: 'TCP port', heartbeat: 'Scheduled job' };
-type Mode = { kind: 'edit' | 'details' | 'delete'; item: Monitor } | { kind: 'new'; seed?:Monitor; server?:string } | { kind: 'heartbeat'; url: string };
+type Mode = { kind: 'edit' | 'delete'; item: Monitor } | { kind: 'new'; seed?:Monitor; server?:string } | { kind: 'heartbeat'; url: string };
 
 function MonitorForm({ regions, api, server, item, seed, separate, pilot, demo, close, save }: {
   regions:Region[]; api:Request; server?:string; item?: Monitor; seed?:Monitor; separate(item:Monitor):void; pilot: boolean; demo: boolean; close(): void; save(data: object, server?:Server): Promise<void>;
@@ -105,10 +105,13 @@ export default function Monitors({ api, demo, pilot, revision, command, consumeC
     const open=()=>{
       if(location.hash.split('?')[0]!=='#monitors')return;
       const query=new URLSearchParams(location.hash.split('?')[1]);
+      setMode(undefined);
+      setRequested(query.get('monitor'));
       if(query.get('new')==='1'){
         history.replaceState(history.state,'','#monitors');
         setMode({kind:'new',server:query.get('server')??undefined});
-      } else if(query.has('monitor')) setRequested(query.get('monitor'));
+        setRequested(null);
+      }
     };
     open();
     window.addEventListener('hashchange',open);
@@ -123,19 +126,33 @@ export default function Monitors({ api, demo, pilot, revision, command, consumeC
   const close = () => setMode(undefined);
   const monitors = data?.items ?? [];
   const [requested, setRequested] = useState(()=>new URLSearchParams(location.hash.split('?')[1]).get('monitor'));
-  useEffect(()=>{
-    const item=data?.items.find(m=>m.id===requested);
-    if(item){setMode({kind:'details',item});setRequested(null);}
-  },[requested,data]);
+  const selected = monitors.find(m=>m.id===requested);
   const current = mode && 'item' in mode ? monitors.find(m=>m.id===mode.item.id) : undefined;
   const stale = mode && 'item' in mode && (!unchanged(mode.item,current)||error);
   return <>
     {notice && <p role="status">{notice}</p>}
-    {requested && data && !monitors.some(m=>m.id===requested) && <p role="alert">That monitor is unavailable in this workspace.</p>}
+    {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
+    {requested!==null ? <div className="detail-view">
+      <a className="link-inline" href="#monitors">← Back to Monitors</a>
+      {!data ? !error && <Loading inline label="Loading monitor…" /> : !selected ?
+        <p role="alert">That monitor is unavailable in this workspace.</p> : <>
+        <Heading title={selected.name} description={safeTarget(selected.target) || monitorTypes[selected.type]} />
+        <CheckHistory key={JSON.stringify([selected.id,selected.target,selected.region])} api={api} item={selected} demo={demo} outdated={!!error}>
+          <Linked api={api} source={selected} revision={revision} disabled={!!error}/>
+          <details className="card monitor-settings">
+            <summary>Monitor settings <small>{selected.intervalSeconds}s · {visibilityLabel(selected)}</small></summary>
+            <div className="actions">
+              <button className="button secondary compact" disabled={!!error} onClick={()=>setMode({kind:'edit',item:selected})}>Edit monitor</button>
+              <a className="link-inline" href={'#alerts?monitor='+encodeURIComponent(selected.id)}>Add an alert</a>
+              <button className="button danger compact" disabled={!!error} onClick={()=>setMode({kind:'delete',item:selected})}>Delete monitor</button>
+            </div>
+          </details>
+        </CheckHistory>
+      </>}
+    </div> : <>
     {(!data || !!monitors.length) && <Heading title="Monitors" description={monitors.length+' checks · '+monitors.filter(m=>checkState(m)==='operational').length+' operational'}>
       <button className="button primary" onClick={() => setMode({ kind: 'new' })}>New monitor</button>
     </Heading>}
-    {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
     {!data && !error && <Loading inline label="Loading monitors…" />}
     {data && !monitors.length && <FirstSteps start={()=>setMode({kind:'new'})}/>}
     {!!monitors.length && <section className="card card-body monitor-list" aria-label="Check activity">
@@ -144,7 +161,7 @@ export default function Monitors({ api, demo, pilot, revision, command, consumeC
         const state=error&&!item.paused&&item.status!=='down'?'stale':checkState(item);
         const latency=item.recentChecks?.[0]?.latency;
         return <article className="monitor-line" key={item.id}>
-          <div><button className="monitor-link" onClick={()=>setMode({kind:'details',item})}>{item.name}</button>
+          <div><a className="monitor-link" href={'#monitors?monitor='+encodeURIComponent(item.id)}>{item.name}</a>
           <small><span className="target-text">{safeTarget(item.target) || 'Scheduled job'}</span>{visibilityLabel(item)}</small></div>
           <CheckStrip checks={item.recentChecks ?? []}/>
           <Pill state={state}/>
@@ -159,17 +176,20 @@ export default function Monitors({ api, demo, pilot, revision, command, consumeC
         <a className="link-inline" href="#infrastructure">Looking for CPU and memory? View Infrastructure →</a>
       </div>
     </section>}
+    </>}
     {stale && <Modal title="Monitor unavailable" close={close}><p>Review the latest monitor list before continuing.</p></Modal>}
-    {!stale && mode?.kind === 'details' && <Modal title={mode.item.name} close={close}>
-      <div className="actions"><button className="button secondary" onClick={()=>setMode({kind:'edit',item:current!})}>Edit monitor</button>
-        <a href={'#alerts?monitor='+encodeURIComponent(mode.item.id)}>Add an alert</a></div>
-      <Linked key={mode.item.id} api={api} source={current!} revision={revision} disabled={!!error}/>
-      <CheckHistory api={api} item={monitors.find(m=>m.id===mode.item.id)??mode.item} demo={demo} />
-      <div className="actions end"><button className="button danger" onClick={() => setMode({ kind: 'delete', item: mode.item })}>Delete monitor</button>
-</div>
-    </Modal>}
     {!stale && mode?.kind === 'delete' && <Modal title="Delete monitor?" close={close}>
-      <ActionForm label="Delete monitor" close={close} submit={async () => { await api('/monitors/' + mode.item.id, 'DELETE'); close(); refresh(); }}>
+      <ActionForm label="Delete monitor" close={close} submit={async () => {
+        const latest=await api<List<Monitor>>('/monitors');
+        if(!unchanged(mode.item,latest.items.find(m=>m.id===mode.item.id))){
+          refresh();
+          throw new Error('Monitor changed. Review the target before deleting it.');
+        }
+        await api('/monitors/' + mode.item.id, 'DELETE');
+        close();
+        refresh();
+        if(location.hash==='#monitors?monitor='+encodeURIComponent(mode.item.id)) location.hash='monitors';
+      }}>
         <p>This removes {mode.item.name} and its links. Connected servers keep reporting.</p>
       </ActionForm>
     </Modal>}

@@ -83,7 +83,7 @@ try {
     const search=page.getByLabel('Find a section');
     await search.fill('zzzz');
     await button('Clear search').click();
-    for (const [alias,label] of [['URL','New monitor'],['VPS','Add server'],['webhook','New alert'],['incident','Post incident']]){
+    for (const [alias,label] of [['URL','New monitor'],['VPS','Add server'],['webhook','New alert'],['incident','Post status']]){
       await search.fill(alias);
       await page.getByRole('link',{name:label,exact:true}).waitFor();
     }

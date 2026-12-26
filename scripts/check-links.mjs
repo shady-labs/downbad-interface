@@ -53,7 +53,7 @@ try {
     await p.locator('[name=target]').fill('https://new.example');
     await button('Create monitor').click();
     await p.getByText(/new.example linked to api-mumbai/).waitFor();
-    await button('new.example').click();
+    await p.getByRole('link',{name:'new.example',exact:true}).click();
     await linked.getByText('api-mumbai').waitFor();
     await p.goto(origin+'/demo#infrastructure?server=missing');
     await p.getByText(/That server is unavailable/).waitFor();

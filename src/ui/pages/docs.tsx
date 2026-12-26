@@ -139,7 +139,7 @@ export function Documentation() {
 <ol>
 <li>{"Open "}<a href={"/app#status"}>{"Status Pages"}</a>{" and choose "}<strong>{"Add component"}</strong>{". Set its name and status. For automatic updates, enable "}<strong>{"Show on the public status page"}</strong>{" on an existing monitor."}</li>
 <li>{"In "}<strong>{"Page settings"}</strong>{", edit the title and description, choose Light or Graphite, and check "}<strong>{"Publish this status page"}</strong>{". Save and use "}<strong>{"Open status page"}</strong>{" to copy the URL for visitors."}</li>
-<li>{"Choose "}<strong>{"Post incident"}</strong>{" for an outage or maintenance. Select an affected component and write a public message. Use "}<strong>{"Details"}</strong>{" to add updates and resolve it. Update a manual component’s status separately."}</li>
+<li>{"Choose "}<strong>{"Post status"}</strong>{" for an outage or maintenance. Select an affected component and write a public message. Use "}<strong>{"Post update"}</strong>{" to add updates and resolve it. Update a manual component’s status separately."}</li>
 </ol>
 <p>Select 24h, 7d, 30d or 90d on the public page. Each stack shows an hourly, six-hour or daily interval in UTC. Yellow means healthy, purple means degraded and coral marks failed checks. Empty intervals have no readings. Inspect a stack for check counts and uptime. The page refreshes every 30 seconds and marks stale snapshots.</p>
 </section>

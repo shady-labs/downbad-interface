@@ -29,7 +29,7 @@ const shortcuts: { section: Section; action: FeatureCommand; label: string }[] =
   { section: 'infrastructure', action: 'add-server', label: 'Add server' },
   { section: 'alerts', action: 'new-alert', label: 'New alert' },
   { section: 'status', action: 'new-component', label: 'Add component' },
-  { section: 'status', action: 'post-incident', label: 'Post incident' },
+  { section: 'status', action: 'post-incident', label: 'Post status' },
   { section: 'status', action: 'page-settings', label: 'Page settings' },
 ];
 type Demo = ReturnType<typeof createDemo>;
@@ -113,7 +113,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
   const needle=search.trim().toLowerCase();
   const aliases:Partial<Record<FeatureCommand,string>>={
     'new-monitor':'website url tcp http endpoint job', 'add-server':'vps machine host docker agent',
-    'new-alert':'email webhook notifications', 'post-incident':'outage downtime',
+    'new-alert':'email webhook notifications', 'post-incident':'incident outage downtime',
   };
   const matches=shortcuts.filter(item=>(item.label+' '+(aliases[item.action]??'')).toLowerCase().includes(needle));
   const destinations=available.filter(key=>(sections[key].label+' '+(key==='developers'?'ai mcp assistant api cli developers':key==='alerts'?'email recipients':'')).toLowerCase().includes(needle));

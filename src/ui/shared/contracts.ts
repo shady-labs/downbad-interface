@@ -92,6 +92,8 @@ export interface Services extends List<Service> { monitors: Service[] }
 
 export interface IncidentUpdate { state: string; time: number; message: string }
 export interface Incident {
+  component?: string | null;
+  monitor?: string | null;
   id: string;
   title: string;
   state: string;

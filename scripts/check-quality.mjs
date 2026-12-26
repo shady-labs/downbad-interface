@@ -14,7 +14,9 @@ try {
   const p=await browser.newPage({viewport:{width,height:850}});
   p.setDefaultTimeout(5000);
   const errors=[],deletes=[],writes=[],posts=[];
-  let rows=['Alpha','Beta'], tick=0;
+  let rows=['Alpha','Beta'], tick=0, failPost=false;
+  const incidents=[{id:'auto',title:'Automatic incident',state:'investigating',automatic:true,monitor:'api',impact:'major',opened:1,updates:[]}];
+  let components=[{id:'queue',name:'Queue',state:'operational'}];
   const workspace={slug:'orbit',name:'Orbit Labs'};
   const sample={id:'api',name:'API gateway',type:'http',target:'https://api.example.org/',status:'operational',
    checkedAt:Date.now()-3600000,intervalSeconds:120,failureThreshold:2,visibility:'private',recentChecks:[]};
@@ -34,11 +36,25 @@ try {
       id,subscription:'hook',event:'test',created:Date.now(),state:id==='old'?'delivered':'failed',
       detail:id==='old'?'Accepted':'Receiver unavailable'
     }))});
-    if(req.method()==='POST'){posts.push(path);return json({});}
+    if(path==='/incidents' && req.method()==='GET')return json({items:incidents});
+    if(req.method()==='POST'){
+      if(failPost)return route.fulfill({status:500,json:{error:'Try again'}});
+      const body=req.postDataJSON();
+      posts.push([path,body]);
+      const {state,message}=body;
+      const update={state,message,time:Date.now()};
+      if(path==='/incidents'){
+        incidents.unshift({id:'new',title:body.title,impact:body.impact,state,component:body.componentId,monitor:body.monitorId,opened:update.time,updates:[update]});
+        return json({id:'new'});
+      }
+      incidents[0].updates.unshift(update);
+      incidents[0].state=state;
+      return route.fulfill({status:204});
+    }
     if(path==='/monitors')return json({items:[sample],remoteRegions:['bom1','sin1']});
     if(path==='/monitors/api/checks')return json({items:[{time:sample.checkedAt,state:'degraded',httpStatus:200,durationMs:567,latency:567,slowMs:500,region:'bom1'}]});
     if(path==='/status-page')return json({title:'Orbit',path:'/status/orbit',enabled:false,theme});
-    if(path==='/status-page/components')return json({items:[],monitors:[]});
+    if(path==='/status-page/components')return json({items:components,monitors:[{id:'api',name:'API gateway',state:'operational'}]});
     if(path==='/developers/activity')return json({events:[],plans:[]});
     if(url.pathname.startsWith('/app/api/'))return json({items:[]});
     return route.continue();
@@ -73,10 +89,13 @@ try {
   assert.deepEqual(deletes,['/servers/beta']);
   await p.goto(origin+'/app#monitors');
   await p.getByText('Stale',{exact:true}).waitFor();
-  await button('API gateway').click();
-  await p.getByText('Last probe · Mumbai').waitFor();
+  await p.getByRole('link',{name:'API gateway'}).press('Enter');
+  await p.getByRole('heading',{name:'API gateway'}).waitFor();
+  await p.reload();
+  await p.getByText('Mumbai',{exact:true}).waitFor();
   await p.getByText(/HTTP 200 · 567 ms · Slow response/).waitFor();
   await fit('observation');
+  await p.getByText('Monitor settings',{exact:false}).click();
   await button('Edit monitor').click();
   const region=p.getByLabel(/Check from/);
   await region.focus();
@@ -90,25 +109,67 @@ try {
   await button('Replace target').click();
   assert.equal(writes.length,0);
   await button('Cancel').click();
-  await button('API gateway').click();await button('Edit monitor').click();
+  await button('Edit monitor').click();
   await p.locator('input[name=target]').fill('https://new.example.org/');
   await p.getByRole('checkbox',{name:/history will be lost/}).check();
   await button('Replace target').click();
   await p.locator('dialog').waitFor({state:'detached'});
   assert.equal(writes[0].expectedTarget,sample.target);
   assert.equal(writes[0].replaceTarget,true);
+  await button('Delete monitor').click();
+  sample.target='https://changed.example.org/';
+  await p.getByRole('dialog').getByRole('button',{name:'Delete monitor'}).click();
+  await p.getByRole('dialog',{name:'Monitor unavailable'}).waitFor();
+  assert.deepEqual(deletes,['/servers/beta']);
   await p.goto(origin+'/app#status');
-  await button('Post incident').click();
+  await button('Details').click();
+  await p.getByText(/Monitoring updates this incident/).waitFor();
+  assert.equal(await button('Publish update').count(),0);
+  await button('Cancel').click();
+  await button('Post status').press('Enter');
   await p.locator('input[name=title]').fill('Delay');
   await p.locator('textarea[name=message]').fill('Investigating');
-  await p.locator('dialog').getByRole('button',{name:'Post incident'}).press('Enter');
+  await button('Publish incident').press('Enter');
   assert.equal(await p.evaluate(()=>document.activeElement.name),'impact');
   assert.equal(posts.length,0);
   await fit('impact');
   await p.keyboard.press('m');await p.keyboard.press('Tab');assert.equal(await p.locator('select[name=impact]').inputValue(),'minor');
-  await p.locator('dialog').getByRole('button',{name:'Post incident'}).press('Enter');
-  await p.locator('dialog').waitFor({state:'detached'});
-  assert.deepEqual(posts,['/incidents']);
+  await p.locator('[name=affected]').selectOption('component:queue');
+  await p.locator('.post-preview').getByText('Queue').waitFor();
+  await fit('composer');
+  if(width===390){
+    await button('Preview').click();
+    assert.ok(await p.locator('.post-preview:focus').count());
+    await button('Back to message').click();
+    assert.equal(await p.evaluate(()=>document.activeElement.name),'message');
+  }
+  components=[];
+  await button('Publish incident').click();
+  await p.getByText(/The selection or audience changed/).first().waitFor();
+  assert.equal(posts.length,0);
+  await p.locator('[name=affected]').selectOption('monitor:api');
+  failPost=true;
+  await button('Publish incident').click();
+  await p.locator('.error-message').waitFor();
+  assert.equal(await p.locator('[name=message]').inputValue(),'Investigating');
+  failPost=false;
+  await button('Publish incident').press('Enter');
+  await p.locator('#timeline-new:focus').waitFor();
+  assert.deepEqual(posts,[['/incidents',{title:'Delay',state:'investigating',message:'Investigating',impact:'minor',published:true,monitorId:'api'}]]);
+  await button('Post update').click();
+  await p.locator('[name=state]').selectOption('resolved');
+  await p.locator('[name=message]').fill('Recovered');
+  await fit('update');
+  incidents[0].updates.unshift({state:'identified',time:Date.now(),message:'Another update'});
+  await button('Publish update').press('Enter');
+  await button('Review latest').click();
+  await p.getByText('Another update').waitFor();
+  assert.equal(posts.length,1);
+  assert.equal(await p.locator('[name=message]').inputValue(),'Recovered');
+  await p.locator('[name=state]').selectOption('resolved');
+  await button('Publish update').press('Enter');
+  await p.locator('#timeline-new:focus').waitFor();
+  assert.deepEqual(posts[1],['/incidents/new/updates',{state:'resolved',message:'Recovered'}]);
   await p.goto(origin+'/app#alerts');
   await button('Send test').click();
   await p.getByRole('status').filter({hasText:/Test · failed .*Receiver unavailable/}).waitFor();

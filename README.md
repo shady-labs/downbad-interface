@@ -2,6 +2,10 @@
 
 [Current priorities and pending decisions](HANDOFF.md#current-priorities-and-pending-decisions) · [Live delivery board](https://github.com/orgs/shady-labs/projects/1/views/2) · [Roadmap](https://github.com/shady-labs/downbad-interface/blob/master/IDEAS.md)
 
+Open a monitor name to bookmark its details at `#monitors?monitor=<id>`. The latest individual check stays visible above grouped history. Expand **Monitor settings** for editing, alerts or deletion. **Status Pages → Post status** shows the audience and a live preview. Choose **Post update** on the timeline for an existing incident. Automatic incidents have read-only history.
+
+[Monitor screenshots](docs/detail-pages/monitor-light-1366.png) · [Phone composer](docs/detail-pages/post-graphite-390.png) · [All sample screens](docs/detail-pages). Run `node scripts/check-detail-pages.mjs` after building with Playwright and Chrome installed. The script uses a local synthetic demo. Set `SCREEN_DIR` to save screenshots.
+
 Choose **Check from** on a public website monitor. US East is the default. Verified Mumbai and Singapore checks require at least 300 seconds between checks and a timeout of up to eight seconds. Details and Copy for AI use the last observation’s location, status, duration and slow threshold. A coverage gap leaves the previous observation visible.
 
 For work still on a branch, check the [open PRs](https://github.com/shady-labs/downbad-interface/pulls) and their [parallel work notes](AGENTS.md#keep-parallel-work-visible).
@@ -249,7 +253,7 @@ The server checks the API before sending admin or workspace visit HTML. Only the
 1. Sign in or create a workspace with a passkey. Open **Status Pages**.
 2. Add a component, such as **Dashboard** or **Payments**, and set it to Operational, Degraded, Down, or Under maintenance.
 3. Publish the page in **Page settings**. Its HTML is at `/status/<workspace>` and its JSON feed is at `/status/<workspace>/data`.
-4. Use **Post incident** for an outage or maintenance notice. Choose an affected component or make the notice page-wide. Use **Details** to post follow-up updates and resolve the incident. A component’s manually set status and the incident’s lifecycle are managed separately.
+4. Use **Post status** for an outage or maintenance notice. Choose an affected component or make the notice page-wide. Review the preview and audience before publishing. Use **Post update** on the timeline to post follow-up updates and resolve the incident. A component’s manually set status and the incident’s lifecycle are managed separately.
 
 Visitors see active incidents first. Select an incident title to share its URL while it remains in the published snapshot. Expand resolved incidents for the full timeline. Refresh for the latest UTC snapshot.
 

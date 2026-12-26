@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bookmark monitor details and compare recent checks with linked servers. Preview a new incident or update in **Post status**, then return to the timeline. Automatic incidents stay read-only.
+
 - Select one verified HTTP check location and explain slow responses in details and Copy for AI. See [HTTP locations](https://github.com/shady-labs/downbad-infra/issues/125).
 
 - On opening, reopening or pushing to a PR, warn when the handoff, README or changelog lacks an update.
