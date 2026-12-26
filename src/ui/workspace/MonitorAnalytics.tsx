@@ -1,5 +1,5 @@
 import {DiagnosticCopy} from './DiagnosticCopy';
-import {compareLatency, monitorReport, deploymentSlots, markDeployments} from './diagnostics';
+import {locations, probeEvidence, compareLatency, monitorReport, deploymentSlots, markDeployments} from './diagnostics';
 import { useCallback, useState } from 'react';
 import { Chart, Ranges, stamp, type Point } from '../shared/charts/Chart';
 import type { Check, Deployment, List, Monitor, MonitorAnalytics, RadarBucket } from '../shared/contracts';
@@ -76,13 +76,20 @@ export function CheckHistory({api,item,demo}:{api:Request;item:Monitor;demo:bool
   const visibleEvents=Array.from(groups.values()).flat().sort((a,b)=>b.created-a.created);
   const comparison=visibleEvents.length ? compareLatency(checks,visibleEvents[0]) : null;
   const s=stats??summary(checks);
+  const last=probeEvidence(checks[0]);
   const stale=!item.paused && checks[0] && Date.now()-checks[0].time>(item.intervalSeconds+90)*1000;
   return <>
+    {item.type==='http' && item.coverageGap && <p role="status">Coverage gap · {time(item.coverageGap)} · No target result from {locations[item.region??'iad1']}. Previous checks are shown below.</p>}
     <Ranges options={spans.map(s=>[s,s] as const)} value={span} onChange={setSpan}/>
     {error && <p role="alert">Refresh failed. <button onClick={refresh}>Retry</button></p>}
     {!error && data?.span!==span && <Loading inline label="Loading checks…" />}
     {data?.span===span && <>
       <p className="hint">{item.paused?'Paused':stale?'Stale':!checks.length?'Waiting for first check':demo?'Simulated':'Latest check'} {checks.length>0 && ' · '+time(checks[0].time)} · {stats?'Average response':'Latest 24 checks'}</p>
+      {item.type==='http' && !!checks.length && <section aria-label="Last HTTP observation">
+        <strong>Last probe · {last.region?locations[last.region]:'Location unknown'}</strong>
+        <p>HTTP {last.httpStatus??'unknown'} · {last.durationMs===null?'Duration unknown':ms(last.durationMs)} · {last.reason}</p>
+        <small>{last.slowMs===null?'Slow threshold unknown':last.slowMs===0?'Slow warning disabled':'Slow at '+ms(last.slowMs)+' or more'}</small>
+      </section>}
       {stats && <p className="hint">{stats.total} checks · {span}{stats.since && stats.observed ? ' · '+time(stats.since)+' – '+time(stats.observed):''}</p>}
       <Chart key={span} points={markDeployments(stats?history(stats):readings(checks),groups)} label={item.name+' response'} className="metric-plot"/>
       {visibleEvents.length>0 && <small className="hint">◆ {visibleEvents.length} workspace deployment{visibleEvents.length===1?'':'s'} · inspect a marker for details</small>}

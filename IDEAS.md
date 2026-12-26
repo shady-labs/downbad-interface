@@ -6,9 +6,9 @@ Start with the problem a visitor or operator has. This is a working list, not a 
 
 [Check the live board](https://github.com/orgs/shady-labs/projects/1/views/2) and [team handoff](HANDOFF.md#current-priorities-and-pending-decisions) before planning. The sprint table records direction. GitHub tracks assignments, dependencies and delivery.
 
-**P1 · [Regional monitoring and slow HTTP 200 checks](https://github.com/shady-labs/downbad-infra/issues/125)** — A US East check returned 200 in 567 ms against a 500 ms warning threshold. Local HTTPS checks averaged 97 ms. The network path may explain the difference. Per-phase timings are missing. Explain the threshold and region in monitor details and Copy for AI first.
+**In progress · [HTTP check locations](https://github.com/shady-labs/downbad-infra/issues/125)** — Choose one location for public HTTP checks. Keep US East as the default and offer Mumbai and Singapore after independent verification. Show why a successful HTTP response can be slow using the recorded threshold, duration and actual location. Missing probes leave a gap. Keep existing alert policy and one scheduler.
 
-Decide whether to compare US East with a hosted Mumbai probe or a Delhi PC using team test targets with the owner’s permission. These locations answer different questions. Agree on an owner, a budget (target $0 extra), how to handle missing probes and when to raise a global alert. Record the choice and evidence from a proposed 48-hour trial in the issue. This is unscheduled. No host or customer traffic has been approved.
+The pilot established feasibility only. Per-phase timing, multiple simultaneous locations and regional alert policies remain separate decisions. Release the compatible API before web and verify each deployment.
 
 ## Product direction
 

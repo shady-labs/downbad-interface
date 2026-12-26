@@ -53,7 +53,7 @@ export function createDemo(initialOutage = false) {
     const detail = failed ? 'HTTP 503' : m.type==='http' ? 'HTTP 200' : m.type==='tcp' ? 'Connected' : 'Heartbeat received';
     m.checkedAt=time;
     m.status=state;
-    m.recentChecks.unshift({time,state,detail,latency});
+    m.recentChecks.unshift({time,state,detail,latency,...(m.type==='http'?{region:m.region??'iad1',httpStatus:failed?503:200,durationMs:latency,slowMs:500}:{})});
     m.recentChecks.length=Math.min(20,m.recentChecks.length);
   }
   function sample(server: Server,i: number,time: number,high=false) {
@@ -252,13 +252,13 @@ export function createDemo(initialOutage = false) {
     const list = group === 'components' ? components : group === 'monitors' ? monitors
       : group === 'servers' ? servers : group === 'webhooks' ? hooks : undefined;
     if (!list) throw new Error('Unavailable in the demo.');
-    if (!key && method === 'GET') return {items:list};
+    if (!key && method === 'GET') return {items:list,...(group==='monitors'?{remoteRegions:['bom1','sin1']}:{})};
     if (!key && method === 'POST') {
       const base = {name:text('name'), id:id()};
       if (group === 'monitors') {
         const type = body.type;
         if (type !== 'http' && type !== 'tcp' && type !== 'heartbeat') throw new Error('Unknown monitor type.');
-        const monitor: DemoMonitor = {...base,type, recentChecks:[], paused:false, status:'pending',
+        const monitor: DemoMonitor = {...base,type, region:body.region==='bom1'||body.region==='sin1'?body.region:'iad1', recentChecks:[], paused:false, status:'pending',
           target:type==='heartbeat' ? undefined : text('target'), published:body.published===true,
           intervalSeconds:Number(body.intervalSeconds ?? 120), failureThreshold:Number(body.failureThreshold ?? 2)};
         check(monitor,0,Date.now());
@@ -314,6 +314,7 @@ export function createDemo(initialOutage = false) {
         if (typeof body.target === 'string') item.target = body.target;
         if (typeof body.paused === 'boolean') item.paused = body.paused;
         if (typeof body.published === 'boolean') item.published = body.published;
+        if (item.type==='http' && (body.region==='iad1'||body.region==='bom1'||body.region==='sin1')) item.region=body.region;
         if (typeof body.intervalSeconds === 'number') item.intervalSeconds = body.intervalSeconds;
         if (typeof body.failureThreshold === 'number') item.failureThreshold = body.failureThreshold;
         item.status = item.paused ? 'paused' : !item.checkedAt?'pending':item===api && outage ? 'down' : 'operational';

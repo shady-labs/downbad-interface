@@ -2,6 +2,8 @@
 
 [Current priorities and pending decisions](HANDOFF.md#current-priorities-and-pending-decisions) · [Live delivery board](https://github.com/orgs/shady-labs/projects/1/views/2) · [Roadmap](https://github.com/shady-labs/downbad-interface/blob/master/IDEAS.md)
 
+Choose **Check from** on a public website monitor. US East is the default. Verified Mumbai and Singapore checks require at least 300 seconds between checks and a timeout of up to eight seconds. Details and Copy for AI use the last observation’s location, status, duration and slow threshold. A coverage gap leaves the previous observation visible.
+
 For work still on a branch, check the [open PRs](https://github.com/shady-labs/downbad-interface/pulls) and their [parallel work notes](AGENTS.md#keep-parallel-work-visible).
 
 On PRs to master, **Check handoff and docs (advisory)** warns in the Checks tab if HANDOFF.md, README.md or CHANGELOG.md lacks added lines. Opening, reopening or pushing to the PR runs it. Description edits alone do not. The check reviews the cumulative diff and leaves merging available.

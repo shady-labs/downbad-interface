@@ -56,10 +56,25 @@ export function compareLatency(checks:Check[], event:Deployment) {
   return {beforeMs:mean(before), beforeCount:before.length, afterMs:mean(after), afterCount:after.length};
 }
 
+export const locations = {iad1:'US East',bom1:'Mumbai',sin1:'Singapore'};
+export function probeEvidence(c?:Check) {
+  const region=c?.region==='iad1'||c?.region==='bom1'||c?.region==='sin1'?c.region:null;
+  const metric=(n?:number)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0?n:null;
+  const code=metric(c?.httpStatus);
+  const historic=c?.detail?.match(/^HTTP ([1-5][0-9]{2})$/);
+  const httpStatus=code!==null && code>=100 && code<=599?code:historic?Number(historic[1]):null;
+  const durationMs=metric(c?.durationMs)??metric(c?.latency);
+  const slowMs=metric(c?.slowMs);
+  const reason=c?.state==='degraded' && slowMs && durationMs!==null && durationMs>=slowMs?'Slow response':
+    c?.state==='down'?(httpStatus?'HTTP failure':'Request failed'):c?.state==='operational'?'Passed':'Unknown';
+  return {region,httpStatus,durationMs,slowMs,reason};
+}
+
 export function monitorReport(item:Monitor, checks:Check[], events:Deployment[]) {
   return report('Monitor', {
     freshness: ['pending','paused','fresh','stale'].includes(item.freshness??'')?item.freshness:'unknown',
     type:item.type, paused:item.paused, intervalSeconds:item.intervalSeconds,
+    ...(item.type==='http'?{coverageGapAt:item.coverageGap?utc(item.coverageGap):null,lastProbe:probeEvidence(checks[0])}:{}),
     recentChecks: checks.slice(0,24).map(c=>({time:utc(c.time),state:state(c.state),latencyMs:c.latency ?? null})),
     latencyAroundLatestWorkspaceDeployment:events.length ? compareLatency(checks,events[0]) : null,
     workspaceDeploymentTimes:events.slice(0,10).map(event => utc(event.created)),
