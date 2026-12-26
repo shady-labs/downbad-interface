@@ -341,3 +341,23 @@ test('machine guides disclose scheduled work and retire the updater before the r
     }
   }
 });
+
+test('report links and screenshots require the upstream admin session and stay private', async t => {
+  const image = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 255]);
+  const api = await listen(t, (req, res) => {
+    if (req.headers.cookie !== 'overline-session=fixture') return res.writeHead(403).end();
+    res.writeHead(200, {'Content-Type': 'image/png'}).end(image);
+  });
+  const base = await listen(t, createSite(api));
+  const capture = '/admin/reports/example/images/one';
+  for (const path of ['/admin/reports', '/admin/reports/example', capture]) {
+    const denied = await fetch(base + path);
+    assert.equal(denied.status, 403);
+    assert.match(denied.headers.get('cache-control'), /no-store/);
+  }
+  const res = await fetch(base + capture, {headers: {Cookie: 'overline-session=fixture'}});
+  assert.equal(res.headers.get('content-type'), 'image/png');
+  assert.equal(res.headers.get('cache-control'), 'private, no-store');
+  assert.equal(res.headers.get('cross-origin-resource-policy'), 'same-origin');
+  assert.deepEqual(Buffer.from(await res.arrayBuffer()), image);
+});

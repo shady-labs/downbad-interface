@@ -1,3 +1,4 @@
+import Reports from './Reports';
 import type { AdminOverview } from '../shared/contracts';
 import { Input } from '../shared/controls';
 import { useCallback, useEffect, useState } from 'react';
@@ -7,7 +8,7 @@ import { AccessState, useAccess } from '../shared/access';
 import { ThemeButton } from '../shared/preferences';
 import { useResource } from '../shared/useResource';
 
-const tabs = { overview: 'Overview', workspaces: 'Workspaces', users: 'Users', fleet: 'Infrastructure', monitoring: 'Monitoring', audit: 'Audit log' };
+const tabs = { overview: 'Overview', workspaces: 'Workspaces', users: 'Users', fleet: 'Infrastructure', monitoring: 'Monitoring', audit: 'Audit log', reports: 'Reports' };
 type Tab = keyof typeof tabs;
 type Action = 'policy' | 'capacity' | 'suspend' | 'restore' | 'revoke' | 'grant-admin' | 'revoke-admin';
 const labels: Record<Action, string> = {
@@ -23,6 +24,9 @@ const effects:Record<string,string>={
   suspend:'This blocks sign-in and ends access to the dashboard.', restore:'This lets the account sign in again.',
   revoke:'This signs the user out of all sessions. Their account stays active.',
 };
+function selectedReport() {
+  return location.hash.startsWith('#reports?') ? location.hash.slice('#reports?'.length) : '';
+}
 function activeTab(): Tab {
   const slug = location.hash.slice(1).split('?')[0];
   return Object.hasOwn(tabs, slug) ? slug as Tab : 'overview';
@@ -37,6 +41,7 @@ export default function Admin() {
 
 function AdminView({request, retire}: ReturnType<typeof useAccess>) {
   const [tab, setTab] = useState(activeTab);
+  const [report, setReport] = useState(selectedReport);
   const [query, setQuery] = useState('');
   const [action, setAction] = useState<{ kind: Action; target: string }>();
   const [visitTarget, setVisit] = useState<Visit>();
@@ -46,9 +51,9 @@ function AdminView({request, retire}: ReturnType<typeof useAccess>) {
   const [failure, setFailure] = useState('');
   const load = useCallback((signal: AbortSignal) =>
     request<AdminOverview>('/admin/overview', 'GET', undefined, signal), [request]);
-  const { data, error, refresh } = useResource(load, 0, 30000, true);
+  const { data, error, refresh } = useResource(load, 0, 30000, tab !== 'reports');
   useEffect(() => {
-    function hash() { setTab(activeTab()); setFilter(activeFilter()); setQuery(''); record(''); setVisit(undefined); setAction(undefined); }
+    function hash() { setTab(activeTab()); setReport(selectedReport()); setFilter(activeFilter()); setQuery(''); record(''); setVisit(undefined); setAction(undefined); }
     window.addEventListener('hashchange', hash);
     return () => {
       window.removeEventListener('hashchange', hash);
@@ -95,14 +100,16 @@ function AdminView({request, retire}: ReturnType<typeof useAccess>) {
     <main>
       <nav id="tabs" aria-label="Administration">{(Object.keys(tabs) as Tab[]).map(key =>
         <a key={key} href={'#' + key} aria-current={key === tab ? 'page' : undefined}>{tabs[key]}</a>)}</nav>
-      <Heading title={tabs[tab]} description={data ? 'Updated ' + time(data.now) + ' · Access until ' + time(data.until) : 'Verifying access…'}>
+      {tab !== 'reports' && <Heading title={tabs[tab]} description={data ? 'Updated ' + time(data.now) + ' · Access until ' + time(data.until) : 'Verifying access…'}>
         <button className="button secondary" onClick={refresh}>Refresh</button>
-      </Heading>
+      </Heading>}
       {receipt && <p role="status">{receipt}</p>}
       {(error || failure) && <p role="alert">{failure || error}</p>}
       {!data && !error && <Loading inline label="Loading admin dashboard…" />}
-      {tab !== 'overview' && <label>Filter results<Input id="search" type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>}
+      {tab !== 'overview' && tab !== 'reports' && <label>Filter results<Input id="search" type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>}
+      {tab === 'reports' && error && <button className="button" onClick={refresh}>Retry access check</button>}
       {data && <section id="results">
+        {tab === 'reports' && !error && <Reports key={report} slug={report} request={request}/>}
         {tab === 'overview' && <>
           <section className="card card-body">
             <h2>Needs attention</h2>

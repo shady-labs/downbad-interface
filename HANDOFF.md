@@ -2,6 +2,10 @@
 
 ## Current priorities and pending decisions
 
+**Admin reports · 27 Dec 2026.** [API 133](https://github.com/shady-labs/downbad-infra/pull/133) deployed first. Migration 023 and read-only runtime access verified. The [Reports tab](README.md#admin-reports) requires platform access. Keep report data and evidence private. The two documentation screenshots contain synthetic examples only.
+
+Build, typecheck, 77 tests, existing admin context and keyboard checks passed. The disposable TLS database, Go API and web gateway served ten reports in both themes at desktop and phone widths. Reading all sections requested no images. The first screenshot opened with one request. Release owner to record final import verification, CI, preview and production checks on the paired PRs. Roll back the web deployment independently or withdraw a report by clearing its published flag.
+
 **Device uptime · 27 Dec 2026.** [API 132](https://github.com/shady-labs/downbad-infra/pull/132) and [web 99](https://github.com/shady-labs/downbad-interface/pull/99) shipped with migration 022. This web follow-up shows device status directly from agent check-ins. Website uptime starts blank. Only Port uptime asks for a recent outgoing IP and requires an explicit TCP port. Leave existing monitors alone. Combined enrollment is unchanged. Never log signed relay data or assume an outgoing IP hosts a website.
 
 **Verification** — Build, typecheck and 76 tests passed. Checked keyboard navigation, both themes, duplicate review and server changes. Disposable signed-in tests covered machine-only, combined and manual onboarding. Release owner to confirm CI, preview and both production demo origins in the PR. Restore the previous web deployment on regression. No migration or agent changes. Dynamic retargeting remains out of scope.

@@ -2,6 +2,10 @@
 
 Start with the problem a visitor or operator has. This is a working list, not a release schedule. When a change ships, move it to Shipped with a PR link. Add any open follow-up as a separate item.
 
+## Admin reports
+
+[API 133](https://github.com/shady-labs/downbad-infra/pull/133) provides the private archive for the [web reader](README.md#admin-reports). Keep dated audits, reviews and benchmark results accessible to platform admins across releases. Review and import each snapshot separately. Keep evidence out of public assets and load images only on request. This archive records observations and leaves implementation decisions on the delivery board.
+
 ## Uptime setup for reporting servers
 
 [API 132](https://github.com/shady-labs/downbad-infra/pull/132) and the [dashboard changes](README.md#add-a-check-to-the-intended-server) build on the UX review. Show automatic agent presence independently of public uptime. Suggest a recent outgoing IP only for TCP port checks. Start website checks with an empty host. Preserve explicit association and duplicate review. Watch for confusion on shared networks and HTTPS certificate names. Keep dynamic retargeting out of scope.

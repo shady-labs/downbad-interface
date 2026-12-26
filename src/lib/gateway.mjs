@@ -80,6 +80,10 @@ export function gateway(origin, appOrigin) {
     }
     if (render && response.ok) return render(response);
     res.status(response.status);
+    if (/^\/admin\/reports(?:\/|$)/.test(target.pathname)) {
+      res.set('Cache-Control', 'private, no-store');
+      res.set('Cross-Origin-Resource-Policy', 'same-origin');
+    }
     for (const key of ['content-type','location','www-authenticate','x-visit-ended','retry-after','x-downbad-correlation']) {
       if (response.headers.has(key)) res.set(key, response.headers.get(key));
     }

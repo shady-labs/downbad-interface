@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Platform administrators can search reports, filter findings and open individual screenshots from the Reports tab. Each request checks access.
+
 - Device uptime uses existing agent reports automatically. Choose Website uptime for a public URL or Port uptime for a TCP service. Only port checks suggest the outgoing IP. Existing monitors stay unchanged.
 
 - Choose server health, uptime or both before picking a machine. Track first report, link and check independently.

@@ -315,3 +315,36 @@ export interface EmailAlerts {
   rules:EmailRule[];
   deliveries:{id:string;ruleId:string;recipientId:string;event:string;state:string;created:number;attempts:number;detail:string}[];
 }
+
+export interface ReportSummary {
+  slug: string;
+  title: string;
+  summary: string;
+  category: string;
+  date: string;
+}
+
+export interface ReportImage {
+  asset: string;
+  label: string;
+  detail?: string;
+}
+
+export interface ReportEntry {
+  title: string;
+  text: string;
+  area?: string;
+  priority?: string;
+  recommendation?: string;
+  retest?: string;
+  links?: { label: string; href: string }[];
+  images?: ReportImage[];
+}
+
+export interface AdminReport {
+  title: string;
+  document: {
+    introduction: string;
+    sections: { title: string; entries: ReportEntry[] }[];
+  };
+}
