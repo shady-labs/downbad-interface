@@ -4,6 +4,8 @@
 
 For work still on a branch, check the [open PRs](https://github.com/shady-labs/downbad-interface/pulls) and their [parallel work notes](AGENTS.md#keep-parallel-work-visible).
 
+On PRs to master, **Check handoff and docs (advisory)** warns in the Checks tab if HANDOFF.md, README.md or CHANGELOG.md lacks added lines. Push an update to rerun it. The check reviews the cumulative diff and leaves merging available.
+
 The email header uses the existing [logo](src/ui/assets/down-bad.svg) and a still frame of the [pixel bot](src/ui/assets/pixel-bot.png). The web build serves versioned PNGs that remain available to older emails.
 
 ## Sprint 4.10 · Email alerts
