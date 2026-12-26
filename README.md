@@ -1,5 +1,7 @@
 # down bad web
 
+The email header uses the existing [logo](src/ui/assets/down-bad.svg) and a still frame of the [pixel bot](src/ui/assets/pixel-bot.png). The web build serves versioned PNGs that remain available to older emails.
+
 ## Sprint 4.10 · Email alerts
 
 Select **Set up alerts** on a reporting server or open **Alerts → Create alert → Email**. Choose a source, send a verification to an expected recipient and ask them to confirm in their inbox. Select verified addresses, choose conditions, save and use **Send test**. Review the result under **Email deliveries**. A provider acknowledgement is separate from inbox receipt. Webhooks remain available without email configuration.

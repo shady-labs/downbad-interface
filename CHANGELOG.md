@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Provide stable logo and pixel bot artwork for transactional emails, independent of web bundle hashes.
+
 - Use Create alert for email and webhooks, add first-alert shortcuts and support verified email in God Mode.
 
 - Set up optional email alerts from the first report or Alerts. Verify recipients, choose individual or workspace-wide sources, tune thresholds, test a rule and review delivery attempts. Try the isolated demo without sending mail.
