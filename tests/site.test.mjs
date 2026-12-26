@@ -12,6 +12,20 @@ async function listen(t, handler) {
   return 'http://127.0.0.1:' + server.address().port;
 }
 
+test('email artwork stays public, cookie-free and independent of hashed UI bundles', async t => {
+  const base = await listen(t, createSite('http://localhost:1'));
+  for (const [file,w,h] of [['logo',88,88],['bot',576,224]]) {
+    const res = await fetch(base+'/assets/email-'+file+'-v1.png',{redirect:'error'});
+    assert.equal(res.status,200);
+    assert.equal(res.headers.get('content-type'),'image/png');
+    assert.equal(res.headers.get('set-cookie'),null);
+    const png=Buffer.from(await res.arrayBuffer());
+    assert.equal(png.subarray(1,4).toString(),'PNG');
+    assert.equal(png.readUInt32BE(16),w);
+    assert.equal(png.readUInt32BE(20),h);
+  }
+});
+
 test('public UI and demo work without an API or secrets', async t => {
   const base = await listen(t, createSite('http://localhost:1'));
   const home = await fetch(base, {headers:{accept:'text/html'}});

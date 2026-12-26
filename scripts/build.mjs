@@ -1,3 +1,4 @@
+import { copyFile, mkdir } from 'node:fs/promises';
 import { build } from 'esbuild';
 import { fileURLToPath } from 'node:url';
 
@@ -40,3 +41,10 @@ await Promise.all([
     packages: 'external',
   }),
 ]);
+
+// Mail clients need stable public paths even after the next web build.
+const assets = new URL('../public/assets/', import.meta.url);
+await mkdir(assets, {recursive:true});
+for (const name of ['email-logo-v1.png', 'email-bot-v1.png']) {
+  await copyFile(new URL('../src/ui/assets/'+name, import.meta.url), new URL(name, assets));
+}

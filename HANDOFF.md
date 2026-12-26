@@ -1,5 +1,11 @@
 # down bad web handoff
 
+## Branded email previews
+
+Email graphics live in src/ui/assets. scripts/build.mjs copies the v1 logo and bot to stable public paths. The optional `node scripts/render-email-art.mjs` exporter uses Playwright and local Chrome. For future changes, increment the artwork version and keep previous files and routes. Never add recipient data to image URLs.
+
+Deploy these additive assets before switching the Go template. Verify /assets/email-logo-v1.png and /assets/email-bot-v1.png return PNGs without authentication at the configured app origin. Keep them accessible even if the sender rolls back. The web build and 70 tests passed locally. Local previews covered all six messages on desktop and mobile, with images blocked and with styles stripped. Check both live web origins against the committed PNGs before switching the sender. Confirm Gmail rendering separately with approved recipients.
+
 ## God Mode and alert creation
 
 In Alerts, Create alert and Quick actions → New alert use the same channel picker. Empty workspaces also get two direct choices. The monitor shortcut carries its selection into the picker. The server shortcut keeps the specific server in the email form. Keep webhooks usable during an email outage.
