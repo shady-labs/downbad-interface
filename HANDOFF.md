@@ -1,5 +1,16 @@
 # down bad web handoff
 
+## Current priorities and pending decisions
+
+**Snapshot · 26 Dec 2026.** Follow [Team updates](AGENTS.md#team-updates) and refresh the [live board](https://github.com/orgs/shady-labs/projects/1/views/2) before briefing a teammate. At review, no cards were In Progress. Older rollout notes below describe their own release dates.
+
+- **Shipped** — Sprint 4.9 linked server and endpoint setup with [agent v1.5.0](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.0). Sprint 4.10 added verified email alerts, audited admin controls and branded messages ([web](https://github.com/shady-labs/downbad-interface/pull/91), [API](https://github.com/shady-labs/downbad-infra/pull/124), [setup guidance](https://github.com/shady-labs/downbad-skills/pull/30)). Provider acceptance was confirmed. Gmail rendering still needs recipient feedback.
+- **P1 decision** — [Explain slow HTTP 200 checks and choose an India probe](https://github.com/shady-labs/downbad-infra/issues/125) was Todo / Later. A US East check took 567 ms against a 500 ms limit. Explain the warning first. Decide whether to trial a hosted Mumbai probe or a team-only Delhi test with the host owner’s permission, who owns it, the budget ceiling and how regional failures affect alerts. No provider, spend or sprint is approved.
+- **Next numbered milestone** — Sprint 5 covers [asset inventory and findings](https://github.com/shady-labs/downbad-infra/issues/80) and the [security dashboard](https://github.com/shady-labs/downbad-interface/issues/54). The [roadmap](https://github.com/shady-labs/downbad-interface/blob/master/IDEAS.md#proposed-roadmap) keeps performance work conditional on measurements.
+- **In this repo** — Show the location, measured response, threshold and reason in monitor details and Copy for AI. Keep the default view simple. [Windows onboarding #63](https://github.com/shady-labs/downbad-interface/issues/63) was open outside the board. Compare it with the current browser flow before deciding whether any gap remains.
+
+**Briefing verification** — Typecheck, 70 tests and the production web build passed locally. Check the docs PR for hosted results. Verify the Vercel production SHA after merge.
+
 ## Branded email previews
 
 Email graphics live in src/ui/assets. scripts/build.mjs copies the v1 logo and bot to stable public paths. The optional `node scripts/render-email-art.mjs` exporter uses Playwright and local Chrome. For future changes, increment the artwork version and keep previous files and routes. Never add recipient data to image URLs.

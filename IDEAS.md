@@ -2,6 +2,14 @@
 
 Start with the problem a visitor or operator has. This is a working list, not a release schedule. When a change ships, move it to Shipped with a PR link. Add any open follow-up as a separate item.
 
+## Decisions before the next sprint
+
+[Check the live board](https://github.com/orgs/shady-labs/projects/1/views/2) and [team handoff](HANDOFF.md#current-priorities-and-pending-decisions) before planning. The sprint table records direction. GitHub tracks assignments, dependencies and delivery.
+
+**P1 · [Regional monitoring and slow HTTP 200 checks](https://github.com/shady-labs/downbad-infra/issues/125)** — A US East check returned 200 in 567 ms against a 500 ms warning threshold. Local HTTPS checks averaged 97 ms. The network path may explain the difference. Per-phase timings are missing. Explain the threshold and region in monitor details and Copy for AI first.
+
+Decide whether to compare US East with a hosted Mumbai probe or a Delhi PC using team test targets with the owner’s permission. These locations answer different questions. Agree on an owner, a budget (target $0 extra), how to handle missing probes and when to raise a global alert. Record the choice and evidence from a proposed 48-hour trial in the issue. This is unscheduled. No host or customer traffic has been approved.
+
 ## Product direction
 
 **down bad brings observability, security and incident management together for developers and their AI agents.** A service can answer every check while its security posture changes. Show availability, security findings and monitoring coverage separately.
@@ -87,7 +95,6 @@ The sprint numbers describe a proposed sequence. Only [Shipped](#shipped) record
 | 4.8 | Unified onboarding | Choose the target, verify coverage and link servers to uptime checks |
 | 4.9 | One browser approval | Create or reuse and link private uptime checks after host enrollment |
 | 4.10 | Private email alerts | Use one alert picker for email and webhooks, verify recipients, choose server or monitor rules and support audited God Mode visits |
-| 4.8 (conditional) | Performance and scalability | Use repeated measurements to choose the first bottleneck to address |
 | 5 | Security dashboard, asset inventory and findings | Connect one asset, understand coverage and verify a fix |
 | 5.5 | Host, Docker, runtime and change monitoring | Review changes on enrolled machines with explicit consent |
 | 6 | Incident response and communication | Coordinate responders and approve public updates |
@@ -158,15 +165,9 @@ The 4.7 rollout covers data integrity, observation quality, setup recovery and a
 
 Start independent tasks together. Ship compatible API changes before dependent clients. Review release evidence per epic and preserve historical data, existing reporter identities and compatibility with previous clients.
 
-## Sprint 4.8 · Conditional performance work
+## Conditional performance work
 
-Review the [frontend](https://github.com/shady-labs/downbad-interface/issues/45) and [backend](https://github.com/shady-labs/downbad-infra/issues/68) performance epics. Measure cold and warm loads, dense dashboards, polling and worker lag. Select work only if measurements show a customer impact. Keep the existing cards in their current sprints until that decision.
-
-## Sprint 4.10 · Private email alerts
-
-Give small teams an alert path without operating a webhook receiver. Keep the recipient decision separate from server enrollment. Verify consent, test a private rule, check threshold duration and recovery, and label delivery outcomes accurately in both themes. Verify live operation only with an approved test inbox after sender setup.
-
-Public status subscriptions, multi-channel incident delivery and escalation remain separate Sprint 6 work.
+The board places [frontend performance](https://github.com/shady-labs/downbad-interface/issues/45) and [backend scalability](https://github.com/shady-labs/downbad-infra/issues/68) in Sprint 5.5. Measure cold and warm loads, dense dashboards, polling and worker lag. Prioritize work only when repeated measurements show customer impact. Sprint 4.8 shipped unified onboarding.
 
 ## Sprint 5 · Security overview, asset inventory and findings
 
@@ -474,6 +475,10 @@ For each decision, add a short note with the proposal, alternatives, owner, evid
 - **Agent diagnostics.** Show the last successful report, installed version and actionable steps for missing Docker access or delayed private checks.
 
 ## Shipped
+
+### Sprint 4.10 · Private email alerts
+
+[Verified email alerts](https://github.com/shady-labs/downbad-infra/pull/122) support monitor and server rules. [Create alert](https://github.com/shady-labs/downbad-interface/pull/90) offers email and webhooks, including during audited workspace visits. [Branded messages](https://github.com/shady-labs/downbad-infra/pull/124) include a plain-text fallback. Recipient verification stays private. Public subscriptions and escalation remain separate Sprint 6 work.
 
 ### Sprint 4.9 · Connect & monitor
 
