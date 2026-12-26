@@ -3,7 +3,7 @@ export function Changelog() {
 <p>{"What’s new in down bad"}</p>
 <section>
 <h2>Add uptime from a server</h2>
-<p>See when your agent is online, then choose <a href="/app#infrastructure?uptime=1">Add uptime check</a> to test a service from outside. Review the suggested IP or enter your domain. Choose HTTPS, HTTP or TCP and create the linked monitor. Existing checks stay separate unless you choose to link one.</p>
+<p>Device uptime uses agent reports automatically. To monitor a public service, choose <a href="/app#infrastructure?uptime=1">Add uptime check</a>, then Website uptime for a URL or Port uptime for a TCP service. Existing monitors stay unchanged.</p>
 </section>
 <section>
 <h2>Keep monitoring and access decisions separate</h2>

@@ -9,7 +9,7 @@
 .machine-connect:has(.coverage-plan) .card {gap:.7rem;padding:clamp(1rem,3vw,1.5rem)}
 .machine-connect:has(.coverage-plan) form {gap:.65rem;padding-top:.75rem}
 .machine-connect .coverage-options {display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
-.machine-connect .coverage-options button[aria-pressed=true] {border-color:var(--console-purple);box-shadow:inset 0 -2px var(--console-purple);color:var(--text)}
+:is(.machine-connect,.uptime-setup) .coverage-options button[aria-pressed=true] {border-color:var(--console-purple);box-shadow:inset 0 -2px var(--console-purple);color:var(--text)}
 
 .linked-panel .uptime-heading {margin-right:0}
 .linked-panel .uptime-heading + * {margin-right:auto}
@@ -18,6 +18,8 @@
 .uptime-setup {max-width:52rem}
 .coverage-add {gap:.875rem;padding-block:.25rem}
 .uptime-fields {display:grid;grid-template-columns:minmax(0,1fr) 8rem 6rem;gap:.75rem}
+.tcp-fields {grid-template-columns:minmax(0,1fr) 8rem}
+.linked-panel .external-heading {border-top:1px solid var(--line);padding-top:.75rem;width:100%}
 .uptime-fields label,.coverage-add details label {font-size:.875rem;font-weight:600}
 .uptime-fields select {appearance:auto}
 .linked-panel .uptime-detected {color:var(--console-purple);margin-inline-start:.35rem}

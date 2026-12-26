@@ -19,6 +19,7 @@ function LinkedRow({monitor,server,view,events}:{monitor:Monitor;server:Server;v
   const fromServer='history' in view;
   const last=server.history.at(-1);
   const overlap=nearbyReading(monitor,server,events);
+  const retrying=fromServer&&checkState(monitor)==='pending'&&monitor.recentChecks?.[0]?.state==='down';
   const latency=monitor.type==='heartbeat'?null:monitor.recentChecks?.[0]?.latency;
   return <div className="linked-item">
     <div className="actions">
@@ -30,7 +31,8 @@ function LinkedRow({monitor,server,view,events}:{monitor:Monitor;server:Server;v
         (last?stats(last)+' · Reported '+utcTime(last.time):'No reports yet')}</small>
     </div>
     {fromServer && <small>{describeMonitor(monitor)}</small>}
-    {overlap && <small>{overlap.event.label} {utcTime(overlap.event.time)} · {overlap.sample?
+    {retrying&&<small>{monitor.recentChecks?.[0]?.detail||'Check failed'} · Waiting for the next check. Down after {monitor.failureThreshold} consecutive failures.</small>}
+    {!retrying && overlap && <small>{overlap.event.label} {utcTime(overlap.event.time)} · {overlap.sample?
       stats(overlap.sample)+' at '+utcTime(overlap.sample.time):'No host reading within 60s'}</small>}
     {fromServer && monitor.status==='down' && <a href={'#alerts?monitor='+encodeURIComponent(monitor.id)}>Review alerts</a>}
   </div>;
@@ -121,17 +123,18 @@ export function Linked({api,source,revision,disabled,pilot=false,demo=false,work
   </div>;
   return <section className="linked-panel" aria-label={'Linked '+group}>
     <div className="actions">
-      <h3 className={fromServer?'uptime-heading':undefined}>{fromServer?'Uptime':'Linked servers'}</h3>
+      <h3 className={fromServer?'uptime-heading':undefined}>{fromServer?'Device uptime':'Linked servers'}</h3>
       {fromServer&&<Pill state={disabled?'pending':source.state==='offline'||!source.history.length?source.state:'online'}>
         {disabled?'Status unavailable':!source.history.length?'Waiting for agent':source.state==='offline'?'Agent offline':'Agent online'}
       </Pill>}
       <button type="button" className={'button compact '+(fromServer&&!open?'primary':'secondary')} disabled={!canWrite&&!open||pending||checking} aria-expanded={open}
         onClick={()=>{show(!open);setExisting(false);choose(undefined);setDuplicate(undefined);fail('');notify('');}}>{open?'Close setup':fromServer?'Add uptime check':'Link server'}</button>
     </div>
+    {fromServer&&!disabled&&source.history.length>0&&<small>Tracked automatically by the agent. Website and port checks are optional.</small>}
     {notice&&<p role="status">{notice}</p>}
     {error?<p role="alert">Links unavailable. <button className="button compact secondary" onClick={refresh}>Retry</button></p>:
       !data?<p className="hint">Loading links…</p>:
-      !linked.length && !open && <p className="hint">{fromServer?'No external services monitored yet.':'Link a server to see CPU and RAM next to this check.'}</p>}
+      !fromServer && !linked.length && !open && <p className="hint">Link a server to see CPU and RAM next to this check.</p>}
     {open && data && <div className="linked-choices">
       {fromServer && <div hidden={existing} className="uptime-setup">{source.history.length>0
         ? <AddCoverage key={source.id+':'+source.name} server={source} api={api} workspace={workspace} pilot={pilot}
@@ -159,6 +162,7 @@ export function Linked({api,source,revision,disabled,pilot=false,demo=false,work
       {choice?.linked && !already.length && confirm}
       {!fromServer && <a className="link-inline" href={'#infrastructure?new=1&monitor='+encodeURIComponent(source.id)}>Connect a server</a>}
     </div>}
+    {fromServer&&linked.length>0&&<h3 className="external-heading">Linked checks</h3>}
     {linked.map(other=>{
       const server='history' in source?source:'history' in other?other:undefined;
       const monitor=!('history' in source)?source:!('history' in other)?other:undefined;

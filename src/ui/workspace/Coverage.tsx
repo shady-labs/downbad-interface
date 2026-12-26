@@ -38,21 +38,37 @@ export function CoverageResult({coverage}:{coverage:Coverage}) {
   </div>;
 }
 
-export function AddCoverage({server,api,pilot,disabled,refresh,demo,workspace,review,reset,busy,wait,locked}:{
+type CoverageProps={
   reset():void; busy:boolean; wait(value:boolean):void; locked:boolean;
   workspace:string; review(matches:Monitor[]):void; server:Server; api:Request; pilot:boolean; disabled:boolean; refresh:(notice:string)=>void; demo:boolean;
-}){
+};
 
-  const load=useCallback((signal:AbortSignal)=>api<{suggestedIP:string}>('/servers/'+encodeURIComponent(server.id)+'/uptime-hint','GET',undefined,signal),[api,server.id]);
+export function AddCoverage(props:CoverageProps) {
+  const [mode,select]=useState<'website'|'port'>();
+  return <>
+    <div className="actions coverage-options" role="group" aria-label="External uptime check">
+      {(['website','port'] as const).map(kind=>
+        <button key={kind} type="button" className="button secondary compact" disabled={props.locked||props.busy}
+          aria-pressed={mode===kind} onClick={()=>{if(mode!==kind){props.reset();select(kind);}}}>
+          {kind==='website'?'Website uptime':'Port uptime'}
+        </button>)}
+    </div>
+    {mode&&<ExternalCheck key={mode} {...props} tcp={mode==='port'}/>}
+  </>;
+}
+
+function ExternalCheck({server,api,pilot,disabled,refresh,demo,workspace,review,reset,busy,wait,locked,tcp}:CoverageProps & {tcp:boolean}){
+  const load=useCallback((signal:AbortSignal)=>tcp
+    ? api<{suggestedIP:string}>('/servers/'+encodeURIComponent(server.id)+'/uptime-hint','GET',undefined,signal)
+    : Promise.resolve({suggestedIP:''}),[api,server.id,tcp]);
   const hint=useResource(load,0);
   const [typed,setHost]=useState<string>();
   const [protocol,setProtocol]=useState('https');
-  const [port,setPort]=useState('443');
+  const [port,setPort]=useState(tcp?'':'443');
   const [path,setPath]=useState('/');
   const observed=hint.data?.suggestedIP;
   const detected=typed===undefined && !!observed && server.state!=='offline';
   const host=typed??(detected?observed:'');
-  const tcp=protocol==='tcp';
   const address=host.includes(':')&&!host.startsWith('[')?'['+host+']':host;
   const standard=protocol==='https'?'443':'80';
   const endpoint=tcp?address+':'+port:protocol+'://'+address+(port===standard?'':':'+port)+path;
@@ -62,7 +78,7 @@ export function AddCoverage({server,api,pilot,disabled,refresh,demo,workspace,re
     const raw=value.trim();
     // Split a complete paste immediately. When typing a port or path, wait
     // for blur so a partial port (or the first dot in a URL) cannot consume it.
-    if(complete && validEndpoint(raw)){
+    if(complete && validEndpoint(raw) && (tcp ? !raw.includes('://') : raw.includes('://'))){
       const url=new URL(raw.includes('://')?raw:'tcp://'+raw);
       setProtocol(url.protocol.slice(0,-1));
       setPort(url.port||(url.protocol==='https:'?'443':'80'));
@@ -96,29 +112,30 @@ export function AddCoverage({server,api,pilot,disabled,refresh,demo,workspace,re
   }
   const blocked=busy||locked;
   return <form className="coverage-add" onChange={()=>{fail('');reset();}} onSubmit={e=>{e.preventDefault();void submit();}}>
-    <div className="uptime-fields">
+    <div className={tcp?'uptime-fields tcp-fields':'uptime-fields'}>
       <label><span>Host {detected&&<small className="uptime-detected">{demo?'Sample IP':'Detected IP'}</small>}</span>
         <Input aria-label="Host" value={host} onChange={e=>edit(e.target.value,(e.nativeEvent as InputEvent).data?.length!==1)}
           onBlur={()=>{if(typed!==undefined)edit(typed,true);}} required disabled={blocked}
-          autoComplete="off" spellCheck={false} maxLength={300} placeholder={hint.data||hint.error?'Domain or public IP':'Detecting IP…'}/>
+          autoComplete="off" spellCheck={false} maxLength={300} placeholder={!tcp?'example.com or https://example.com/health':hint.data||hint.error?'Domain or public IP':'Detecting IP…'}/>
       </label>
-      <label>Protocol
+      {!tcp&&<label>Protocol
         <select className="console-input" value={protocol} disabled={blocked} onChange={e=>{
           const next=e.target.value;
           setProtocol(next);
-          setPort(next==='https'?'443':next==='http'?'80':'');
+          setPort(next==='https'?'443':'80');
         }}>
-          <option value="https">HTTPS</option><option value="http">HTTP</option><option value="tcp">TCP</option>
+          <option value="https">HTTPS</option><option value="http">HTTP</option>
         </select>
-      </label>
+      </label>}
       <label>Port<Input inputMode="numeric" required maxLength={5} disabled={blocked} value={port} placeholder="Port" onChange={e=>setPort(e.target.value)}/></label>
     </div>
-    {detected&&<small>Check this outgoing IP. {protocol==='https'?'For HTTPS, use the domain on your certificate.':'It may be shared.'}</small>}
-    {host&&!valid&&<small role="status">{tcp?'Use a public host and port.':'Check the host, port and path. Leave out credentials and query strings.'}</small>}
+    <small>{tcp?(detected?'This outgoing IP may be shared. Confirm it accepts public TCP connections on this port.':'Enter a publicly reachable TCP service.')
+      :'Use a public website or API. For HTTPS, use the domain on its certificate.'}</small>
+    {host&&!valid&&(!tcp||port)&&<small role="status">{tcp?'Use a public host and port.':'Check the host, port and path. Leave out credentials and query strings.'}</small>}
     <details>
       <summary>Advanced options</summary>
       {!tcp&&<label>Path<Input value={path} onChange={e=>setPath(e.target.value)} autoComplete="off" disabled={blocked} maxLength={300}/></label>}
-      <button type="button" className="link-inline" disabled={blocked||disabled||!!host&&!valid}
+      <button type="button" className="link-inline" disabled={blocked||disabled||(tcp||!!host)&&!valid}
         onClick={()=>advanced(workspace,server,valid?endpoint:'')}>Advanced setup</button>
       <small> · Location, timing and visibility</small>
     </details>
