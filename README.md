@@ -1,5 +1,7 @@
 # down bad web
 
+[Current priorities and pending decisions](HANDOFF.md#current-priorities-and-pending-decisions) · [Live delivery board](https://github.com/orgs/shady-labs/projects/1/views/2) · [Roadmap](https://github.com/shady-labs/downbad-interface/blob/master/IDEAS.md)
+
 The email header uses the existing [logo](src/ui/assets/down-bad.svg) and a still frame of the [pixel bot](src/ui/assets/pixel-bot.png). The web build serves versioned PNGs that remain available to older emails.
 
 ## Sprint 4.10 · Email alerts

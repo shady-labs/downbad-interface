@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Link the team briefing to the live delivery board and flag the pending India probe decision.
+
 - Provide stable logo and pixel bot artwork for transactional emails, independent of web bundle hashes.
 
 - Use Create alert for email and webhooks, add first-alert shortcuts and support verified email in God Mode.
