@@ -57,6 +57,7 @@ function Settings({server,api,demo,refresh,close,policy}:{policy:UpdatePolicy}&P
     finally { check(false); }
   }
   return <>
+    <h3>Check version</h3><p className="hint">Request a version check on the next report. Your saved update schedule still applies.</p>
     <div className="update-readout">
       <strong>{agent.version ?? 'Version unknown'} · Stable</strong>
       <span role="status">{pending && agent.state!=='checking' ? 'Check requested' : status[agent.state ?? 'idle']}</span>
@@ -73,6 +74,7 @@ function Settings({server,api,demo,refresh,close,policy}:{policy:UpdatePolicy}&P
       <a href="https://github.com/shady-labs/downbad-agent/releases" target="_blank" rel="noreferrer">Changelog ↗</a>
     </div>
     {failure && <p role="alert">{failure}</p>}
+    <h3>Update schedule</h3>
     <ActionForm label="Save settings" close={close} submit={async data=>{
       await api(endpoint,'POST',updatePolicy(data,agent.version));
       refresh();

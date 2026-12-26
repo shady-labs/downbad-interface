@@ -18,7 +18,7 @@ try {
     page.setDefaultTimeout(5000);
     await page.addInitScript(t=>localStorage.setItem('overline.theme',t),theme);
     const errors=[],posts=[];
-    let stage,expired=false,cleared=false,serverState='expired';
+    let stage,expired=false,cleared=true,serverState='expired';
     page.on('pageerror',err=>errors.push(err.name));
     await page.route('**/*',async route=>{
       const req=route.request();
@@ -61,8 +61,11 @@ try {
     await fit('welcome');
     await button('Add website').press('Enter');
     await button('Create monitor').waitFor();
-    await page.keyboard.press('Escape');
-    await page.getByRole('button',{name:/Connect a machine/}).press('Enter');
+    cleared=false;
+    await page.goBack();
+    await page.reload();
+    await page.getByRole('link',{name:'View server'}).click();
+    await button('Add server').press('Enter');
     await button('Set up with AI').press('Enter');
     await see('No MCP connection');
     await fit('machine-choice');
@@ -74,18 +77,20 @@ try {
     await button('Clear expired setup').press('Enter');
     await page.waitForFunction(()=>!document.body.innerText.includes('Review restart'));
     assert.deepEqual(posts,['/app/api/servers/'+serverId+'/recover']);
-    cleared=false;
     serverState='claimed';
     await app();
     await button('Skip for now').press('Enter');
     await see('No monitors yet');
+    await page.reload();
+    await see('No monitors yet');
+    cleared=false;
     await page.keyboard.press('Control+k');
     const search=page.getByLabel('Find a section');
     await search.fill('zzzz');
     await button('Clear search').click();
-    for (const [alias,label] of [['URL','New monitor'],['VPS','Add server'],['webhook','New alert'],['incident','Post status']]){
+    for (const [alias,label] of [['URL','New monitor'],['VPS','Add server'],['webhook','Create alert'],['incident','Post status']]){
       await search.fill(alias);
-      await page.getByRole('link',{name:label,exact:true}).waitFor();
+      await page.getByRole('link',{name:new RegExp('^'+label)}).first().waitFor();
     }
     await page.keyboard.press('Escape');
     await connect();
@@ -108,7 +113,7 @@ try {
     await connect();
     await see('Your machine is monitored');
     await fit('connected');
-    await page.getByRole('link',{name:'Skip',exact:true}).click();
+    await page.getByRole('link',{name:'View server',exact:true}).click();
     await see('Registration confirmed');
     assert.equal(posts.length,2);
     assert.equal(posts.filter(p=>p.startsWith('/app/api/developers/requests/')).length,1);

@@ -33,6 +33,7 @@ export function AgentSetup() {
         aria-pressed={i === index} onClick={() => {select(i); advance(0); announce('');}}>{item.label}</button>)}</div>
       {flow.prompt === machinePrompt ?
         <p>Choose a local or remote target. For server metrics, confirm the host, then approve in your browser. The agent installs signed stable updates automatically. No MCP needed. <a href="/docs#servers">How it works ↗</a></p> :
+        index===1 ? <p>Use the CLI to validate the project and review the plan before applying changes. <a href="/docs#config">Project setup ↗</a></p> :
         <p><a href="/docs#mcp">Connect MCP ↗</a> · <a href="/demo#developers">Try Integrations ↗</a></p>}
     </div>
     <div className="terminal">

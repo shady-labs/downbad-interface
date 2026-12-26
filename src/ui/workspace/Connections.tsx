@@ -12,6 +12,7 @@ export function Connections({keys,revoke}: {keys:DeveloperKey[]; revoke(key:Deve
   const clients=keys.filter(k=>k.client==='cli'||k.client==='mcp');
   const active=(k:DeveloperKey)=>!k.revoked&&k.expires>now;
   return <>
+    <p className="hint">Active credentials · {keys.filter(active).length} / 25 shared with <a href="#developers?api">script keys</a>.</p>
     <p className="hint">Run <code>downbad login</code> for the CLI or <code>downbad login --mcp</code> for an assistant. Open the link from your own terminal.</p>
     {clients.some(k=>!active(k)) && <button className="button compact quiet" aria-pressed={history}
       onClick={()=>showHistory(!history)}>{history?'Active only':'Show inactive clients'}</button>}
@@ -21,7 +22,7 @@ export function Connections({keys,revoke}: {keys:DeveloperKey[]; revoke(key:Deve
         <div className="dev-scopes">{k.scopes.map(scope=><code key={scope}>{scope}</code>)}</div>,
         time(k.lastUsed),time(k.expires),
         k.revoked || k.expires<=Date.now() ? <Pill state="paused">{k.revoked?'Revoked':'Expired'}</Pill> :
-          <button className="button danger compact" onClick={()=>revoke(k)}>Revoke</button>
+          <button className="button danger compact" onClick={()=>revoke(k)}>Disconnect</button>
       ]}))}/>
   </>;
 }

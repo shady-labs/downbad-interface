@@ -26,6 +26,8 @@ const upstream = await listen(async (req,res)=>{
   if (path === '/app/auth/session' || path === visit+'/context') {
     return json({user:{name:'Tester'}, workspace,workspaces:[alpha,beta]});
   }
+  if(path==='/app/auth/workspace/link')return json({},404);
+  if(path==='/app/auth/passkeys/list')return json({passkeys:[{id:'synthetic',label:'Security key',createdAt:Date.now(),lastUsed:Date.now()}]});
   if (path === '/app/auth/workspace/select') {
     await pause(400);
     workspace=beta;
@@ -69,10 +71,20 @@ try {
       const alphaRead=page.waitForRequest(r=>r.url().startsWith(site.origin+'/app/api/monitors?'));
       await page.goto(site.origin+'/app');
       await alphaRead;
-      const picker=page.getByRole('combobox',{name:'Workspace'});
-      await picker.press('Enter');
-      await picker.press('End');
-      await picker.press('Enter');
+      await page.getByRole('button',{name:'Workspace: Alpha'}).press('Enter');
+      await page.getByText('Advanced',{exact:true}).click();
+      await page.getByRole('button',{name:'Claim a legacy workspace'}).click();
+      await page.getByLabel('Legacy workspace key').fill('invalid');
+      await page.getByRole('button',{name:'Claim workspace'}).click();
+      await page.getByText(/Check the original workspace key/).waitFor();
+      await page.keyboard.press('Escape');
+      await page.getByRole('button',{name:'Workspace: Alpha'}).press('Enter');
+      await page.getByRole('button',{name:'Passkeys',exact:true}).press('Enter');
+      await page.getByText('Saved passkeys (1)').click();
+      await page.getByText('Security key',{exact:true}).waitFor();
+      await page.keyboard.press('Escape');
+      await page.getByRole('button',{name:'Workspace: Alpha'}).press('Enter');
+      await page.getByRole('button',{name:'Beta',exact:true}).press('Enter');
       await page.getByText('Updating access…').waitFor({state:'attached'});
       assert.equal(await page.locator('#dashboard').count(),0);
       await page.getByText('Beta monitor').waitFor();

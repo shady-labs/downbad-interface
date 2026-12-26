@@ -1,0 +1,82 @@
+// Local-only smoke test. Exercise the same monitor workflow on mobile and desktop.
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {createServer} from 'node:http';
+import {chromium} from 'playwright';
+import {createSite} from '../src/site.mjs';
+
+const site=createServer(createSite('http://127.0.0.1:1',undefined,'')).listen(0,'127.0.0.1');
+await once(site,'listening');
+const origin='http://127.0.0.1:'+site.address().port;
+const browser=await chromium.launch({channel:'chrome'});
+try {
+  for(const width of [320,390,1366])for(const theme of ['light','graphite']){
+    const p=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+    const errors=[];
+    p.on('pageerror',error=>errors.push(error.name));
+    p.setDefaultTimeout(6500);
+    await p.addInitScript(style=>localStorage.setItem('overline.theme',style),theme);
+    await p.route('**/*',r=>new URL(r.request().url()).origin===origin && r.request().method()==='GET'?r.continue():r.abort());
+    const button=name=>p.getByRole('button',{name,exact:true});
+    const target=p.locator('[name=target]');
+    const snap=async name=>{
+      assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,name);
+      if(process.env.SCREEN_DIR&&width!==320)await p.screenshot({path:process.env.SCREEN_DIR+'/monitor-'+name+'-'+theme+'-'+width+'.png'});
+    };
+    await p.goto(origin+'/demo#infrastructure?uptime=1');
+    await p.getByRole('button',{name:/db-london/}).click();
+    await button('Advanced setup').click();
+    await p.getByLabel('Link to server').locator('option:checked').filter({hasText:'db-london'}).waitFor({state:'attached'});
+    assert.equal(await p.locator('dialog[open]').count(),0);
+    await target.fill('https://worker.example/ready');
+    await p.keyboard.press('Escape');
+    assert.equal(await target.inputValue(),'https://worker.example/ready');
+    await p.locator('#monitor-editor .console-select').click();
+    await p.getByRole('option',{name:/TCP port/}).click();
+    assert.equal(await target.inputValue(),'');
+    await target.fill('worker.example:8080');
+    await p.locator('#monitor-editor .console-select').click();
+    await p.getByRole('option',{name:/Website/}).click();
+    assert.equal(await target.inputValue(),'https://worker.example/ready');
+    const region=p.getByLabel(/Check from/);
+    const interval=p.locator('[name=intervalSeconds]');
+    await region.selectOption('bom1');
+    assert.equal(await interval.inputValue(),'300');
+    await region.selectOption('iad1');
+    assert.equal(await interval.inputValue(),'120');
+    const fold=p.getByText('Customize timing and visibility');
+    await fold.click();
+    await p.locator('[name=failureThreshold]').fill('5');
+    await p.locator('[name=published]').check();
+    await fold.click();
+    const review=p.locator('.monitor-review');
+    await review.getByText(/Mark down after 5 failures/).waitFor();
+    await review.getByText(/Audience · Status page/).waitFor();
+    await snap('new');
+    p.once('dialog',d=>d.dismiss());
+    await button('Cancel').click();
+    assert.equal(await target.inputValue(),'https://worker.example/ready');
+    p.once('dialog',d=>d.accept());
+    await button('Cancel').click();
+    await p.getByRole('heading',{name:'db-london',exact:true}).waitFor();
+    await p.goto(origin+'/demo#monitors?new=1&type=heartbeat');
+    await p.getByRole('combobox',{name:/Monitor type/}).waitFor();
+    assert.equal(await target.count(),0);
+    await button('Cancel').click();
+    await p.getByRole('link',{name:'Daily backup'}).click();
+    await p.getByText('Heartbeat history').waitFor();
+    await p.getByText(/Next due/).waitFor();
+    assert.doesNotMatch(await p.locator('main').innerText(),/Location unavailable|Response history|response around/);
+    await snap('heartbeat');
+    await p.getByRole('link',{name:/Back to Monitors/}).click();
+    await p.getByRole('link',{name:'PostgreSQL'}).click();
+    await p.getByText('TCP connection time').waitFor();
+    await p.getByLabel('More timeframes').selectOption('30d');
+    await p.getByText(/checks · 30d/).waitFor();
+    await button('Copy latest checks for AI').waitFor();
+    await snap('tcp');
+    assert.deepEqual(errors,[]);
+    await p.close();
+    console.log('Monitor flow verified',theme,width);
+  }
+}finally{await browser.close();site.closeAllConnections();site.close();}

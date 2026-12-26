@@ -70,7 +70,7 @@ export function ServerMetrics({ sample,history,live,api,server }: {
         <button className="button compact" aria-pressed={mode==='line'} onClick={()=>setMode('line')}>Line</button>
       </div>
     </div>
-    <details><summary>Graph colors</summary><div className="metric-key" aria-label="Graph colors">
+    <details><summary>Graph colors</summary><p>These visual thresholds are independent of the alert rules you configure.</p><div className="metric-key" aria-label="Graph colors">
       <span data-tone="healthy">Normal &lt;70%</span><span data-tone="degraded">Warning 70–89.9%</span>
       <span data-tone="down">Critical ≥90%</span><span data-tone="neutral">Network rate</span>
     </div></details>
@@ -106,7 +106,8 @@ export function ServerMetrics({ sample,history,live,api,server }: {
           id: item.name, cells: [item.name, item.state, item.health],
         }))} />}
       </details>
-      <details><summary><strong>Private checks</strong><span>{services.checks.length} checks · {checks}</span></summary>
+      <details><summary><strong>Private checks · On this machine</strong><span>{services.checks.length} checks · {checks}</span></summary>
+        <p>The agent tests these endpoints from its own network. A passing local check does not confirm public uptime. <a className="link-inline" href="/docs#private">Setup help</a></p>
         <p>{services.checksObservedAt?'Observed '+time(services.checksObservedAt):'Observation time unknown'} · Configuration {services.config}</p>
         <Table title={checks==='Complete'?'Private checks':'Last reported checks'} columns={['Check', 'Protocol', 'Result', 'Latency']} rows={services.checks.map(item => ({
           id: item.name, cells: [item.name, item.type.toUpperCase(), <Pill state={checks==='Complete' ? (item.up ? 'operational' : 'down') : 'stale'} />, item.latency + ' ms'],

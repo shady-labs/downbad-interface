@@ -1,10 +1,10 @@
 import {useState} from 'react';
 import {CopyValue,Modal} from '../shared/components';
 import {Textarea} from '../shared/controls';
-import {machinePrompt} from '../shared/machine';
+
 import {parseInventory,providers,type Provider} from './cloud';
 
-type Start=(command:'new-monitor'|'add-server'|'add-cloud'|'add-docker',target?:string)=>void;
+type Start=(command:'new-monitor'|'add-server'|'add-cloud'|'add-docker',target?:string,both?:boolean)=>void;
 
 function CloudVM({start,demo}:{start:Start;demo:boolean}){
   const [provider,choose]=useState<Provider>('AWS');
@@ -42,26 +42,30 @@ function CloudVM({start,demo}:{start:Start;demo:boolean}){
   </>;
 }
 
-export default function AddMonitoring({start,close,demo}:{start:Start;close():void;demo:boolean}){
-  const [step,set]=useState<'pick'|'cloud'|'ai'>('pick');
+export default function AddMonitoring({start,close,demo,initialStep}:{start:Start;close():void;demo:boolean;initialStep?:'cloud'|'ai'}){
+  const [step,set]=useState<'pick'|'server'|'cloud'>(initialStep==='cloud'?'cloud':'pick');
+  const [both,include]=useState(false);
+  function choose(wantBoth:boolean){include(wantBoth);set('server')}
   return <Modal title="Add monitoring" close={close}>
     {step==='pick'?<>
-      <p>What do you want to monitor?</p>
+      <p>What do you need?</p>
       <div className="target-list">
-        <button onClick={()=>start('new-monitor')}>Website or API<small>Check a public URL, IP or port</small></button>
-        <button onClick={()=>start('add-server')}>Server or VPS<small>CPU, memory, disk and private checks</small></button>
-        <button onClick={()=>set('cloud')}>Cloud VM<small>AWS, Google Cloud or Azure</small></button>
-        <button onClick={()=>start('add-docker')}>Docker containers<small>Monitor containers on a host you manage</small></button>
-        <button onClick={()=>set('ai')}>Set up with AI<small>Choose a target and review the plan</small></button>
+        <button onClick={()=>start('new-monitor')}>Website uptime<small>Public URL, TCP port or scheduled job. No agent required.</small></button>
+        <button onClick={()=>choose(false)}>Server health<small>CPU, memory, disk, Docker and private services.</small></button>
+        <button onClick={()=>choose(true)}>Both<small>Connect a machine and check a public URL or port.</small></button>
       </div>
-      <p className="hint">Want both? Connect the server first, then link a monitor. Already connected? Use Linked monitors in Infrastructure.</p>
+      <p className="hint">Already connected? <a href="#infrastructure" onClick={close}>Choose your server</a> and select Add uptime check.</p>
     </>:<>
-      <button className="button quiet compact" onClick={()=>set('pick')}>← All targets</button>
-      {step==='cloud'? <CloudVM start={start} demo={demo}/> :
-        demo?<p>Simulated setup only. In a real workspace an assistant can help you choose a server, website or project.</p>:<>
-          <CopyValue label="Assistant prompt" value={machinePrompt}/>
-          <p>Confirm the target and workspace before approving. For a remote server, use your existing secure session. Keep keys and approval codes out of chat.</p>
-        </>}
+      <button className="button quiet compact" onClick={()=>set(step==='cloud'?'server':'pick')}>← Back</button>
+      <h3>{both?'Server health and uptime':'Server health'}</h3>
+      {both&&<p>Browser setup can connect both in one approval. With a manual install, add the uptime check after the first report.</p>}
+      {step==='cloud'? <CloudVM start={(action,target)=>start(action,target,both)} demo={demo}/> :
+      <div className="target-list">
+        <button onClick={()=>start('add-server',undefined,both)}>This computer<small>Use an assistant or install manually.</small></button>
+        <button onClick={()=>start('add-cloud','Remote server',both)}>Remote server or VPS<small>Use a trusted session on the target machine.</small></button>
+        <button onClick={()=>set('cloud')}>Cloud VM<small>Find an instance with AWS, Google Cloud or Azure.</small></button>
+        <button onClick={()=>start('add-docker',undefined,both)}>Docker host<small>Manual setup with container metrics.</small></button>
+      </div>}
     </>}
   </Modal>;
 }

@@ -1,20 +1,16 @@
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useState} from 'react';
 import {ActionForm, Modal, Pill, Table, field, time} from '../shared/components';
-import {Input, Dropdown, Option} from '../shared/controls';
-import type {EmailAlerts, EmailRecipient, EmailRule, List, Monitor, Server} from '../shared/contracts';
+import {Input} from '../shared/controls';
+import type {EmailAlerts, EmailRecipient, EmailRule, Monitor, Server} from '../shared/contracts';
 import {errorMessage, type Request} from '../shared/http';
 import {useResource} from '../shared/useResource';
+import type {Source} from './AlertEditor';
 import {emailRule, emailSummary} from './email-rule';
 
 const events:Record<string,string>={verify:'Verification',test:'Test',down:'Outage',recovery:'Recovery',
   infrastructure:'Server issue',infrastructure_recovery:'All clear'};
 const path='/email-alerts';
-type Targets={servers:Server[];monitors:Monitor[]};
-function sameTarget(a?:Server|Monitor,b?:Server|Monitor) {
-  return !!a && !!b && a.id===b.id && a.name===b.name &&
-    (!('target' in a || 'target' in b) || ('target' in a && 'target' in b && a.target===b.target));
-}
-type Edit={kind:'new';initial?:{source:EmailRule['source'];id:string}}|{kind:'rule';item:EmailRule}|{kind:'recipient';item:EmailRecipient};
+type Edit={kind:'rule';item:EmailRule}|{kind:'recipient';item:EmailRecipient};
 
 function RecipientForm({api,demo,refresh}:{api:Request;demo:boolean;refresh():void}) {
   const [sent,notify]=useState(false);
@@ -32,101 +28,73 @@ function RecipientForm({api,demo,refresh}:{api:Request;demo:boolean;refresh():vo
   </>;
 }
 
-function NewRule({api,demo,recipients,refresh,close,targets,initial,saved}:{
-  api:Request;demo:boolean;recipients:EmailRecipient[];targets:Targets;initial?:{source:EmailRule['source'];id:string};
-  refresh():void;close():void;saved():void;
+export function NewRule({api,demo,recipients,refresh,close,choice,label,previous,validate,saved}:{
+  api:Request;demo:boolean;recipients:EmailRecipient[];choice?:Source;label:string;previous?:EmailRule;
+  refresh():void;close():void;validate():Promise<void>;saved(destination:string):Promise<void>;
 }) {
-  type Choice={source:EmailRule['source'];id:string;target?:Server|Monitor};
-  const [selection,select]=useState<Choice|undefined>(()=>initial?
-    {...initial,target:targets[initial.source].find(t=>t.id===initial.id)}:undefined);
-  const {source,id,target}=selection??{source:'servers' as const,id:'',target:undefined};
+  const {source,id}=choice??{source:'servers' as const,id:''};
   const servers=source==='servers';
-  const missing=Boolean(id && !sameTarget(target,targets[source].find(t=>t.id===id)));
-  const label=id?(target?.name??'Unavailable'):(servers?'All servers':'All monitors');
+  const values=previous?.settings;
   const verified=recipients.filter(r=>r.verified);
   const pending=recipients.filter(r=>!r.verified);
-  return <Modal title="New email alert" close={close}>
-    <label>Source<Dropdown aria-label="Source" value={missing?'missing':selection?source+'/'+id:''} onValueChange={key=>{
-      if(key==='missing')return;
-      const [group,targetId]=key.split('/');
-      const kind=group==='servers'?'servers':'monitors';
-      select({source:kind,id:targetId,target:targets[kind].find(t=>t.id===targetId)});
-    }}>
-      {missing && <Option value="missing">Unavailable</Option>}
-      <Option value="servers/">All servers</Option>
-      {targets.servers.map(s=><Option key={s.id} value={'servers/'+s.id}>{'Server · '+s.name}</Option>)}
-      <Option value="monitors/">All monitors</Option>
-      {targets.monitors.map(m=><Option key={m.id} value={'monitors/'+m.id}>{'Monitor · '+m.name}</Option>)}
-    </Dropdown></label>
-    {missing && <p role="alert">That server or monitor is unavailable. Check your workspace or select another source.</p>}
+  return <>
     {!verified.length && <h3>Who should get alerts?</h3>}
     {recipients.length<10 && (verified.length||pending.length?
       <details><summary>Add recipient</summary><RecipientForm api={api} demo={demo} refresh={refresh}/></details> :
       <RecipientForm api={api} demo={demo} refresh={refresh}/>)}
     {!!pending.length && <p className="hint" role="status">Waiting for verification · {pending.map(r=>r.email).join(', ')}
       <button type="button" className="button quiet compact" onClick={refresh}>Refresh</button></p>}
-    {!!verified.length && selection && !missing && <ActionForm label="Save email alert" close={close} submit={async form=>{
+    {!!verified.length && choice && <ActionForm key={source+id} label={previous?"Save replacement":"Save email alert"} close={close} submit={async form=>{
       const rule=emailRule(form,source,id,recipients);
-      if(target){
-        const current=await api<List<Server|Monitor>>('/'+source);
-        const item=current.items.find(t=>t.id===target.id);
-        if(!sameTarget(target,item))
-          throw new Error('The source changed. Close this form and review your selection again.');
-      }
-      await api(path+'/rules','POST',rule); saved();
+      await validate();
+      await api(path+'/rules','POST',rule);
+      await saved(recipients.filter(r=>rule.recipientIds.includes(r.id)).map(r=>r.email).join(', '));
     }}>
       <fieldset className="email-recipients"><legend>Recipients</legend>
-        {verified.map(r=><label key={r.id} className="checkbox"><Input name="recipient" type="checkbox" value={r.id}/>{r.email}</label>)}
+        {verified.map(r=><label key={r.id} className="checkbox"><Input name="recipient" type="checkbox" value={r.id} defaultChecked={previous?.recipientIds.includes(r.id)}/>{r.email}</label>)}
       </fieldset>
-      <label>Rule name<Input key={source+id} name="name" maxLength={80} required defaultValue={label.slice(0,80)}/></label>
+      <label>Rule name<Input key={source+id} name="name" maxLength={80} required defaultValue={previous?.name??label.slice(0,80)}/></label>
       <p className="hint">{servers?'Default conditions include offline, high usage, private check and container problems.':'Get a notification when a monitor goes down.'}</p>
-      <label className="checkbox"><Input type="checkbox" name="recovery" defaultChecked/>Notify me on recovery</label>
+      <label className="checkbox"><Input type="checkbox" name="recovery" defaultChecked={values?.recovery??true}/>Notify me on recovery</label>
       <details className="email-options"><summary>{servers?'Thresholds and timing':'Timing'}</summary>
         {servers && <>
-          <label className="checkbox"><Input type="checkbox" name="offline" defaultChecked/>Server offline</label>
-          <label className="checkbox"><Input type="checkbox" name="checks" defaultChecked/>Private check problems</label>
-          <label className="checkbox"><Input type="checkbox" name="containers" defaultChecked/>Container problems</label>
+          <label className="checkbox"><Input type="checkbox" name="offline" defaultChecked={values?.offline??true}/>Server offline</label>
+          <label className="checkbox"><Input type="checkbox" name="checks" defaultChecked={values?.checks??true}/>Private check problems</label>
+          <label className="checkbox"><Input type="checkbox" name="containers" defaultChecked={values?.containers??true}/>Container problems</label>
           <div className="email-levels">
-            {['CPU','Memory','Disk'].map(key=><label key={key}>{key} %<Input type="number" required name={key.toLowerCase()} defaultValue={90} min={0} max={100}/></label>)}
+            {['CPU','Memory','Disk'].map(key=><label key={key}>{key} %<Input type="number" required name={key.toLowerCase()} defaultValue={values?.[key.toLowerCase() as 'memory'|'cpu'|'disk']??90} min={0} max={100}/></label>)}
           </div>
           <p className="hint">Use 0 to ignore a resource.</p>
-          <label>Minutes above threshold<Input name="sustain" type="number" required min={0} max={60} defaultValue={0}/></label>
+          <label>Minutes above threshold<Input name="sustain" type="number" required min={0} max={60} defaultValue={values?.sustain??0}/></label>
           <p className="hint">0 alerts on the first high reading.</p>
         </>}
-        <label>Cooldown in minutes<Input name="cooldown" type="number" required min={0} max={1440} defaultValue={5}/></label>
+        <label>Cooldown in minutes<Input name="cooldown" type="number" required min={0} max={1440} defaultValue={values?.cooldown??5}/></label>
       </details>
     </ActionForm>}
-  </Modal>;
+  </>;
 }
 
-export function useEmailAlerts(api:Request, revision:number) {
+export function useEmailAlerts(api:Request, revision:number,editing:boolean) {
   const [edit,open]=useState<Edit>();
   const load=useCallback(async (signal:AbortSignal)=>{
     const data=await api<EmailAlerts>(path,'GET',undefined,signal);
     if(!Array.isArray(data.rules) || !Array.isArray(data.recipients) || !Array.isArray(data.deliveries))
       throw new Error('Email alerts are unavailable.');
-    const servers=data.configured||data.rules.length?await api<List<Server>>('/servers','GET',undefined,signal):{items:[]};
-    return {...data,servers:servers.items};
+    return data;
   },[api]);
-  const {data,error,refresh}=useResource(load,revision,edit?.kind==='new'?6000:15000);
+  const {data,error,refresh}=useResource(load,revision,editing?6000:15000);
   const ready=data?.configured && !error;
-
   const close=()=>open(undefined);
-  useEffect(()=>{
-    if(!data)return;
-    const server=new URLSearchParams(location.hash.split('?')[1]).get('server');
-    if(!server)return;
-    history.replaceState(history.state,'','#alerts');
-    if(data.configured)open({kind:'new',initial:{source:'servers',id:server}});
-  },[data]);
   return {data,error,refresh,ready,edit,open,close};
 }
 
-export function EmailPanel({api,demo,monitors,email}:{
-  api:Request;demo:boolean;monitors:Monitor[];email:ReturnType<typeof useEmailAlerts>;
+export function EmailPanel({api,demo,monitors,email,servers,origin,replace}:{
+  api:Request;demo:boolean;monitors:Monitor[];servers:Server[];origin?:Source;replace(rule:EmailRule):void;email:ReturnType<typeof useEmailAlerts>;
 }) {
   const {data,error,refresh,ready,edit,open,close}=email;
-  const targets={servers:data?.servers??[],monitors};
+  const targets={servers,monitors};
+  const rules=data?.rules.filter(rule=>!origin||rule.source===origin.source&&(!rule.targetId||rule.targetId===origin.id))??[];
+  const deliveries=data?.deliveries.filter(d=>!origin||rules.some(rule=>rule.id===d.ruleId))??[];
   const [pending,setPending]=useState(false);
   const [notice,message]=useState('');
   const [failure,fail]=useState('');
@@ -144,14 +112,15 @@ export function EmailPanel({api,demo,monitors,email}:{
     {data && <>
       {!data.configured && <p className="hint">Email delivery isn’t configured. You can still create a webhook alert.</p>}
       {demo && <p className="hint">Simulated workspace · Nothing leaves this browser.</p>}
-      {!!data.rules.length && <Table title="Email alerts" columns={['Rule','Source','State','Actions']} rows={data.rules.map(rule=>{
+      {!!rules.length && <Table title="Email alerts" columns={['Rule','Source','State','Actions']} rows={rules.map(rule=>{
         const source=rule.targetId?targets[rule.source].find(t=>t.id===rule.targetId)?.name??'Unavailable':
           rule.source==='servers'?'All servers':'All monitors';
-        return {id:rule.id,cells:[<>{rule.name}<small>{rule.recipientIds.map(id=>data.recipients.find(r=>r.id===id)?.email??'Unavailable').join(', ')}</small>
+        return {id:rule.id,cells:[<>{rule.name}<details><summary>Recipients · {rule.recipientIds.length}</summary>{rule.recipientIds.map(id=>data.recipients.find(r=>r.id===id)?.email??'Unavailable').join(', ')}</details>
           <details><summary>Conditions</summary>{emailSummary(rule)}</details></>,source,
           <Pill state={rule.enabled?'operational':'paused'}>{rule.enabled?'Enabled':'Disabled'}</Pill>,
           <div className="actions">
-            <button className="button secondary compact" disabled={pending||!ready||!rule.enabled} onClick={()=>void act('/rules/'+rule.id+'/test','POST',demo?'Simulated test recorded.':'Test queued. Check Email deliveries.',{})}>Send test</button>
+            <button className="button secondary compact" disabled={pending||!ready||!rule.enabled} onClick={()=>void act('/rules/'+rule.id+'/test','POST',demo?'Simulated test recorded.':'Test queued. Check Email deliveries.',{})}>Send test to {rule.recipientIds.length} {rule.recipientIds.length===1?'recipient':'recipients'}</button>
+            <button className="button quiet compact" disabled={pending||!ready} onClick={()=>replace(rule)}>Replace</button>
             <button className="button quiet compact" disabled={pending||!!error||(!ready && !rule.enabled)}
               onClick={()=>void act('/rules/'+rule.id,'PATCH','Email rule updated.',{enabled:!rule.enabled})}>{rule.enabled?'Disable':'Enable'}</button>
             <button className="button quiet compact" disabled={pending||!!error} onClick={()=>open({kind:'rule',item:rule})}>Delete</button>
@@ -169,17 +138,15 @@ export function EmailPanel({api,demo,monitors,email}:{
         </div>)}
         {ready && data.recipients.length<10 && <RecipientForm demo={demo} api={api} refresh={refresh}/>}
       </details>}
-      {!!data.deliveries.length && <>
-        <Table title="Email deliveries" columns={['Rule','Event','Result','Attempts','Time']} rows={data.deliveries.slice(0,showAll?undefined:3).map(d=>({
+      {!!deliveries.length && <>
+        <Table title="Email deliveries" columns={['Rule','Event','Result','Attempts','Time']} rows={deliveries.slice(0,showAll?undefined:3).map(d=>({
           id:d.id,cells:[<>{data.rules.find(rule=>rule.id===d.ruleId)?.name??'Email'}
             <small>{data.recipients.find(r=>r.id===d.recipientId)?.email}</small></>,events[d.event]??d.event,
-            <>{d.state==='accepted'?'Accepted by provider':d.state}<small>{d.detail}</small></>,d.attempts,time(d.created)],
+            <>{d.state==='accepted'?'Accepted by provider · Inbox receipt unknown':['pending','queued'].includes(d.state)?'Queued':d.state==='failed'?'Failed':d.state}<small>{d.detail}</small></>,d.attempts,time(d.created)],
         }))}/>
-        {data.deliveries.length>3 && <button className="button quiet compact" onClick={()=>more(!showAll)}>{showAll?'Show fewer emails':'All email deliveries'}</button>}
+        {deliveries.length>3 && <button className="button quiet compact" onClick={()=>more(!showAll)}>{showAll?'Show fewer emails':'All email deliveries'}</button>}
       </>}
-      {edit?.kind==='new' && ready && <NewRule api={api} demo={demo} refresh={refresh} initial={edit.initial} recipients={data.recipients}
-        targets={targets} close={close} saved={()=>{close();refresh();message('Email alert saved. Use Send test to check delivery.');}}/>}
-      {edit && edit.kind!=='new' && <Modal title={edit.kind==='rule'?'Delete email alert?':'Remove recipient?'} close={close}>
+      {edit && <Modal title={edit.kind==='rule'?'Delete email alert?':'Remove recipient?'} close={close}>
         <ActionForm label={edit.kind==='rule'?'Delete alert':'Remove recipient'} close={close} submit={async()=>{
           await api(path+'/'+(edit.kind==='rule'?'rules':'recipients')+'/'+edit.item.id,'DELETE');
           close();refresh();message('Removed.');

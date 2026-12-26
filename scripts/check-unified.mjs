@@ -60,7 +60,7 @@ try {
   if(both)await page.goto('about:blank');
   await host('agent/report',{os:'linux',kernel:'fixture',arch:'amd64',cores:2,uptime:40,cpu:12,memory:8000,memoryUsed:3000,disk:12000,diskUsed:100,tx:0,rx:0},token,204);
   if(both)await page.goto(origin+'/connect#request='+req.id);
-  await see('Your machine is monitored');
+  await see(both?'FIRST REPORT RECEIVED':'Your machine is monitored');
   const servers=await get('servers');
   assert.equal(servers.length,1);
   assert.equal(servers[0].history.length,1);
@@ -71,26 +71,27 @@ try {
     assert.equal(check.published,false);
     assert.deepEqual(await get('links'),[{serverId:servers[0].id,monitorId:check.id}]);
     await page.getByRole('link',{name:'View server'}).click();
-    await button('Add uptime coverage').click();
+    await button('Add uptime check').click();
     await page.getByLabel('Public URL or host:port').fill(monitorTarget);
     await button('Add & link').click();
-    await see('Existing monitor linked.');
+    await see('Already linked');
     assert.equal((await get('monitors')).length,1);
     assert.equal((await get('links')).length,1);
     console.log('PASS',manual?'browser entry':'installer proposal','one approval, automatic creation without a browser, exact link and duplicate-safe reuse');
   }else{
     assert.equal((await get('monitors')).length,0);
     console.log('PASS First report gated completion, one server and zero implicit monitors');
-    await page.getByRole('link',{name:'Add uptime check'}).click();
+    await page.getByRole('link',{name:'View server'}).click();
+    await page.goto(origin+'/app#monitors?new=1&server='+servers[0].id);
     await page.getByLabel('Link to server').locator('option:checked').filter({hasText:/remote-api/}).waitFor({state:'attached'});
     await page.locator('[name=target]').fill('https://example.com/');
     await button('Create monitor').click();
-    await page.locator('dialog').waitFor({state:'detached'});
+    await page.getByRole('heading',{name:'example.com',exact:true}).waitFor();
     const monitors=await get('monitors');
     assert.equal(monitors.length,1);
     const pair={serverId:servers[0].id,monitorId:monitors[0].id};
     assert.deepEqual(await get('links'),[pair]);
-    await button('example.com').click();
+
     await page.getByRole('link',{name:'remote-api',exact:true}).click();
     await page.getByRole('link',{name:'example.com',exact:true}).waitFor();
     await page.reload();

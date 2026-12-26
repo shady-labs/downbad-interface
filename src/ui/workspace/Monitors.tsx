@@ -1,3 +1,5 @@
+import {consumeProposal, createRoute, describeMonitor, linkNames, matching, monitorRoute, serverRoute, settingsMatch} from './monitorFlow';
+import type {Association} from './links';
 import {locations} from './diagnostics';
 import {Linked} from './Linked';
 import {unchanged} from './links';
@@ -6,7 +8,7 @@ import { HttpError, type Request } from '../shared/http';
 import { targetIdentity, safeTarget, checkState } from './monitorState';
 import { CheckHistory, CheckStrip } from './MonitorAnalytics';
 import { Dropdown, Option, Input } from '../shared/controls';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActionForm, CopyValue, Heading, Loading, Modal, Pill, field, time } from '../shared/components';
 import type { List, Monitor, Server, Region } from '../shared/contracts';
 import type { FeatureProps } from './resources';
@@ -19,12 +21,20 @@ function visibilityLabel(item: Monitor) {
   return item.published ? 'Listed on status page' : 'Off status page';
 }
 const monitorTypes = { http: 'Website', tcp: 'TCP port', heartbeat: 'Scheduled job' };
-type Mode = { kind: 'edit' | 'delete'; item: Monitor } | { kind: 'new'; seed?:Monitor; server?:string } | { kind: 'heartbeat'; url: string };
+type Mode = {kind:'edit';item:Monitor}|{kind:'delete';item:Monitor} | { kind: 'new'; seed?:Monitor; server?:string; target?:string; job?:boolean } | { kind: 'heartbeat'; id: string; url: string };
 
-function MonitorForm({ regions, api, server, item, seed, separate, pilot, demo, close, save }: {
-  regions:Region[]; api:Request; server?:string; item?: Monitor; seed?:Monitor; separate(item:Monitor):void; pilot: boolean; demo: boolean; close(): void; save(data: object, server?:Server): Promise<void>;
+function MonitorForm({ regions, proposal, job, dirty, stale, reload, api, server, item, seed, separate, pilot, demo, close, save }: {
+  regions:Region[]; proposal?:string; job?:boolean; dirty():void; stale?:boolean; reload():void; api:Request; server?:string; item?: Monitor; seed?:Monitor; separate(item:Monitor):void; pilot: boolean; demo: boolean; close(): void; save(data: object, server?:Server): Promise<void>;
 }) {
-  const [type, setType] = useState<Monitor['type']>(item?.type ?? seed?.type ?? 'http');
+  const [type, setType] = useState<Monitor['type']>(item?.type ?? seed?.type ?? (job?'heartbeat':proposal&&!proposal.includes('://')?'tcp':'http'));
+  const [targets,changeTargets]=useState({http: '',tcp:'',heartbeat:'',[type]:item?.target??seed?.target??proposal??''});
+  const target=targets[type];
+  const [published,publish]=useState(item?.published??false);
+  const [paused,pause]=useState(item?.paused??false);
+  const [failures,setFailures]=useState(String(item?.failureThreshold??2));
+  const radar=item?.visibility==='both'||item?.visibility==='radar';
+  const custom=useRef<HTMLDetailsElement>(null);
+  useEffect(()=>{if(item)document.getElementById('monitor-editor')?.focus();},[item]);
   const load=useCallback((signal:AbortSignal)=>item?Promise.resolve({items:[] as Server[]}):api<List<Server>>('/servers','GET',undefined,signal),[item,api]);
   const {data,error,refresh}=useResource(load,0);
   const [serverId,setServerId]=useState(server ?? '');
@@ -32,12 +42,18 @@ function MonitorForm({ regions, api, server, item, seed, separate, pilot, demo, 
   const [region,setRegion]=useState<Region>(item?.region ?? 'iad1');
   const remote=type==='http' && region!=='iad1';
   const min = remote ? 300 : pilot ? 120 : 30;
-  const [interval,setIntervalValue]=useState(String(item?.intervalSeconds ?? Math.max(60,min)));
-  const [target,setTarget] = useState(item?.target ?? seed?.target ?? '');
+  const [periods,setPeriods]=useState<Partial<Record<Monitor['type'],string>>>({});
+  const requested=periods[type]??String(item?.intervalSeconds??(type==='heartbeat'?86400:pilot?120:60));
+  const [editedRemote,edited]=useState(false);
+  const limited=remote && !editedRemote && Number(requested)<min;
+  const interval=limited?String(min):requested;
   const [name,setName] = useState(item?.name ?? '');
   const changed = item && type!=='heartbeat' && targetIdentity(target,type)!==targetIdentity(item.target??'',type);
   const defaultName = type==='heartbeat'?'': safeTarget(target).split('/')[0].slice(0,80);
-  return <ActionForm close={close} label={changed ? 'Replace target' : item ? 'Save monitor' : 'Create monitor'} submit={async data => {
+  const audience=[published?'Status page':'',radar?(paused?'radar paused':'Public radar'):''].filter(Boolean).join(' + ')||'Private';
+  return <div id="monitor-editor" className="monitor-editor" tabIndex={-1} onChange={dirty}
+    onInvalid={e=>{if(custom.current?.contains(e.target as Node))custom.current.open=true;}}>
+    <ActionForm close={close} disabled={stale} label={changed ? 'Replace target' : item ? 'Save monitor' : 'Create monitor'} submit={async data => {
     if(serverId && (!host || error)) throw new Error('Review the linked server before creating the monitor.');
     await save({
     name: field(data, 'name') || defaultName, type,
@@ -48,20 +64,21 @@ function MonitorForm({ regions, api, server, item, seed, separate, pilot, demo, 
     ...(type === 'heartbeat' || (item && !changed) ? {} : { target: field(data, 'target') }),
   },host);}}>
 
-    {!item && <label>Monitor type<Dropdown value={type} onValueChange={value => setType(value as Monitor['type'])}>
+    {!item && <label>Monitor type<Dropdown value={type} onValueChange={value => {dirty();setType(value as Monitor['type']);}}>
       {Object.entries(monitorTypes).map(([key, label]) => <Option key={key} value={key}>{label}</Option>)}
     </Dropdown></label>}
-    {type !== 'heartbeat' && <label> {type==='http'?'Website URL':'Host and port'}<Input name="target" required maxLength={400} value={target} onChange={e=>setTarget(e.target.value)}
+    {type !== 'heartbeat' && <label> {type==='http'?'Website URL':'Host and port'}<Input name="target" required maxLength={400} value={target} onChange={e=>changeTargets({...targets,[type]:e.target.value})}
       placeholder={type === 'tcp' ? 'example.com:443' : 'https://example.com/health'} /></label>}
     {type==='http' && <label>Check from
       <select className="console-input" value={region} onChange={e=>{
         const next=e.target.value as Region;
+        if(next!==region)edited(false);
         setRegion(next);
-        if(next!=='iad1' && Number(interval)<300) setIntervalValue('300');
       }}>
         {(['iad1','bom1','sin1'] as const).map(r=>r==='iad1'||regions.includes(r)||item?.region===r
           ? <option key={r} value={r} disabled={r!=='iad1'&&!regions.includes(r)}>{locations[r]}{r!=='iad1'&&!regions.includes(r)?' · unavailable':''}</option>:null)}
       </select>
+      {limited && <small>Adjusted from {requested}s to 300s. Return to US East to restore {requested}s.</small>}
       {remote && <small>One location · Minimum interval 300 seconds · Timeout up to 8 seconds. Manual checks unavailable.</small>}
     </label>}
     <label>Display name<Input name="name" required={!defaultName || !!item} maxLength={80} value={name} onChange={e=>setName(e.target.value)} placeholder={defaultName || 'Nightly backup'} /></label>
@@ -83,33 +100,70 @@ function MonitorForm({ regions, api, server, item, seed, separate, pilot, demo, 
       <label className="checkbox"><Input type="checkbox" required/>I understand the history will be lost</label>
     </section>}
     {demo && <p className="hint">Demo checks use sample data.</p>}
-    {!item && <small>Default · Private · Every {interval}s · Down after 2 failures</small>}
-    <details open={!!item}><summary>Customize timing and visibility</summary>
+    <details ref={custom}><summary>Customize timing and visibility</summary>
     <div className="two-fields">
-      <label>Interval in seconds<Input name="intervalSeconds" type="number" min={min} max={86400} required value={interval} onChange={e=>setIntervalValue(e.target.value)} /></label>
-      <label>Failures before alert<Input name="failureThreshold" type="number" min={1} max={10} required defaultValue={item?.failureThreshold ?? 2} /></label>
+      <label>Interval in seconds<Input name="intervalSeconds" type="number" min={min} max={86400} required value={interval} onChange={e=>{if(remote)edited(true);setPeriods({...periods,[type]:e.target.value});}} /></label>
+      <label>Mark down after (failures)<Input name="failureThreshold" type="number" min={1} max={10} required value={failures} onChange={e=>setFailures(e.target.value)} /></label>
     </div>
-    <label className="checkbox"><Input name="published" type="checkbox" defaultChecked={item?.published} />Show on the public status page</label>
-    {(item?.visibility === 'both' || item?.visibility === 'radar') && <p className="hint">This check also appears on public radar. Unchecking the status page alone keeps it on radar. Pause it to stop radar sharing.</p>}
-    {item && <label className="checkbox"><Input name="paused" type="checkbox" defaultChecked={item.paused} />Pause checks</label>}
+    <label className="checkbox"><Input name="published" type="checkbox" checked={published} onChange={e=>publish(e.target.checked)} />Show on the public status page</label>
+    {(item?.visibility === 'both' || item?.visibility === 'radar') && <p className="hint">Public radar is managed separately. Ask a platform operator to unlist it while checks continue. Pausing stops monitoring and hides the radar entry until checks resume.</p>}
+    {item && <label className="checkbox"><Input name="paused" type="checkbox" checked={paused} onChange={e=>pause(e.target.checked)} />Pause checks</label>}
     </details>
-  </ActionForm>;
+    <aside className="monitor-review" aria-label="Review settings">
+      <strong>{name||defaultName||'Review settings'}</strong>
+      <span>{paused?'Paused':'Every '+(interval||'—')+'s'} · Mark down after {failures||'—'} failure{failures==='1'?'':'s'}</span>
+      <span>Audience · {audience}</span>
+      {published&&<small>Visible to visitors when the workspace status page is published.</small>}
+      {type!=='heartbeat'&&<span>External probe · {type==='tcp'?'TCP port':locations[region]}</span>}
+      {host&&<span>Linked server · {host.name}</span>}
+      <small>Existing alert rules may apply. Manage notifications separately in Alerts.</small>
+    </aside>
+    {stale && <p role="alert">Settings changed or unavailable. <button type="button" onClick={reload}>Reload settings</button></p>}
+  </ActionForm></div>;
 }
 
-export default function Monitors({ api, demo, pilot, revision, command, consumeCommand }: FeatureProps) {
+export default function Monitors({ api, workspace, demo, pilot, revision, command, consumeCommand }: FeatureProps) {
   const load = useCallback((signal: AbortSignal) => api<List<Monitor> & {remoteRegions?: Region[]}>('/monitors?recentChecks=24', 'GET', undefined, signal), [api]);
   const { data, error, refresh } = useResource(load, revision, demo ? 5000 : 20000, true);
   const [mode, setMode] = useState<Mode>();
   const [notice,notify]=useState('');
+  const dirty=useRef(false);
+  const seed=useRef<Monitor|undefined>(undefined);
+  const [editID,edit]=useState('');
+  const [reloadID,reloadForm]=useState(0);
+  const [duplicate,setDuplicate]=useState<{host:Server; checks:Monitor[]; links:Association[]; hosts:Server[]}>();
+  const [linkVersion,refreshLinks]=useState(0);
+  const markClean=()=>{dirty.current=false;setDuplicate(undefined);};
+  function leave(to:string){
+    markClean();setMode(undefined);edit('');location.hash=to;
+  }
+  useEffect(()=>{
+    let previous=location.hash;
+    const guard=(e:HashChangeEvent)=>{
+      if(dirty.current&&location.hash!==previous&&!window.confirm('Discard unsaved monitor changes?')){
+        e.stopImmediatePropagation();
+        history.replaceState(history.state,'',previous);return;
+      }
+      previous=location.hash;
+      markClean();
+    };
+    const unload=(e:BeforeUnloadEvent)=>{if(dirty.current){e.preventDefault();e.returnValue=true;}};
+    window.addEventListener('beforeunload',unload);
+    window.addEventListener('hashchange',guard,true);
+    return ()=>{window.removeEventListener('hashchange',guard,true);window.removeEventListener('beforeunload',unload);};
+  },[]);
   useEffect(()=>{
     const open=()=>{
       if(location.hash.split('?')[0]!=='#monitors')return;
       const query=new URLSearchParams(location.hash.split('?')[1]);
       setMode(undefined);
       setRequested(query.get('monitor'));
+      reloadForm(i=>i+1);
+      edit(query.get('edit')==='1'?query.get('monitor')??'':'');
       if(query.get('new')==='1'){
-        history.replaceState(history.state,'','#monitors');
-        setMode({kind:'new',server:query.get('server')??undefined});
+        const server=query.get('server')??undefined;
+        setMode({kind:'new',server,seed:seed.current,target:consumeProposal(workspace,server),job:query.get('type')==='heartbeat'});
+        seed.current=undefined;
         setRequested(null);
       }
     };
@@ -119,89 +173,44 @@ export default function Monitors({ api, demo, pilot, revision, command, consumeC
   },[]);
   useEffect(() => {
     if (command === 'new-monitor') {
-      setMode({ kind: 'new' });
+      if(location.hash!==createRoute())location.hash=createRoute();
       consumeCommand?.();
     }
   }, [command, consumeCommand]);
-  const close = () => setMode(undefined);
+  const close = () => {
+    if(mode?.kind==='new'||mode?.kind==='edit'){
+      if(dirty.current&&!window.confirm('Discard unsaved monitor changes?'))return;
+      leave(mode.kind==='edit'?monitorRoute(mode.item.id):mode.server?serverRoute(mode.server):mode.seed?monitorRoute(mode.seed.id):'#monitors');
+    }else if(mode?.kind==='heartbeat')leave(monitorRoute(mode.id));
+    else setMode(undefined);
+  };
   const monitors = data?.items ?? [];
   const [requested, setRequested] = useState(()=>new URLSearchParams(location.hash.split('?')[1]).get('monitor'));
   const selected = monitors.find(m=>m.id===requested);
+  useEffect(()=>{
+    if(editID && selected?.id===editID&&!mode)setMode({kind:'edit',item:{...selected}});
+  },[selected,editID,mode]);
   const current = mode && 'item' in mode ? monitors.find(m=>m.id===mode.item.id) : undefined;
-  const stale = mode && 'item' in mode && (!unchanged(mode.item,current)||error);
-  return <>
-    {notice && <p role="status">{notice}</p>}
-    {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
-    {requested!==null ? <div className="detail-view">
-      <a className="link-inline" href="#monitors">← Back to Monitors</a>
-      {!data ? !error && <Loading inline label="Loading monitor…" /> : !selected ?
-        <p role="alert">That monitor is unavailable in this workspace.</p> : <>
-        <Heading title={selected.name} description={safeTarget(selected.target) || monitorTypes[selected.type]} />
-        <CheckHistory key={JSON.stringify([selected.id,selected.target,selected.region])} api={api} item={selected} demo={demo} outdated={!!error}>
-          <Linked api={api} source={selected} revision={revision} disabled={!!error}/>
-          <details className="card monitor-settings">
-            <summary>Monitor settings <small>{selected.intervalSeconds}s · {visibilityLabel(selected)}</small></summary>
-            <div className="actions">
-              <button className="button secondary compact" disabled={!!error} onClick={()=>setMode({kind:'edit',item:selected})}>Edit monitor</button>
-              <a className="link-inline" href={'#alerts?monitor='+encodeURIComponent(selected.id)}>Add an alert</a>
-              <button className="button danger compact" disabled={!!error} onClick={()=>setMode({kind:'delete',item:selected})}>Delete monitor</button>
-            </div>
-          </details>
-        </CheckHistory>
-      </>}
-    </div> : <>
-    {(!data || !!monitors.length) && <Heading title="Monitors" description={monitors.length+' checks · '+monitors.filter(m=>checkState(m)==='operational').length+' operational'}>
-      <button className="button primary" onClick={() => setMode({ kind: 'new' })}>New monitor</button>
-    </Heading>}
-    {!data && !error && <Loading inline label="Loading monitors…" />}
-    {data && !monitors.length && <FirstSteps start={()=>setMode({kind:'new'})}/>}
-    {!!monitors.length && <section className="card card-body monitor-list" aria-label="Check activity">
-      <div className="actions"><small>Latest checks · {demo?'Simulated':error?'Last snapshot':'Auto-refreshing'}</small></div>
-      {monitors.map(item=>{
-        const state=error&&!item.paused&&item.status!=='down'?'stale':checkState(item);
-        const latency=item.recentChecks?.[0]?.latency;
-        return <article className="monitor-line" key={item.id}>
-          <div><a className="monitor-link" href={'#monitors?monitor='+encodeURIComponent(item.id)}>{item.name}</a>
-          <small><span className="target-text">{safeTarget(item.target) || 'Scheduled job'}</span>{visibilityLabel(item)}</small></div>
-          <CheckStrip checks={item.recentChecks ?? []}/>
-          <Pill state={state}/>
-          <div>{latency!=null && <strong>{latency} ms</strong>}
-            <small>{item.checkedAt?<time title={time(item.checkedAt)}>{Math.max(0,Math.floor((Date.now()-item.checkedAt)/1000))}s ago</time>:item.paused?'Paused':item.type==='heartbeat'?'Waiting for first heartbeat':'Waiting for first check · within '+item.intervalSeconds+'s'}</small>
-            {state==='stale' && <small>Overdue · Check scheduling before retrying.</small>}</div>
-          <button className="button quiet compact" aria-label={'Edit '+item.name} onClick={()=>setMode({kind:'edit',item})}>Edit</button>
-        </article>;
-      })}
-      <div className="actions">
-        <a className="link-inline" href="#alerts">Set up alerts →</a>
-        <a className="link-inline" href="#infrastructure">Looking for CPU and memory? View Infrastructure →</a>
-      </div>
-    </section>}
-    </>}
-    {stale && <Modal title="Monitor unavailable" close={close}><p>Review the latest monitor list before continuing.</p></Modal>}
-    {!stale && mode?.kind === 'delete' && <Modal title="Delete monitor?" close={close}>
-      <ActionForm label="Delete monitor" close={close} submit={async () => {
-        const latest=await api<List<Monitor>>('/monitors');
-        if(!unchanged(mode.item,latest.items.find(m=>m.id===mode.item.id))){
-          refresh();
-          throw new Error('Monitor changed. Review the target before deleting it.');
-        }
-        await api('/monitors/' + mode.item.id, 'DELETE');
-        close();
-        refresh();
-        if(location.hash==='#monitors?monitor='+encodeURIComponent(mode.item.id)) location.hash='monitors';
-      }}>
-        <p>This removes {mode.item.name} and its links. Connected servers keep reporting.</p>
-      </ActionForm>
-    </Modal>}
-    {!stale && (mode?.kind === 'new' || mode?.kind === 'edit') && <Modal title={mode.kind === 'new' ? 'New monitor' : 'Edit monitor'} close={close}>
-      <MonitorForm regions={data?.remoteRegions??[]} api={api} server={mode.kind==='new'?mode.server:undefined} key={mode.kind} seed={mode.kind==='new'?mode.seed:undefined} separate={seed=>setMode({kind:'new',seed})} item={mode.kind === 'edit' ? mode.item : undefined} pilot={pilot} demo={demo} close={close} save={async (payload,host) => {
+  const stale = mode && 'item' in mode && (!settingsMatch(mode.item,current)||!!error);
+  const editor=mode?.kind==='new'||mode?.kind==='edit'?<MonitorForm regions={data?.remoteRegions??[]} stale={!!stale} dirty={()=>{dirty.current=true;setDuplicate(undefined);}}
+        reload={()=>{if(!dirty.current||window.confirm('Discard changes and reload?')){markClean();refresh();reloadForm(i=>i+1);if(selected)setMode({kind:'edit',item:{...selected}});}}}
+        proposal={mode.kind==='new'?mode.target:undefined} job={mode.kind==='new'&&mode.job} api={api} server={mode.kind==='new'?mode.server:undefined} key={mode.kind+reloadID} seed={mode.kind==='new'?mode.seed:undefined} separate={item=>{seed.current=item;leave(createRoute());}} item={mode.kind === 'edit' ? mode.item : undefined} pilot={pilot} demo={demo} close={close} save={async (payload,host) => {
         notify('');
         if(host){
           const [servers,checks]=await Promise.all([api<List<Server>>('/servers'),api<List<Monitor>>('/monitors')]);
           if(!unchanged(host,servers.items.find(s=>s.id===host.id))) throw new Error('Server changed. Close this form and select the server again.');
           const {target,type}=payload as {target?:string;type:string};
-          if(target && checks.items.some(m=>m.type===type && m.target && targetIdentity(m.target,type)===targetIdentity(target,type))) {
-            throw new Error('Already monitored. Open the existing monitor and choose Link server.');
+          const matches=target?matching(checks.items,target,type):[];
+          if(matches.length) {
+            const links=await api<List<Association>>('/links');
+            setDuplicate({host,checks:matches,links:links.items,hosts:servers.items});
+            return;
+          }
+        }
+        if(mode.kind==='edit'){
+          const latest=await api<List<Monitor>>('/monitors');
+          if(!settingsMatch(mode.item,latest.items.find(m=>m.id===mode.item.id))){
+            refresh();throw new Error('Settings changed. Review the latest monitor before saving.');
           }
         }
         const saved = await api<Monitor>(mode.kind === 'edit' ? '/monitors/' + mode.item.id : '/monitors', mode.kind === 'edit' ? 'PATCH' : 'POST', payload).catch(error=>{
@@ -219,13 +228,112 @@ export default function Monitors({ api, demo, pilot, revision, command, consumeC
             notify(saved.name+' was created. Link not confirmed. Open this monitor to review its linked servers before retrying.');
           }
         }
-        if (saved.heartbeatPath) setMode({ kind: 'heartbeat', url: new URL(saved.heartbeatPath, location.origin).href });
-        else close();
+        markClean();edit('');
+        if (saved.heartbeatPath) setMode({ kind: 'heartbeat', id:saved.id, url: new URL(saved.heartbeatPath, location.origin).href });
+        else leave(monitorRoute(saved.id));
         refresh();
-      }} />
+      }} />:null;
+  return <>
+    {notice && <p role="status">{notice}</p>}
+    {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
+    {mode?.kind==='new'?<section className="detail-view">
+      <button className="button quiet compact monitor-back" onClick={close}>← {mode.server?'Back to server':mode.seed?'Back to monitor':'Back to Monitors'}</button>
+      <Heading title="New monitor" description={workspace+' · '+(mode.server?'Add uptime to a server':'Set up an uptime check or scheduled job')}/>
+      <div className="card card-body">{editor}
+        {duplicate&&<DuplicateReview api={api} {...duplicate} done={id=>{notify('Linked to '+duplicate.host.name+'.');refreshLinks(n=>n+1);leave(monitorRoute(id));}}/>}
+      </div>
+    </section>:requested!==null ? <div className="detail-view">
+      <a className="link-inline" href="#monitors">← Back to Monitors</a>
+      {!data ? !error && <Loading inline label="Loading monitor…" /> : !selected ?
+        <p role="alert">That monitor is unavailable in this workspace.</p> : <>
+        <Heading title={selected.name} description={safeTarget(selected.target) || monitorTypes[selected.type]} />
+        <CheckHistory key={selected.id} api={api} item={selected} demo={demo} outdated={!!error}>
+          <Linked workspace={workspace} api={api} source={selected} revision={revision+linkVersion} disabled={!!error}/>
+          <details className="card monitor-settings" open={mode?.kind==='edit'||editID===selected.id||undefined}>
+            <summary>Monitor settings <small>{selected.intervalSeconds}s · {visibilityLabel(selected)}</small></summary>
+            <div className="actions">
+              {mode?.kind!=='edit'&&<button className="button secondary compact" disabled={!!error} onClick={()=>location.hash=monitorRoute(selected.id)+'&edit=1'}>Edit monitor</button>}
+              <a className="link-inline" href={'#alerts?monitor='+encodeURIComponent(selected.id)}>Review alerts</a>
+              {mode?.kind!=='edit'&&<button className="button danger compact" disabled={!!error} onClick={()=>setMode({kind:'delete',item:{...selected}})}>Delete monitor</button>}
+            </div>
+            {editor}
+          </details>
+        </CheckHistory>
+      </>}
+    </div> : <>
+    {(!data || !!monitors.length) && <Heading title="Monitors" description={monitors.length+' checks · '+monitors.filter(m=>checkState(m)==='operational').length+' operational'}>
+      <button className="button primary" onClick={() => location.hash=createRoute()}>New monitor</button>
+    </Heading>}
+    {!data && !error && <Loading inline label="Loading monitors…" />}
+    {data && !monitors.length && <FirstSteps start={()=>location.hash=createRoute()}/>}
+    {!!monitors.length && <section className="card card-body monitor-list" aria-label="Check activity">
+      <div className="actions"><small>Latest checks · {demo?'Simulated':error?'Last snapshot':'Auto-refreshing'}</small></div>
+      {monitors.map(item=>{
+        const state=error&&!item.paused&&item.status!=='down'?'stale':checkState(item);
+        const latency=item.recentChecks?.[0]?.latency;
+        return <article className="monitor-line" key={item.id}>
+          <div><a className="monitor-link" href={'#monitors?monitor='+encodeURIComponent(item.id)}>{item.name}</a>
+          <small><span className="target-text">{safeTarget(item.target) || 'Scheduled job'}</span>{visibilityLabel(item)}</small></div>
+          <CheckStrip type={item.type} checks={item.recentChecks ?? []}/>
+          <Pill state={state}/>
+          <div>{item.type!=='heartbeat' && latency!=null && <strong>{latency} ms</strong>}
+            <small>{item.checkedAt?<time title={time(item.checkedAt)}>{Math.max(0,Math.floor((Date.now()-item.checkedAt)/1000))}s ago</time>:item.paused?'Paused':item.type==='heartbeat'?'Waiting for first heartbeat':'Waiting for first check · within '+item.intervalSeconds+'s'}</small>
+            {state==='stale' && <small>Overdue · Check scheduling before retrying.</small>}</div>
+          <button className="button quiet compact" aria-label={'Edit '+item.name} onClick={()=>location.hash=monitorRoute(item.id)+'&edit=1'}>Edit</button>
+        </article>;
+      })}
+      <div className="actions">
+        <a className="link-inline" href="#alerts">Set up alerts →</a>
+        <a className="link-inline" href="#infrastructure">Looking for CPU and memory? View Infrastructure →</a>
+      </div>
+    </section>}
+    </>}
+    {stale && mode?.kind==='delete' && <Modal title="Monitor unavailable" close={close}><p>Review the latest monitor list before continuing.</p></Modal>}
+    {!stale && mode?.kind === 'delete' && <Modal title="Delete monitor?" close={close}>
+      <ActionForm label="Delete monitor" close={close} submit={async () => {
+        const latest=await api<List<Monitor>>('/monitors');
+        if(!unchanged(mode.item,latest.items.find(m=>m.id===mode.item.id))){
+          refresh();
+          throw new Error('Monitor changed. Review the target before deleting it.');
+        }
+        await api('/monitors/' + mode.item.id, 'DELETE');
+        close();
+        refresh();
+        if(location.hash==='#monitors?monitor='+encodeURIComponent(mode.item.id)) location.hash='monitors';
+      }}>
+        <p>This removes {mode.item.name} and its links. Connected servers keep reporting.</p>
+      </ActionForm>
     </Modal>}
     {mode?.kind === 'heartbeat' && <Modal title="Heartbeat endpoint" close={close}>
       <p>Keep this URL private. Send a POST when your scheduled job completes.</p><CopyValue label="Heartbeat URL" value={mode.url} />
     </Modal>}
   </>;
+}
+
+function DuplicateReview({api,host,checks,hosts,links,done}:{
+  api:Request;host:Server;checks:Monitor[];hosts:Server[];links:Association[];done(id:string):void;
+}){
+  const box=useRef<HTMLDivElement>(null);
+  useEffect(()=>box.current?.focus(),[checks]);
+  return <div className="link-review" ref={box} tabIndex={-1}>
+    <h3>Already monitored</h3>
+    <p>Review the existing check. Reusing it keeps its settings, endpoint, history and all existing connections.</p>
+    {checks.map(m=>{
+      const linked=links.some(x=>x.monitorId===m.id&&x.serverId===host.id);
+      const other=linkNames(m.id,links,hosts);
+      return <ActionForm key={m.id} label={linked?null:'Link '+m.name+' to '+host.name} submit={async()=>{
+        const [monitorRows,serverRows,edges]=await Promise.all([api<List<Monitor>>('/monitors'),api<List<Server>>('/servers'),api<List<Association>>('/links')]);
+        if(!settingsMatch(m,monitorRows.items.find(x=>x.id===m.id))||!unchanged(host,serverRows.items.find(x=>x.id===host.id))||
+          linkNames(m.id,edges.items,serverRows.items).sort().join('\n')!==other.sort().join('\n')){
+          throw new Error('The connection changed. Review the endpoint again.');
+        }
+        await api('/links','POST',{monitorId:m.id,serverId:host.id,linked:true,target:m.target});
+        done(m.id);
+      }}>
+        <a className="link-inline" href={monitorRoute(m.id)}>{linked?'Already linked · ':''}Open {m.name}</a>
+        <small>{describeMonitor(m)} · {visibilityLabel(m)} · {m.paused?'Paused':'Every '+m.intervalSeconds+'s'}</small>
+        {other.length>0&&<p>Already linked to {other.join(', ')}</p>}
+      </ActionForm>;
+    })}
+  </div>;
 }

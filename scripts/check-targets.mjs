@@ -44,8 +44,9 @@ try{
     await page.goto(origin+'/app#monitors');
     if(width===390)await button('Menu').click();
     await button('Add monitoring').press('Enter');
-    await button(/^Cloud VM/).waitFor();
+    await button(/^Both/).waitFor();
     await shot('targets');
+    await button(/^Both/).click();
     await button(/^Cloud VM/).click();
     await page.getByText('Find a VM with AWS').click();
     const field=page.getByLabel('VM inventory');
@@ -59,7 +60,11 @@ try{
     await next.click();
     await page.getByText(/Confirm the remote machine/).waitFor();
     await page.getByText(/i-0123456789abcdef0/).waitFor();
+    await button('Set up with AI').click();
+    await page.getByText(/Confirm this host in your remote session/).waitFor();
+    assert.equal(await page.getByText(/i-0123456789abcdef0/).count(),1);
     await button('Install manually').click();
+    await page.getByText(/After the first host report/).waitFor();
     await page.getByText('Select the target operating system.').waitFor();
     assert.equal(await page.locator('.agent-os [aria-pressed=true]').count(),0);
     await button(/^Linux/).click();

@@ -42,7 +42,7 @@ try {
     await link('← Back to Monitors').press('Enter');
     for(const name of ['PostgreSQL','Daily backup']){
       await link(name).click();
-      await p.getByText('Location unavailable').waitFor();
+      await p.getByText(name==='Daily backup'?'Last heartbeat':'TCP probe',{exact:true}).waitFor();
       await link('← Back to Monitors').click();
     }
     await p.goto(origin+'/demo#status');
@@ -52,6 +52,13 @@ try {
     await p.locator('[name=impact]').selectOption('minor');
     await p.locator('[name=message]').fill('We’re investigating delays when uploading files. Existing downloads are unaffected.');
     await p.locator('.post-preview').getByText('File storage').waitFor();
+    await link('Update incident').click();
+    await link('New incident').click();
+    assert.equal(await p.locator('[name=title]').inputValue(),'Delayed file uploads');
+    await link('← Back to timeline').click();
+    await button('Post status').click();
+    assert.match(await p.locator('[name=message]').inputValue(),/investigating delays/);
+    await p.locator('[name=manual]').selectOption('degraded');
     await snapshot('post');
     await button('Publish incident').press('Enter');
     const row=p.locator('.incident-entry:focus');
@@ -59,13 +66,29 @@ try {
     await row.getByRole('button',{name:'Post update'}).press('Enter');
     await p.locator('[name=message]').fill('Uploads are back to normal. We’re monitoring the queue.');
     await p.locator('[name=state]').selectOption('monitoring');
+    await link('New incident').click();
+    await p.locator('[name=title]').waitFor();
+    assert.equal(await p.locator('[name=message]').inputValue(),'');
+    await p.goBack();
     await p.getByText('Previous updates').waitFor();
+    assert.match(await p.locator('[name=message]').inputValue(),/back to normal/);
     await snapshot('follow-up');
     await button('Publish update').click();
     await row.getByText('Monitoring').waitFor();
     await button('Post status').click();
     await link('← Back to timeline').click();
     await p.getByText('Timeline',{exact:true}).waitFor();
+    await button('Add service').click();
+    await button('Set status manually').click();
+    await p.locator('[name=name]').fill('File Storage');
+    await p.getByText(/separate listing/).waitFor();
+    await p.locator('[name=name]').fill('Shipping');
+    await button('Add manual service').click();
+    await p.getByText('Shipping').waitFor();
+    await button('Preview status page').click();
+    await p.getByText(/investigating delays/).waitFor();
+    await p.getByText(/back to normal/).waitFor();
+    await snapshot('saved-updates');
     assert.deepEqual(errors,[]);
     await p.close();
     console.log('Detail pages passed',theme,width);

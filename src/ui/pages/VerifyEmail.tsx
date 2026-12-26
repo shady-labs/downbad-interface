@@ -16,19 +16,19 @@ export default function VerifyEmail({confirm}:{confirm:()=>Promise<boolean>}) {
       <small>EMAIL ALERTS</small>
       {state==='verified' ? <>
         <h1>Email verified.</h1>
-        <p role="status">Return to Alerts to finish setting up your rule.</p>
+        <p role="status">You’re done. The workspace owner can now save the alert rule. You can close this tab.</p>
       </> : state==='expired' ? <>
         <h1>Link unavailable.</h1>
-        <p role="alert">This link may have expired or already been used. Check Recipients in Alerts and request a new link if needed.</p>
+        <p role="alert">This link may have expired or already been used. Ask the workspace owner to check the address and send a fresh link if needed.</p>
       </> : <>
         <h1>Receive email alerts?</h1>
         <p>Verify only if you expected this invitation. This lets the workspace send alerts to this address. It grants no dashboard access.</p>
-        {state==='error' && <p role="alert">Unable to confirm. Check Recipients before retrying.</p>}
+        {state==='error' && <p role="alert">Unable to confirm. Please retry or contact the workspace owner.</p>}
         <button type="button" className="button primary" disabled={state==='busy'} onClick={()=>void verify()}>
           {state==='busy'?'Verifying…':'Verify email'}</button>
         <p className="hint">If you didn’t request alerts, close this page.</p>
       </>}
-      <a href="/app?from=email#alerts">Open Alerts →</a>
+
     </section>
   </main>;
 }

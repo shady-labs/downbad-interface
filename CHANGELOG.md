@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Choose server health, uptime or both before picking a machine. Track first report, link and check independently.
+- Add checks on a dedicated page or from a specific server. Review matching endpoints and existing connections, edit in place and preserve the selected resource through navigation.
+- Review scoped rules before creating alerts. Confirm test recipients, inspect delivery and replace a rule with explicit recovery guidance.
+- Preview public history before publishing. Keep incident drafts separate in the open workspace and distinguish measured uptime from incident impact.
+- Keep the assistant client through setup, review proposed changes by name, label passkeys and open the selected resource from admin. See the [44 audit checks](docs/ux-review).
+
 - Bookmark monitor details and compare recent checks with linked servers. Preview a new incident or update in **Post status**, then return to the timeline. Automatic incidents stay read-only.
 
 - Select one verified HTTP check location and explain slow responses in details and Copy for AI. See [HTTP locations](https://github.com/shady-labs/downbad-infra/issues/125).

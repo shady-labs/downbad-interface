@@ -75,8 +75,9 @@ export function monitorReport(item:Monitor, checks:Check[], events:Deployment[])
     freshness: ['pending','paused','fresh','stale'].includes(item.freshness??'')?item.freshness:'unknown',
     type:item.type, paused:item.paused, intervalSeconds:item.intervalSeconds,
     ...(item.type==='http'?{coverageGapAt:item.coverageGap?utc(item.coverageGap):null,lastProbe:probeEvidence(checks[0])}:{}),
+    recentCheckWindow:{count:Math.min(24,checks.length),timeZone:'UTC'},
     recentChecks: checks.slice(0,24).map(c=>({time:utc(c.time),state:state(c.state),latencyMs:c.latency ?? null})),
-    latencyAroundLatestWorkspaceDeployment:events.length ? compareLatency(checks,events[0]) : null,
+    latencyAroundLatestWorkspaceDeployment:item.type!=='heartbeat'&&events.length ? compareLatency(checks,events[0]) : null,
     workspaceDeploymentTimes:events.slice(0,10).map(event => utc(event.created)),
   });
 }

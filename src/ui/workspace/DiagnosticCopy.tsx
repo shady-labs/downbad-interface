@@ -1,6 +1,6 @@
 import {useState} from 'react';
 
-export function DiagnosticCopy({report}:{report:string}) {
+export function DiagnosticCopy({report,label='Copy for AI'}:{report:string;label?:string}) {
   const [notice,setNotice] = useState('');
   return <>
     <button className="button secondary compact" type="button"
@@ -8,7 +8,7 @@ export function DiagnosticCopy({report}:{report:string}) {
       onClick={async () => {
         try {await navigator.clipboard.writeText(report); setNotice('Copied · names and free text omitted');}
         catch {setNotice('Clipboard access denied. Allow clipboard access and retry.');}
-      }}>Copy for AI</button>
+      }}>{label}</button>
     <small role="status">{notice}</small>
   </>;
 }
