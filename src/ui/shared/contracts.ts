@@ -25,7 +25,12 @@ export type Session = Account | { user: null };
 
 export interface List<T> { items: T[] }
 
+export type Region = 'iad1'|'bom1'|'sin1';
 export interface Check {
+  region?: Region;
+  httpStatus?: number;
+  durationMs?: number;
+  slowMs?: number;
   time: number;
   state: string;
   detail?: string;
@@ -33,6 +38,9 @@ export interface Check {
 }
 
 export interface Monitor {
+  region?: Region;
+  coverageGap?: number;
+  timeoutSeconds?: number;
   id: string;
   name: string;
   type: 'http' | 'tcp' | 'heartbeat';

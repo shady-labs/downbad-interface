@@ -4,7 +4,7 @@ export type Resource = Server | Monitor;
 export type Event = Incident & {monitor?:string|null};
 export function unchanged(row:Resource, current?:Resource) {
   return current?.id === row.id && current.name === row.name &&
-    ('history' in row ? 'history' in current : !('history' in current) && row.type===current.type && row.target===current.target);
+    ('history' in row ? 'history' in current : !('history' in current) && row.type===current.type && row.target===current.target && row.region===current.region);
 }
 
 export function nearbyReading(monitor:Monitor, server:Server, incidents:Event[]) {

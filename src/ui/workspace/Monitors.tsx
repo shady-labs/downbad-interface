@@ -1,3 +1,4 @@
+import {locations} from './diagnostics';
 import {Linked} from './Linked';
 import {unchanged} from './links';
 import { FirstSteps } from './FirstSteps';
@@ -7,7 +8,7 @@ import { CheckHistory, CheckStrip } from './MonitorAnalytics';
 import { Dropdown, Option, Input } from '../shared/controls';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, CopyValue, Heading, Loading, Modal, Pill, field, time } from '../shared/components';
-import type { List, Monitor, Server } from '../shared/contracts';
+import type { List, Monitor, Server, Region } from '../shared/contracts';
 import type { FeatureProps } from './resources';
 import { useResource } from '../shared/useResource';
 
@@ -20,15 +21,18 @@ function visibilityLabel(item: Monitor) {
 const monitorTypes = { http: 'Website', tcp: 'TCP port', heartbeat: 'Scheduled job' };
 type Mode = { kind: 'edit' | 'details' | 'delete'; item: Monitor } | { kind: 'new'; seed?:Monitor; server?:string } | { kind: 'heartbeat'; url: string };
 
-function MonitorForm({ api, server, item, seed, separate, pilot, demo, close, save }: {
-  api:Request; server?:string; item?: Monitor; seed?:Monitor; separate(item:Monitor):void; pilot: boolean; demo: boolean; close(): void; save(data: object, server?:Server): Promise<void>;
+function MonitorForm({ regions, api, server, item, seed, separate, pilot, demo, close, save }: {
+  regions:Region[]; api:Request; server?:string; item?: Monitor; seed?:Monitor; separate(item:Monitor):void; pilot: boolean; demo: boolean; close(): void; save(data: object, server?:Server): Promise<void>;
 }) {
   const [type, setType] = useState<Monitor['type']>(item?.type ?? seed?.type ?? 'http');
   const load=useCallback((signal:AbortSignal)=>item?Promise.resolve({items:[] as Server[]}):api<List<Server>>('/servers','GET',undefined,signal),[item,api]);
   const {data,error,refresh}=useResource(load,0);
   const [serverId,setServerId]=useState(server ?? '');
   const host=data?.items.find(s=>s.id===serverId);
-  const min = pilot ? 120 : 30;
+  const [region,setRegion]=useState<Region>(item?.region ?? 'iad1');
+  const remote=type==='http' && region!=='iad1';
+  const min = remote ? 300 : pilot ? 120 : 30;
+  const [interval,setIntervalValue]=useState(String(item?.intervalSeconds ?? Math.max(60,min)));
   const [target,setTarget] = useState(item?.target ?? seed?.target ?? '');
   const [name,setName] = useState(item?.name ?? '');
   const changed = item && type!=='heartbeat' && targetIdentity(target,type)!==targetIdentity(item.target??'',type);
@@ -37,6 +41,7 @@ function MonitorForm({ api, server, item, seed, separate, pilot, demo, close, sa
     if(serverId && (!host || error)) throw new Error('Review the linked server before creating the monitor.');
     await save({
     name: field(data, 'name') || defaultName, type,
+    ...(type==='http' ? {region,...(remote && (item?.timeoutSeconds??8)>8 ? {timeoutSeconds:8} : {})} : {}),
     ...(changed ? {replaceTarget:true, expectedTarget:item.target} : {}),
     intervalSeconds: Number(field(data, 'intervalSeconds')), failureThreshold: Number(field(data, 'failureThreshold')),
     published: data.has('published'), paused: data.has('paused'),
@@ -48,6 +53,17 @@ function MonitorForm({ api, server, item, seed, separate, pilot, demo, close, sa
     </Dropdown></label>}
     {type !== 'heartbeat' && <label> {type==='http'?'Website URL':'Host and port'}<Input name="target" required maxLength={400} value={target} onChange={e=>setTarget(e.target.value)}
       placeholder={type === 'tcp' ? 'example.com:443' : 'https://example.com/health'} /></label>}
+    {type==='http' && <label>Check from
+      <select className="console-input" value={region} onChange={e=>{
+        const next=e.target.value as Region;
+        setRegion(next);
+        if(next!=='iad1' && Number(interval)<300) setIntervalValue('300');
+      }}>
+        {(['iad1','bom1','sin1'] as const).map(r=>r==='iad1'||regions.includes(r)||item?.region===r
+          ? <option key={r} value={r} disabled={r!=='iad1'&&!regions.includes(r)}>{locations[r]}{r!=='iad1'&&!regions.includes(r)?' · unavailable':''}</option>:null)}
+      </select>
+      {remote && <small>One location · Minimum interval 300 seconds · Timeout up to 8 seconds. Manual checks unavailable.</small>}
+    </label>}
     <label>Display name<Input name="name" required={!defaultName || !!item} maxLength={80} value={name} onChange={e=>setName(e.target.value)} placeholder={defaultName || 'Nightly backup'} /></label>
     {!item && (serverId || !!data?.items.length) && <label>Link to server
       <select className="console-input" value={serverId} onChange={e=>setServerId(e.target.value)}>
@@ -67,10 +83,10 @@ function MonitorForm({ api, server, item, seed, separate, pilot, demo, close, sa
       <label className="checkbox"><Input type="checkbox" required/>I understand the history will be lost</label>
     </section>}
     {demo && <p className="hint">Demo checks use sample data.</p>}
-    {!item && <small>Default · Private · Every {Math.max(60,min)}s · Down after 2 failures</small>}
+    {!item && <small>Default · Private · Every {interval}s · Down after 2 failures</small>}
     <details open={!!item}><summary>Customize timing and visibility</summary>
     <div className="two-fields">
-      <label>Interval in seconds<Input name="intervalSeconds" type="number" min={min} max={86400} required defaultValue={item?.intervalSeconds ?? Math.max(60, min)} /></label>
+      <label>Interval in seconds<Input name="intervalSeconds" type="number" min={min} max={86400} required value={interval} onChange={e=>setIntervalValue(e.target.value)} /></label>
       <label>Failures before alert<Input name="failureThreshold" type="number" min={1} max={10} required defaultValue={item?.failureThreshold ?? 2} /></label>
     </div>
     <label className="checkbox"><Input name="published" type="checkbox" defaultChecked={item?.published} />Show on the public status page</label>
@@ -81,7 +97,7 @@ function MonitorForm({ api, server, item, seed, separate, pilot, demo, close, sa
 }
 
 export default function Monitors({ api, demo, pilot, revision, command, consumeCommand }: FeatureProps) {
-  const load = useCallback((signal: AbortSignal) => api<List<Monitor>>('/monitors?recentChecks=24', 'GET', undefined, signal), [api]);
+  const load = useCallback((signal: AbortSignal) => api<List<Monitor> & {remoteRegions?: Region[]}>('/monitors?recentChecks=24', 'GET', undefined, signal), [api]);
   const { data, error, refresh } = useResource(load, revision, demo ? 5000 : 20000, true);
   const [mode, setMode] = useState<Mode>();
   const [notice,notify]=useState('');
@@ -145,7 +161,7 @@ export default function Monitors({ api, demo, pilot, revision, command, consumeC
     </section>}
     {stale && <Modal title="Monitor unavailable" close={close}><p>Review the latest monitor list before continuing.</p></Modal>}
     {!stale && mode?.kind === 'details' && <Modal title={mode.item.name} close={close}>
-      <div className="actions"><button className="button secondary" onClick={()=>setMode({kind:'edit',item:mode.item})}>Edit monitor</button>
+      <div className="actions"><button className="button secondary" onClick={()=>setMode({kind:'edit',item:current!})}>Edit monitor</button>
         <a href={'#alerts?monitor='+encodeURIComponent(mode.item.id)}>Add an alert</a></div>
       <Linked key={mode.item.id} api={api} source={current!} revision={revision} disabled={!!error}/>
       <CheckHistory api={api} item={monitors.find(m=>m.id===mode.item.id)??mode.item} demo={demo} />
@@ -158,7 +174,7 @@ export default function Monitors({ api, demo, pilot, revision, command, consumeC
       </ActionForm>
     </Modal>}
     {!stale && (mode?.kind === 'new' || mode?.kind === 'edit') && <Modal title={mode.kind === 'new' ? 'New monitor' : 'Edit monitor'} close={close}>
-      <MonitorForm api={api} server={mode.kind==='new'?mode.server:undefined} key={mode.kind} seed={mode.kind==='new'?mode.seed:undefined} separate={seed=>setMode({kind:'new',seed})} item={mode.kind === 'edit' ? mode.item : undefined} pilot={pilot} demo={demo} close={close} save={async (payload,host) => {
+      <MonitorForm regions={data?.remoteRegions??[]} api={api} server={mode.kind==='new'?mode.server:undefined} key={mode.kind} seed={mode.kind==='new'?mode.seed:undefined} separate={seed=>setMode({kind:'new',seed})} item={mode.kind === 'edit' ? mode.item : undefined} pilot={pilot} demo={demo} close={close} save={async (payload,host) => {
         notify('');
         if(host){
           const [servers,checks]=await Promise.all([api<List<Server>>('/servers'),api<List<Monitor>>('/monitors')]);

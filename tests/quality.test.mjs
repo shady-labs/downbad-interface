@@ -33,3 +33,15 @@ test('assistant diagnostics retain partial coverage without private service iden
   assert.match(report,/"checksComplete": false/);
   assert.doesNotMatch(report,/private-name/);
 });
+
+import {monitorReport, probeEvidence} from '../src/ui/workspace/diagnostics.ts';
+test('observations retain their own location and threshold across edits and gaps',()=>{
+ const c={time:1000,region:'bom1',httpStatus:200,durationMs:500,slowMs:500,state:'degraded',detail:'private'};
+ const report=monitorReport({type:'http',region:'sin1',coverageGap:2000,slowMs:700},[c],[]);
+ assert.match(report,/bom1/);
+ assert.match(report,/Slow response/);
+ assert.match(report,/coverageGapAt/);
+ assert.doesNotMatch(report,/private|sin1|700/);
+ assert.deepEqual(probeEvidence({detail:'HTTP 200',latency:567,state:'degraded'}),{region:null,httpStatus:200,durationMs:567,slowMs:null,reason:'Unknown'});
+ assert.equal(probeEvidence({...c,region:'private',slowMs:0}).reason,'Unknown');
+});

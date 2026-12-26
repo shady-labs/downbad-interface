@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Select one verified HTTP check location and explain slow responses in details and Copy for AI. See [HTTP locations](https://github.com/shady-labs/downbad-infra/issues/125).
+
 - On opening, reopening or pushing to a PR, warn when the handoff, README or changelog lacks an update.
 
 - Add a shared PR handoff for ongoing work, pending checks and decisions across repos.

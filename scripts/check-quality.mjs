@@ -35,7 +35,8 @@ try {
       detail:id==='old'?'Accepted':'Receiver unavailable'
     }))});
     if(req.method()==='POST'){posts.push(path);return json({});}
-    if(path==='/monitors')return json({items:[sample]});
+    if(path==='/monitors')return json({items:[sample],remoteRegions:['bom1','sin1']});
+    if(path==='/monitors/api/checks')return json({items:[{time:sample.checkedAt,state:'degraded',httpStatus:200,durationMs:567,latency:567,slowMs:500,region:'bom1'}]});
     if(path==='/status-page')return json({title:'Orbit',path:'/status/orbit',enabled:false,theme});
     if(path==='/status-page/components')return json({items:[],monitors:[]});
     if(path==='/developers/activity')return json({events:[],plans:[]});
@@ -44,6 +45,7 @@ try {
   });
   const button=name=>p.getByRole('button',{name,exact:true});
   const fit=async k=>{
+    await p.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect?.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))));
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),k);
     assert.match(await p.evaluate(()=>getComputedStyle(document.body).backgroundImage),/radial-gradient/);
     if(process.env.SCREEN_DIR)await p.screenshot({path:process.env.SCREEN_DIR+'/'+k+'-'+theme+'-'+width+'.png'});
@@ -72,7 +74,17 @@ try {
   await p.goto(origin+'/app#monitors');
   await p.getByText('Stale',{exact:true}).waitFor();
   await button('API gateway').click();
+  await p.getByText('Last probe · Mumbai').waitFor();
+  await p.getByText(/HTTP 200 · 567 ms · Slow response/).waitFor();
+  await fit('observation');
   await button('Edit monitor').click();
+  const region=p.getByLabel(/Check from/);
+  await region.focus();
+  await region.press('m');
+  await region.press('Tab');
+  assert.equal(await region.inputValue(),'bom1');
+  assert.equal(await p.locator('input[name=intervalSeconds]').inputValue(),'300');
+  await fit('location');
   await p.locator('input[name=target]').fill('https://new.example.org/?q=test');
   await fit('replacement');
   await button('Replace target').click();
