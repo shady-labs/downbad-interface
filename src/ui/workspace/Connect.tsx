@@ -157,7 +157,8 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
     <small>FIRST REPORT RECEIVED</small>
     <h1>Your machine is monitored.</h1>
     <p role="status"><strong>{data.name}</strong> sent its first report to {account.workspace.name}. The agent runs in the background. You can close the browser and assistant.</p>
-    <div className="actions"><a className="button primary" href={destination}>View server</a></div>
+    <div className="actions"><a className="button primary" href={destination}>View server</a>
+      {data.serverId && validID(data.serverId) && <a className="button secondary" href={'/app#alerts?server='+data.serverId}>Set up alerts</a>}</div>
     {data.monitorTarget ? <>
       <strong dir="ltr">{data.monitorTarget}</strong>
       {data.coverage?<CoverageResult coverage={data.coverage}/>:<p role="alert">Uptime setup unconfirmed. Review linked monitors on the server.</p>}

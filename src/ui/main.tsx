@@ -4,6 +4,7 @@ import { ErrorBoundary } from './shared/ErrorBoundary';
 import { Loading } from './shared/components';
 import { useDocumentTheme } from './shared/preferences';
 
+const VerifyEmail = lazy(() => import('./pages/VerifyEmail'));
 const Workspace = lazy(() => import('./workspace/Workspace'));
 const Demo = lazy(() => import('./workspace/Demo'));
 const Admin = lazy(() => import('./admin/Admin'));
@@ -23,7 +24,14 @@ if (root) {
   const page = root.dataset.page ?? '';
   const app = <ErrorBoundary><Suspense fallback={<Loading />}><BrowserPage page={page} /></Suspense></ErrorBoundary>;
   const appOrigin = document.body.dataset.appOrigin;
-  if ((page === 'workspace' || page === 'connect') && appOrigin && location.origin !== appOrigin) {
+  // Handle the opaque fragment before auth, navigation or any canonical origin redirect.
+  if (page === 'workspace' && location.hash.startsWith('#verify-email=')) {
+    const token = location.hash.slice('#verify-email='.length);
+    history.replaceState(null, '', '/app');
+    createRoot(root).render(<ErrorBoundary><Suspense fallback={<Loading />}>
+      <VerifyEmail confirm={async ()=>(await import('./shared/http')).verifyEmail(token)} />
+    </Suspense></ErrorBoundary>);
+  } else if ((page === 'workspace' || page === 'connect') && appOrigin && location.origin !== appOrigin) {
     location.replace(appOrigin + (page === 'connect' ? '/connect' : '/app') + location.search + location.hash);
   } else if (page === 'home') {
     void import('./pages/Home').then(({ default: Home }) => {

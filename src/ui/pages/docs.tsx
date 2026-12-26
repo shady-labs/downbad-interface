@@ -114,13 +114,23 @@ export function Documentation() {
 <p>{"On desktops edit the checks file beside agent.json. On Linux edit "}<code>{"~/.overline/services/checks"}</code>{" on the server, one line per check. Run "}<code>{"chmod 644 ~/.overline/services/checks"}</code>{" so the agent can read it. Keep the parent "}<code>{"~/.overline"}</code>{" private. Changes take effect on the next report."}</p>
 </section>
 <section id={"alerts"}>
-<h2>{"Send alerts to a webhook"}</h2>
-<h3>{"Server alerts"}</h3>
-<p>{"For infrastructure, choose "}<strong>{"Set up alerts"}</strong>{" on a server or choose "}<strong>{"All servers"}</strong>{" under Alerts. One rule covers the entire workspace. It fires at 90% CPU, memory or disk usage, after 90 seconds offline, on failed private checks, on unhealthy, restarting, dead or exited containers, or on collector errors. Exited containers include completed jobs."}</p>
+<h2>Receive email or webhook alerts</h2>
+<h3>Email alerts</h3>
+<p>After your first report, choose <strong>Set up alerts</strong> on the server. Or open <a href="/app#alerts">Alerts</a> → <strong>New email alert</strong>. Choose one server or monitor, all servers, or all monitors in this workspace. Monitoring and alerts are separate choices. If email is unavailable, you can still create a webhook.</p>
+<ol>
+<li>Enter an address for someone expecting an invitation and choose <strong>Send verification</strong>. The recipient must open the latest link and select <strong>Verify email</strong> within 30 minutes. No dashboard login is required. Keep the link private. Use <strong>Recipients</strong> to resend an expired invitation.</li>
+<li>Return to the rule and select one or more verified recipients. Use <strong>Add recipient</strong> for additional addresses. Each selected address receives a separate message.</li>
+<li>For a server, expand <strong>Thresholds and timing</strong> to customize the 90% CPU, memory and disk defaults. Set a threshold to 0 to ignore a resource. Sustain time requires high readings over the chosen period. Choose whether to include offline servers, private check problems and container problems. Monitor rules cover outages. Choose whether to receive recovery emails and set a cooldown to reduce repeated notifications.</li>
+<li>Choose <strong>Save email alert</strong>. Select <strong>Send test</strong> only if every selected recipient expects it. Look under <strong>Email deliveries</strong> for the result. Provider acceptance does not guarantee inbox delivery. Check spam and filters too.</li>
+</ol>
+<p>Disable a rule to stop new alerts. Already dispatched messages may still arrive. Delete rules using an address before removing the recipient. Email rules stay in the signed-in dashboard. They grant no assistant access and publish nothing to status pages.</p>
+<p>The pilot allows 10 recipients and 20 rules per workspace. Tests are limited to one per minute per workspace. Delivery attempts, including verification and retries, count toward a daily allowance of 60 per workspace and 300 across the pilot, resetting at midnight UTC. Queued messages expire after 15 minutes. Keep a second alert channel for critical services.</p>
+<h3>Server webhooks</h3>
+<p>{"Under Alerts, create a webhook and choose "}<strong>{"All servers"}</strong>{" under Alerts. One rule covers the entire workspace. It fires at 90% CPU, memory or disk usage, after 90 seconds offline, on failed private checks, on unhealthy, restarting, dead or exited containers, or on collector errors. Exited containers include completed jobs."}</p>
 <p>{"down bad checks the latest sample each worker cycle. Each server sends one notification when its list of problems changes, then an all-clear when it recovers. Webhook payloads include affected server, container and check names. Use a trusted receiver."}</p>
 <p>{"Enter your webhook URL and save the rule. In "}<a href={"/app#alerts"}>{"Alerts"}</a>{", select "}<strong>{"Send test"}</strong>{", then check "}<strong>{"Recent deliveries"}</strong>{". Your receiver will see "}<code>{"infrastructure"}</code>{" when problems change and "}<code>{"infrastructure_recovery"}</code>{" when all problems on a server clear."}</p>
-<h3>{"Monitor alerts"}</h3>
-<p>{"Choose "}<a href={"/app#alerts"}>{"Alerts"}</a>{" → "}<strong>{"New alert"}</strong>{". Enter a public webhook URL that accepts JSON, select one monitor or all monitors, and choose outage, recovery, or both. Save, select "}<strong>{"Send test"}</strong>{", and check Recent deliveries for the result."}</p>
+<h3>Monitor webhooks</h3>
+<p>{"Choose "}<a href={"/app#alerts"}>{"Alerts"}</a>{" → "}<strong>Create webhook alert</strong> or <strong>New webhook</strong>{". Enter a public webhook URL that accepts JSON, select one monitor or all monitors, and choose outage, recovery, or both. Save, select "}<strong>{"Send test"}</strong>{", and check Recent deliveries for the result."}</p>
 </section>
 <section id={"status"}>
 <h2>{"Publish a status page"}</h2>

@@ -8,12 +8,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, CopyValue, Heading, Loading, Modal, Pill, field, time } from '../shared/components';
 import type { List, Server } from '../shared/contracts';
 import { ServerMetrics } from './ServerMetrics';
-import { AlertForm } from './Alerts';
 import { installOptions, installCommand, systems, suggestedSystem, type System } from './installation';
 import { useResource } from '../shared/useResource';
 import type { FeatureProps } from './resources';
 
-type Dialog = 'add' | 'alert' | { name: string; command: string; system: System };
+type Dialog = 'add' | { name: string; command: string; system: System };
 
 export default function Infrastructure({ api, cloudTarget, workspace, demo, pilot, revision, command, consumeCommand }: FeatureProps) {
   const load = useCallback((signal: AbortSignal) => api<List<Server>>('/servers', 'GET', undefined, signal), [api]);
@@ -111,7 +110,7 @@ export default function Infrastructure({ api, cloudTarget, workspace, demo, pilo
         <header className="server-heading">
           <div><h2 className="selected-server">{selected.name}</h2>{sample && <p className="hint">Last agent report {time(sample.time)}</p>}</div>
           <div className="actions">
-            <button className="button secondary compact" onClick={() => setDialog('alert')}>Alert on all servers</button>
+            <a className="button secondary compact" href={'#alerts?server='+encodeURIComponent(selected.id)}>Set up alerts</a>
             {(sample || selected.agent) && <button className="button secondary compact" disabled={!!error}
               onClick={()=>manage({workspace,id:selected.id,name:selected.name})}>
               Agent updates{selected.agent?.state==='available' ? ' · Available' :
@@ -164,9 +163,6 @@ export default function Infrastructure({ api, cloudTarget, workspace, demo, pilo
       {dialog.system === 'windows' && <p>Installs <strong>down bad Agent</strong> in Windows Services. It starts at boot and sends host metrics in the background, including after you sign out.</p>}
       <CopyValue label="Install command" value={dialog.command} />
       <p className="hint">Keep this command out of chat and logs. <a href="/docs#servers" target="_blank" rel="noreferrer">Setup and removal guide ↗</a></p>
-    </Modal>}
-    {dialog === 'alert' && <Modal title="New infrastructure alert" close={close}>
-      <AlertForm api={api} demo={demo} monitors={[]} infrastructure close={close} saved={refresh} />
     </Modal>}
     {match && <AgentUpdates server={selected} api={api} demo={demo} close={close} refresh={refresh}/>}
     {remove && valid && <Modal title={'Remove ' + remove.name + '?'} close={close}>

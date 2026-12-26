@@ -1,5 +1,13 @@
 # down bad web
 
+## Sprint 4.10 · Email alerts
+
+Select **Set up alerts** on a reporting server or open **Alerts → New email alert**. Choose a source, send a verification to an expected recipient and ask them to confirm in their inbox. Select verified addresses, choose conditions, save and use **Send test**. Review the result under **Email deliveries**. A provider acknowledgement is separate from inbox receipt. Webhooks remain available without email configuration.
+
+[Setup and limits](https://cockblock.vercel.app/docs#alerts) · [Simulated alerts](https://cockblock.vercel.app/demo#alerts) · [Mobile setup](docs/email/email-light-390.png) · [Delivery history](docs/email/delivery-graphite-1366.png)
+
+The API operator configures Brevo. Keep provider credentials off the web project. The React dashboard owns rule setup in `workspace/EmailAlerts.tsx`, the one-time opt-in page in `pages/VerifyEmail.tsx` and typed requests in `shared/http.ts`. Use `node scripts/check-email.mjs` after building for an isolated browser check.
+
 Agent [v1.5.0](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.0) can send your confirmed public URL or TCP endpoint for review with the hostname and OS. Check all three in the browser before approving. A new Windows Administrator session can lose the suggested endpoint. Choose **Both** and enter it there if needed. Keep reporting machines installed and use **Add uptime coverage** instead.
 
 ## Sprint 4.9 · Connect & monitor

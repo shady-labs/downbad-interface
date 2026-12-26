@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Set up optional email alerts from the first report or Alerts. Verify recipients, choose individual or workspace-wide sources, tune thresholds, test a rule and review delivery attempts. Try the isolated demo without sending mail.
+
 - Use signed agent v1.5.0 downloads for all six desktop and server targets. Review a suggested public endpoint in the browser or enter it there if Windows elevation cleared the suggestion.
 
 - Cover assistant outage and retry by keyboard during the onboarding regression checks.

@@ -1,3 +1,4 @@
+import { EmailPanel } from './EmailAlerts';
 import { Dropdown, Option, Input } from '../shared/controls';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, Heading, Loading, Modal, Pill, Table, field, time } from '../shared/components';
@@ -36,7 +37,7 @@ export function AlertForm({ api, demo, monitors, infrastructure, selected, close
   </ActionForm>;
 }
 
-export default function Alerts({ api, demo, revision, command, consumeCommand }: FeatureProps) {
+export default function Alerts({ api, demo, revision, visit, command, consumeCommand }: FeatureProps) {
   const [testId,track] = useState<{id?:string;rule:string}>();
   const [fast,watch] = useState(false);
   useEffect(()=>{
@@ -84,17 +85,16 @@ export default function Alerts({ api, demo, revision, command, consumeCommand }:
     } catch (error) { setFailure(errorMessage(error)); }
     finally { setPending(undefined); }
   }
+  const webhook=<button className="button secondary" onClick={() => setDialog('new')}>{data?.rules.length?'New webhook':'Create webhook alert'}</button>;
   return <>
-    <Heading title="Alerts" description="Send and verify webhook notifications for outages and recovery.">
-      <button className="button primary" onClick={() => setDialog('new')}>{data?.rules.length?'New alert':'Create webhook alert'}</button>
-    </Heading>
+    {visit?<Heading title="Alerts" description="Webhook rules for this workspace.">{webhook}</Heading>:
+      <EmailPanel api={api} demo={demo} revision={revision} monitors={data?.monitors??[]}>{webhook}</EmailPanel>}
     {notice && !testId && <p role="status">{notice}</p>}
     {failure && <p role="alert">{failure}</p>}
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
     {!data && !error && <Loading inline label="Loading alerts…" />}
-    {data && !data.rules.length && <section className="card card-body"><h2>Know when a check fails</h2><p>Send an outage and recovery notification to a webhook, like your team’s incident bot.</p></section>}
     {data && <>
-      {!!data.rules.length && <Table title="Alert rules" columns={['Rule', 'Source', 'Events', 'State', 'Actions']} rows={data.rules.map(rule => ({
+      {!!data.rules.length && <Table title="Webhook alerts" columns={['Rule', 'Source', 'Events', 'State', 'Actions']} rows={data.rules.map(rule => ({
         id: rule.id, cells: [<>{rule.name}
           {testId?.rule===rule.id && <small role="status">{demo?'Simulated test':'Test'} · {(() => {
             const delivery = data.deliveries.find(d=>d.subscription===rule.id && d.event==='test' && (demo || (!!testId.id && d.id===testId.id)));
