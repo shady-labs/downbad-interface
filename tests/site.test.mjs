@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
+import {reportSignature} from '../src/lib/gateway.mjs';
 import { createSite } from '../src/site.mjs';
 import { statusHtml } from '../dist/render.mjs';
 
@@ -281,6 +282,35 @@ test('bearer routes drop ambient cookies and preserve the API correlation ID', a
     const response=await fetch(base+path,{headers:{cookie:'overline-session=private',authorization:'Bearer test'}});
     assert.equal(response.headers.get('x-downbad-correlation'),'sample-id');
   }
+});
+
+test('only hosted reports convey the edge address and ignore injected hints',async t=>{
+  const key='x'.repeat(64);
+  assert.equal(reportSignature(key,'1730000000','1.1.1.1','Bearer test'),'7e58296422fa0ac0ac4c7dd9eb56242011a0e444f6bbc67e0ba6074a21ecbee9');
+  const priorKey=process.env.DOWNBAD_REPORT_RELAY_KEY;
+  t.after(()=>{if(priorKey===undefined)delete process.env.DOWNBAD_REPORT_RELAY_KEY;else process.env.DOWNBAD_REPORT_RELAY_KEY=priorKey;});
+  const upstream=await listen(t,(req,res)=>{
+    const ip=req.headers['downbad-report-ip'];
+    if(ip)assert.equal(req.headers['downbad-report-signature'],reportSignature(key,req.headers['downbad-report-time'],ip,'Bearer test'));
+    else assert.equal(req.headers['downbad-report-signature'],undefined);
+    res.end(ip??'');
+  });
+  const base=await listen(t,createSite(upstream));
+  const original=process.env.VERCEL;
+  t.after(()=>{if(original===undefined)delete process.env.VERCEL;else process.env.VERCEL=original;});
+  const send=async(ip,path='agent/report',method='POST')=>(await fetch(base+'/v1/'+path,{method,
+    headers:{authorization:'Bearer test','downbad-report-signature':'bad','x-vercel-forwarded-for':ip,'downbad-report-ip':'8.8.4.4','x-forwarded-for':'1.1.1.1'}})).text();
+  delete process.env.VERCEL;
+  assert.equal(await send('8.8.8.8'),'');
+  process.env.VERCEL='1';
+  delete process.env.DOWNBAD_REPORT_RELAY_KEY;
+  assert.equal(await send('8.8.8.8'),'');
+  process.env.DOWNBAD_REPORT_RELAY_KEY=key;
+  assert.equal(await send('8.8.8.8'),'8.8.8.8');
+  assert.equal(await send('2606:4700::1'),'2606:4700::1');
+  assert.equal(await send('8.8.8.8, 1.1.1.1'),'');
+  for(const path of ['agent/claim','agent/updates','servers'])assert.equal(await send('8.8.8.8',path),'');
+  assert.equal(await send('8.8.8.8','agent/report','GET'),'');
 });
 
 test('only the running agent report forwards its build identifier', async t => {

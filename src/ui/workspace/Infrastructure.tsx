@@ -181,7 +181,7 @@ export default function Infrastructure({ api, both, cloudTarget, workspace, demo
             await api('/links','POST',{serverId:result.id,monitorId:pairing.id,target:pairing.target??'',linked:true});
             notify(pairing.name+' linked to '+result.name+'. '+(demo?'Simulated report received.':'Wait for the first agent report.'));
           }catch{
-            notify(result.name+' was created. Check its connections and retry only the link to '+pairing.name+' using Add uptime check.');
+            notify(result.name+' was created. Check its connections and retry only the link to '+pairing.name+' using Add uptime check → Link an existing monitor.');
           }
         }
         refresh();

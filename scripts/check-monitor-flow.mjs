@@ -25,6 +25,7 @@ try {
     };
     await p.goto(origin+'/demo#infrastructure?uptime=1');
     await p.getByRole('button',{name:/db-london/}).click();
+    await p.getByText('Advanced options',{exact:true}).click();
     await button('Advanced setup').click();
     await p.getByLabel('Link to server').locator('option:checked').filter({hasText:'db-london'}).waitFor({state:'attached'});
     assert.equal(await p.locator('dialog[open]').count(),0);
