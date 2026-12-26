@@ -110,3 +110,13 @@ export async function machineProof(id:string, port:number, lifetime:AbortSignal)
     throw new Error('Invalid installer response.');
   return result.proof;
 }
+
+// The fragment is a one-time recipient credential. Never include account cookies or follow redirects.
+export async function verifyEmail(token:string) {
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return false;
+  const response = await fetch('/app/api/email-verification', {
+    method:'POST', credentials:'omit', redirect:'error', cache:'no-store', referrerPolicy:'no-referrer',
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify({token}), signal:AbortSignal.timeout(15000),
+  });
+  return response.ok && (await response.json())?.ok === true;
+}

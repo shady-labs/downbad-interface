@@ -1,5 +1,5 @@
 import agentRelease from '../shared/agent-release.json' with {type:'json'};
-import type { DeveloperOverview, Check, Delivery, Incident, Method, Monitor, Page, Server, Service, Webhook } from '../shared/contracts';
+import type { EmailAlerts, EmailRule, DeveloperOverview, Check, Delivery, Incident, Method, Monitor, Page, Server, Service, Webhook } from '../shared/contracts';
 
 type DemoMonitor = Monitor & {recentChecks: Check[]};
 
@@ -39,6 +39,7 @@ export function createDemo(initialOutage = false) {
   const incidents: Incident[] = [];
   const deliveries: Delivery[] = [];
   const servers: Server[] = ['api-mumbai','db-london','cache-singapore','jobs-berlin'].map(name=>({id:id(),name,state:'pending',history:[]}));
+  const email:EmailAlerts={configured:true,recipients:[{id:id(),email:'team@example.org',verified:true,created:start}],rules:[],deliveries:[]};
   const primary = servers[0];
   let links = [{monitorId:api.id,serverId:primary.id},{monitorId:monitors[2].id,serverId:servers[1].id}];
   const GiB = 2**30;
@@ -132,6 +133,27 @@ export function createDemo(initialOutage = false) {
     advance();
     const body: Record<string, unknown> = {...payload};
     const text = (key: string) => required(body[key]);
+    if (route==='email-alerts' && method==='GET') return email;
+    if (route.startsWith('email-alerts/')) {
+      const [,group,key,action]=route.split('/');
+      if(group==='recipients' && method==='POST'){
+        const address='ops@example.org';
+        if(!email.recipients.some(r=>r.email===address))email.recipients.push({id:id(),email:address,verified:true,created:Date.now()});
+      } else if(group==='recipients' && method==='DELETE'){
+        email.recipients=email.recipients.filter(r=>r.id!==key);
+      } else if(group==='rules' && !key && method==='POST'){
+        email.rules.push({...payload as EmailRule,id:id(),enabled:true});
+      } else if(group==='rules'){
+        const rule=email.rules.find(r=>r.id===key);
+        if(!rule)throw new Error('Unknown rule.');
+        if(method==='PATCH')rule.enabled=!!body.enabled;
+        if(method==='DELETE')email.rules=email.rules.filter(r=>r!==rule);
+        if(action==='test' && method==='POST' && rule.enabled)email.deliveries.unshift({
+          id:id(),ruleId:rule.id,recipientId:rule.recipientIds[0],event:'test',state:'simulated',created:Date.now(),attempts:0,detail:'No email sent',
+        });
+      }
+      return {ok:true};
+    }
     if (route === 'links') {
       if (method==='GET') return {items:links};
       if(method==='POST'&&body.monitorTarget!==undefined){

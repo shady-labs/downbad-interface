@@ -1,5 +1,15 @@
 # down bad web handoff
 
+## Sprint 4.10 · Email alerts
+
+Deploy the compatible API and migration 019 first. BREVO_API_KEY and BREVO_SENDER_EMAIL belong only on the API. If configuration is absent, the dashboard keeps webhook creation, history, removal and disable controls available. A first report unlocks an optional setup link. Server and monitor email rules are private to a signed-in workspace. No credential or email addresses go to an assistant or demo provider.
+
+A verification link opens /app with the one-time credential in a fragment. Strip it before authentication and origin routing. Only a recipient click submits a same-origin POST to /app/api/email-verification without cookies or redirects. Do not log these links, paste them into chat or include them in screenshots. Test permissions, stale sources, verification, accepted versus delivered and disabled states with synthetic data. The demo uses local fake addresses only. No live mail in CI.
+
+Local checks passed on Node 24 with 69 tests, build and typecheck. The external Chrome email fixture exercises explicit confirmation, dashboard-only setup, test status, disable and deletion, absent provider, unavailable source and simulated monitor selection on Light and Graphite at 390 and 1366 pixels. This verifies the UI using disposable fixtures. A real inbox requires configured sending credentials and separate consent.
+
+Run npm ci --ignore-scripts, npm run build, npm test, then node scripts/check-email.mjs with Playwright and Chrome. Use SCREEN_DIR for synthetic captures in both themes. Run coverage, links, targets and quality checks. Confirm preview and deployed SHAs, /docs/alerts.md and /demo#alerts. Use a separately approved recipient for any real test and confirm inbox arrival separately. On rollback restore the prior web before API changes. Keep the additive tables.
+
 ## Sprint 4.9 · One browser decision
 
 The assistant outage check focuses Refresh before making the fixture unavailable. This avoids a background poll detaching the control during the previous pointer wait after sidebar resizing. The browser still must render the failure, hide the badge and recover on retry. Run the disposable combined rehearsal with --both for proposed HTTPS and --manual for a browser-entered TCP check.

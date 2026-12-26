@@ -49,6 +49,8 @@ For both, down bad waits for the agent’s first accepted report, then reuses a 
 
 Already reporting? Skip installation. In Infrastructure select the exact server → Add uptime coverage → enter the intended endpoint → Add & link. If enrollment reported a conflict, inspect quota and paused, public or duplicate matches before retrying. Never edit them automatically. Use Link monitor only when asked to link existing records manually. Use manual setup for private checks and container discovery.
 
+If the user requests email alerts, review the workspace, source, rule and intended recipients first. Use [Alerts](${origin}/app#alerts) and the [email guide](${origin}/docs/alerts.md). Email setup is optional and dashboard-only. Ask separately before sending a verification, saving a rule or sending a test to every selected address. Only the recipient may open and confirm their verification link. Never read or request the link in chat. If email is unavailable, report that. Never silently substitute a webhook. Distinguish queued, accepted by provider and confirmed inbox receipt.
+
 Summarize each requested outcome separately. Include the confirmed host, workspace, service state, first accepted report, latest availability result, linked services, configured alerts and any pending items. For an existing monitor with missing metrics, verify the workspace, server name and local service before any retry. Do not say monitoring is complete based on browser approval alone.
 
 ### Native downloads · ${release.version}

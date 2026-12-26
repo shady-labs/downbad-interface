@@ -116,7 +116,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
     'new-alert':'webhook notifications', 'post-incident':'outage downtime',
   };
   const matches=shortcuts.filter(item=>(item.label+' '+(aliases[item.action]??'')).toLowerCase().includes(needle));
-  const destinations=available.filter(key=>(sections[key].label+' '+(key==='developers'?'ai mcp assistant api cli developers':'')).toLowerCase().includes(needle));
+  const destinations=available.filter(key=>(sections[key].label+' '+(key==='developers'?'ai mcp assistant api cli developers':key==='alerts'?'email recipients':'')).toLowerCase().includes(needle));
   const toggleLabel = compact ? 'Expand sidebar' : 'Collapse sidebar';
   const dashboard = <div className={compact ? 'dashboard compact-rail react-dashboard' : 'dashboard react-dashboard'} id="dashboard">
     <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to main content</a>

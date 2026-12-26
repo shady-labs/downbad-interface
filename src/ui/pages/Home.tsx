@@ -37,7 +37,7 @@ export default function Home({ radar }: { radar?: string }) {
 <div className={"features"}>
 <a href={"/demo#monitors"}><div className={"illustration"}><div className="activity"><FeatureTrace /></div></div><h3>{"Uptime monitoring ↗"}</h3><p>{"Check a website or TCP port, or let a scheduled job send a heartbeat. Inspect the last checks to see when it stopped responding."}</p></a>
 <a href={"/demo#infrastructure"}><ResourceMeters /><h3>{"Infrastructure ↗"}</h3><p>{"Track CPU, memory, disk and network usage. See Docker health and check private services from inside your network."}</p></a>
-<a href={"/demo#alerts"}><div className={"illustration"}><div className={"notice"}><span className={"brand-mark"}></span><div><b>{"API recovered"}</b><small>{"Webhook delivered · just now"}</small></div><i></i></div></div><h3>{"Alerts ↗"}</h3><p>{"Choose which outages and recoveries reach your webhook. Get a heads-up when server usage hits 90%."}</p></a>
+<a href={"/demo#alerts"}><div className={"illustration"}><div className={"notice"}><span className={"brand-mark"}></span><div><b>{"API recovered"}</b><small>{"Webhook delivered · just now"}</small></div><i></i></div></div><h3>{"Alerts ↗"}</h3><p>{"Try email alerts and webhooks for outages, resource usage and recovery."}</p></a>
 <a href={"/demo#status"}><div className={"illustration"}><div className={"notice"}><i></i><b>{"All services operational"}</b></div></div><h3>{"Status pages ↗"}</h3><p>{"Connect monitors or publish updates entirely by hand. Share a public page with incident history and 90 days of uptime."}</p></a>
 </div>
 </section>

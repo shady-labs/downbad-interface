@@ -288,3 +288,19 @@ export interface AssistantActivity {
   plans:AssistantPlan[];
   writesEnabled:boolean;
 }
+
+export interface EmailRecipient { id:string; email:string; verified:boolean; created:number }
+export interface EmailSettings {
+  offline:boolean; cpu:number; memory:number; disk:number; checks:boolean; containers:boolean;
+  recovery:boolean; sustain:number; cooldown:number;
+}
+export interface EmailRule {
+  id:string; name:string; enabled:boolean; source:'servers'|'monitors'; targetId:string;
+  recipientIds:string[]; settings:EmailSettings;
+}
+export interface EmailAlerts {
+  configured:boolean;
+  recipients:EmailRecipient[];
+  rules:EmailRule[];
+  deliveries:{id:string;ruleId:string;recipientId:string;event:string;state:string;created:number;attempts:number;detail:string}[];
+}

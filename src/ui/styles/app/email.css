@@ -1,0 +1,9 @@
+.email-list, .email-recipients, .email-options { min-width:0; overflow-wrap:anywhere; }
+.email-list .actions, .email-list form, .email-options[open] > :not(summary) { margin-top:.8rem; }
+.email-list form { max-width:30rem; }
+.email-recipients { border:1px solid var(--line); padding:.75rem; display:grid; gap:.5rem; }
+.email-levels { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; }
+.email-levels input, .email-levels label { min-width:0; }
+@media (max-width:460px) {
+  .email-levels { grid-template-columns:minmax(0,1fr); }
+}
