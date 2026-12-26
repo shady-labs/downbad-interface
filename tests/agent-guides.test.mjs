@@ -39,6 +39,12 @@ test('agent index points to live guides derived from documentation', async t => 
   assert.doesNotMatch(machine,/enroll[.](ps1|sh)|-ExecutionPolicy/i);
   assert.match(machine,/EXE directly as Administrator/);
   assert.match(machine,/single argument enroll/);
+  for(const phrase of ['DOWNBAD_MONITOR_TARGET','environment of this enrollment process only','already elevated private terminal',
+      'Do not retry a rejected proposal as host-only','verify the prefilled endpoint','select Both and enter the confirmed endpoint']){
+    assert.ok(machine.includes(phrase),phrase);
+  }
+  assert.ok(machine.indexOf('DOWNBAD_MONITOR_TARGET')<machine.indexOf('Connect & monitor'));
+  assert.ok(machine.includes('Native downloads · '+release.version));
   for(const os of ['windows','linux','darwin']) for(const arch of ['amd64','arm64']){
     const name='downbad-agent-'+os+'-'+arch+(os==='windows'?'.exe':'');
     assert.ok(machine.includes(release.base+'/'+name+') SHA-256 '+release.hashes[os][arch]));

@@ -1,3 +1,4 @@
+import agentRelease from '../shared/agent-release.json' with {type:'json'};
 import type { DeveloperOverview, Check, Delivery, Incident, Method, Monitor, Page, Server, Service, Webhook } from '../shared/contracts';
 
 type DemoMonitor = Monitor & {recentChecks: Check[]};
@@ -59,7 +60,7 @@ export function createDemo(initialOutage = false) {
     const wave = Math.sin(x*.45)+Math.cos(x*.93);
     const cpu=high?96:Math.round(34+i*5+wave*8+6*Math.cos(x*2.7));
     server.state=high?'warning':'online';
-    server.agent ??= {managed:true,kind:'docker',version:'v1.4.0',state:'current',checkedAt:time,updatedAt:time};
+    server.agent ??= {managed:true,kind:'docker',version:agentRelease.version,state:'current',checkedAt:time,updatedAt:time};
     server.updatePolicy ??= {automatic:true,pin:'',windowUTC:'',checkId:0};
     server.history.push({
       time, cpu, kernel:'6.8.0', arch:'amd64', cores:8, uptime:299040+Math.floor((time-start)/1000),

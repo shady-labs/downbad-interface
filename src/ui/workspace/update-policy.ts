@@ -1,3 +1,4 @@
+import agentRelease from '../shared/agent-release.json' with {type:'json'};
 import type {UpdatePolicy} from '../shared/contracts';
 
 const version = /^v(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/;
@@ -6,7 +7,7 @@ const timeOfDay = /^([01]\d|2[0-3]):[0-5]\d$/;
 export function updatePolicy(data:FormData, installed?:string): Omit<UpdatePolicy,'checkId'> {
   const pin = String(data.get('pin') ?? '').trim();
   if (pin) {
-    if (!version.test(pin)) throw new Error('Use a stable version such as v1.4.0.');
+    if (!version.test(pin)) throw new Error('Use a stable version such as '+agentRelease.version+'.');
     if (!installed || !version.test(installed)) throw new Error('Wait for the machine to report its version before pinning.');
     const previous = installed.slice(1).split('.').map(Number);
     const parts = pin.slice(1).split('.').map(Number);

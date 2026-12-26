@@ -75,6 +75,8 @@ test('update policy validates stable pins, monotonic versions and bounded overni
   data.set('until','00:03');
   assert.deepEqual(updatePolicy(data,'v1.9.9'),{automatic:true,pin:'v1.10.0',windowUTC:'23:58-00:03'});
   assert.throws(()=>updatePolicy(data),/report/);
+  data.set('pin','latest');
+  assert.throws(()=>updatePolicy(data,release.version),{message:'Use a stable version such as '+release.version+'.'});
   for (const pin of ['v1.0.0','v1.4.01','v1.4.1-rc.0','latest','1.4.0','v1000000.0.0']) {
     data.set('pin',pin);
     assert.throws(()=>updatePolicy(data,'v1.4.0'));

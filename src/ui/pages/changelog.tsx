@@ -2,6 +2,10 @@ export function Changelog() {
   return <>
 <p>{"What’s new in down bad"}</p>
 <section>
+<h2>Review the endpoint your assistant picked</h2>
+<p>Agent v1.5.0 can prefill a public URL or TCP endpoint for your approval on Windows, macOS and Linux. Check the host, workspace and endpoint, then choose Connect &amp; monitor. Already reporting? Use Add uptime coverage on your existing server. <a href="/docs#servers">See setup instructions →</a></p>
+</section>
+<section>
 <h2>One approval for server health and uptime</h2>
 <p>Choose Both during enrollment and review the endpoint. Connect &amp; monitor links a private uptime check automatically once the server reports. Already connected? Use Add uptime coverage on your server. <a href="/docs#servers">How it works →</a></p>
 </section>

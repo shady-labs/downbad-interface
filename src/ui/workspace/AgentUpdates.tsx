@@ -1,3 +1,4 @@
+import agentRelease from '../shared/agent-release.json' with {type:'json'};
 import {useState} from 'react';
 import type {AgentUpdate, Server, UpdatePolicy} from '../shared/contracts';
 import type {Request} from '../shared/http';
@@ -82,7 +83,7 @@ function Settings({server,api,demo,refresh,close,policy}:{policy:UpdatePolicy}&P
       <details open={!!(policy.pin || policy.windowUTC)}>
         <summary>Version pin and maintenance window</summary>
         <label>Version pin<Input name="pin" placeholder="Latest stable" defaultValue={policy.pin} autoComplete="off" spellCheck={false}/></label>
-        <p className="hint">Pin to an exact version, such as {agent.version || 'v1.4.0'}. Clear to follow stable releases.</p>
+        <p className="hint">Pin to an exact version, such as {agent.version || agentRelease.version}. Clear to follow stable releases.</p>
         <div className="update-times">
           <label>Start · UTC<Input type="time" name="from" defaultValue={from}/></label>
           <label>End · UTC<Input type="time" name="until" defaultValue={until}/></label>
