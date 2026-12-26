@@ -8,7 +8,7 @@ export function emailRule(form:FormData, source:EmailRule['source'], targetId:st
     return Number(raw);
   };
   const recipientIds=form.getAll('recipient').map(String);
-  if(!recipientIds.length || recipientIds.some(id=>!recipients.some(r=>r.id===id && r.verified)))
+  if(!recipientIds.length || recipientIds.some(id=>!recipients.some(r=>r.id===id && r.verified && !r.stoppedAt)))
     throw new Error('Choose at least one verified recipient.');
   const settings={
     offline:server && form.has('offline'), cpu:server?number('cpu',100):0,

@@ -39,10 +39,24 @@ async function loadRadar(signal: AbortSignal) {
 
 export function useRadar() {
   const { data, error } = useResource(loadRadar, 0, refreshSeconds * 1000);
-  const [days,setDays] = useState(0);
+  const [days,select] = useState(0);
+  useEffect(()=>{
+    const query=new URLSearchParams(location.search).get('range');
+    select(ranges.find(d=>period(d)===query)??0);
+  },[]);
+  const setDays=(next:number)=>{
+    select(next);
+    const url=new URL(location.href);
+    if(next)url.searchParams.set('range',period(next));
+    else url.searchParams.delete('range');
+    history.replaceState(history.state,'',url);
+  };
   return { days, setDays, items: data?.items, offset: data?.offset ?? 0, error };
 }
 type Feed = ReturnType<typeof useRadar>;
+function radarHref(days:number,slug?:string) {
+  return '/radar'+(slug?'/'+slug:'')+(days?'?range='+period(days):'');
+}
 
 // Update clocks locally, independently of the shared network request.
 function useNow(offset: number) {
@@ -94,7 +108,7 @@ export function RadarHero({feed}: {feed: Feed}) {
   return <section className="showcase" aria-label="Live gateway monitor">
     <div className="stage">
       <div className="stage-top"><span data-live={label === 'Live'}><i />{label} / HTTPS</span>
-        <a href="/radar">radar ↗</a>
+        <a href={radarHref(days)}>radar ↗</a>
       </div>
       <div className="readout"><div>down bad gateway {item && <small data-state={state}>{state}</small>}</div>
         <strong id="latency">{days > 0 && <small>Latest </small>}{ms(samples.at(-1)?.latency)}</strong></div>
@@ -106,8 +120,8 @@ export function RadarHero({feed}: {feed: Feed}) {
         <div>{days ? 'Low avg' : 'Fastest'}<strong>{ms(times[0])}</strong></div>
         <div>{days ? 'High avg' : 'Slowest'}<strong>{ms(times.at(-1))}</strong></div>
       </div>
-      {windowStats && item && <small>{period(days||1)} uptime based on {windowStats.total} checks · {coverage(windowStats.since,windowStats.observed??item.checked??windowStats.since)} observed</small>}
-      <div className="pane-footer"><a href="/radar/down-bad">Check history ↗</a><a href="/demo?outage=1">Simulate outage in demo ↗</a></div>
+      {windowStats && item && <small className="gateway-note">{period(days||1)} uptime based on {windowStats.total} checks · {coverage(windowStats.since,windowStats.observed??item.checked??windowStats.since)} observed</small>}
+      <div className="pane-footer"><a href={radarHref(days,"down-bad")}>Check history ↗</a><a href="/demo?outage=1">Simulate outage in demo ↗</a></div>
     </div>
   </section>;
 }
@@ -115,8 +129,10 @@ export function RadarHero({feed}: {feed: Feed}) {
 function Detail({item, now, days, setDays}: {item: RadarItem; now: number} & Selection) {
   const samples = item.samples ?? [];
   const latest = samples.at(-1);
+  const selected=days||1;
+  const current=item.windows?.find(w=>w.days===selected);
   return <>
-    <a className="radar-back" href="/radar">← all monitors</a>
+    <a className="radar-back" href={radarHref(days)}>← all monitors</a>
     <h1>{item.name}<span /></h1>
     <div className="radar-detail">
       <div className="radar-bar"><strong>{stateOf(item,now)} · Latest {ms(latest?.latency)}</strong>
@@ -125,11 +141,16 @@ function Detail({item, now, days, setDays}: {item: RadarItem; now: number} & Sel
       <History key={days} item={item} days={days} />
       <div className="radar-bar"><small>{resolution(days)}{intervalCoverage(item,days)}</small><small>Every {item.period}s</small></div>
     </div>
+    <div className="radar-bar">
+      <strong>{period(selected)} uptime · {uptime(item,selected)}</strong>
+      <small>{current ? current.passing+' / '+current.total+' passing · '+coverage(current.since,current.observed??item.checked??current.since)+' observed' : 'No checks'}</small>
+    </div>
+    <details><summary>Compare periods</summary>
     <div className="radar-stats">{ranges.map(days => {
       const w = item.windows?.find(w => w.days === days);
       return <div key={days}><small>{period(days)} uptime</small><strong>{uptime(item,days)}</strong>
         <small>{w ? w.passing + ' / ' + w.total + ' passing · ' + coverage(w.since,w.observed??item.checked ?? w.since)+' observed' : 'No data'}</small></div>;
-    })}</div>
+    })}</div></details>
     <h3>Outages and recoveries · 90d</h3>
     {item.incidents?.length ? item.incidents.map(i => <div className="radar-bar" key={i.opened}>
       <span>Down · {date(i.opened)}</span><span>{i.resolved ? 'Recovered · ' + date(i.resolved) : 'Ongoing'}</span>
@@ -169,11 +190,11 @@ export function Radar({path,feed}: {path?:string; feed: Feed}) {
       <div><div className="radar-tag" data-live={!!live}><i /> down bad radar {live && '· Live'}</div>
       {path ? <h1>who’s down bad<br/>right now?<span /></h1> : <h2>live checks<span>.</span></h2>}
       {items?.length ? <p>{healthy} of {items.length} operational · {latest ? 'Last check ' + new Date(latest).toLocaleTimeString() : 'Pending'}</p> : null}</div>
-      {path ? <Scope items={items ?? []} now={now}/> : <a className="button secondary" href="/radar">View public radar ↗</a>}
+      {path ? <Scope items={items ?? []} now={now}/> : <a className="button secondary" href={radarHref(days)}>View public radar ↗</a>}
     </div>}
     {error && <p role="alert">radar unavailable. {items ? 'Showing the last snapshot. ' : ''}Retrying in {refreshSeconds} seconds.</p>}
     {path && !items && !error && <Loading inline label="Loading live checks…" />}
-    {items && (slug ? selected ? <Detail item={selected} now={now} {...feed}/> : <p>Monitor unavailable. <a href="/radar">View radar →</a></p>
+    {items && (slug ? selected ? <Detail item={selected} now={now} {...feed}/> : <p>Monitor unavailable. <a href={radarHref(days)}>View radar →</a></p>
       : !items.length ? <p>No active radar monitors.</p> : <>
       <div className="radar-bar"><strong>{resolution(days)}{days > 0 && <small> · Blank intervals have no checks</small>}</strong><RangePicker {...feed}/></div>
       <div className="radar-list">
@@ -182,14 +203,16 @@ export function Radar({path,feed}: {path?:string; feed: Feed}) {
           const status = stateOf(item, now);
           const window = item.windows?.find(w => w.days === (days || 1));
           return <div className="radar-row radar-service" key={item.slug}>
-            <div><a className="service-link" href={'/radar/'+item.slug}><strong>{item.name}</strong></a><small data-state={status}><i/>{status}</small></div>
+            <div><a className="service-link" href={radarHref(days,item.slug)}><strong>{item.name}</strong></a><small data-state={status}><i/>{status}</small></div>
             <History key={days} item={item} days={days}/><b>{ms(item.samples?.at(-1)?.latency)}</b>
             <div><strong>{uptime(item,days)} · {period(days||1)}</strong><small>{window ? window.total + (window.total === 1 ? ' check' : ' checks') + ' · ' + coverage(window.since,window.observed??item.checked ?? window.since)+' observed' : 'No checks'}</small></div><span>↗</span><small className="check-clock">{timing(item,now)}{intervalCoverage(item,days)}</small>
           </div>;
         })}
       </div>
     </>)}
-    {items && <p className="radar-note">{selected?.windows?.at(-1) && 'First available check ' + date(selected.windows.at(-1)!.since) + '. '}
-      Hover, tap or use arrow keys to inspect checks. Yellow means healthy, purple means degraded and coral marks an outage. Empty slots have no checks. Uptime uses observed checks only. Observed spans run from the first to the last available check. Each graph scales to its own peak. {path && 'These probes measure individual endpoints from one region. Results refresh every 10 seconds.'}</p>}
+    {items && <div className="radar-note">
+      {path&&<p>Single-region probes · Refreshes every {refreshSeconds}s</p>}
+      <details><summary>How to read the chart</summary><p>{selected?.windows?.at(-1) && 'First available check ' + date(selected.windows.at(-1)!.since) + '. '}
+      Hover, tap or use arrow keys to inspect checks. Yellow means healthy, purple means degraded and coral marks an outage. Empty slots have no checks. Uptime uses observed checks only. Observed spans run from the first to the last available check. Each graph scales to its own peak.</p></details></div>}
   </section>;
 }

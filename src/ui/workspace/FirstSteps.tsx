@@ -1,3 +1,4 @@
+import {ObservedAt} from './ObservedAt';
 import {createContext, useCallback, useContext} from 'react';
 import type {Request} from '../shared/http';
 import type {Server,List,WorkspaceLimits} from '../shared/contracts';
@@ -39,9 +40,9 @@ function StartHere({flow,start}:{flow:NonNullable<React.ContextType<typeof Setup
     <p>No monitors yet. Server health and public uptime are separate.</p>
     {data.items.map(server=><div key={server.id} className="card card-body">
       <h3>{server.name}</h3>
-      <p>{server.history.length?'Host reports received':'Waiting for first report'}</p>
+      <p>{server.history.length?<>Agent {server.state} · <ObservedAt at={server.history.at(-1)!.time} label="Last agent report"/></>:'Waiting for first report'}</p>
       <div className="actions"><a className="button primary" href={'#infrastructure?server='+encodeURIComponent(server.id)}>View server</a>
-       {server.history.length>0&&<a className="button secondary" href={'#monitors?new=1&server='+encodeURIComponent(server.id)}>Add uptime check</a>}</div>
+       {server.history.length>0&&<a className="button secondary" href={'#infrastructure?server='+encodeURIComponent(server.id)+'&uptime=1'}>Add uptime check</a>}</div>
     </div>)}
     <button className="button secondary" onClick={start}>New monitor</button>
   </section>;

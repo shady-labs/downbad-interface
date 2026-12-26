@@ -12,6 +12,7 @@ export default function Auth({ request, complete, initialLogin, admin, connect, 
 }) {
   const [login, setLogin] = useState(initialLogin || admin);
   const [choosing,choose]=useState(Boolean(connect && !admin));
+  const [draft, setDraft] = useState({name:'', handle:''});
   const title = admin ? 'Confirm admin access' : login ? 'Sign in to down bad' : 'Create your workspace';
 
   async function authenticate(form: FormData) {
@@ -25,6 +26,7 @@ export default function Auth({ request, complete, initialLogin, admin, connect, 
           await request<PublicKeyCredentialCreationOptionsJSON>(route + '/options', 'POST', payload)) });
     if (!(credential instanceof PublicKeyCredential)) throw new Error('Select a passkey and try again.');
     await request(route + '/verify', 'POST', credential.toJSON());
+    setDraft({name:'', handle:''});
     announceChange('session');
     if (admin) location.replace('/admin');
     else complete();
@@ -63,8 +65,8 @@ export default function Auth({ request, complete, initialLogin, admin, connect, 
       {error && <p className="error-message" role="alert">{error}</p>}
       <ActionForm key={String(login)} label={login ? 'Sign in with a passkey' : 'Create account with a passkey'} submit={async data=>{try { await authenticate(data); } catch (err) {throw friendlyPasskeyError(err);}}}>
         {!login && <>
-          <label>Workspace name<Input name="name" maxLength={60} placeholder="Acme Engineering" required /></label>
-          <label>Username<Input name="handle" maxLength={32} minLength={3} spellCheck={false} autoComplete="username webauthn" placeholder="acme-eng" required /></label>
+          <label>Workspace name<Input name="name" value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})} maxLength={60} placeholder="Acme Engineering" required /></label>
+          <label>Username<Input name="handle" value={draft.handle} onChange={e=>setDraft({...draft,handle:e.target.value})} maxLength={32} minLength={3} spellCheck={false} autoComplete="username webauthn" placeholder="acme-eng" required /></label>
         </>}
       </ActionForm>
       {!connect && <p><a className="link-inline" href="/demo">Try the interactive demo</a></p>}

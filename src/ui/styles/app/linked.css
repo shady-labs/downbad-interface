@@ -15,3 +15,6 @@
 .linked-row {display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;}
 .linked-item {flex:1 1 14rem;min-width:0;}
 .linked-item, .linked-choices {display:grid;gap:.375rem;}
+
+.link-evidence summary {width:fit-content;padding:.4rem 0;font-size:.825rem;cursor:pointer}
+.link-evidence small {display:block;line-height:1.6}

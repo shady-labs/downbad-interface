@@ -1,4 +1,6 @@
 import {CLI} from './CLI';
+import type {DeveloperKey} from '../shared/contracts';
+import {LastTool} from './Connections';
 import {machinePrompt} from '../shared/machine';
 import { useEffect, useRef, useState } from 'react';
 import { ActionForm, field } from '../shared/components';
@@ -57,10 +59,14 @@ export function Explorer({api, demo}: {api: Request; demo: boolean}) {
   </section>;
 }
 
-export function MCP({api,demo,client,expanded,setClient,setExpanded}: {
-  api:Request;demo:boolean;client:string;expanded:boolean;setClient(value:string):void;setExpanded(value:boolean):void;
+export function MCP({api,demo,keys,refresh,client,expanded,setClient,setExpanded}: {
+  api:Request;demo:boolean;keys:DeveloperKey[];refresh():void;client:string;expanded:boolean;setClient(value:string):void;setExpanded(value:boolean):void;
 }) {
+  const [hosted,setHosted]=useState(false);
   const url = location.origin+'/mcp';
+  const calls=keys.filter(k=>!k.revoked && k.expires>Date.now() && k.lastTool && k.lastToolAt &&
+    (hosted ? !k.client || k.client==='key' : k.client==='mcp'))
+    .sort((a,b)=>Number(b.lastToolAt)-Number(a.lastToolAt));
   const code = client === 'Codex'
     ? '[mcp_servers.downbad]\nurl = "'+url+'"\nbearer_token_env_var = "DOWNBAD_TOKEN"'
     : JSON.stringify({mcpServers:{downbad:{url, ...(client === 'Claude Code' ? {type:'http'} : {}),
@@ -75,25 +81,37 @@ export function MCP({api,demo,client,expanded,setClient,setExpanded}: {
         <button className="button primary" onClick={()=>setExpanded(true)}>Show {client} setup</button>
         <a className="button quiet" href="#infrastructure">View infrastructure</a>
       </div> : <>
-      <details><summary>Install the CLI for {client}</summary>
-        <CLI demo={demo} assistant={client}/></details>
-      <p>Once installed, run this command yourself. Review the workspace and read permissions in your browser.</p>
-      <Snippet code="downbad login --mcp"/>
-      <p>In {client}, set the local MCP executable to <code>downbad</code> with <code>mcp</code> as its only argument.</p>
+      <div className="dev-tabs" role="group" aria-label="Connection method">
+        <button type="button" className="button compact" aria-pressed={!hosted} onClick={()=>setHosted(false)}>Local CLI</button>
+        <button type="button" className="button compact" aria-pressed={hosted} onClick={()=>setHosted(true)}>Hosted HTTP</button>
+      </div>
+      {hosted ? <div className="dev-tools" key={client}>
+        <p>Set <code>DOWNBAD_TOKEN</code> to a <a href="#developers?api">read-only key</a> for {client}. Keep it out of chat and source control.</p>
+        <strong>{client === 'Codex' ? '~/.codex/config.toml' : client === 'Cursor' ? '~/.cursor/mcp.json' : '.mcp.json'}</strong>
+        <Snippet code={code}/>
+        <details><summary>Check key permissions</summary>
+          <p>Lists available tools at <code>{url}</code>. Only a call from your assistant verifies tool use.</p>
+          <ReadTest api={api} demo={demo} path="/mcp"/>
+        </details>
+      </div> : <>
+        <details><summary>Install the CLI for {client}</summary>
+          <CLI demo={demo} assistant={client}/></details>
+        <p>Already installed? Run this command once and review the workspace and permissions in your browser.</p>
+        <Snippet code="downbad login --mcp"/>
+        <p>In {client}, set the local MCP executable to <code>downbad</code> with <code>mcp</code> as its only argument.</p>
+      </>}
       <a href="/docs#mcp">MCP setup guide ↗</a></>}
     </section>
     {expanded && <section className="card card-body dev-tools"><h2>Verify in {client}</h2>
-      <p>Ask about a monitor you know and compare its status with the <a href="#monitors">monitor list</a>.</p>
-      <Snippet code="Which monitors are failing? Compare the last hour of checks and identify any gaps in the data."/>
-      <details><summary>Alternative · Hosted HTTP</summary>
-        <div className="dev-tools">
-          <p>Give {client} a <a href="#developers?api">read-only key</a> through <code>DOWNBAD_TOKEN</code>. Keep it out of chat and source control.</p>
-          <strong>{client === 'Codex' ? '~/.codex/config.toml' : client === 'Cursor' ? '~/.cursor/mcp.json' : '.mcp.json'}</strong>
-          <Snippet key={client} code={code}/>
-          <p>This lists tools available to the key at <code>{url}</code>. Verify setup separately inside {client}.</p>
-          <ReadTest key={client} api={api} demo={demo} path="/mcp"/>
-        </div>
-      </details>
+      <p>Ask your assistant to run this check. Match its time and tool name to your credential below.</p>
+      <blockquote>Use down bad MCP to call get_workspace_health. If MCP is unavailable, say so. Do not use the browser.</blockquote>
+      {demo ? <p>Demo · No client connected.</p> : <>
+        <button type="button" className="button secondary compact" onClick={refresh}>Refresh tool use</button>
+        {calls.length ? calls.map(k=><div key={k.id}><bdi>{k.name}</bdi> · #{k.id.slice(0,8)}<LastTool item={k}/></div>) :
+          <p>No successful calls shown for active {hosted?'script keys':'MCP grants'}.</p>}
+        <small>Latest 1,000 workspace events within 30 days. A shared key cannot identify an individual app.</small>
+      </>}
+      <a href={hosted?'#developers?api':'#developers?connections'}>{hosted?'Review keys':'Review connections'}</a>
     </section>}
   </div>;
 }

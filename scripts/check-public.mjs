@@ -14,7 +14,7 @@ async function start(handler) {
 const browser=await chromium.launch({channel:'chrome'});
 let errors=0;
 async function check(theme,width){
- let stale=true,active=false;
+ let stale=true,active=false,manual=false;
  const fail=(...x)=>{errors++;console.log('FAIL',theme,width,...x)};
  const api=await start((req,res)=>{
    if(req.method!=='GET'||req.headers.cookie)fail('unexpected private request');
@@ -28,7 +28,7 @@ async function check(theme,width){
    if(req.url==='/v1/radar')return res.end(JSON.stringify({serverTime:now,items:[{slug:'down-bad',name:'Gateway',state:'operational',period:60,checked,windows,incidents:[],samples:[{time:checked,latency:stale?230:85,state:'operational'}]}]}));
    if(req.url.startsWith('/status/orbit'))return res.end(JSON.stringify({theme,title:'Orbit Labs',updatedAt:new Date(now).toISOString(),components:[
     {id:'m',name:'Office',state:'operational',source:'manual'},
-    {id:'a',name:'API',source:'monitor',state:'operational',checkedAt:checked,intervalSeconds:60,freshness:stale?'stale':'fresh',windows}
+    ...manual?[]:[{id:'a',name:'API',source:'monitor',state:'operational',checkedAt:checked,intervalSeconds:60,freshness:stale?'stale':'fresh',windows}]
    ],incidents:active?[{id:'i',state:'investigating',impact:'minor',title:'Order delay',opened:now-360000,updates:[{time:now-360000,state:'investigating',message:'Earlier note'},{time:now-5000,state:'investigating',message:'Latest note'}]}]:[]}));
    if(req.url!=='/favicon.ico')fail('unexpected upstream',req.url);
    res.writeHead(404);res.end('{}');
@@ -40,6 +40,7 @@ async function check(theme,width){
  page.on('pageerror',e=>fail('uncaught',e.message.slice(0,200)));
  const see=t=>page.getByText(t).first().waitFor(),goto=s=>page.goto(site.origin+s);
  const button=name=>page.getByRole('button',{name,exact:true}).first();
+ const gap=async()=>assert.ok(await page.evaluate(()=>document.querySelector('.graph svg').getBoundingClientRect().bottom<document.querySelector('.stage .scale').getBoundingClientRect().top));
  const refresh=()=>page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
  async function snap(name){
    await page.evaluate(()=>document.fonts.ready);
@@ -64,18 +65,50 @@ async function check(theme,width){
  }
  try{
    await goto('/');await see('Stale / HTTPS');await snap('home');
-   stale=false;await refresh();await see('Live / HTTPS');await see('85 ms');
-   await button('24h').press('Enter');await see('2/24 intervals with data');await chart(24);
+   stale=false;await refresh();await see('Live / HTTPS');await see('85 ms');await gap();
+   await button('24h').press('Enter');await see('2/24 intervals with data');await chart(24);await gap();
+   await button('7d').click();await gap();
+   await page.getByRole('link',{name:/Set up with AI/}).first().click();
+   await button('Report').click();
+   const position=()=>page.locator('.terminal footer').evaluate(el=>Math.round(el.getBoundingClientRect().top+scrollY));
+   const top=await position();
+   await button('Run example ▷').press('Enter');await button('Next step →').click();
+   assert.equal(await position(),top);
    await goto('/radar');await see('7h observed');await button('7d').press('Enter');await see('2/28 intervals with data');await chart(28);await snap('radar');
-   await page.getByRole('link',{name:'Gateway',exact:true}).press('Enter');await see('9 / 10 passing');await button('24h').press('Enter');await chart(24);await snap('detail');
+   await page.getByRole('link',{name:'Gateway',exact:true}).press('Enter');await see('9 / 10 passing');
+   assert.equal(await button('7d').getAttribute('aria-pressed'),'true');
+   await page.reload();await see('9 / 10 passing');
+   assert.equal(await button('7d').getAttribute('aria-pressed'),'true');
+   await page.getByText('Compare periods').press('Enter');
+   assert.equal(await page.locator('.radar-stats > div:visible').count(),4);
+   await page.getByRole('link',{name:/all monitors/}).click();await see('7h observed');
+   assert.equal(await button('7d').getAttribute('aria-pressed'),'true');
+   await page.getByRole('link',{name:'Gateway',exact:true}).click();await button('24h').press('Enter');await chart(24);await snap('detail');
    await goto('/docs');await page.getByText('Developer formats').press('Enter');await button('Copy for AI').waitFor();await snap('docs');
    await page.getByRole('link',{name:'Connect a machine →'}).press('Enter');await page.waitForURL('**/docs#servers');
+   await page.getByRole('link',{name:'This computer',exact:true}).click();await page.waitForURL('**/docs#local-setup');
    await goto('/changelog');await see('Workspace setup');await snap('changes');
    await goto('/demo');await button('Simulate outage').press('Enter');await see('View alert');await snap('demo');await button('Restore API').click();await see('API restored');
    stale=true;await goto('/status/orbit');await see('Page refreshed');await see('Some checks are overdue');await snap('overdue');
-   await button('24h').press('Enter');await see('10 checks · 24h');await chart(24);
+   await button('24h').press('Enter');await see('9 of 10 checks passed · 7h observed');await chart(24);
    stale=false;await refresh();await see('All services operational');await snap('status');
    active=true;await refresh();await see('Page-wide incident');await see('Latest note');await page.getByText('Earlier updates').press('Enter');await see('Earlier note');await snap('incident');
+   active=false;
+   for(manual of [false,true]){
+     await refresh();await see('All services operational');
+     await see(manual?'1 of 1 operational':'2 of 2 operational');
+     await page.route('**/status/orbit/data*',r=>r.fulfill({status:503,json:{}}));
+     await refresh();await see('Last known · All services operational');
+     await page.getByRole('alert').waitFor();
+     if(!manual){
+       await page.evaluate(()=>{const now=Date.now();window.restore=Date.now;Date.now=()=>now+151000});
+       await refresh();await see('Last known · Some checks are overdue');
+       await page.evaluate(()=>{Date.now=window.restore});
+     }
+     await page.unroute('**/status/orbit/data*');
+     await refresh();await see('Page refreshed');await see('All services operational');
+     assert.equal(await page.getByRole('alert').count(),0);
+   }
    console.log(theme,width,'finished');
  }catch(e){fail(page.url(),e.message.slice(0,420));console.log((await page.locator('body').innerText()).slice(0,480));}
  finally{await page.close();api.close();site.close();}

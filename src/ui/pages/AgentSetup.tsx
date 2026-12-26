@@ -39,7 +39,6 @@ export function AgentSetup() {
     <div className="terminal">
       <div><span>Assistant prompt</span><span>Simulated demo</span></div>
       <pre><code>{flow.prompt}</code></pre>
-      <ol aria-live="polite">{flow.steps.slice(0,step).map(line => <li key={line}>{line}</li>)}</ol>
       <footer className="agent-tasks">
         <button disabled={!ready} className="button primary" onClick={async () => {
           try { await navigator.clipboard.writeText(flow.prompt); announce('Copied'); }
@@ -49,6 +48,7 @@ export function AgentSetup() {
           {step === 0 ? 'Run example ▷' : step === flow.steps.length ? 'Reset' : 'Next step →'}
         </button>
       </footer><small role="status">{notice}</small>
+      <ol aria-live="polite">{flow.steps.slice(0,step).map(line => <li key={line}>{line}</li>)}</ol>
     </div>
   </section>;
 }

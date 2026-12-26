@@ -1,18 +1,18 @@
 {
-  "version": "v1.5.0",
-  "base": "https://github.com/shady-labs/downbad-agent/releases/download/v1.5.0",
+  "version": "v1.5.1",
+  "base": "https://github.com/shady-labs/downbad-agent/releases/download/v1.5.1",
   "hashes": {
     "windows": {
-      "amd64": "7e9ff2bf71735550b30abbf72820d8dc839cae03d7697b50f02dce6ecbc4e0f4",
-      "arm64": "491b1c12223be07b105caadbf5460d2e95588452227552e3a793dce9098ead24"
+      "amd64": "b0830ed4c73154f9b2dd348f3a8758667c7062093818f26e4be1d0453f1b1104",
+      "arm64": "9b677dcd11efde2baf20ad7092c71a6ad75cd275855cfa52f86555564e357476"
     },
     "linux": {
-      "amd64": "ffc3951ae1b2d0f5c89907620306e73de46877b2161bcd5ae2e97a349cbc24e4",
-      "arm64": "891d8b6dc32b0de827fa745ca83ccf638da9b7dcb64a8b2d5a36ec294c653daf"
+      "amd64": "4862b3c776e96355fca9f02fe4f48d4aacc91e6929eb59aae7a7191e0b21fb3d",
+      "arm64": "e561ec0606ac922c26bee451df47efd9b736a3b61c534f9d496c279da9835dfd"
     },
     "darwin": {
-      "amd64": "7397bf4b598f1875f2ce78b1f0982f75632825afeb6dc56fafe921c4e800e406",
-      "arm64": "9d929aa69987858fc0e941aab8fd073f847649670098f9aa5a480b267a0ae7b8"
+      "amd64": "a7ee674abd420f6928abe093f6e499e4b7c3be7ee7ad64041dde8a56dadefe2f",
+      "arm64": "16fb1e5b5d7408ce7bdcb812aa3de5fa48c73d15c24f4acd05faf2f2e586883d"
     }
   }
 }

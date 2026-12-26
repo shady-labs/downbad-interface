@@ -2,6 +2,11 @@ export function Changelog() {
   return <>
 <p>{"What’s new in down bad"}</p>
 <section>
+<h2>Check the right service</h2>
+<p>New checks use your server name. You can rename one later in Monitors. Review a matching endpoint before linking, keep your custom port when switching protocols and see retry progress separately from downtime.</p>
+<p>Alert tests now have a delivery receipt. Recipients can review the workspace before verifying and stop its alerts from an email. Publishing a status page asks for a fresh review if its content changed.</p>
+</section>
+<section>
 <h2>Add uptime from a server</h2>
 <p>Device uptime uses agent reports automatically. To monitor a public service, choose <a href="/app#infrastructure?uptime=1">Add uptime check</a>, then Website uptime for a URL or Port uptime for a TCP service. Existing monitors stay unchanged.</p>
 </section>
@@ -19,7 +24,7 @@ export function Changelog() {
 </section>
 <section>
 <h2>One approval for server health and uptime</h2>
-<p>Choose Both during enrollment and review the endpoint. Connect &amp; monitor links a private uptime check automatically once the server reports. Already connected? Use Add uptime check on your server. <a href="/docs#servers">How it works →</a></p>
+<p>Choose Server + public check during enrollment and review the endpoint. Connect &amp; monitor links a private uptime check automatically once the server reports. Already connected? Use Add uptime check on your server. <a href="/docs#servers">How it works →</a></p>
 </section>
 <section>
 <h2>See uptime and server health together</h2>

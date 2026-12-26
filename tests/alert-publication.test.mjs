@@ -4,8 +4,12 @@ import {build} from 'esbuild';
 import {statusHtml} from '../dist/render.mjs';
 import {affectedService} from '../src/ui/shared/status-summary.ts';
 
-const {outputFiles}=await build({entryPoints:['src/ui/workspace/AlertEditor.tsx'],write:false,bundle:true,format:'esm',define:{'process.env.NODE_ENV':'"production"'}});
-const {alertOrigin,sameTarget}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'));
+const {outputFiles}=await build({stdin:{contents:`
+  export * from './src/ui/workspace/AlertEditor.tsx';
+  export * from './src/ui/workspace/EmailAlerts.tsx';
+  export * from './src/ui/workspace/alert-identity.ts';
+`,resolveDir:process.cwd()},write:false,bundle:true,format:'esm',define:{'process.env.NODE_ENV':'"production"'}});
+const {alertOrigin,sameTarget,sourceName,testOutcome}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'));
 
 test('alert review keeps an exact source and rejects missing or retargeted selections',()=>{
   assert.deepEqual(alertOrigin('#alerts?server=second'),{source:'servers',id:'second'});
@@ -15,6 +19,7 @@ test('alert review keeps an exact source and rejects missing or retargeted selec
   const before={id:'a',name:'Service',target:'https://one.example/'};
   assert.ok(sameTarget(before,{...before}));
   assert.ok(!sameTarget(before,{...before,target:'https://two.example/'}));
+  assert.ok(!sameTarget(before,{...before,region:'bom1'}));
   assert.ok(!sameTarget(before,undefined));
 });
 
@@ -44,4 +49,33 @@ test('a successful but slow public interval names the degradation reason',()=>{
   const html=render([{...service,source:'monitor',windows}],[]);
   assert.match(html,/Uptime 100%, Checks 3, Failed 0, Performance Slow responses detected/);
   assert.match(html,/data-tone="degraded"/);
+});
+
+test('private selectors distinguish repeated names without exposing query values or credentials',()=>{
+  const one={name:'Agent',id:'one',type:'http',region:'bom1',target:'https://user:secret@example.org:8443/health?token=secret#private'};
+  const two={...one,id:'two',target:'https://example.org/api'};
+  const three={...one,id:'three',region:'sin1'};
+  assert.equal(sourceName(one,[one]),'Agent');
+  assert.equal(sourceName(one,[one,two]),'Agent · example.org:8443/health?…');
+  assert.equal(sourceName(one,[one,two,three]),'Agent · example.org:8443/health?… · Mumbai');
+  assert.match(sourceName(three,[one,three]),/Singapore/);
+  assert.match(sourceName(one,[one,{...one,id:'four'}]),/ · one$/);
+  const tcp={...one,type:'tcp',target:'example.org:443'};
+  assert.match(sourceName(tcp,[tcp,two]),/example.org:443/);
+  const heartbeat={...one,type:'heartbeat'};
+  assert.doesNotMatch(sourceName(heartbeat,[heartbeat,two]),/example.org|secret/);
+});
+
+test('email tests follow only the requested delivery IDs even with out-of-order results',()=>{
+  const delivery=(id,ruleId,state)=>({id,ruleId,state,event:'test'});
+  const list=[delivery('third','b','accepted'),delivery('prior','a','failed'),delivery('second','a','queued')];
+  assert.match(testOutcome('b',['third'],list),/accepted.*Inbox receipt unknown/);
+  assert.match(testOutcome('a',['second'],list),/queued/);
+  assert.match(testOutcome('a',['third'],list),/Waiting for results/);
+  assert.match(testOutcome('a',['first','second'],list),/Waiting for results/);
+  list.push(delivery('first','a','accepted'));
+  assert.match(testOutcome('a',['first','second'],list),/queued/);
+  list[2].state='failed';
+  assert.match(testOutcome('a',['first','second'],list),/failed/);
+  assert.doesNotMatch(testOutcome('a',[],list),/accepted|queued|failed/);
 });

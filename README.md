@@ -12,14 +12,20 @@ For local verification after a build, run `node scripts/check-reports.mjs` with 
 
 ## Add a check to the intended server
 
+New checks take the selected server’s name once. No extra name field is needed. If there is an exact match, review its address and current links. **Change address** restores your draft. **Unlink only** keeps the monitor, history and agent running. To pause the monitor use **Manage monitor**.
+
+A retry count refers to failed attempts toward the configured threshold. The monitor can still be pending or operational. Agent availability and external checks are independent. Focus or tap an age to see UTC. A failed refresh keeps the last snapshot. A late result is based on the check cadence, with a separate warning for missing probe coverage.
+
+[Workspace review and test matrix](docs/workspace-review) · [Light](docs/workspace-review/links-review-light-1366.png) · [Graphite](docs/workspace-review/links-review-graphite-390.png)
+
 Open **Infrastructure → your server**. **Device uptime** automatically shows whether the agent is checking in. No extra monitor is needed.
 
 For a public service, select **Add uptime check** and choose one of the following.
 
-- **Website uptime** — Paste a public URL or enter the domain. Review HTTP or HTTPS and the port. Use **Advanced options** for a path.
+- **Website uptime** — Paste a public URL or enter the domain. Review HTTP or HTTPS and the port. Check the visible path or choose **Reset to /**. Switching protocols preserves an explicit port.
 - **Port uptime** — Enter the public host or review the suggested outgoing IP, then enter the TCP port. A router or VPN may share that IP. Confirm it reaches your service.
 
-Choose **Create monitor** to link a new private check. Saved targets stay fixed when an IP changes. To reuse a monitor, choose **Link an existing monitor** and confirm its endpoint and other links.
+Choose **Create monitor** to link a new private check named after the server. Rename it later in **Monitors → Edit**. Saved targets stay fixed when an IP changes. To reuse a monitor, choose **Link an existing monitor** and confirm its endpoint and other links.
 
 [Light desktop](docs/uptime/light-1366.png) · [Graphite desktop](docs/uptime/graphite-1366.png) · [Light phone](docs/uptime/light-390.png) · [Graphite phone](docs/uptime/graphite-390.png)
 
@@ -49,7 +55,9 @@ The email header uses the existing [logo](src/ui/assets/down-bad.svg) and a stil
 
 ## Sprint 4.10 · Email alerts
 
-Select **Set up alerts** on a reporting server or open **Alerts → Create alert → Email**. Choose a source, send a verification to an expected recipient and ask them to confirm in their inbox. Select verified addresses, choose conditions, save and use **Send test**. Review the result under **Email deliveries**. A provider acknowledgement is separate from inbox receipt. Webhooks remain available without email configuration.
+Verify the workspace and masked recipient in the invitation before accepting. Retry temporary errors from the same open tab. An expired or used link needs a fresh invitation. Each new test or alert email includes **Stop alerts** for that workspace and address. Stopping cancels queued messages. A provider may still deliver one already sent. Removing a stopped recipient and inviting them again requires their consent and fresh verification.
+
+Select **Review alerts** on a reporting server or open **Alerts → Create alert → Email**. Choose a source, send a verification to an expected recipient and ask them to confirm in their inbox. Select verified addresses, choose conditions, save and use **Send test**. Review the result under **Email deliveries**. A provider acknowledgement is separate from inbox receipt. Webhooks remain available without email configuration.
 
 **Create alert** also offers **Webhook**. An empty workspace shows both choices directly. During a God Mode visit, check the workspace banner first. Changes are live and logged. Only the recipient can confirm an email address.
 
@@ -57,11 +65,11 @@ Select **Set up alerts** on a reporting server or open **Alerts → Create alert
 
 The API operator configures Brevo. Keep provider credentials off the web project. The React dashboard owns rule setup in `workspace/EmailAlerts.tsx`, the one-time opt-in page in `pages/VerifyEmail.tsx` and typed requests in `shared/http.ts`. Use `node scripts/check-email.mjs` after building for an isolated browser check.
 
-Agent [v1.5.0](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.0) can send your confirmed public URL or TCP endpoint for review with the hostname and OS. Check all three in the browser before approving. A new Windows Administrator session can lose the suggested endpoint. Choose **Both** and enter it there if needed. Keep reporting machines installed and use **Add uptime check** instead.
+Agent [v1.5.1](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.1) can send your confirmed public URL or TCP endpoint for review with the hostname and OS. Check all three in the browser before approving. A new Windows Administrator session can lose the suggested endpoint. Choose **Server + public check** and enter it there if needed. Keep reporting machines installed and use **Add uptime check** instead.
 
 ## Sprint 4.9 · Connect & monitor
 
-For server health plus uptime, choose **Both** on the enrollment page. Enter a public URL or TCP host:port you control if the installer hasn't supplied it. Review the hostname, workspace and endpoint, then press **Connect & monitor** once. The browser can close after approval. Keep the installer running. Once the server reports, down bad links a matching active private monitor or creates and links a new one. Check the timestamp of the uptime result separately.
+For server health plus uptime, choose **Server + public check** on the enrollment page. Enter a public URL or TCP host:port you control if the installer hasn't supplied it. Review the hostname, workspace and endpoint, then press **Connect & monitor** once. The browser can close after approval. Keep the installer running. Once the server reports, down bad links a matching active private monitor or creates and links a new one. Check the timestamp of the uptime result separately.
 
 For an existing server, follow [the server setup steps](#add-a-check-to-the-intended-server). If the endpoint already exists, review the exact match before linking it. Resolve paused, public, ambiguous matches or quota problems in Monitors. Setup adds no public listing, assistant access or notification rules. Existing workspace alerts may apply.
 
@@ -110,7 +118,7 @@ The installer opens `/connect#request=…`. Check the hostname and workspace bef
 
 Wait for the first report in Infrastructure. Closing your browser or coding assistant leaves monitoring running. Open Integrations → Assistants separately if you want assistant access. A skill supplies instructions only.
 
-[v1.5.0 downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.0) · [Review a machine](docs/developers/connect-light.png) · [First report](docs/developers/connect-graphite.png)
+[v1.5.1 downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.1) · [Review a machine](docs/developers/connect-light.png) · [First report](docs/developers/connect-graphite.png)
 
 Existing agents keep running. Earlier installers still require a private code.
 
@@ -129,6 +137,8 @@ The dashboard remembers your preference in this browser. At 760 pixels wide or l
 [Light preview](docs/developers/sidebar-light.png) · [Graphite preview](docs/developers/sidebar-graphite.png)
 
 ## Connect the CLI or an assistant
+
+The last successful MCP call belongs to the selected credential. Two clients using the same credential can share that observation. Review workspace identity, permissions and grant duration before connecting. A tool may have run successfully even if its requested change was rejected. Check the approval decision for the outcome.
 
 1. Open [Integrations](https://cockblock.vercel.app/app#developers) → API & CLI → CLI. Select macOS / Linux or Windows. The dashboard checks for the signed release and offers a manual Go build if unavailable. Verify with `downbad version`. See the [installation guide](https://cockblock.vercel.app/docs#cli).
 2. Run `downbad login` for CLI reads or `downbad login --mcp` for a separate local assistant connection. Choose a workspace and review the environment, permissions and expiry before entering the code from your own terminal. Never use a code supplied by someone else. Run `downbad status --json` for CLI access or configure a local MCP client to launch `downbad mcp`.
@@ -172,9 +182,9 @@ Give your assistant on the target computer one prompt.
 
 > Set up monitoring for me using https://cockblock.vercel.app/get-started.md
 
-The native download links and hashes come from the same [signed release](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.0). The compatibility helper at `/enroll.sh` also checks that release’s Linux installer before requesting access. When rotating versions, update the two enrollment scripts and the signed manifest fixtures alongside the native pins. The manual Linux setup command continues to use the API’s reviewed installer. Pre-v1.4.0 installations need the one-time enable command.
+The native download links and hashes come from the same [signed release](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.1). The compatibility helper at `/enroll.sh` also checks that release’s Linux installer before requesting access. When rotating versions, update the two enrollment scripts and the signed manifest fixtures alongside the native pins. The manual Linux setup command continues to use the API’s reviewed installer. Pre-v1.4.0 installations need the one-time enable command.
 
-The prompt stays readable while the buttons load. The assistant should confirm the intended host, match OS and CPU to one of the six [agent downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.0), check its SHA-256 against the published guide and get permission before running the executable with the single argument `enroll`. Leave the OS and browser prompts to the person installing.
+The prompt stays readable while the buttons load. The assistant should confirm the intended host, match OS and CPU to one of the six [agent downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.1), check its SHA-256 against the published guide and get permission before running the executable with the single argument `enroll`. Leave the OS and browser prompts to the person installing.
 
 - Windows runs the EXE directly as Administrator. No PowerShell script or execution policy change is needed.
 - macOS runs the executable as the signed-in desktop user and registers a LaunchAgent.

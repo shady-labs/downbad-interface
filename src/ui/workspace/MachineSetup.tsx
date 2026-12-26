@@ -4,12 +4,12 @@ import type {Server} from '../shared/contracts';
 import type {Request} from '../shared/http';
 import {machinePrompt} from '../shared/machine';
 
-export function MachineSetup({demo,children,remote,docker,both}:{demo:boolean;both?:boolean;remote?:boolean;docker?:boolean;children:ReactNode}) {
-  const [path,setPath]=useState<'assistant'|'manual'>();
+export function MachineSetup({demo,children,remote,docker,both,assistant}:{demo:boolean;assistant?:boolean;both?:boolean;remote?:boolean;docker?:boolean;children:ReactNode}) {
+  const [path,setPath]=useState<'assistant'|'manual'|undefined>(assistant?'assistant':undefined);
   const manualNote=both&&<p>After the first host report, open the server and choose Add uptime check to finish setup.</p>;
   if (demo || docker) return <>{manualNote}{children}</>;
   return <>
-    <p>Check for an existing server first. Run setup on the target machine. Signed stable updates install automatically. Change this in Agent updates.</p>
+    <p>Check for an existing server first. Choose how to install the agent. Signed updates are on by default.</p>
     <div className="actions">
       <button type="button" className="button secondary" aria-pressed={path==='assistant'} onClick={()=>setPath('assistant')}>Set up with AI</button>
       <button type="button" className="button secondary" aria-pressed={path==='manual'} onClick={()=>setPath('manual')}>Install manually</button>
@@ -36,8 +36,10 @@ export function ServerProgress({server,api,refresh,onRecovered}:{onRecovered?():
       <p>Clear only this unused enrollment for <strong>{server.name}</strong> ({server.id}). Then choose Add server and start a fresh installation. Already registered agents keep their identity.</p>
     </ActionForm>
   </details>;
-  return <p className="hint" role="status">{state==='unclaimed'?'Waiting for registration. Finish setup on the intended host with the original installer.':
-    state==='claimed' || state==='active'?'Registration confirmed. Waiting for the first report. Check the agent service on the intended host before retrying. Do not add another server.':
-    state==='failed'?'Setup interrupted. Check the installer and this server’s service before retrying.':
-    'Waiting for the agent’s first report. Check the installer before retrying.'}</p>;
+  return <div role="status">
+    <strong>{state==='failed'?'Setup interrupted':'Waiting for the first report'}</strong>
+    <p className="hint">{state==='unclaimed'?'Finish registration on the intended host with the original installer.':
+      state==='claimed' || state==='active'?'Registration confirmed. Check the agent service on the intended host before retrying. Do not add another server.':
+      'Check the installer and this server’s agent service before retrying.'}</p>
+  </div>;
 }

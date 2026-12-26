@@ -48,6 +48,7 @@ export interface Monitor {
   target?: string;
   intervalSeconds: number;
   failureThreshold: number;
+  consecutiveFailures?: number;
   published: boolean;
   visibility?: 'private' | 'status' | 'radar' | 'both';
   paused: boolean;
@@ -239,6 +240,8 @@ export interface MetricHistory {
 }
 
 export interface DeveloperKey {
+  lastTool?: string | null;
+  lastToolAt?: number | null;
   client?: 'key'|'cli'|'mcp';
   id: string;
   name: string;
@@ -300,7 +303,7 @@ export interface AssistantActivity {
   writesEnabled:boolean;
 }
 
-export interface EmailRecipient { id:string; email:string; verified:boolean; created:number }
+export interface EmailRecipient { stoppedAt?:number; id:string; email:string; verified:boolean; created:number }
 export interface EmailSettings {
   offline:boolean; cpu:number; memory:number; disk:number; checks:boolean; containers:boolean;
   recovery:boolean; sustain:number; cooldown:number;

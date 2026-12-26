@@ -2,6 +2,12 @@
 
 ## Current priorities and pending decisions
 
+**Workspace review · 27 Dec 2026.** [API #134](https://github.com/shady-labs/downbad-infra/pull/134) must deploy first with migration 024. This branch incorporates [Reports #101](https://github.com/shady-labs/downbad-interface/pull/101) and preserves its access and on-demand loading. [Agent #43](https://github.com/shady-labs/downbad-agent/pull/43) released v1.5.1 with verified pins. [Skills #34](https://github.com/shady-labs/downbad-skills/pull/34) follows the dashboard. Verify CLI v1.1.3 separately before changing its installer pin.
+
+**Scope and evidence.** See the [four packages](docs/workspace-review). Checks include both themes, long duplicate monitor names at 200% text, keyboard focus, disposable passkeys, machine onboarding, a custom port saved to PostgreSQL and synthetic delivery. New checks inherit the server name. Existing resources keep their names and links. Email preview and stop are independent of sign-in. Preserve both routes on rollback.
+
+**Release gate.** The team hit Vercel’s daily build limit during review. At that point the live web revision was c6c39d4 and API 29ffb52. Check the [web PR](https://github.com/shady-labs/downbad-interface/pulls?q=is%3Apr+audit) for current checks, quota recovery and deployment evidence. Do not treat a merge as proof of deployment. Recheck both production revisions and the worker heartbeat. See the board before starting unrelated work.
+
 **Admin reports · 27 Dec 2026.** [API 133](https://github.com/shady-labs/downbad-infra/pull/133) deployed first. Migration 023 and read-only runtime access verified. The [Reports tab](README.md#admin-reports) requires platform access. Keep report data and evidence private. The two documentation screenshots contain synthetic examples only.
 
 Build, typecheck, 77 tests, existing admin context and keyboard checks passed. The disposable TLS database, Go API and web gateway served ten reports in both themes at desktop and phone widths. Reading all sections requested no images. The first screenshot opened with one request. Release owner to record final import verification, CI, preview and production checks on the paired PRs. Roll back the web deployment independently or withdraw a report by clearing its published flag.

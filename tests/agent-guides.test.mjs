@@ -40,7 +40,7 @@ test('agent index points to live guides derived from documentation', async t => 
   assert.match(machine,/EXE directly as Administrator/);
   assert.match(machine,/single argument enroll/);
   for(const phrase of ['DOWNBAD_MONITOR_TARGET','environment of this enrollment process only','already elevated private terminal',
-      'Do not retry a rejected proposal as host-only','verify the prefilled endpoint','select Both and enter the confirmed endpoint']){
+      'Do not retry a rejected proposal as host-only','verify the prefilled endpoint','select Server + public check and enter the confirmed endpoint']){
     assert.ok(machine.includes(phrase),phrase);
   }
   assert.ok(machine.indexOf('DOWNBAD_MONITOR_TARGET')<machine.indexOf('Connect & monitor'));

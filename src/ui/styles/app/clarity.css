@@ -1,22 +1,18 @@
 .server-picker { display:none }
 .quality-warning { padding:1rem; border-inline-start:3px solid var(--console-purple); background:var(--console-purple-panel); overflow-wrap:anywhere }
-.monitor-list { display:grid; gap:.5rem }
-.monitor-line { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1.25fr) auto minmax(0,1fr) auto; align-items:center; gap:1rem; padding:1.2rem 0; border-block:1px solid var(--line); overflow-wrap:anywhere }
+.monitor-list {display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;container-type:inline-size}
+.monitor-line { min-width:0;display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1.25fr) 7.8rem minmax(0,1fr) auto; align-items:center; gap:1rem; padding:1.2rem 0; border-block:1px solid var(--line); overflow-wrap:anywhere }
 .monitor-line + .monitor-line {border-top:0}
 .monitor-line small {display:block;color:var(--muted); margin-top:.25rem}
 .monitor-link { color:var(--text); font:700 1rem var(--mono); cursor:pointer; border:0; padding:0; background:none; text-align:left; overflow-wrap:anywhere }
 .monitor-link:hover {color:var(--console-purple)}
-.react-dashboard .monitor-line .console-checks {width:100%;min-width:0}
+.react-dashboard .monitor-line .console-checks {width:100%;min-width:0;max-width:100%}
 .pill.stale {background:var(--console-purple-panel);color:var(--console-purple)}
 details > summary {cursor:pointer; padding:.6rem 0}
 details[open] > summary {margin-bottom:.5rem}
 @media(max-width:1000px) {
   .server-console .server-tabs {display:none}
   .server-picker {display:grid;gap:.5rem}
-  .monitor-line {grid-template-columns:minmax(0,1fr) auto;gap:.7rem}
-  .monitor-line > .pill {grid-area:1/2;justify-self:end}
-  .monitor-line > :nth-child(4){font-size:.8rem;text-align:right;max-width:10rem}
-  .monitor-line > button:last-child {display:none}
 }
 
 .target-text {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -31,4 +27,36 @@ details[open] > summary {margin-bottom:.5rem}
   .react-dashboard .telemetry-window .time-picker button {padding:.4rem}
   .react-dashboard .server-heading {margin:.5rem 0}
   .react-dashboard .monitor-line .console-checks {height:2.3rem;min-width:0}
+}
+
+.observation-time {
+  font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer;
+  overflow-wrap:anywhere; text-align:inherit; max-width:100%;
+}
+.observation-time:hover,.observation-time:focus-visible {text-decoration:underline}
+.monitor-reading {text-align:right; font-variant-numeric:tabular-nums}
+.distinct-target {display:block;overflow-wrap:anywhere}
+.monitor-line > * {min-width:0}
+.monitor-line > .pill {justify-self:start}
+@media(max-width:62.5rem) {
+  .react-dashboard .page-title {flex-wrap:wrap}
+}
+/* Text size and the open rail can leave a wide viewport with a narrow list. */
+@container (max-width:46rem) {
+  .monitor-line {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.7rem}
+  .monitor-line > :first-child {grid-column:1/-1}
+  .monitor-line > .pill {grid-area:2/1;justify-self:start}
+  .monitor-line > .monitor-reading {grid-area:2/2;justify-self:end;font-size:.8rem}
+  .monitor-line > .console-checks {grid-area:3/1/4/3}
+  .monitor-line > button:last-child {display:none}
+}
+@container (max-width:16rem){
+  .monitor-line {display:flex; flex-direction:column; align-items:flex-start}
+  .monitor-line > .console-checks {order:3}
+  .monitor-line > .monitor-reading {text-align:left}
+  .monitor-line > * {max-width:100%}
+}
+@container (max-width:16rem) {
+  .monitor-line > .pill {white-space:normal;overflow-wrap:anywhere}
+  .monitor-list > .actions {overflow-wrap:anywhere;min-width:0}
 }

@@ -1,3 +1,4 @@
+import {ObservedAt} from './ObservedAt';
 import {consumeProposal, createRoute, describeMonitor, linkNames, matching, monitorRoute, serverRoute, settingsMatch} from './monitorFlow';
 import type {Association} from './links';
 import {locations} from './diagnostics';
@@ -5,11 +6,11 @@ import {Linked} from './Linked';
 import {unchanged} from './links';
 import { FirstSteps } from './FirstSteps';
 import { HttpError, type Request } from '../shared/http';
-import { targetIdentity, safeTarget, checkState } from './monitorState';
+import { targetIdentity, safeTarget, checkState, retryLabel } from './monitorState';
 import { CheckHistory, CheckStrip } from './MonitorAnalytics';
 import { Dropdown, Option, Input } from '../shared/controls';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActionForm, CopyValue, Heading, Loading, Modal, Pill, field, time } from '../shared/components';
+import { ActionForm, CopyValue, Heading, Loading, Modal, Pill, field } from '../shared/components';
 import type { List, Monitor, Server, Region } from '../shared/contracts';
 import type { FeatureProps } from './resources';
 import { useResource } from '../shared/useResource';
@@ -49,14 +50,15 @@ function MonitorForm({ regions, proposal, job, dirty, stale, reload, api, server
   const interval=limited?String(min):requested;
   const [name,setName] = useState(item?.name ?? '');
   const changed = item && type!=='heartbeat' && targetIdentity(target,type)!==targetIdentity(item.target??'',type);
-  const defaultName = type==='heartbeat'?'': safeTarget(target).split('/')[0].slice(0,80);
+  const fromServer = !!server && !!serverId && type!=='heartbeat';
+  const defaultName = fromServer ? host?.name??'' : type==='heartbeat'?'':safeTarget(target).split('/')[0].slice(0,80);
   const audience=[published?'Status page':'',radar?(paused?'radar paused':'Public radar'):''].filter(Boolean).join(' + ')||'Private';
   return <div id="monitor-editor" className="monitor-editor" tabIndex={-1} onChange={dirty}
     onInvalid={e=>{if(custom.current?.contains(e.target as Node))custom.current.open=true;}}>
     <ActionForm close={close} disabled={stale} label={changed ? 'Replace target' : item ? 'Save monitor' : 'Create monitor'} submit={async data => {
     if(serverId && (!host || error)) throw new Error('Review the linked server before creating the monitor.');
     await save({
-    name: field(data, 'name') || defaultName, type,
+    name: fromServer ? defaultName : field(data, 'name') || defaultName, type,
     ...(type==='http' ? {region,...(remote && (item?.timeoutSeconds??8)>8 ? {timeoutSeconds:8} : {})} : {}),
     ...(changed ? {replaceTarget:true, expectedTarget:item.target} : {}),
     intervalSeconds: Number(field(data, 'intervalSeconds')), failureThreshold: Number(field(data, 'failureThreshold')),
@@ -81,7 +83,7 @@ function MonitorForm({ regions, proposal, job, dirty, stale, reload, api, server
       {limited && <small>Adjusted from {requested}s to 300s. Return to US East to restore {requested}s.</small>}
       {remote && <small>One location · Minimum interval 300 seconds · Timeout up to 8 seconds. Manual checks unavailable.</small>}
     </label>}
-    <label>Display name<Input name="name" required={!defaultName || !!item} maxLength={80} value={name} onChange={e=>setName(e.target.value)} placeholder={defaultName || 'Nightly backup'} /></label>
+    {!fromServer&&<label>Display name<Input name="name" required={!defaultName || !!item} maxLength={80} value={name} onChange={e=>setName(e.target.value)} placeholder={defaultName || 'Nightly backup'} /></label>}
     {!item && (serverId || !!data?.items.length) && <label>Link to server
       <select className="console-input" value={serverId} onChange={e=>setServerId(e.target.value)}>
         <option value="">No linked server</option>
@@ -110,7 +112,7 @@ function MonitorForm({ regions, proposal, job, dirty, stale, reload, api, server
     {item && <label className="checkbox"><Input name="paused" type="checkbox" checked={paused} onChange={e=>pause(e.target.checked)} />Pause checks</label>}
     </details>
     <aside className="monitor-review" aria-label="Review settings">
-      <strong>{name||defaultName||'Review settings'}</strong>
+      <strong>{(!fromServer&&name)||defaultName||'Review settings'}</strong>
       <span>{paused?'Paused':'Every '+(interval||'—')+'s'} · Mark down after {failures||'—'} failure{failures==='1'?'':'s'}</span>
       <span>Audience · {audience}</span>
       {published&&<small>Visible to visitors when the workspace status page is published.</small>}
@@ -190,6 +192,20 @@ export default function Monitors({ api, workspace, demo, pilot, revision, comman
   useEffect(()=>{
     if(editID && selected?.id===editID&&!mode)setMode({kind:'edit',item:{...selected}});
   },[selected,editID,mode]);
+  const destination=mode?.kind==='new'?'new':requested?'detail:'+requested:'list';
+  const previousRoute=useRef('list');
+  const trigger=useRef('');
+  useEffect(()=>{
+    if(destination===previousRoute.current || (requested && !selected && !error))return;
+    const back=destination==='list';
+    const source=back ? document.getElementById(trigger.current) : null;
+    const node=source??document.querySelector<HTMLElement>(back?'main h1':'.detail-view h1');
+    if(!node)return;
+    previousRoute.current=destination;
+    if(node.tagName==='H1')node.tabIndex=-1;
+    if(!editID)node.focus();
+    if(back)trigger.current='';
+  },[destination,requested,selected,error,editID]);
   const current = mode && 'item' in mode ? monitors.find(m=>m.id===mode.item.id) : undefined;
   const stale = mode && 'item' in mode && (!settingsMatch(mode.item,current)||!!error);
   const editor=mode?.kind==='new'||mode?.kind==='edit'?<MonitorForm regions={data?.remoteRegions??[]} stale={!!stale} dirty={()=>{dirty.current=true;setDuplicate(undefined);}}
@@ -223,7 +239,7 @@ export default function Monitors({ api, workspace, demo, pilot, revision, comman
         if(host){
           try{
             await api('/links','POST',{serverId:host.id,monitorId:saved.id,target:saved.target ?? "",linked:true});
-            notify(saved.name+' linked to '+host.name+'. Review the next check and server report.');
+            notify(saved.name===host.name?'Monitor created and linked to '+host.name+'.':saved.name+' linked to '+host.name+'. Review the next check and server report.');
           }catch{
             notify(saved.name+' was created. Link not confirmed. Open this monitor to review its linked servers before retrying.');
           }
@@ -235,12 +251,12 @@ export default function Monitors({ api, workspace, demo, pilot, revision, comman
       }} />:null;
   return <>
     {notice && <p role="status">{notice}</p>}
-    {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
+    {error && <p role="alert">{data?'Couldn’t refresh monitors. Showing the last results.':error} <button onClick={refresh}>Retry</button></p>}
     {mode?.kind==='new'?<section className="detail-view">
       <button className="button quiet compact monitor-back" onClick={close}>← {mode.server?'Back to server':mode.seed?'Back to monitor':'Back to Monitors'}</button>
       <Heading title="New monitor" description={workspace+' · '+(mode.server?'Add uptime to a server':'Set up an uptime check or scheduled job')}/>
-      <div className="card card-body">{editor}
-        {duplicate&&<DuplicateReview api={api} {...duplicate} done={id=>{notify('Linked to '+duplicate.host.name+'.');refreshLinks(n=>n+1);leave(monitorRoute(id));}}/>}
+      <div className="card card-body"><div hidden={!!duplicate}>{editor}</div>
+        {duplicate&&<DuplicateReview change={()=>{setDuplicate(undefined);requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('#monitor-editor input[name=target]')?.focus());}} api={api} {...duplicate} done={id=>{notify('Linked to '+duplicate.host.name+'.');refreshLinks(n=>n+1);leave(monitorRoute(id));}}/>}
       </div>
     </section>:requested!==null ? <div className="detail-view">
       <a className="link-inline" href="#monitors">← Back to Monitors</a>
@@ -261,25 +277,29 @@ export default function Monitors({ api, workspace, demo, pilot, revision, comman
         </CheckHistory>
       </>}
     </div> : <>
-    {(!data || !!monitors.length) && <Heading title="Monitors" description={monitors.length+' checks · '+monitors.filter(m=>checkState(m)==='operational').length+' operational'}>
-      <button className="button primary" onClick={() => location.hash=createRoute()}>New monitor</button>
+    {(!data || !!monitors.length) && <Heading title="Monitors" description={!data?(error?'Couldn’t load monitors':''):monitors.length+(monitors.length===1?' check · ':' checks · ')+monitors.filter(m=>checkState(m)==='operational').length+' operational'}>
+      <button className="button primary" id="new-monitor" onClick={() => {trigger.current='new-monitor';location.hash=createRoute();}}>New monitor</button>
     </Heading>}
     {!data && !error && <Loading inline label="Loading monitors…" />}
     {data && !monitors.length && <FirstSteps start={()=>location.hash=createRoute()}/>}
     {!!monitors.length && <section className="card card-body monitor-list" aria-label="Check activity">
       <div className="actions"><small>Latest checks · {demo?'Simulated':error?'Last snapshot':'Auto-refreshing'}</small></div>
       {monitors.map(item=>{
-        const state=error&&!item.paused&&item.status!=='down'?'stale':checkState(item);
+        const state=checkState(item);
+        const duplicateName=monitors.some(m=>m.name===item.name&&m.id!==item.id);
+        const suffix=duplicateName?' · '+describeMonitor(item):'';
+        const retry=retryLabel(item);
         const latency=item.recentChecks?.[0]?.latency;
         return <article className="monitor-line" key={item.id}>
-          <div><a className="monitor-link" href={'#monitors?monitor='+encodeURIComponent(item.id)}>{item.name}</a>
-          <small><span className="target-text">{safeTarget(item.target) || 'Scheduled job'}</span>{visibilityLabel(item)}</small></div>
+          <div><a className="monitor-link" id={'open-'+item.id} aria-label={item.name+suffix} onClick={e=>{trigger.current=e.currentTarget.id;}} href={'#monitors?monitor='+encodeURIComponent(item.id)}>{item.name}</a>
+          <small><span className={duplicateName?'distinct-target':'target-text'}>{duplicateName?describeMonitor(item):safeTarget(item.target) || 'Scheduled job'}</span>{visibilityLabel(item)}</small></div>
           <CheckStrip type={item.type} checks={item.recentChecks ?? []}/>
           <Pill state={state}/>
-          <div>{item.type!=='heartbeat' && latency!=null && <strong>{latency} ms</strong>}
-            <small>{item.checkedAt?<time title={time(item.checkedAt)}>{Math.max(0,Math.floor((Date.now()-item.checkedAt)/1000))}s ago</time>:item.paused?'Paused':item.type==='heartbeat'?'Waiting for first heartbeat':'Waiting for first check · within '+item.intervalSeconds+'s'}</small>
-            {state==='stale' && <small>Overdue · Check scheduling before retrying.</small>}</div>
-          <button className="button quiet compact" aria-label={'Edit '+item.name} onClick={()=>location.hash=monitorRoute(item.id)+'&edit=1'}>Edit</button>
+          <div className="monitor-reading">{item.type!=='heartbeat' && latency!=null && <strong>{latency} ms</strong>}
+            <small>{item.checkedAt?<ObservedAt at={item.checkedAt}/>:item.paused?'Paused':item.type==='heartbeat'?'Waiting for first heartbeat':'Waiting for first check · within '+item.intervalSeconds+'s'}</small>
+            {retry&&<small>{retry}{item.recentChecks?.[0]?.detail&&' · '+item.recentChecks[0].detail}</small>}
+            {state==='stale' && <small>Overdue · Last known result</small>}</div>
+          <button className="button quiet compact" id={'edit-'+item.id} aria-label={'Edit '+item.name+suffix} onClick={e=>{trigger.current=e.currentTarget.id;location.hash=monitorRoute(item.id)+'&edit=1';}}>Edit</button>
         </article>;
       })}
       <div className="actions">
@@ -310,13 +330,14 @@ export default function Monitors({ api, workspace, demo, pilot, revision, comman
   </>;
 }
 
-function DuplicateReview({api,host,checks,hosts,links,done}:{
-  api:Request;host:Server;checks:Monitor[];hosts:Server[];links:Association[];done(id:string):void;
+function DuplicateReview({api,host,checks,hosts,links,done,change}:{
+  api:Request;host:Server;checks:Monitor[];hosts:Server[];links:Association[];done(id:string):void;change():void;
 }){
   const box=useRef<HTMLDivElement>(null);
   useEffect(()=>box.current?.focus(),[checks]);
   return <div className="link-review" ref={box} tabIndex={-1}>
     <h3>Already monitored</h3>
+    <button className="button secondary compact" onClick={change}>Change address</button>
     <p>Review the existing check. Reusing it keeps its settings, endpoint, history and all existing connections.</p>
     {checks.map(m=>{
       const linked=links.some(x=>x.monitorId===m.id&&x.serverId===host.id);
@@ -324,6 +345,7 @@ function DuplicateReview({api,host,checks,hosts,links,done}:{
       return <ActionForm key={m.id} label={linked?null:'Link '+m.name+' to '+host.name} submit={async()=>{
         const [monitorRows,serverRows,edges]=await Promise.all([api<List<Monitor>>('/monitors'),api<List<Server>>('/servers'),api<List<Association>>('/links')]);
         if(!settingsMatch(m,monitorRows.items.find(x=>x.id===m.id))||!unchanged(host,serverRows.items.find(x=>x.id===host.id))||
+          edges.items.filter(x=>x.monitorId===m.id).map(x=>x.serverId).sort().join()!==links.filter(x=>x.monitorId===m.id).map(x=>x.serverId).sort().join()||
           linkNames(m.id,edges.items,serverRows.items).sort().join('\n')!==other.sort().join('\n')){
           throw new Error('The connection changed. Review the endpoint again.');
         }

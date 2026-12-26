@@ -59,6 +59,8 @@ export function helpHtml(page: 'docs' | 'changelog') {
     <main><h1 className="page-heading">{title}</h1>{page === 'docs' ? <>
       <nav className="start-guide" aria-label="Quick start">
         <a href="#monitors">Monitor a website →</a><a href="#servers">Connect a machine →</a><a href="#status">Publish service status →</a>
+        <a href="#alerts">Create an alert →</a><a href="#config">Monitor a project →</a>
+        <a href="#mcp">Connect an assistant →</a><a href="#api">Authorize a script →</a>
       </nav>
       <details><summary>Developer formats</summary><nav aria-label="AI documentation"><a href="/docs.md">View Markdown</a><a href="/llms.txt">Index</a><a href="/openapi.json">OpenAPI</a>
       <button type="button" className="button secondary compact" data-copy-guide="">Copy for AI</button><span role="status" /></nav></details>

@@ -1,46 +1,16 @@
 import {affectedService, serviceIncident, summary} from '../shared/status-summary';
 import { useCallback, useEffect, useState } from 'react';
-import { Chart, Ranges, type Point } from '../shared/charts/Chart';
+import {History} from '../shared/StatusHistory';
+import { Ranges } from '../shared/charts/Chart';
 import { useResource } from '../shared/useResource';
 import { HttpError, makeRequest } from '../shared/http';
-import type { StatusSnapshot, Service, Incident } from '../shared/contracts';
+import type { StatusSnapshot, Incident } from '../shared/contracts';
 import { stateNames } from '../shared/components';
 
 const dayMs = 86400000;
 const dateLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
-function percentage(value: number) {
-  return value === 100 ? '100%' : value > 99.995 ? '>99.99%' : value.toFixed(2) + '%';
-}
-
 const request = makeRequest();
-const utc = (time:number) => new Date(time).toISOString().slice(0,16).replace('T',' ')+' UTC';
-
-function History({ item, today, days }: { item: Service; today:number; days:number }) {
-  const w = item.windows?.find(entry=>entry.days===days);
-  const count = days===1 ? 24 : days===7 ? 28 : days;
-  const width = days*dayMs/count;
-  const start = w ? w.until-days*dayMs : (today-days+1)*dayMs;
-  const points = Array.from({length:count},(_,slot):Point=>{
-    const bin = w?.buckets.find(b=>b.slot===slot);
-    const legacy = !item.windows && days===90;
-    const value = bin ? 100*bin.passing/bin.total : legacy ? item.daily?.[today-89+slot] : undefined;
-    const time = start+slot*width;
-    return {
-      level:value==null?null:value===100?10:Math.max(1,10-Math.ceil(10*Math.sqrt(1-value/100))),
-      tone:bin && bin.passing<bin.total || value===0?'down':bin?.degraded || value!=null && value<100?'degraded':'healthy',
-      stamp:legacy?dateLabel.format(time)+' UTC':utc(time)+' – '+utc(time+width),
-      rows:value==null?[['History','No checks']]:bin?[['Uptime',percentage(value)],['Checks',bin.total],['Failed',bin.total-bin.passing],...(bin.degraded?[['Performance','Slow responses detected'] as [string,string]]:[])]:[['Uptime',percentage(value)]],
-    };
-  });
-  const uptime=w?(w.total?100*w.passing/w.total:null):days===90?item.uptime:null;
-  return <>
-    <Chart key={days} points={points} label={item.name+' uptime'} className="history"/>
-    {w && <small>{w.total} checks · {days===1?'24h':days+'d'}{w.since && w.observed ? ' · '+utc(w.since)+' – '+utc(w.observed):''}</small>}
-    <div className="history-scale"><span>{dateLabel.format(start)}</span>
-      <strong>{uptime==null?'No check history':percentage(uptime)+' uptime'}</strong><span>Today</span></div>
-  </>;
-}
 
 function Timestamp({ time }: { time: number }) {
   const iso = new Date(time).toISOString();
@@ -77,13 +47,13 @@ export function Status({ page:initial, slug }: { page: StatusSnapshot; slug: str
     if(error instanceof HttpError && error.status===404)return null;
     throw error;
   }),[slug]);
-  const {data,error}=useResource(load,0,30000);
+  const {data,error,updatedAt}=useResource(load,0,30000);
   const snapshot=data ?? initial;
-  const tick=data ? Date.now() : Date.parse(snapshot.updatedAt);
+  const tick=updatedAt || Date.parse(snapshot.updatedAt);
   const page={...snapshot, components:snapshot.components.map(item=>{
     if(item.source==='manual'||item.state==='down'||item.state==='paused')return item;
     const stale=item.freshness==='stale'||(item.checkedAt&&item.intervalSeconds&&tick-item.checkedAt>(item.intervalSeconds+90)*1000);
-    return stale||error ? {...item,state:'stale'} : item;
+    return stale ? {...item,state:'stale',freshness:'stale'} : item;
   })};
   useEffect(()=>{
     document.documentElement.dataset.theme=page.theme;
@@ -101,15 +71,16 @@ export function Status({ page:initial, slug }: { page: StatusSnapshot; slug: str
     <Notice key={item.id ?? index} item={item} affected={names.get(affectedService(item)??'')??'Page-wide'} />;
   return <main>
     <header>
-      <div className="row eyebrow"><span>Service status</span><div>{error ? "Stale · retrying" : data ? "Page refreshed" : "Snapshot"} <Timestamp time={timestamp} /></div></div>
+      <div className="row eyebrow"><span>Service status</span><div>{error ? "Last snapshot" : data ? "Page refreshed" : "Snapshot"} <Timestamp time={timestamp} /></div></div>
       <h1 className="page-heading">{page.title}</h1>
       {page.description && <p>{page.description}</p>}
     </header>
-    <div className={'summary ' + tone}>
+    {error && <p role="alert" className="snapshot-warning">Couldn’t refresh. Showing the last known status while we retry.</p>}
+    <div className={'summary ' + (error?'snapshot':tone)}>
       <svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32">
         <path d="M0 17H8L12 5L18 27L23 13L26 17H32" fill="none" stroke="currentColor" strokeWidth="3" />
       </svg>
-      <div><strong>{headline}</strong>
+      <div><strong>{error&&"Last known · "}{headline}</strong>
         <div className="counts">
           {page.components.length > 0 && !active.length && <span>{healthy} of {page.components.length} operational</span>}
           <span>{active.length || 'No'} active {active.length === 1 ? 'incident' : 'incidents'}</span>
@@ -117,7 +88,7 @@ export function Status({ page:initial, slug }: { page: StatusSnapshot; slug: str
       </div>
     </div>
     {active.length > 0 && <section>
-      <h2 className="card-title">Active incidents</h2>{active.some(i=>!affectedService(i))&&healthy===page.components.length&&healthy>0 && <p>Page-wide incident · Individual services are operational.</p>}{active.map(notice)}
+      <h2 className="card-title">Active incidents</h2>{active.map(notice)}
     </section>}
     <section>
       <h2 className="card-title row">Services

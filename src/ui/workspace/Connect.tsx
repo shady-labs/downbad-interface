@@ -174,11 +174,11 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
       <p role="status"><strong>{data.name}</strong> sent its first report to {account.workspace.name}. The agent runs in the background.</p>
       {data.monitorTarget&&<>
         <strong dir="ltr">{data.monitorTarget}</strong>
-        {c?<CoverageResult coverage={c}/>:<p role="alert">Uptime setup unconfirmed. Review linked monitors on the server.</p>}
+        {c?<CoverageResult coverage={c} review={!!issue}/>:<p role="alert">Uptime setup unconfirmed. Review linked monitors on the server.</p>}
       </>}
       <div className="actions">
         {failed&&data.serverId&&validID(data.serverId)&&<a className="button primary" href={destination+'&uptime=1'}>Finish uptime setup</a>}
-        <a className={'button '+(failed?'secondary':'primary')} href={destination}>View server</a>
+        <a className={'button '+(failed||issue?'secondary':'primary')} href={destination}>View server</a>
         {data.serverId && validID(data.serverId) && <a className="button secondary" href={'/app#alerts?server='+data.serverId}>Set up alerts</a>}
       </div>
       {!data.monitorTarget&&<p className="hint">Server health only. To check an endpoint too, open the server and choose Add uptime check.</p>}
@@ -195,22 +195,19 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
   return <>
     <small>MACHINE SETUP · Expires {time(data.expires)}</small>
     <h1>Connect {data.name}?</h1>
-    <p>Check the hostname on the server you’re setting up.</p>
     <div className="machine-details">
-      <div>Machine<strong>{data.name}</strong>{data.platform==='darwin'?'macOS':data.platform==='windows'?'Windows':'Linux'}</div>
+      <div>Operating system<strong>{data.platform==='darwin'?'macOS':data.platform==='windows'?'Windows':'Linux'}</strong></div>
       <div>Workspace<Dropdown aria-label="Workspace" value={workspace} disabled={busy} onValueChange={select}>
         {account.workspaces.map(item=><Option key={item.slug} value={item.slug}>{item.name} · {item.slug}</Option>)}
       </Dropdown></div>
     </div>
-    <p>The agent privately reports CPU, memory, disk, network and system details. Signed updates install automatically.</p>
-    <p>Only approve your own request. No AI or MCP access.</p>
+    <p>Approve only your own request. Confirm the hostname on your server. The agent privately reports device uptime, CPU, memory, disk, network and system details. Signed updates install automatically. No AI or MCP access.</p>
     <form onSubmit={event=>{event.preventDefault(); void decide('approve');}}>
       {reconfirm&&<p role="status">Workspace changed. Your previous choices and any typed endpoint were cleared. Review the destination and confirm coverage again.</p>}
-      {reconfirm&&data.monitorTarget&&<button type="button" className="button secondary" onClick={confirmChoice}>Confirm both for {account.workspace.name}</button>}
+      {reconfirm&&data.monitorTarget&&<button type="button" className="button secondary" onClick={confirmChoice}>Confirm server and public check for {account.workspace.name}</button>}
       {!data.monitorTarget && <div className="coverage-options" role="group" aria-label="Monitoring coverage">
         <button className="button secondary compact" type="button" disabled={busy} aria-pressed={!reconfirm&&!both} onClick={()=>{confirmChoice();setBoth(false);setFailure('');}}>Server only</button>
-        <button className="button secondary compact" type="button" disabled={busy} aria-pressed={both} onClick={()=>{confirmChoice();setBoth(true);setFailure('');}}>Both</button>
-        <span className="hint">{both?'Includes uptime':'Choose Both to include uptime'}</span>
+        <button className="button secondary compact" type="button" disabled={busy} aria-pressed={both} onClick={()=>{confirmChoice();setBoth(true);setFailure('');}}>Server + public check</button>
       </div>}
       {combined && <Endpoint value={target} change={data.monitorTarget?undefined:setCustom} busy={busy} pilot={!!account.workspace.pilot}/>}
       {failure && <p role="alert">{failure}</p>}

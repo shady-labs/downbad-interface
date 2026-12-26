@@ -30,4 +30,20 @@ test('telemetry defaults to 24 ten-block stacks with the final sample highlighte
   const sparse = renderToStaticMarkup(createElement(ServerMetrics, {sample, history:[sample], live:false}));
   assert.equal(sparse.match(/class="is-latest"/g).length, 5);
   assert.doesNotMatch(sparse, /is-latest drop/);
+
+  const services={docker:'off',dockerComplete:false,config:'ok',checksComplete:true,containers:[],checks:[]};
+  const render=props=>renderToStaticMarkup(createElement(ServerMetrics,{
+    sample:{...sample,services:{...services,...props}},history:[sample],live:true
+  }));
+  assert.doesNotMatch(render({}),/service-stack|Incomplete|View details/);
+  const stale=render({docker:'ok',dockerComplete:true,dockerObservedAt:Date.now()-160000});
+  assert.match(stale,/Telemetry.*Docker.*Data stale · View details.*Missing container results.*Observed/s);
+  assert.doesNotMatch(stale,/Private checks/);
+  const checks=[{up:false,name:'api-health',latency:50,type:'http'}];
+  const failing=render({checks});
+  assert.match(failing,/Private checks.*1 check.*Failing · api-health/s);
+  assert.doesNotMatch(failing,/Docker|Missing check results/);
+  const old=render({checks,checksObservedAt:Date.now()-160000});
+  assert.match(old,/Last reported failures · api-health.*Missing check results/s);
+  assert.doesNotMatch(old,/Failing · api-health/);
 });

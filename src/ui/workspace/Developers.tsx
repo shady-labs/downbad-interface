@@ -8,7 +8,7 @@ import {Explorer, Guide, MCP, Snippet} from './DeveloperTools';
 import type {FeatureProps} from './resources';
 
 import {AssistantActivity} from './AssistantActivity';
-import {Connections, Consent} from './Connections';
+import {Connections, Consent, LastTool} from './Connections';
 import {requestID} from './connection';
 import {approvalsHash, useActivity} from './ActivityFeed';
 import {CLI} from './CLI';
@@ -43,21 +43,31 @@ const resources = ['monitors','incidents','servers','alerts','status','deploymen
 function Permissions() {
   const [writes, setWrites] = useState(false);
   const [reads, setReads] = useState(['monitors']);
+  const [edits, setEdits] = useState<string[]>([]);
+  function preset(resource:string) {
+    setReads([resource]);setWrites(false);setEdits([]);
+  }
   return <>
+    <p className="hint">Read presets replace all selections, including writes.</p>
     <div className="actions" role="group" aria-label="Read presets">
-      <button type="button" className="button secondary compact" onClick={()=>{setReads(['monitors']);setWrites(false);}}>Monitor reports</button>
-      <button type="button" className="button secondary compact" onClick={()=>{setReads(['servers']);setWrites(false);}}>Server health</button>
+      <button type="button" className="button secondary compact" onClick={()=>preset('monitors')}>Monitor reports</button>
+      <button type="button" className="button secondary compact" onClick={()=>preset('servers')}>Server health</button>
     </div>
     <fieldset className="dev-permissions"><legend>Read access</legend>
       {resources.map(value => <label key={value}><Input type="checkbox" name="scopes" value={value+':read'}
         checked={reads.includes(value)} onChange={event=>setReads(event.target.checked ? [...reads,value] : reads.filter(read=>read!==value))}/>{value}:read</label>)}
     </fieldset>
     <label className="dev-check"><Input type="checkbox" checked={writes}
-      onChange={event => setWrites(event.target.checked)}/>Grant additional REST write permissions</label>
+      onChange={event => {setWrites(event.target.checked);setEdits([]);}}/>Grant additional REST write permissions</label>
     {writes && <fieldset className="dev-permissions"><legend>Allow creation and updates</legend>
       {resources.filter(value => value !== 'servers').map(value =>
-        <label key={value}><Input type="checkbox" name="scopes" value={value+':write'}/>{value}:write</label>)}
+        <label key={value}><Input type="checkbox" name="scopes" value={value+':write'} checked={edits.includes(value)}
+          onChange={event=>setEdits(event.target.checked ? [...edits,value] : edits.filter(edit=>edit!==value))}/>{value}:write</label>)}
     </fieldset>}
+    <div className="dev-summary" role="status">
+      <span>Read · {['workspace identity',...reads].join(', ')}</span>
+      <span>Write · {edits.length?edits.join(', '):'none'}</span>
+    </div>
   </>;
 }
 
@@ -74,7 +84,7 @@ function Keys({data, revoke}: {data: DeveloperOverview; revoke(key:DeveloperKey)
       id:key.id, cells:[
         <><strong>{key.name}</strong><small>#{key.id.slice(0,8)} · {time(key.created)}</small></>,
         <div className="dev-scopes">{key.scopes.map(scope => <code key={scope}>{scope}</code>)}</div>,
-        time(key.lastUsed), time(key.expires),
+        <>{time(key.lastUsed)}{key.lastTool && <LastTool item={key}/>}</>, time(key.expires),
         key.revoked ? <Pill state="paused">Revoked</Pill> : key.expires <= now ? <Pill state="paused">Expired</Pill> :
         <button className="button danger compact" onClick={() => revoke(key)}>Revoke</button>,
       ]
@@ -83,18 +93,19 @@ function Keys({data, revoke}: {data: DeveloperOverview; revoke(key:DeveloperKey)
   </>;
 }
 
-export default function Developers({api,demo,revision,workspace}:FeatureProps) {
+export default function Developers({api,demo,revision,workspace,workspaceName=workspace}:FeatureProps) {
   const activity = useActivity();
   const [client,setClient]=useState('Codex');
   const [expanded,setExpanded]=useState(false);
   const [request,setRequest] = useState(()=>demo?'':requestID(location.hash));
   const [section,setSection] = useState<Section>(request?'Connections':currentTab());
   const [notice,setNotice] = useState('');
+  const [changed,showChange]=useState(false);
   const [dialog,setDialog] = useState<Dialog>();
   useEffect(()=>{
     function onHash(){
       const next=demo?'':requestID(location.hash);
-      setNotice('');
+      setNotice('');showChange(false);
       setRequest(next);
       setDialog(undefined);
       setSection(next?'Connections':currentTab());
@@ -113,6 +124,7 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
   const [keyRevision, setKeyRevision] = useState(0);
   const resetKeys = useCallback(() => {
     setDialog(undefined);
+    showChange(true);
     setKeyRevision(previous => previous + 1);
     refresh();
   }, [refresh]);
@@ -121,7 +133,7 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
   const access = keyRevision + ':' + (data?.keys.filter(k => !k.revoked && k.expires > Date.now()).map(k => k.id).sort().join(',') ?? '');
   if (request) return <>
     <Heading title="Review access" description="Only connect tools you started."/>
-      <Consent key={request} api={api} workspace={workspace} id={request} complete={(message,machine)=>{
+      <Consent key={request} api={api} workspace={workspace} workspaceName={workspaceName} id={request} complete={(message,machine)=>{
         if (requestID(location.hash)!==request) return;
         if (machine) { location.replace('#infrastructure'); return; }
         chooseSection('Connections');
@@ -141,11 +153,17 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
       {active.items.map(item=><button className="button compact quiet" key={item} aria-pressed={section===item}
         onClick={()=>chooseSection(item)}>{item}</button>)}
     </div>}
-    {section==='Automation' && <div className="dev-grid automation">
-      {automation.map(([name,hint])=><button key={name} className="button secondary task-choice" aria-label={name}
-        onClick={()=>chooseSection(name)}>{name}<small>{hint}</small></button>)}
-      <a className="button secondary task-choice" href="#alerts">Webhooks ↗<small>Manage notifications in Alerts.</small></a>
-    </div>}
+    {section==='Automation' && <>
+      <div className="dev-grid automation">
+        {automation.slice(0,2).map(([name,hint])=><button key={name} className="button secondary task-choice" aria-label={name}
+          onClick={()=>chooseSection(name)}>{name}<small>{hint}</small></button>)}
+      </div>
+      <div className="automation-links">
+        {automation.slice(2).map(([name,hint])=><button key={name} className="button quiet compact" aria-label={name}
+          onClick={()=>chooseSection(name)}>{name}<small>{hint}</small></button>)}
+        <a className="button quiet compact" href="#alerts">Manage webhooks in Alerts →</a>
+      </div>
+    </>}
     {active.name==='API & CLI' && section!=='Automation' &&
       <button className="button compact quiet" onClick={()=>chooseSection('Automation')}>← All automation tools</button>}
     {section==='Skills' && <button className="button compact quiet" onClick={()=>chooseSection('MCP')}>← Assistants</button>}
@@ -153,15 +171,15 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
       <button className="button primary" onClick={()=>setDialog({kind:'issue'})}>Create API key</button>
       <p className="hint">Create and revoke credentials for scripts and automation.</p></div>}
     {notice && <p role="status">{notice}</p>}
-    {!notice && keyRevision > 0 && <p role="status">Developer access changed. Check active keys before retrying.</p>}
+    {!notice && changed && ['API keys','Connections','API explorer','MCP'].includes(section) && <p role="status">Developer access changed. Check active keys before retrying. <button type="button" className="button compact" onClick={()=>{showChange(false);refresh();}}>Refresh keys</button></p>}
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
     {!data && !error && ['API keys','Connections','Deployments','Audit log'].includes(section) && <Loading inline label="Loading developer tools…"/>}
     {section==='Connections' && <>
-      <p className="hint">Workspace · {workspace}</p>
+      <p className="hint">Workspace · <bdi>{workspaceName}</bdi> · <bdi>{workspace}</bdi></p>
       <button className="button compact secondary" onClick={refresh}>Refresh clients</button>
       {data && <Connections keys={data.keys} revoke={key=>setDialog({kind:'revoke',key})}/>}
     </>}
-    {section==='Assistant activity' && <AssistantActivity api={api} workspace={workspace} revision={revision}/>}
+    {section==='Assistant activity' && <AssistantActivity api={api} workspace={workspace} workspaceName={workspaceName} revision={revision}/>}
     {data && section==='API keys' && <Keys data={data} revoke={key => setDialog({kind:'revoke',key})}/>}
     {data && section==='Audit log' && <>
       <div className="actions"><span className="hint">Most recent 100 events</span>
@@ -178,7 +196,7 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
       <Snippet code="downbad deployments record --environment production --commit $(git rev-parse HEAD)"/>
     </>}
     {section==='MCP' && <>
-      <MCP client={client} expanded={expanded} setClient={setClient} setExpanded={setExpanded} key={access} api={api} demo={demo}/>
+      <MCP keys={data?.keys??[]} refresh={refresh} client={client} expanded={expanded} setClient={setClient} setExpanded={setExpanded} key={access} api={api} demo={demo}/>
       <details className="skill-disclosure"><summary>Optional skills</summary>
         <p>Skills give your assistant instructions without granting workspace access.</p>
         <button className="button secondary compact" onClick={()=>chooseSection('Skills')}>Browse skills →</button>
@@ -202,7 +220,6 @@ export default function Developers({api,demo,revision,workspace}:FeatureProps) {
           <label>Expires in days<Input name="expires" type="number" min={1} max={365} defaultValue={30} required/></label>
         </div>
         <Permissions/>
-        <p className="hint">Every key can read the workspace identity. Grant only the access this tool needs.</p>
       </ActionForm>
     </Modal>}
     {dialog?.kind==='issued' && <Modal close={close} title={demo ? 'Demo key' : 'Save your key now'}>

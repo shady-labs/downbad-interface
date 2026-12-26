@@ -12,6 +12,8 @@ Start with the problem a visitor or operator has. This is a working list, not a 
 
 ## Dashboard UX review
 
+The [follow-up review](docs/workspace-review) covers 75 checkpoints across four outcomes. Keep the intended destination through setup, distinguish the latest attempt from the service decision, preserve consent and drafts, and keep controls reachable at larger text sizes. [API #134](https://github.com/shady-labs/downbad-infra/pull/134) precedes the dashboard and [skills #34](https://github.com/shady-labs/downbad-skills/pull/34). [Agent #43](https://github.com/shady-labs/downbad-agent/pull/43) shipped separately. Check the live board and release evidence before calling the full review deployed.
+
 [Monitor creation and inline editing](https://github.com/shady-labs/downbad-interface/issues/97) sit within [four packages and 44 user journeys](docs/ux-review). Keep creation, linking and automatic enrollment distinct. Test with two hosts, a previously shared monitor and a new endpoint. [API 131](https://github.com/shady-labs/downbad-infra/pull/131) supplies link history, account labels and job timing. Follow up with first-time users on whether they can identify the host, endpoint, recipients and public audience before saving. Decide link-event retention separately.
 
 ## Decisions before the next sprint

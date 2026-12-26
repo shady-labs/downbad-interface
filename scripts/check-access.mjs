@@ -80,8 +80,16 @@ try {
       await page.keyboard.press('Escape');
       await page.getByRole('button',{name:'Workspace: Alpha'}).press('Enter');
       await page.getByRole('button',{name:'Passkeys',exact:true}).press('Enter');
-      await page.getByText('Saved passkeys (1)').click();
+      await page.getByText('Saved passkeys (1)').waitFor();
       await page.getByText('Security key',{exact:true}).waitFor();
+      const dialog=page.getByRole('dialog');
+      await dialog.getByRole('button',{name:'Edit label'}).press('Enter');
+      await page.waitForFunction(()=>document.activeElement?.getAttribute('name')==='label');
+      assert.equal(await dialog.getByText('Add backup passkey').count(),0);
+      await dialog.getByRole('button',{name:'Cancel'}).press('Enter');
+      await dialog.getByRole('button',{name:'Add backup passkey'}).press('Enter');
+      await dialog.getByRole('button',{name:'Verify and add'}).waitFor();
+      assert.equal(await dialog.getByRole('button',{name:'Edit label'}).count(),0);
       await page.keyboard.press('Escape');
       await page.getByRole('button',{name:'Workspace: Alpha'}).press('Enter');
       await page.getByRole('button',{name:'Beta',exact:true}).press('Enter');

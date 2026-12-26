@@ -13,7 +13,7 @@ const id='11111111-1111-4111-8111-111111111111';
 const workspace={name:'Orbit Labs',slug:'orbit',pilot:true};
 const target='https://api.example.com/health';
 try{
-  for(const theme of ['light','graphite'])for(const width of [390,1366]){
+  for(const theme of ['light','graphite'])for(const width of [320,390,1366]){
     const page=await browser.newPage({viewport:{width,height:940},reducedMotion:'reduce'});
     page.setDefaultTimeout(8500);
     const button=name=>page.getByRole('button',{name,exact:true});
@@ -33,7 +33,7 @@ try{
       }
       if(url.pathname==='/app/api/developers/requests/'+id){
         if(req.method()==='POST'){posts.push(req.postDataJSON());return json({});}
-        return json({id,client:'machine',workspace:selected.slug,name:'api-mumbai',environment:origin,platform:'linux',
+        return json({id,client:'machine',workspace:selected.slug,name:width===320?'payments-production-instance-123456789012345678901234567890':'api-mumbai',environment:origin,platform:'linux',
           scopes:['agent:enroll'],expires:Date.now()+300000,monitorTarget:proposed?target:undefined,
           ...(outcome?{stage:'reported',serverId:id,coverage:outcome}:{})});
       }
@@ -53,7 +53,7 @@ try{
     assert.deepEqual(posts,[{workspace:'orbit',decision:'deny'}]);
     proposed=false;
     await page.reload();
-    await button('Both').press('Enter');
+    await button('Server + public check').press('Enter');
     const field=page.getByLabel('Public URL or host:port');
     await field.fill('http://localhost:3000');
     assert.ok(await button('Connect & monitor').isDisabled());
@@ -68,6 +68,8 @@ try{
     await page.getByText(/Waiting for the first uptime/).waitFor();
     outcome={...outcome,checkedAt:Date.now(),status:'down'};
     await page.getByText(/Last check · down/).waitFor();
+    assert.equal(await page.getByRole('link',{name:'Review failed check'}).getAttribute('href'),'/app#monitors?monitor='+id);
+    assert.equal(await page.locator('a.button.primary').innerText(),'Review failed check');
     await shot('result');
     outcome={state:'failed',error:'Monitor changed.'};
     await page.reload();
@@ -77,16 +79,17 @@ try{
     outcome={state:'linked',created:false,monitorId:id,status:'up',checkedAt:Date.now()};
     await page.reload();
     await page.getByText('Your machine is monitored.').waitFor();
+    assert.equal(await page.locator('a.button.primary').innerText(),'View server');
     outcome=undefined;proposed=false;
     await page.reload();
-    await button('Both').click();
+    await button('Server + public check').click();
     await field.fill(target);
     page.once('dialog',dialog=>dialog.accept());
     await page.getByRole('combobox',{name:'Workspace'}).click();
     await page.getByRole('option',{name:/Second workspace/}).click();
     await page.getByText(/Workspace changed/).waitFor();
     assert.ok(await button('Connect machine').isDisabled());
-    await button('Both').click();
+    await button('Server + public check').click();
     assert.equal(await field.inputValue(),'');
     assert.equal(posts.length,2);
     await page.goto(origin+'/demo#infrastructure');
@@ -95,6 +98,7 @@ try{
     await page.getByLabel('Host',{exact:true}).fill(target);
     await button('Create monitor').click();
     await page.getByText('Uptime monitor created and linked.').waitFor();
+    await page.locator('.linked-row').getByRole('link',{name:'api-mumbai',exact:true}).waitFor();
     await shot('existing');
     assert.deepEqual(issues,[]);
     await page.close();
