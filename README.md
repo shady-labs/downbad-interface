@@ -4,9 +4,14 @@
 
 ## Add a check to the intended server
 
-Open **Infrastructure → server → Add uptime check**. An agent report already tells you when a machine is checking in. Add an external monitor only to check a public service. Review the suggested host or type a domain. Select HTTPS (443), HTTP (80) or TCP (enter the port). Choose **Create monitor** to save a private check linked to this server. For a path, expand **Advanced options**. For location and timing, choose **Advanced setup**.
+Open **Infrastructure → your server**. **Device uptime** automatically shows whether the agent is checking in. No extra monitor is needed.
 
-The outgoing IP can be shared by a router or VPN. Confirm the address actually reaches the service and use the domain on its TLS certificate for HTTPS. A missing suggestion leaves manual entry available. Saved monitors keep their own target when an IP changes. **Link an existing monitor** opens a separate picker with no default selection. Confirm the endpoint and other links before sharing a monitor.
+For a public service, select **Add uptime check** and choose one of the following.
+
+- **Website uptime** — Paste a public URL or enter the domain. Review HTTP or HTTPS and the port. Use **Advanced options** for a path.
+- **Port uptime** — Enter the public host or review the suggested outgoing IP, then enter the TCP port. A router or VPN may share that IP. Confirm it reaches your service.
+
+Choose **Create monitor** to link a new private check. Saved targets stay fixed when an IP changes. To reuse a monitor, choose **Link an existing monitor** and confirm its endpoint and other links.
 
 [Light desktop](docs/uptime/light-1366.png) · [Graphite desktop](docs/uptime/graphite-1366.png) · [Light phone](docs/uptime/light-390.png) · [Graphite phone](docs/uptime/graphite-390.png)
 
@@ -50,7 +55,7 @@ Agent [v1.5.0](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.0) 
 
 For server health plus uptime, choose **Both** on the enrollment page. Enter a public URL or TCP host:port you control if the installer hasn't supplied it. Review the hostname, workspace and endpoint, then press **Connect & monitor** once. The browser can close after approval. Keep the installer running. Once the server reports, down bad links a matching active private monitor or creates and links a new one. Check the timestamp of the uptime result separately.
 
-For a server already reporting, choose **Infrastructure → server → Add uptime check → Create monitor**. If this endpoint already exists, review the exact match before linking it. Resolve paused, public, ambiguous matches or quota problems in Monitors. Setup adds no public listing, assistant access or notification rules. Existing workspace alerts may apply.
+For an existing server, follow [the server setup steps](#add-a-check-to-the-intended-server). If the endpoint already exists, review the exact match before linking it. Resolve paused, public, ambiguous matches or quota problems in Monitors. Setup adds no public listing, assistant access or notification rules. Existing workspace alerts may apply.
 
 Test both confirmation paths with the [browser fixture](scripts/check-coverage.mjs) and check assistant refresh and recovery using [the assistant test](scripts/check-assistants.mjs).
 
@@ -58,7 +63,7 @@ Test both confirmation paths with the [browser fixture](scripts/check-coverage.m
 
 ## What are you monitoring?
 
-Choose **Add monitoring** in the sidebar. A monitor checks a URL, port or heartbeat. Infrastructure shows what is happening inside a machine. For manual linking, use **Uptime → Add uptime check → Link an existing monitor** on the server. A single check can serve several hosts. Unlinking preserves both histories.
+Choose **Add monitoring** in the sidebar. A monitor checks a URL, port or heartbeat. Infrastructure shows what is happening inside a machine. For manual linking, use **Add uptime check → Link an existing monitor** on the server. A single check can serve several hosts. Unlinking preserves both histories.
 
 For a cloud VM, use a trusted session on that instance. You can identify it yourself or load a filtered list from the AWS, Google Cloud or Azure CLI. The picker works in memory. It never connects to your cloud account. Verify the account, region, hostname and OS yourself. Server enrollment asks for a new account or a returning passkey, then resumes your request. No MCP connection is needed.
 

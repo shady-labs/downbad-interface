@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- See agent availability on the server. Add an external monitor from a suggested outgoing IP or your own domain. Review the host and port, open advanced options only when needed and choose existing checks separately. No reinstall required.
+- Device uptime uses existing agent reports automatically. Choose Website uptime for a public URL or Port uptime for a TCP service. Only port checks suggest the outgoing IP. Existing monitors stay unchanged.
 
 - Choose server health, uptime or both before picking a machine. Track first report, link and check independently.
 - Add checks on a dedicated page or from a specific server. Review matching endpoints and existing connections, edit in place and preserve the selected resource through navigation.

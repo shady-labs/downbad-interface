@@ -4,7 +4,7 @@ Start with the problem a visitor or operator has. This is a working list, not a 
 
 ## Uptime setup for reporting servers
 
-[API 132](https://github.com/shady-labs/downbad-infra/pull/132) and the [dashboard changes](README.md#add-a-check-to-the-intended-server) build on the UX review. Show automatic agent presence independently of public uptime. Allow a recent, editable egress suggestion for a new monitor. Preserve explicit association and duplicate review. Watch for confusion on shared networks and HTTPS certificate names. Keep dynamic retargeting out of scope.
+[API 132](https://github.com/shady-labs/downbad-infra/pull/132) and the [dashboard changes](README.md#add-a-check-to-the-intended-server) build on the UX review. Show automatic agent presence independently of public uptime. Suggest a recent outgoing IP only for TCP port checks. Start website checks with an empty host. Preserve explicit association and duplicate review. Watch for confusion on shared networks and HTTPS certificate names. Keep dynamic retargeting out of scope.
 
 ## Dashboard UX review
 

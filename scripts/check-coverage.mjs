@@ -91,6 +91,7 @@ try{
     assert.equal(posts.length,2);
     await page.goto(origin+'/demo#infrastructure');
     await button('Add uptime check').click();
+    await button('Website uptime').click();
     await page.getByLabel('Host',{exact:true}).fill(target);
     await button('Create monitor').click();
     await page.getByText('Uptime monitor created and linked.').waitFor();
