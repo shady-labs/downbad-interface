@@ -2,6 +2,10 @@
 
 Start with the problem a visitor or operator has. This is a working list, not a release schedule. When a change ships, move it to Shipped with a PR link. Add any open follow-up as a separate item.
 
+## Uptime setup for reporting servers
+
+[API 132](https://github.com/shady-labs/downbad-infra/pull/132) and the [dashboard changes](README.md#add-a-check-to-the-intended-server) build on the UX review. Show automatic agent presence independently of public uptime. Allow a recent, editable egress suggestion for a new monitor. Preserve explicit association and duplicate review. Watch for confusion on shared networks and HTTPS certificate names. Keep dynamic retargeting out of scope.
+
 ## Dashboard UX review
 
 [Monitor creation and inline editing](https://github.com/shady-labs/downbad-interface/issues/97) sit within [four packages and 44 user journeys](docs/ux-review). Keep creation, linking and automatic enrollment distinct. Test with two hosts, a previously shared monitor and a new endpoint. [API 131](https://github.com/shady-labs/downbad-infra/pull/131) supplies link history, account labels and job timing. Follow up with first-time users on whether they can identify the host, endpoint, recipients and public audience before saving. Decide link-event retention separately.

@@ -91,8 +91,8 @@ try{
     assert.equal(posts.length,2);
     await page.goto(origin+'/demo#infrastructure');
     await button('Add uptime check').click();
-    await field.fill(target);
-    await button('Add & link').click();
+    await page.getByLabel('Host',{exact:true}).fill(target);
+    await button('Create monitor').click();
     await page.getByText('Uptime monitor created and linked.').waitFor();
     await shot('existing');
     assert.deepEqual(issues,[]);

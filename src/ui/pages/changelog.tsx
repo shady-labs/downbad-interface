@@ -2,6 +2,10 @@ export function Changelog() {
   return <>
 <p>{"What’s new in down bad"}</p>
 <section>
+<h2>Add uptime from a server</h2>
+<p>See when your agent is online, then choose <a href="/app#infrastructure?uptime=1">Add uptime check</a> to test a service from outside. Review the suggested IP or enter your domain. Choose HTTPS, HTTP or TCP and create the linked monitor. Existing checks stay separate unless you choose to link one.</p>
+</section>
+<section>
 <h2>Keep monitoring and access decisions separate</h2>
 <p>From a server, choose <a href="/app#infrastructure?uptime=1">Add uptime check</a> to create or review a link. For assistant read access, follow the <a href="/app#developers?mcp">client setup</a>. Manage script credentials separately under <a href="/app#developers?api">API keys</a>.</p>
 </section>

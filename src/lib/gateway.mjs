@@ -1,3 +1,5 @@
+import { createHmac } from 'node:crypto';
+import { isIP } from 'node:net';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 
@@ -10,6 +12,11 @@ export function apiOrigin(value) {
     throw new Error('Expected a credential-free API origin');
   }
   return url.origin;
+}
+
+// The API accepts this observation for this credential only, for up to a minute.
+export function reportSignature(key,stamp,ip,authorization) {
+  return createHmac('sha256',key).update(['downbad.report.v1',stamp,ip,authorization].join('\n')).digest('hex');
 }
 
 // Preserve browser origin, cookies and payload. Never forward arbitrary destinations
@@ -31,8 +38,20 @@ export function gateway(origin, appOrigin) {
     for (const key of ['accept', 'origin', 'content-type', 'authorization','mcp-protocol-version']) {
       if (req.headers[key]) headers.set(key, req.headers[key]);
     }
-    if (target.pathname === '/v1/agent/report' && req.method === 'POST' && req.headers['downbad-agent']) {
-      headers.set('downbad-agent', req.headers['downbad-agent']);
+    if (target.pathname === '/v1/agent/report' && req.method === 'POST') {
+      if (req.headers['downbad-agent']) headers.set('downbad-agent', req.headers['downbad-agent']);
+      // The API sees this proxy's outbound connection. Forward only a single
+      // edge observation, never a caller-supplied suggestion or an IP chain.
+      headers.set('user-agent','downbad-report-gateway');
+      const ip = req.headers['x-vercel-forwarded-for'];
+      const key=process.env.DOWNBAD_REPORT_RELAY_KEY;
+      const auth=headers.get('authorization');
+      if (process.env.VERCEL === '1' && key?.length>=32 && auth && typeof ip === 'string' && isIP(ip) && !ip.includes('%')) {
+        const stamp=String(Math.floor(Date.now()/1000));
+        headers.set('downbad-report-ip',ip);
+        headers.set('downbad-report-time',stamp);
+        headers.set('downbad-report-signature',reportSignature(key,stamp,ip,auth));
+      }
     }
     if ((/^\/admin\/workspace\/[^/]+\/api\/email-alerts(?:\/|$)/.test(target.pathname) ||
         target.pathname.startsWith('/app/api/') || target.pathname.startsWith('/v1/') ||

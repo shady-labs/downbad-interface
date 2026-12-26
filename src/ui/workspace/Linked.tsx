@@ -53,6 +53,7 @@ export function Linked({api,source,revision,disabled,pilot=false,demo=false,work
   },[api,fromServer,source.id]);
   const {data,error,refresh}=useResource(load,revision,20000);
   const [open,show]=useState(initial);
+  const [existing,setExisting]=useState(false);
   useEffect(()=>{if(initial)show(true);},[initial]);
   const [notice,notify]=useState('');
   const [checking,check]=useState(false);
@@ -120,24 +121,31 @@ export function Linked({api,source,revision,disabled,pilot=false,demo=false,work
   </div>;
   return <section className="linked-panel" aria-label={'Linked '+group}>
     <div className="actions">
-      <h3>{fromServer?'Uptime checks':'Linked servers'}</h3>
+      <h3 className={fromServer?'uptime-heading':undefined}>{fromServer?'Uptime':'Linked servers'}</h3>
+      {fromServer&&<Pill state={disabled?'pending':source.state==='offline'||!source.history.length?source.state:'online'}>
+        {disabled?'Status unavailable':!source.history.length?'Waiting for agent':source.state==='offline'?'Agent offline':'Agent online'}
+      </Pill>}
       <button type="button" className={'button compact '+(fromServer&&!open?'primary':'secondary')} disabled={!canWrite&&!open||pending||checking} aria-expanded={open}
-        onClick={()=>{show(!open);choose(undefined);setDuplicate(undefined);fail('');notify('');}}>{open?'Close setup':fromServer?'Add uptime check':'Link server'}</button>
+        onClick={()=>{show(!open);setExisting(false);choose(undefined);setDuplicate(undefined);fail('');notify('');}}>{open?'Close setup':fromServer?'Add uptime check':'Link server'}</button>
     </div>
     {notice&&<p role="status">{notice}</p>}
     {error?<p role="alert">Links unavailable. <button className="button compact secondary" onClick={refresh}>Retry</button></p>:
       !data?<p className="hint">Loading links…</p>:
-      !linked.length && <p className="hint">{fromServer?'No linked uptime check. Test a public URL or port from outside this host.':'Link a server to see CPU and RAM next to this check.'}</p>}
+      !linked.length && !open && <p className="hint">{fromServer?'No external services monitored yet.':'Link a server to see CPU and RAM next to this check.'}</p>}
     {open && data && <div className="linked-choices">
-      {fromServer && (source.history.length>0
+      {fromServer && <div hidden={existing} className="uptime-setup">{source.history.length>0
         ? <AddCoverage key={source.id+':'+source.name} server={source} api={api} workspace={workspace} pilot={pilot}
           busy={checking} wait={check} locked={pending}
           reset={()=>{choose(undefined);setDuplicate(undefined);fail('');}}
-          disabled={!canWrite||!!choice} demo={demo} refresh={finish} review={review}/>
-        : <a className="link-inline" href={'#monitors?new=1&server='+encodeURIComponent(source.id)}>Create a monitor for {source.name} →</a>)}
+          disabled={!canWrite||!!choice||existing} demo={demo} refresh={finish} review={review}/>
+        : <a className="link-inline" href={'#monitors?new=1&server='+encodeURIComponent(source.id)}>Create a monitor for {source.name} →</a>}</div>}
       {duplicate && <p role="status">Already monitored. {already.map(m=><a key={m.id} className="link-inline" href={monitorRoute(m.id)}>Already linked · Open {m.name}</a>)}
-        {duplicate.length>1&&'More than one match. Select the exact check below.'}</p>}
-      {candidates.length>0 && <label>Choose existing {fromServer?'monitor':'server'}
+        {duplicate.length>1&&'More than one match. Use Link an existing monitor to choose one.'}</p>}
+      {fromServer&&candidates.length>0&&(!duplicate||duplicate.length>1)&&<button className="link-inline uptime-alternative" type="button" disabled={!canWrite}
+        aria-expanded={existing} onClick={()=>{setExisting(!existing);choose(undefined);setDuplicate(undefined);fail('');}}>
+        {existing?'← Create a new monitor':'Link an existing monitor'}
+      </button>}
+      {(!fromServer||existing)&&candidates.length>0 && <label>Choose existing {fromServer?'monitor':'server'}
         <select className="console-input" aria-label={fromServer?'Existing monitor':'Existing server'} disabled={!canWrite}
           value={choice?.linked && valid ? choice.target.id:''}
           onChange={e=>{

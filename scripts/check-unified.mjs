@@ -72,8 +72,8 @@ try {
     assert.deepEqual(await get('links'),[{serverId:servers[0].id,monitorId:check.id}]);
     await page.getByRole('link',{name:'View server'}).click();
     await button('Add uptime check').click();
-    await page.getByLabel('Public URL or host:port').fill(monitorTarget);
-    await button('Add & link').click();
+    await page.getByLabel('Host',{exact:true}).fill(monitorTarget);
+    await button('Create monitor').click();
     await see('Already linked');
     assert.equal((await get('monitors')).length,1);
     assert.equal((await get('links')).length,1);

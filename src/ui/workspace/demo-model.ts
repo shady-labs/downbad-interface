@@ -154,6 +154,10 @@ export function createDemo(initialOutage = false) {
       }
       return {ok:true};
     }
+    if (method==='GET' && route.startsWith('servers/') && route.endsWith('/uptime-hint')) {
+      const index=servers.findIndex(s=>s.id===route.split('/')[1]);
+      return {suggestedIP:index===0?'203.0.113.42':index===1?'198.51.100.29':''};
+    }
     if (route === 'links') {
       if (method==='GET') return {items:links};
       if(method==='POST'&&body.monitorTarget!==undefined){
@@ -163,7 +167,7 @@ export function createDemo(initialOutage = false) {
         const type=target.includes('://')?'http':'tcp';
         const key=type==='http'?new URL(target).href:target;
         const matches=monitors.filter(m=>m.type===type&&m.target&&(type==='http'?new URL(m.target).href:m.target)===key);
-        if(matches.length>1||matches[0]?.paused||matches[0]?.published)throw new Error('Review the existing monitor.');
+        if((matches.length && body.createOnly)||matches.length>1||matches[0]?.paused||matches[0]?.published)throw new Error('Review the existing monitor.');
         let monitor=matches[0];
         if(!monitor){
           monitor={name:type==='http'?new URL(target).host:target,id:id(),type,target,intervalSeconds:120,
