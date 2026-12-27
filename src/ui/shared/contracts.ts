@@ -367,3 +367,25 @@ export interface PasskeyLoginResult {
   ok: boolean;
   upgrade?: PublicKeyCredentialCreationOptionsJSON;
 }
+
+// Independent volunteer session. No workspace or monitor identifiers.
+export interface PilotReading {
+  at: number;
+  status: number;
+  firstMs: number;
+  totalMs: number;
+  error: string;
+}
+export interface PilotSession {
+  state: 'invited' | 'waiting' | 'fresh' | 'paused' | 'stale' | 'quarantined' | 'revoked';
+  session: string;
+  expires: number;
+  stop: number;
+  start: number;
+  end: number;
+  lastSuccess: number;
+  lastAttempt: number;
+  next: number;
+  recent: PilotReading[];
+}
+export type PilotOutcome = PilotSession | {state: 'deleted' | 'denied' | 'signed_out'};

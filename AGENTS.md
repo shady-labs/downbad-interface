@@ -4,6 +4,8 @@ Keep machine setup separate from assistant authorization. Test /connect, login, 
 
 ## Product conventions
 
+Keep /delhi local and /delhi/pilot isolated. Follow the [invited-host checks](docs/delhi-pilot.md). Preserve separate consent, a fixed health target and a dedicated browser cookie. Never send or log codes in URLs, reuse workspace credentials, enable analytics here or claim the trial is active from pairing alone.
+
 When editing setup or status, follow the [workspace review checks](docs/workspace-review). A new Infrastructure check inherits the server name. Leave rename in Edit. Keep the selected server, explicit ports, visible path and other links intact. Confirm the worker decision independently of an attempt, missing coverage or a failed refresh. Test keyboard return, 320px and 200% text, including overflow inside cards. Use synthetic workspaces and keep private reports and captures out of Git.
 
 For combined enrollment, always show the exact host, endpoint and workspace before one Connect & monitor decision. Preserve server-only enrollment. Keep an installer proposal immutable. Never infer an endpoint from a hostname or issue a second monitor write from the approval page. Treat host reporting, linking and uptime as distinct outcomes. Cover denial, expired grants, stale selections, interrupted setup and both themes. Rehearse enrollment only against disposable local services. Verify all signed assets before enabling new agent capabilities in guides.

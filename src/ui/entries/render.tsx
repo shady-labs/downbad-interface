@@ -11,6 +11,32 @@ import { Status } from '../pages/Status.tsx';
 
 export type { StatusSnapshot };
 
+// This static shell never contains the invitation or any host data. Keep the
+// manual guide independent from its consent screen and authenticated API.
+export function delhiPilotHtml() {
+  return '<!doctype html>' + renderToStaticMarkup(
+    <html lang="en" data-theme="graphite">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <meta name="robots" content="noindex,nofollow,noarchive" />
+        <title>New Delhi pilot · pninefive</title>
+        <link rel="icon" href="/assets/pninefive.svg" />
+        <link rel="stylesheet" href="/assets/delhi-style.css" />
+        <link rel="stylesheet" href="/assets/delhi-pilot-style.css" />
+        <link rel="stylesheet" href="/assets/tailwind.css" />
+        <script src="/assets/theme-init.js" />
+        <script type="module" src="/assets/delhi-pilot.js" />
+      </head>
+      <body data-surface="guide" className="pilot">
+        <div id="pilot-root">
+          <p className="wrap">Enable JavaScript to view the private pilot or <a href="/delhi">use the manual guide</a>.</p>
+        </div>
+      </body>
+    </html>,
+  );
+}
+
 export function delhiHtml() {
   return '<!doctype html>' + renderToStaticMarkup(<DelhiGuide />);
 }
