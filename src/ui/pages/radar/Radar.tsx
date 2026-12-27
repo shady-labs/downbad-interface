@@ -55,6 +55,7 @@ export function useRadar() {
 }
 type Feed = ReturnType<typeof useRadar>;
 function radarHref(days:number,slug?:string) {
+  if (slug === 'down-bad') slug = 'pninefive';
   return '/radar'+(slug?'/'+slug:'')+(days?'?range='+period(days):'');
 }
 
@@ -188,7 +189,7 @@ export function Radar({path,feed}: {path?:string; feed: Feed}) {
   const live = items?.some(i => !['pending','stale'].includes(stateOf(i,now))) && !error;
   const {days} = feed;
   const slug = path?.split('/')[2];
-  const selected = items?.find(i => i.slug === slug);
+  const selected = items?.find(i => i.slug === (slug === 'pninefive' ? 'down-bad' : slug));
   const rows = path ? items : items?.slice(0,4);
   const healthy = items?.filter(i => stateOf(i,now)==='operational').length;
   const latest = Math.max(0,...(items ?? []).map(i => i.checked ?? 0));
