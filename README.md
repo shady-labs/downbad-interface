@@ -1,6 +1,6 @@
 # pninefive web
 
-**Returning users** · Sign in on [pninefive.xyz](https://pninefive.xyz/app?login). If the browser declines the prompt, choose **Open passkey window** and confirm with your saved passkey on overline-pilot.vercel.app. The original tab signs you in. For blocked windows, expand **Can’t use your passkey?**.
+**Returning users** · On [pninefive.xyz](https://pninefive.xyz/app?login), select **Use my old passkey**, confirm on the original site and choose **Save passkey**. You can also choose **Not now**. Your original key keeps working. After saving, choose **Sign in with a passkey** directly on pninefive.xyz. See [sign-in help](docs/compatibility.md#moving-a-passkey).
 
 [Agent v1.5.2](https://pninefive.xyz/source/agent/releases/tag/v1.5.2) and CLI v1.1.4 start new approvals on [pninefive.xyz](https://pninefive.xyz). Existing installations keep their names, history and credentials. See the [compatibility plan](docs/compatibility.md).
 

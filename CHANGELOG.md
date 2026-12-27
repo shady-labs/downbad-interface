@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Save a pninefive.xyz passkey after signing in with your old one. Keep both credentials and finish later from your account settings.
+
 - Count visits to public product pages with Vercel Web Analytics. Exclude private flows and customer status pages, and remove query strings and fragments from page URLs.
 
 - Offer a passkey window when the browser declines the direct sign-in prompt. Keep the user on pninefive.xyz with the same account and workspace.

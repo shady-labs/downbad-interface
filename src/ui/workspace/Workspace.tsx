@@ -299,7 +299,7 @@ export default function Workspace({ demo, visit, connect }: { demo?: Demo; visit
   const [version, setVersion] = useState(0);
   const [state, setState] = useState<{ session?: Session; error?: string; login?: boolean }>({});
   const reload = useCallback(() => { setState({}); setVersion(value => value + 1); }, []);
-  useAccessChanges('session', !demo && !admin && !state.session?.user, reload);
+  const announceSession=useAccessChanges('session', !demo && !admin && !state.session?.user, reload);
   useEffect(() => {
     if (admin) return;
     const controller = new AbortController();
@@ -313,10 +313,10 @@ export default function Workspace({ demo, visit, connect }: { demo?: Demo; visit
     );
     return () => controller.abort();
   }, [request, admin, visit, version]);
-  if (admin) return <Auth request={request} complete={reload} initialLogin admin />;
+  if (admin) return <Auth announceSession={announceSession} request={request} complete={reload} initialLogin admin />;
   if (!state.session) return <Loading />;
   if (!state.session.user && visit) return <AccessState message="This visit is no longer available. Check your administrator access." admin/>;
-  if (!state.session.user) return <Auth request={request} complete={reload} connect={connect} initialLogin={!query.has('signup') || query.has('login') || location.hash.startsWith('#developers?request=') || Boolean(state.login)} admin={false} error={state.error} />;
+  if (!state.session.user) return <Auth announceSession={announceSession} request={request} complete={reload} connect={connect} initialLogin={!query.has('signup') || query.has('login') || location.hash.startsWith('#developers?request=') || Boolean(state.login)} admin={false} error={state.error} />;
   if (connect) return <Connect account={state.session} request={request} />;
   return <WorkspaceLayout key={state.session.workspace.slug} account={state.session} request={request} demo={demo} visit={visit} />;
 }

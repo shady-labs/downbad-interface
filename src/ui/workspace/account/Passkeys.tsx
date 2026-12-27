@@ -1,11 +1,13 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
+import {getWindowAssertion} from './passkeyWindow.ts';
+import {publicOrigin} from '../../shared/brand.ts';
 import {Input} from '../../shared/controls.tsx';
 import {ActionForm, field, time} from '../../shared/components.tsx';
 import {type Request} from '../../shared/http.ts';
 import {useResource} from '../../shared/useResource.ts';
 
 export function PasskeyHelp() {
-  return <p className="hint">Your device or password manager saves your passkey. The original sign-in domain may appear in the passkey prompt. Sync depends on your provider. Use this address to sign in. Without a working passkey, there is no password or email reset.</p>;
+  return <p className="hint">Your device or password manager saves your passkey. For a passkey from before the move, choose “Use my old passkey” on pninefive.xyz. Sync depends on your provider. Without a working passkey, there is no password or email reset.</p>;
 }
 
 export function requirePasskeys(){
@@ -47,15 +49,22 @@ export function Passkeys({request,backup=false}:{request:Request;backup?:boolean
   }
   const pending=useRef<AbortController|null>(null);
   useEffect(()=>()=>pending.current?.abort(),[]);
+  const [original,setOriginal]=useState(false);
   async function add(){
     const key=requirePasskeys();
     const {signal}=pending.current=new AbortController();
     setSaved(false);
     try {
-      const options=await request<PublicKeyCredentialRequestOptionsJSON>(path+'options','POST',{},signal);
-      const verified=await navigator.credentials.get({publicKey:key.parseRequestOptionsFromJSON(options),signal});
-      if (!(verified instanceof key)) throw new Error('Verify your current passkey to continue.');
-      const creation=await request<PublicKeyCredentialCreationOptionsJSON>(path+'register','POST',verified.toJSON(),signal);
+      let proof;
+      if (original && location.origin===publicOrigin) {
+        proof=await getWindowAssertion(request,signal,'passkeys');
+      } else {
+        const options=await request<PublicKeyCredentialRequestOptionsJSON>(path+'options','POST',{},signal);
+        const verified=await navigator.credentials.get({publicKey:key.parseRequestOptionsFromJSON(options),signal});
+        if (!(verified instanceof key)) throw new Error('Verify your current passkey to continue.');
+        proof=verified.toJSON();
+      }
+      const creation=await request<PublicKeyCredentialCreationOptionsJSON>(path+'register','POST',proof,signal);
       const backup=await navigator.credentials.create({publicKey:key.parseCreationOptionsFromJSON(creation),signal});
       if (!(backup instanceof key)) throw new Error('No passkey was selected.');
       const response=await request<{ok:boolean}>(path+'verify','POST',backup.toJSON(),signal);
@@ -92,8 +101,9 @@ export function Passkeys({request,backup=false}:{request:Request;backup?:boolean
     {!adding && !editing && <button ref={addButton} type="button" className="button secondary"
       onClick={()=>{showBackup(true);setSaved(false);}}>Add backup passkey</button>}
     {adding && <div className="dev-tools" tabIndex={-1} ref={editor}>
-      <h3>Add a backup</h3>
-      <p>Verify with an existing passkey first. Then choose a different device or security key in the second prompt.</p>
+      <h3>Add a passkey</h3>
+      {location.origin===publicOrigin && <label><input type="checkbox" checked={original} onChange={event=>setOriginal(event.target.checked)}/> Verify with my old passkey in a separate window</label>}
+      <p>Verify with an existing passkey first. Then save a passkey for {location.hostname}.</p>
       <PasskeyHelp/>
       <ActionForm label="Verify and add" submit={add} close={finishBackup}>
         <p className="hint">Before replacing your device, open {location.host} in a private window and test signing in with the backup. Keep this session open.</p>

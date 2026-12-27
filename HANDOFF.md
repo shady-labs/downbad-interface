@@ -1,5 +1,11 @@
 # pninefive web handoff
 
+## Native passkeys · 27 Dec 2026
+
+[API #154](https://github.com/shady-labs/downbad-infra/pull/154) must be live first. pninefive.xyz is the default RP for new accounts, returning sign-in and backups on the public site. Keep the pilot, its related-origin document and the explicit old-key paths. Session changes must reach sibling tabs without self-dismissing the optional upgrade. Current sessions, old passkeys and pending approvals stay intact.
+
+Local disposable TLS PostgreSQL and Chrome virtual credentials covered related sign-in, original window, skip, cancellation, migration, same-workspace return and new signup. Verify CI and both production hosts after release. See [compatibility](docs/compatibility.md). Restore the previous client if needed and keep both API verifiers live. Reconciled the parallel public analytics changes in #121. Keep all login and passkey windows outside analytics.
+
 ## Public page analytics · 27 Dec 2026
 
 [Web PR #121](https://github.com/shady-labs/downbad-interface/pull/121) loads a browser module on production home, radar and guide pages. The server renderer alone cannot run a React effect. Keep the pninefive.xyz allowlist and URL filter in the browser entry. No API changes or credentials are needed.
