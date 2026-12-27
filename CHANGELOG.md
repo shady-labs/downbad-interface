@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rebuild the sign-in Tetris so every piece moves and rotates cell by cell on the grid, carries its status code inside one block from spawn to landing, shows a landing ghost, fades behind the headline and uses fixed colours per code.
+
 - Redesign account entry with sign-in first, icon-only theme switching, quieter recovery/demo links and reserved Google/GitHub options. Contain app scrolling inside panels and add a left-side console grid with pausable, decorative falling error codes.
 
 - Add an explicit Monitor this PC task with a user-led Infrastructure handoff, private Windows enrollment and separate service/first-report verification. Prioritize existing-product UX ahead of security expansion in the roadmap.
