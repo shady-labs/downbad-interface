@@ -8,7 +8,6 @@
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   dialog { background: var(--glass); backdrop-filter: none; }
   dialog::backdrop { backdrop-filter: none; }
-  .auth-brand::before { display: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

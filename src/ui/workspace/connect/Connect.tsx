@@ -18,6 +18,8 @@ const progress = {
 
 // A failed installer can have a different request ID from the original agent.
 // Only select an unambiguous matching server in the current workspace.
+const detail = 'grid gap-[.4rem] [align-content:start] min-w-0 text-[.8rem] text-muted';
+
 function FindServer({api,name}:{api:Request;name:string}) {
   const load=useCallback(async(signal:AbortSignal)=>{
     const result=await api<List<Server>>('/app/api/servers','GET',undefined,signal);
@@ -195,9 +197,9 @@ function Review({id,account,request}:{id:string;account:Account;request:Request}
   return <>
     <small>MACHINE SETUP · Expires {time(data.expires)}</small>
     <h1>Connect {data.name}?</h1>
-    <div className="machine-details">
-      <div>Operating system<strong>{data.platform==='darwin'?'macOS':data.platform==='windows'?'Windows':'Linux'}</strong></div>
-      <div>Workspace<Dropdown aria-label="Workspace" value={workspace} disabled={busy} onValueChange={select}>
+    <div className="machine-details grid gap-4 p-4 border border-solid border-line bg-background above-38rem:grid-cols-[2fr_3fr]">
+      <div className={detail}>Operating system<strong className="text-[1.1rem] text-text">{data.platform==='darwin'?'macOS':data.platform==='windows'?'Windows':'Linux'}</strong></div>
+      <div className={detail}>Workspace<Dropdown aria-label="Workspace" value={workspace} disabled={busy} onValueChange={select}>
         {account.workspaces.map(item=><Option key={item.slug} value={item.slug}>{item.name} · {item.slug}</Option>)}
       </Dropdown></div>
     </div>

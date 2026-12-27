@@ -122,12 +122,12 @@ export function ErrorRain(){
   }
   const same=(a:Point,b?:Point)=>!!b&&a.x===b.x&&a.y===b.y;
   return <>
-    <svg className="auth-console-grid" viewBox={`0 0 ${Math.max(1,size.columns)*40} ${Math.max(1,size.rows)*40}`} preserveAspectRatio="none" aria-hidden="true">
+    <svg className="auth-console-grid absolute inset-0 w-full h-full pointer-events-none" viewBox={`0 0 ${Math.max(1,size.columns)*40} ${Math.max(1,size.rows)*40}`} preserveAspectRatio="none" aria-hidden="true">
       <defs><pattern id={gridId} width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40"/></pattern></defs>
       <rect width="100%" height="100%" fill={`url(#${gridId})`}/>
     </svg>
-    <div className="error-rain" ref={host} aria-hidden="true">
-      {size.width>0&&<svg className="tetris-board" viewBox={`0 0 ${size.width} ${size.height}`} width={size.width} height={size.height}>
+    <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none" ref={host} aria-hidden="true">
+      {size.width>0&&<svg className="tetris-board absolute left-0 bottom-0 overflow-hidden" viewBox={`0 0 ${size.width} ${size.height}`} width={size.width} height={size.height}>
         {ghost.map(p=><rect key={'g'+p.x+','+p.y} x={p.x*cw+3} y={top(p.y)+3} width={cw-6} height={ch-6} className={'tetris-ghost '+active!.tone}/>)}
         {cells.map(c=>block(c,c.x+','+c.y,'tetris-cell '+c.tone
           +(!reduced&&lines.includes(c.y)?' line-complete':'')+(c.piece===landed?' just-landed':''),
@@ -135,9 +135,10 @@ export function ErrorRain(){
         {active&&falling.map(p=>block(p,'f'+p.x+','+p.y,'tetris-piece falling '+active.tone+(behindCopy?' behind-copy':''),same(p,fallingLabel)?active.code:undefined))}
       </svg>}
     </div>
-    {!reduced&&<button type="button" className="error-rain-toggle" aria-label={paused?'Play falling error tiles':'Pause falling error tiles'}
+    {!reduced&&<button type="button" className={`absolute top-6 right-6 z-2 grid place-items-center size-8 p-[.45rem] border border-solid border-line rounded-[2px]
+      bg-background text-muted hover:text-text hover:border-(--console-purple) focus-visible:[outline:2px_solid_var(--focus)] focus-visible:[outline-offset:2px]`} aria-label={paused?'Play falling error tiles':'Pause falling error tiles'}
       title={paused?'Play animation':'Pause animation'} onClick={()=>setPaused(!paused)}>
-      <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">{paused?<path d="m5 3 8 5-8 5Z"/>:<path d="M4 3h3v10H4zm5 0h3v10H9z"/>}</svg>
+      <svg className="h-[.85rem] w-[.85rem]" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">{paused?<path d="m5 3 8 5-8 5Z"/>:<path d="M4 3h3v10H4zm5 0h3v10H9z"/>}</svg>
     </button>}
   </>;
 }
