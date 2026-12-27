@@ -9,6 +9,13 @@ function validateDemoTarget(type:string,target:string){
     throw new Error(type==='http'?'Enter a public URL like https://api.example.com/health.':'Enter a public host and port like api.example.com:443.');
 }
 
+/** Reads an entry of a fixed demo fixture; the fixtures below always contain the entries they ask for. */
+function seeded<T>(list: readonly T[], index: number): T {
+  const item = list[index];
+  if (item === undefined) throw new Error('Missing demo fixture ' + index + '.');
+  return item;
+}
+
 function required(value: unknown): string {
   if (typeof value !== 'string' || !value.trim()) throw new Error('Enter a valid value.');
   return value;
@@ -26,7 +33,7 @@ export function createDemo(initialOutage = false) {
     audit:[],
     deployments:[{id:id(),environment:'production',commit:'4e82fa3',created:start-1620000}]
   };
-  developer.audit.push({keyId:developer.keys[0].id,name:'Local assistant',action:'GET /v1/monitors',created:start-30000});
+  developer.audit.push({keyId:seeded(developer.keys,0).id,name:'Local assistant',action:'GET /v1/monitors',created:start-30000});
   const seeds: [string, Monitor["type"], string?][] = [
     ['Production API','http','https://api.orbit.example/health'],
     ['Storefront','http','https://shop.orbit.example'],
@@ -37,17 +44,17 @@ export function createDemo(initialOutage = false) {
     id:id(), name,type,target,intervalSeconds:120,failureThreshold:2,published:i<2,paused:false,
     status:'operational',recentChecks:[],checkedAt:start
   }));
-  const api = monitors[0];
+  const api = seeded(monitors, 0);
   const hooks: Webhook[] = ['On-call','Infrastructure','Storefront','Daily backup'].map((name,i)=>({
-    id:id(),name,event:i===1?'infrastructure':'both',monitor:i>=2?monitors[i-1].id:undefined,enabled:true
+    id:id(),name,event:i===1?'infrastructure':'both',monitor:i>=2?seeded(monitors,i-1).id:undefined,enabled:true
   }));
   const components: Service[] = ['File storage','Email delivery'].map(name=>({id:id(),name,state:'operational'}));
   const incidents: Incident[] = [];
   const deliveries: Delivery[] = [];
   const servers: Server[] = ['api-mumbai','db-london','cache-singapore','jobs-berlin'].map(name=>({id:id(),name,state:'pending',history:[]}));
   const email:EmailAlerts={configured:true,recipients:[{id:id(),email:'team@example.org',verified:true,created:start}],rules:[],deliveries:[]};
-  const primary = servers[0];
-  let links = [{monitorId:api.id,serverId:primary.id},{monitorId:monitors[2].id,serverId:servers[1].id}];
+  const primary = seeded(servers, 0);
+  let links = [{monitorId:api.id,serverId:primary.id},{monitorId:seeded(monitors,2).id,serverId:seeded(servers,1).id}];
   const GiB = 2**30;
   let outage = false;
   let current: Incident | undefined;
@@ -86,7 +93,7 @@ export function createDemo(initialOutage = false) {
   const burst = [72, 81, 94, 91, 79, 70];
   for(let n=59;n>=0;n--) {
     servers.forEach((s,i)=>sample(s,i,start-n*30000));
-    if(n<=16 && n>16-burst.length) primary.history.at(-1)!.cpu=burst[16-n];
+    if(n<=16 && n>16-burst.length) primary.history.at(-1)!.cpu=seeded(burst,16-n);
     if(n<24) monitors.forEach((m,i)=>check(m,i,start-n*120000, i===0 && (n===12 || n===13)));
   }
   function deliver(h: Webhook,event: string,detail: string) {
@@ -119,7 +126,7 @@ export function createDemo(initialOutage = false) {
     }
     return outage;
   }
-  incidents.push({id:id(),title:'Delayed email delivery',impact:'minor',state:'resolved',componentId:components[1].id,
+  incidents.push({id:id(),title:'Delayed email delivery',impact:'minor',state:'resolved',componentId:seeded(components,1).id,
     opened:start-7200000,updates:[
       {time:start-7200000,state:'investigating',message:'Delivery of account emails is delayed.'},
       {time:start-6600000,state:'resolved',message:'The queue has cleared. All pending messages have been delivered.'}
@@ -135,7 +142,7 @@ export function createDemo(initialOutage = false) {
   function request(path: string, method: Method='GET', payload: object={}) {
     if (path === '/app/auth/session') return {user:{name:workspace.name},workspace,workspaces:[workspace]};
     if (!path.startsWith('/app/api/')) throw new Error('This action requires a real workspace.');
-    const route = path.slice(9).split('?')[0];
+    const route = path.slice(9).split('?')[0] ?? '';
     advance();
     const body: Record<string, unknown> = {...payload};
     const text = (key: string) => required(body[key]);

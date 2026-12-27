@@ -38,6 +38,7 @@ function summary(checks:Check[]) {
 // Demo uses only readings in the isolated session.
 function demoBins(checks:Check[],range:string):MonitorAnalytics {
   const slots=({ '1h':30,'6h':36,'24h':24,'7d':28,'30d':30,'90d':90 } as Record<string,number>)[range];
+  if(slots===undefined)throw new Error('Unknown history range '+range+'.');
   const until=Date.now(),width=parseInt(range)*(range.endsWith('h')?3600000:86400000)/slots;
   const data=checks.filter(c=>c.time>=until-width*slots && c.state!=='pending');
   const buckets:RadarBucket[]=[];
@@ -48,7 +49,7 @@ function demoBins(checks:Check[],range:string):MonitorAnalytics {
     buckets.push({slot,total,passing,latency:average,state:passing<total?'down':group.some(c=>c.state==='degraded')?'degraded':'operational'});
   }
   const s=summary(data);
-  return {...s,slots,width,until,buckets,min:s.min??null,max:s.max??null};
+  return {...s,slots,width,until,buckets,min:s.min??null,max:s.max??null,p95:s.p95??null,p99:s.p99??null};
 }
 
 function history(data:MonitorAnalytics,job:boolean):Point[]{
@@ -81,7 +82,8 @@ export function CheckHistory({api,item,demo,outdated,children}:{api:Request;item
   const visibleEvents=Array.from(groups.values()).flat().sort((a,b)=>b.created-a.created);
   const job=item.type==='heartbeat';
   const tcp=item.type==='tcp';
-  const comparison=!job&&visibleEvents.length ? compareLatency(checks,visibleEvents[0]) : null;
+  const latestEvent=visibleEvents[0];
+  const comparison=!job&&latestEvent ? compareLatency(checks,latestEvent) : null;
   const s=stats??summary(checks);
   const latest=(item.recentChecks?.[0]?.time??0)>(checks[0]?.time??0)?item.recentChecks?.[0]:checks[0];
   const retry=retryLabel(item);
@@ -117,7 +119,7 @@ export function CheckHistory({api,item,demo,outdated,children}:{api:Request;item
       {stats && <p className="hint">{stats.total} checks · {span}{stats.since && stats.observed ? ' · '+stamp(stats.since,stats.observed):''}</p>}
       <Chart key={span} points={markDeployments(stats?history(stats,job):readings(checks,item.type),groups)} label={item.name+(job?' heartbeats':tcp?' connection':' response')} className="metric-plot"/>
       {visibleEvents.length>0 && <small className="hint">◆ {visibleEvents.length} workspace deployment{visibleEvents.length===1?'':'s'} · inspect a marker for details</small>}
-      {comparison && <p className="hint">Recent average {tcp?'connection':'response'} around {visibleEvents[0].commit.slice(0,8)} · {comparison.beforeMs} ms before ({comparison.beforeCount} samples) · {comparison.afterMs} ms after ({comparison.afterCount} samples). Timing alone does not establish cause.</p>}
+      {comparison && latestEvent && <p className="hint">Recent average {tcp?'connection':'response'} around {latestEvent.commit.slice(0,8)} · {comparison.beforeMs} ms before ({comparison.beforeCount} samples) · {comparison.afterMs} ms after ({comparison.afterCount} samples). Timing alone does not establish cause.</p>}
       {deployments.error && <small role="alert">Deployment history unavailable or stale.</small>}
       <small className="history-legend"><span>Operational</span><span>Degraded</span><span>Down</span></small>
       <details><summary>Details</summary>

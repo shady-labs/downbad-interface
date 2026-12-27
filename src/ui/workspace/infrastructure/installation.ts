@@ -5,7 +5,7 @@ export function installOptions(data: FormData) {
   if (lines.length > 8) throw new Error('Use up to eight checks.');
   const names = new Set<string>();
   for (const line of lines) {
-    const [name, target, extra] = line.split(/\s+/);
+    const [name = '', target, extra] = line.split(/\s+/);
     if (!/^[a-zA-Z0-9_.-]{1,48}$/.test(name) || names.has(name) || extra || !target || target.length > 512 ||
         !/^[\x20-\x7E]+$/.test(line)) throw new Error('Use a unique short name and one URL per line.');
     names.add(name);

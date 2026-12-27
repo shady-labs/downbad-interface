@@ -355,10 +355,12 @@ test('agent index points to live guides derived from documentation', async t => 
   assert.equal(full.split('native question tool when available').length,2);
   assert.ok(full.includes(start));
   const routing = start.split('## Install on the confirmed host')[0];
+  assert.ok(routing);
   for (const text of ['Ask only for missing details','Do not inspect the local computer first','AWS','Session Manager','Never substitute','both','No agent is needed','Never ask for cloud credentials']) assert.ok(routing.includes(text),text);
   assert.ok(!machinePrompt.includes('this machine'));
   for (const text of ['Create a free account','same pending request','Connect & monitor','Add uptime check','Create monitor','Link an existing monitor','Linked servers','first accepted report','pending items']) assert.ok(start.includes(text),text);
-  const machine = start.split('## Install on the confirmed host')[1].split('## Monitor a project')[0];
+  const machine = start.split('## Install on the confirmed host')[1]?.split('## Monitor a project')[0];
+  assert.ok(machine);
   assert.doesNotMatch(machine,/enroll[.](ps1|sh)|-ExecutionPolicy/i);
   assert.match(machine,/EXE directly as Administrator/);
   assert.match(machine,/single argument enroll/);
@@ -405,7 +407,8 @@ test('PC setup hands enrollment to the user without granting browser control', a
   assert.ok(computerPrompt.includes('/app#infrastructure'));
   assert.ok(computerPrompt.includes('keep the enrollment command out of chat'));
   const start = await (await fetch(base+'/get-started.md')).text();
-  const pc = start.split('## Monitor this PC\n')[1].split('## Install on the confirmed host')[0];
+  const pc = start.split('## Monitor this PC\n')[1]?.split('## Install on the confirmed host')[0];
+  assert.ok(pc);
   for (const phrase of ['open [Infrastructure]', 'administrator PowerShell', 'wait for explicit permission',
       'first accepted report', 'last confirmed step', 'never reinstall or enroll a duplicate']) {
     assert.ok(pc.includes(phrase), phrase);

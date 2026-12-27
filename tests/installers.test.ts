@@ -170,7 +170,8 @@ test('all native download pins match the independently trusted release signature
   const helper = readFileSync(shellInstaller,'utf8');
   const installers = pins.filter(line=>line.endsWith('  install.sh'));
   assert.equal(installers.length,1);
-  const digest = installers[0].split(' ')[0];
+  const digest = installers[0]?.split(' ')[0];
+  assert.ok(digest);
   assert.match(digest,/^[a-f0-9]{64}$/);
   assert.ok(helper.includes(release.base+'/install.sh'));
   assert.ok(helper.includes(digest+'  $dir/install'));

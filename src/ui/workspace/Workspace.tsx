@@ -48,7 +48,7 @@ const shortcuts:Task[]=[
 type Demo = ReturnType<typeof createDemo>;
 
 function currentSection(): Section {
-  const hash = location.hash.slice(1).split('?')[0];
+  const hash = location.hash.slice(1).split('?')[0] ?? '';
   return Object.hasOwn(sections, hash) ? hash as Section : 'monitors';
 }
 

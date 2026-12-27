@@ -49,6 +49,10 @@ On `refactor/typescript-tailwind`, in reviewable chunks. Goals: TypeScript only,
 
 **Part 2, layout.** UI files are grouped by feature. See the README component map. A script moved 59 files and rewrote every relative import with an explicit `.ts`/`.tsx` extension. Visual harness: identical to the master baseline apart from simulated demo values (latency, one metric width).
 
+**Part 3, types and dead CSS.** `noUncheckedIndexedAccess` is on, and the 214 lookups it flagged are fixed with guards, `for…of` loops or typed helpers. Two `!` assertions remain where loop bounds guarantee the index (`ErrorRain.tsx` shuffle, `tetris.ts` `widthAt`). There is no `any`, `@ts-ignore` or `as unknown as` anywhere. 99 rules for 31 classes no component uses were removed after checking that none are built dynamically. Visual harness: no change.
+
+**Next: Tailwind.** Plan: Tailwind v4 utilities emitted unlayered (`tailwindcss/utilities.css`) from a project-only `@theme` (no default palette or preflight) that maps the Light/Graphite tokens, linked last on every page. Simple single-class rules move to utilities in JSX; contextual, theme, SVG and animation rules stay in CSS.
+
 ## Sign-in Tetris rework · 27 Dec 2026
 
 On `ux/tetris-grid-motion`. The old animation translated a whole-piece box with CSS, spun it off-grid, and floated the code as a badge above it that jumped into a cell on landing. Now `tetris.ts` `route()` precomputes grid frames (one row per tick, at most one rotation or shift, all moves above the stack). `labelCell()` puts the code in the block nearest the piece's centre. `ErrorRain.tsx` renders the board, falling piece and ghost in one pixel-true SVG. Colours are fixed per code, and pieces fade behind the headline. Interface only. No API, data or credential changes.

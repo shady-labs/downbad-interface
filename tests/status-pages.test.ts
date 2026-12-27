@@ -15,8 +15,9 @@ const without = (html: string) => html.replaceAll('<!-- -->', '');
 
 // ── Status page renderer ──────────────────────────────────────────────────────
 
+const dashboard = service({id:'one',name:'Dashboard',source:'manual',state:'maintenance'});
 const page: StatusSnapshot = {title:'Public',theme:'graphite',updatedAt:new Date().toISOString(),
-  components:[service({id:'one',name:'Dashboard',source:'manual',state:'maintenance'})],
+  components:[dashboard],
   incidents:[incident({state:'monitoring',componentId:'one',title:'<script>',updates:[]})]};
 
 test('public renderer escapes titles and displays history only for monitored services', () => {
@@ -55,7 +56,7 @@ test('status prioritizes open notices and links to collapsed resolved timelines'
 
 test('status separates page-wide notices from individual component outages and clears after resolution', () => {
   const notice = incident({id:'new',state:'investigating',impact:'minor',title:'Deliveries delayed',updates:[]});
-  const render = (state: string, incidents: Incident[]) => statusHtml({...page,components:[{...page.components[0],state}],incidents},'pilot');
+  const render = (state: string, incidents: Incident[]) => statusHtml({...page,components:[{...dashboard,state}],incidents},'pilot');
   const healthy = render('operational',[notice]);
   assert.match(healthy,/Page-wide incident · Deliveries delayed · minor/);
   assert.doesNotMatch(healthy,/Some services are degraded/);
@@ -107,7 +108,9 @@ const orbit: StatusSnapshot = {theme:'light',title:'Orbit',updatedAt:new Date(18
 const payments = incident({id:'issue',title:'Payments failing',state:'identified',impact:'major',updates:[]});
 const gateway = service({id:'gateway',name:'Gateway',state:'operational'});
 function renderOrbit(components: Service[], incidents: Incident[]) {
-  return without(statusHtml({...orbit,components,incidents},'orbit').split('<main>')[1]);
+  const main = statusHtml({...orbit,components,incidents},'orbit').split('<main>')[1];
+  assert.ok(main);
+  return without(main);
 }
 
 test('public incidents explain affected manual and monitored rows without a conflicting count', () => {
@@ -142,20 +145,21 @@ const radar = (fields: Partial<RadarItem>) => fixture<RadarItem>(fields);
 test('live keeps individual readings and aligns them on the right', () => {
   const data = historyPoints(radar({samples:[check]}),0);
   assert.equal(data.length,24);
-  assert.equal(data[22].value,undefined);
-  assert.equal(data[23].value?.latency,100);
-  assert.equal(data[23].value?.total,1);
+  assert.equal(data[22]?.value,undefined);
+  assert.equal(data[23]?.value?.latency,100);
+  assert.equal(data[23]?.value?.total,1);
 });
 
 test('rolling ranges preserve slot boundaries, sparse data and outage counts', () => {
-  for (const [days,count,hours] of [[1,24,1],[7,28,6],[30,30,24],[90,90,24]]) {
+  const ranges: [days: number, count: number, hours: number][] = [[1,24,1],[7,28,6],[30,30,24],[90,90,24]];
+  for (const [days,count,hours] of ranges) {
     const buckets: RadarBucket[] = [{...bin,slot:0},{...bin,slot:count-1,latency:null}];
     assert.ok(validBuckets(days,until,buckets));
     const data = historyPoints(radar({samples:[check],windows:[fixture<RadarWindow>({days,until,buckets})]}),days);
     assert.equal(data.length,count);
-    assert.equal(data[0].start,until-days*86400000);
-    assert.equal(data[0].value?.latency,210);
-    assert.equal(data[1].value,undefined);
+    assert.equal(data[0]?.start,until-days*86400000);
+    assert.equal(data[0]?.value?.latency,210);
+    assert.equal(data[1]?.value,undefined);
     assert.equal(data.at(-1)?.start,until-hours*3600000);
     assert.equal(data.at(-1)?.end,until);
     assert.equal(data.at(-1)?.value?.latency,null);
@@ -208,7 +212,8 @@ test('both themes ship all ten frames and reduced motion has a static pose', () 
 });
 
 test('AI setup prompt is readable before the controls become interactive', () => {
-  const section = homeHtml().split('id="ai"')[1].split('</section>')[0];
+  const section = homeHtml().split('id="ai"')[1]?.split('</section>')[0];
+  assert.ok(section);
   assert.ok(section.includes('Set up monitoring for me using'));
   const controls = section.match(/<button[^>]*>/g);
   assert.ok(section.includes('Monitor this PC'));

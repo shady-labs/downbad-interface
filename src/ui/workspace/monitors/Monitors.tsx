@@ -51,7 +51,7 @@ function MonitorForm({ regions, proposal, job, dirty, stale, reload, api, server
   const [name,setName] = useState(item?.name ?? '');
   const changed = item && type!=='heartbeat' && targetIdentity(target,type)!==targetIdentity(item.target??'',type);
   const fromServer = !!server && !!serverId && type!=='heartbeat';
-  const defaultName = fromServer ? host?.name??'' : type==='heartbeat'?'':safeTarget(target).split('/')[0].slice(0,80);
+  const defaultName = fromServer ? host?.name??'' : type==='heartbeat'?'':(safeTarget(target).split('/')[0] ?? '').slice(0,80);
   const audience=[published?'Status page':'',radar?(paused?'radar paused':'Public radar'):''].filter(Boolean).join(' + ')||'Private';
   return <div id="monitor-editor" className="monitor-editor" tabIndex={-1} onChange={dirty}
     onInvalid={e=>{if(custom.current?.contains(e.target as Node))custom.current.open=true;}}>
@@ -130,7 +130,7 @@ export default function Monitors({ api, workspace, demo, pilot, revision, comman
   const [mode, setMode] = useState<Mode>();
   const [notice,notify]=useState('');
   const dirty=useRef(false);
-  const seed=useRef<Monitor|undefined>(undefined);
+  const seed=useRef<Monitor>(undefined);
   const [editID,edit]=useState('');
   const [reloadID,reloadForm]=useState(0);
   const [duplicate,setDuplicate]=useState<{host:Server; checks:Monitor[]; links:Association[]; hosts:Server[]}>();

@@ -96,7 +96,7 @@ export function guides(html: string): Map<string, string> {
     entries.set('/docs/' + id + '.md', withConsent(markdown(content ?? '')));
   }
   const index = ['# down bad', '', '> Monitor websites, servers and private services. Read the current workspace through scoped tools.', '', consent, '', '## Guides'];
-  for (const [path, text] of entries) index.push('- [' + text.split('\n')[0].replace(/^#+ /, '') + '](' + origin + path + ')');
+  for (const [path, text] of entries) index.push('- [' + (text.split('\n')[0] ?? '').replace(/^#+ /, '') + '](' + origin + path + ')');
   index.push('- [Developer API](' + origin + '/openapi.json)', '- [Complete guide](' + origin + '/llms-full.txt)');
   entries.set('/llms.txt', index.join('\n') + '\n');
   entries.set('/llms-full.txt', start + '\n' + docs);

@@ -111,7 +111,8 @@ export function Linked({api,source,revision,disabled,pilot=false,demo=false,work
   const connections=(id:string)=>data?linkNames(id,data.links,data.hosts):[];
   function review(checks:Monitor[]){
     setDuplicate(checks);
-    choose(checks.length===1&&!data?.selected.has(checks[0].id)?{target:checks[0],linked:true}:undefined);
+    const [only]=checks;
+    choose(checks.length===1&&only&&!data?.selected.has(only.id)?{target:only,linked:true}:undefined);
     refresh();
   }
   const setup=useRef<HTMLDivElement>(null);

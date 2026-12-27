@@ -47,13 +47,14 @@ function ReadTest({api, demo, path}: {api: Request; demo: boolean; path: string}
 
 export function Explorer({api, demo}: {api: Request; demo: boolean}) {
   const [path, setPath] = useState<string>(explorerPaths[0]);
+  const resource = path.split('/')[2] ?? '';
   return <section className="card card-body dev-tools"><h2>API explorer</h2>
     <p>Try a read using your key’s permissions. <a href="/openapi.json">OpenAPI ↗</a></p>
     <label>Endpoint<Dropdown value={path} onValueChange={setPath}>
       {explorerPaths.map(value => <Option key={value} value={value}>GET {value}</Option>)}
     </Dropdown></label>
     <p className="hint">{path === '/v1/workspace' ? 'Any developer key' :
-      'Requires '+({'status-page':'status',webhooks:'alerts',deliveries:'alerts'}[path.split('/')[2]] ?? path.split('/')[2])+':read'}</p>
+      'Requires '+({'status-page':'status',webhooks:'alerts',deliveries:'alerts'}[resource] ?? resource)+':read'}</p>
     <Snippet key={'curl'+path} code={'curl -fsS -H "Authorization: Bearer $DOWNBAD_TOKEN" '+location.origin+path}/>
     <ReadTest key={path} api={api} demo={demo} path={path}/>
   </section>;

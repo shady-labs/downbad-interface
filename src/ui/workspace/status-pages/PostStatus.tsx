@@ -159,7 +159,7 @@ export function PostStatus({api,data,load,id,update,audience,error,refresh,done,
           {canWrite && <>
             <div className={update?'':'two-fields'}>
               {!update && <label>Impact on customers<select className="console-input" name="impact" required value={impact} onChange={e=>setImpact(e.target.value)}>
-                <option value="" disabled>Choose impact</option>{impacts.map(i=><option key={i} value={i}>{i[0].toUpperCase()+i.slice(1)}</option>)}
+                <option value="" disabled>Choose impact</option>{impacts.map(i=><option key={i} value={i}>{i.charAt(0).toUpperCase()+i.slice(1)}</option>)}
               </select></label>}
               <label>Investigation progress<select className="console-input" name="state" value={state} onChange={e=>setState(e.target.value)}>
                 {states.map(s=><option key={s} value={s}>{stateNames[s]}</option>)}
@@ -181,7 +181,7 @@ export function PostStatus({api,data,load,id,update,audience,error,refresh,done,
           <div className="card-body"><small>{data.page.title}</small>
             {severity&&source&&<strong>{headline}</strong>}
             {service&&<p>{component?'Manual status':'Measured status'} · {stateNames[manual||service.state]??service.state}. {component?'':'An incident does not change the check result.'}</p>}
-            <article><div className="actions"><Pill state={state}/>{severity && <Pill state={severity}>{severity[0].toUpperCase()+severity.slice(1)}</Pill>}</div>
+            <article><div className="actions"><Pill state={state}/>{severity && <Pill state={severity}>{severity.charAt(0).toUpperCase()+severity.slice(1)}</Pill>}</div>
               <h3>{item?.title||title||'Incident title'}</h3><small>{name}</small><p>{message||'Your message will appear here.'}</p>
             </article>
             <button type="button" className="button quiet preview-jump" onClick={()=>field.current?.focus()}>Back to message</button>

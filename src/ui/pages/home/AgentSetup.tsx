@@ -1,7 +1,9 @@
 import {computerPrompt, machinePrompt} from '../../shared/machine.ts';
 import { useEffect, useState } from 'react';
 
-const flows = [
+type Flow = { label: string; prompt: string; steps: string[] };
+
+const flows: [Flow, ...Flow[]] = [
   {
     label: 'Set up monitoring',
     prompt: machinePrompt,
@@ -35,7 +37,7 @@ export function AgentSetup() {
   const [index, select] = useState(0);
   const [step, advance] = useState(0);
   const [notice, announce] = useState('');
-  const flow = flows[index];
+  const flow = flows[index] ?? flows[0];
   return <section className="wrap setup ai-setup" id="ai" aria-label="Set up with AI">
     <div><span className="kicker">Set up with AI</span>
       <h2>Choose what<br />to monitor<span>.</span></h2>

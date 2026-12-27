@@ -12,7 +12,8 @@ export function updatePolicy(data:FormData, installed?:string): Omit<UpdatePolic
     const previous = installed.slice(1).split('.').map(Number);
     const parts = pin.slice(1).split('.').map(Number);
     const index = parts.findIndex((part,i) => part !== previous[i]);
-    if (index !== -1 && parts[index] < previous[index]) throw new Error('Choose the installed version or a newer release.');
+    const chosen = parts[index], current = previous[index];
+    if (chosen !== undefined && current !== undefined && chosen < current) throw new Error('Choose the installed version or a newer release.');
   }
   const from = String(data.get('from') ?? '');
   const until = String(data.get('until') ?? '');

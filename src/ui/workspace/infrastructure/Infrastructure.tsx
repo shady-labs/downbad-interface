@@ -124,9 +124,10 @@ export default function Infrastructure({ api, both, cloudTarget, workspace, demo
         const next = event.key === 'Home' ? 0 : event.key === 'End' ? servers.length - 1
           : event.key === 'ArrowLeft' ? (index + servers.length - 1) % servers.length
           : event.key === 'ArrowRight' ? (index + 1) % servers.length : undefined;
-        if (next === undefined) return;
+        const target = next === undefined ? undefined : servers[next];
+        if (next === undefined || !target) return;
         event.preventDefault();
-        selectServer(servers[next].id);
+        selectServer(target.id);
         event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
       }}>
         {servers.map(server => <button type="button" role="tab" id={'server-tab-' + server.id} key={server.id}

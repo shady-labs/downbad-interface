@@ -38,7 +38,9 @@ export async function importBundle<T>(source: string, options: {external?: boole
     define: { 'process.env.NODE_ENV': '"production"' },
     ...(options.external ? { platform: 'node', packages: 'external' } : {}),
   });
-  const code = outputFiles[0].contents;
+  const [output] = outputFiles;
+  if (!output) throw new Error('esbuild produced no output.');
+  const code = output.contents;
   if (!options.external) {
     const module: unknown = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
     return module as T;

@@ -23,7 +23,9 @@
         "./src/ui/entries/render.tsx"
       ]
     },
-    "erasableSyntaxOnly": true
+    "erasableSyntaxOnly": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": false
   },
   "include": [
     "src",

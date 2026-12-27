@@ -21,7 +21,7 @@ const groups = [
   {name:'API & CLI', items:['Automation','API keys','CLI','Monitoring as code','API explorer','Deployments']},
   {name:'Connections', items:['Connections']},
   {name:'Activity', items:['Assistant activity','Audit log']},
-] satisfies {name:string;items:Section[]}[];
+] satisfies {name:string;items:[Section,...Section[]]}[];
 const links: Record<Section,string> = {
   Automation:'#developers?automation',MCP:'#developers?mcp',Skills:'#developers?skills','API keys':'#developers?api',CLI:'#developers?cli',
   'Monitoring as code':'#developers?config','API explorer':'#developers?explorer',Deployments:'#developers?deployments',

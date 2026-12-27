@@ -41,15 +41,15 @@ test('an outage in one demo updates only its own monitors, servers, alerts and s
   const other = createDemo();
   const items = <T>(path: string, session = demo) => call<List<T>>(session, '/app/api/' + path).items;
   demo.toggle();
-  assert.equal(items<Monitor>('monitors')[0].status, 'down');
-  assert.equal(items<Server>('servers')[0].history.at(-1)?.services?.checks[0].code, 503);
-  assert.equal(items<Incident>('incidents')[0].state, 'investigating');
+  assert.equal(items<Monitor>('monitors')[0]?.status, 'down');
+  assert.equal(items<Server>('servers')[0]?.history.at(-1)?.services?.checks[0]?.code, 503);
+  assert.equal(items<Incident>('incidents')[0]?.state, 'investigating');
   assert.deepEqual(items<Delivery>('deliveries').map(d => d.event), ['infrastructure', 'down']);
-  assert.equal(items<Monitor>('monitors', other)[0].status, 'operational');
+  assert.equal(items<Monitor>('monitors', other)[0]?.status, 'operational');
   assert.equal(items<Delivery>('deliveries', other).length, 0);
   demo.toggle();
-  assert.equal(items<Incident>('incidents')[0].state, 'resolved');
-  assert.equal(items<Monitor>('monitors')[0].status, 'operational');
+  assert.equal(items<Incident>('incidents')[0]?.state, 'resolved');
+  assert.equal(items<Monitor>('monitors')[0]?.status, 'operational');
   assert.deepEqual(items<Delivery>('deliveries').slice(0,2).map(d => d.event), ['infrastructure_recovery', 'recovery']);
 });
 
@@ -76,10 +76,10 @@ test('demo edits round trip through typed feature handlers', () => {
   const hook = api<Webhook & {url?: string}>('webhooks','POST',{name:'Release',event:'both',monitorId:m.id,url:'hidden'});
   assert.equal(hook.url,undefined);
   api('webhooks/'+hook.id+'/test','POST');
-  assert.equal(api<List<Delivery>>('deliveries').items[0].subscription,hook.id);
+  assert.equal(api<List<Delivery>>('deliveries').items[0]?.subscription,hook.id);
   const created = api<Incident>('incidents','POST',{title:'Delayed',impact:'minor',state:'investigating',message:'Investigating'});
   api('incidents/'+created.id+'/updates','POST',{state:'resolved',message:'Restored'});
-  assert.equal(api<List<Incident>>('incidents').items[0].updates.at(-1)?.state,'resolved');
+  assert.equal(api<List<Incident>>('incidents').items[0]?.updates.at(-1)?.state,'resolved');
   api('monitors/'+m.id,'DELETE');
   assert.ok(!api<List<Webhook>>('webhooks').items.some(h => h.id === hook.id));
 });
@@ -91,13 +91,13 @@ test('developer demo issues only local examples, audits revocation and resets re
   const issued = call<IssuedKey>(demo, path,'POST',{name:'My tool',scopes:['monitors:read'],expiresInDays:3});
   assert.match(issued.token,/^demo-only-/);
   assert.equal(issued.key.expires-issued.key.created,3*86400000);
-  assert.equal(overview().keys[0].name,'My tool');
+  assert.equal(overview().keys[0]?.name,'My tool');
   assert.ok(!JSON.stringify(overview()).includes(issued.token));
   call(demo, path+'/'+issued.key.id,'DELETE');
-  assert.ok(overview().keys[0].revoked);
-  assert.equal(overview().audit[0].keyId,issued.key.id);
+  assert.ok(overview().keys[0]?.revoked);
+  assert.equal(overview().audit[0]?.keyId,issued.key.id);
   const deployment = call<{id: string}>(demo, '/app/api/deployments','POST',{environment:'test',commit:'e0b123'});
-  assert.equal(overview().deployments[0].id,deployment.id);
+  assert.equal(overview().deployments[0]?.id,deployment.id);
   const clean = overview(createDemo());
   assert.ok(!clean.deployments.some(d=>d.commit==='e0b123'));
   assert.ok(!clean.keys.some(k=>k.name==='My tool'));
@@ -108,7 +108,7 @@ test('assistant activity in the demo stays synthetic and non-writable', () => {
   const demo = createDemo();
   const path = '/app/api/developers/activity';
   assert.equal(call<AssistantActivity>(demo, path).writesEnabled,false);
-  assert.equal(call<AssistantActivity>(demo, path).events[0].outcome,'success');
+  assert.equal(call<AssistantActivity>(demo, path).events[0]?.outcome,'success');
   assert.throws(()=>call(demo, '/app/api/developers/plans/fake','POST',{}));
 });
 
@@ -117,7 +117,8 @@ test('simulated monitors reject malformed targets before generating observations
   const add = (type: string, target: string) => call<Monitor>(demo, '/app/api/monitors','POST',{type,target,name:'Example'});
   const count = () => call<List<Monitor>>(demo, '/app/api/monitors').items.length;
   const before = count();
-  for (const [type,target] of [['http',''],['http','broken'],['http','example.org:443'],['http','https://user:pw@example.org'],['tcp','example.org'],['tcp','example.org:65536']]) {
+  const malformed: [type: string, target: string][] = [['http',''],['http','broken'],['http','example.org:443'],['http','https://user:pw@example.org'],['tcp','example.org'],['tcp','example.org:65536']];
+  for (const [type,target] of malformed) {
     assert.throws(()=>add(type,target));
   }
   assert.equal(count(),before);
@@ -167,10 +168,11 @@ test('links use stable identities and clear when a target is replaced or removed
   const initial = read().length;
   const [first] = call<List<Monitor>>(demo, api+'monitors').items;
   const host = call<List<Server>>(demo, api+'servers').items.at(-1);
+  assert.ok(first);
   assert.ok(host);
   const pair = {serverId:host.id,monitorId:first.id};
   const original = first.target;
-  const set = (linked: boolean, target = call<List<Monitor>>(demo, api+'monitors').items[0].target) =>
+  const set = (linked: boolean, target = call<List<Monitor>>(demo, api+'monitors').items[0]?.target) =>
     call(demo, api+'links','POST',{...pair,linked,...(linked?{target}:{})});
   set(true);set(true);
   assert.equal(read().length,initial+1);
@@ -205,7 +207,9 @@ test('correlation requires the same monitor and preserves missing telemetry', ()
 test('demo coverage reuses the exact monitor without changing visibility or duplicating links', () => {
   const demo = createDemo();
   const path = '/app/api/';
-  const {id:serverId,name:expectedName} = call<List<Server>>(demo, path+'servers').items[0];
+  const [firstServer] = call<List<Server>>(demo, path+'servers').items;
+  assert.ok(firstServer);
+  const {id:serverId,name:expectedName} = firstServer;
   const add = (monitorTarget: string | undefined, overrides?: object) =>
     call<Coverage>(demo, path+'links','POST',{serverId,expectedName,monitorTarget,...overrides});
   const target = 'https://test.example.org/health';
@@ -218,7 +222,7 @@ test('demo coverage reuses the exact monitor without changing visibility or dupl
   assert.equal(rows.length,before+1);
   assert.equal(rows.at(-1)?.published,false);
   assert.equal(call<List<Link>>(demo, path+'links').items.filter(row=>row.monitorId===first.monitorId).length,1);
-  assert.throws(()=>add(rows[0].target));
+  assert.throws(()=>add(rows[0]?.target));
 });
 
 // ── Assistant proposals ───────────────────────────────────────────────────────
@@ -269,9 +273,10 @@ test('deployment marks follow the first subsequent check or the analytics range 
   const grouped = deploymentSlots(events,[],{slots:2,width:10,until:30});
   assert.deepEqual([...grouped.values()].map(group=>group.map(d=>d.created)),[[10,11,19,20],[30]]);
   const [first] = markDeployments([fixture<ChartPoint>({level:null,rows:[]})],grouped);
+  assert.ok(first);
   assert.equal(first.marker,true);
   assert.equal(first.level,null);
-  assert.match(String(first.rows[0][1]),/preview.*e0b123.*\+3/);
+  assert.match(String(first.rows[0]?.[1]),/preview.*e0b123.*\+3/);
 });
 
 test('diagnostics omit free text, addresses, labels and secrets and retain observed values', () => {
@@ -343,7 +348,8 @@ test('server-specific rules preserve recipients and disable individual threshold
 
 test('reject a stale, empty or unverified choice and invalid thresholds', () => {
   const submit = (f: FormData) => emailRule(f,'servers','db',inboxes);
-  for (const [key,value] of [['recipient','not-yet'],['recipient','gone'],['cpu','101'],['sustain','61'],['disk','1.2'],['cooldown','-1']]) {
+  const invalid: [key: string, value: string][] = [['recipient','not-yet'],['recipient','gone'],['cpu','101'],['sustain','61'],['disk','1.2'],['cooldown','-1']];
+  for (const [key,value] of invalid) {
     const f = ruleForm(); f.set(key,value); assert.throws(()=>submit(f));
   }
   const f = ruleForm(); f.delete('recipient'); assert.throws(()=>submit(f));
@@ -352,12 +358,14 @@ test('reject a stale, empty or unverified choice and invalid thresholds', () => 
 test('demo email and tests stay inside the current simulated session', () => {
   const a = createDemo(), b = createDemo(), base = '/app/api/email-alerts';
   const alerts = (demo: Demo) => call<EmailAlerts>(demo, base);
-  const recipient = alerts(a).recipients[0].id;
+  const recipient = alerts(a).recipients[0]?.id;
+  assert.ok(recipient);
   const f = ruleForm(); f.set('recipient',recipient);
   call(a, base+'/rules','POST',emailRule(f,'servers','',alerts(a).recipients));
-  const id = alerts(a).rules[0].id;
+  const id = alerts(a).rules[0]?.id;
+  assert.ok(id);
   call(a, base+'/rules/'+id+'/test','POST',{});
-  assert.equal(alerts(a).deliveries[0].state,'simulated');
+  assert.equal(alerts(a).deliveries[0]?.state,'simulated');
   assert.equal(alerts(b).rules.length,0);
   assert.equal(alerts(b).deliveries.length,0);
 });
@@ -410,7 +418,9 @@ test('email tests follow only the requested delivery IDs even with out-of-order 
   assert.match(testOutcome('a',['first','second'],list),/Waiting for results/);
   list.push(delivery('first','a','accepted'));
   assert.match(testOutcome('a',['first','second'],list),/queued/);
-  list[2].state = 'failed';
+  const second = list[2];
+  assert.ok(second);
+  second.state = 'failed';
   assert.match(testOutcome('a',['first','second'],list),/failed/);
   assert.doesNotMatch(testOutcome('a',[],list),/accepted|queued|failed/);
 });
@@ -428,10 +438,12 @@ test('telemetry defaults to 24 ten-block stacks with the final sample highlighte
   assert.equal(count(html, /class="block-idle"/g), 120);
   assert.equal(count(html, /24 samples/g), 5);
   const latest = [...html.matchAll(/<g transform="translate\(184 0\)" class="is-latest drop" data-tone="[^"]+">(.*?)<\/g>/g)];
-  assert.deepEqual(latest.map(([,group]) => (group.match(/h6v4/g) ?? []).length - 10), [4,0,10,10,0]);
+  assert.deepEqual(latest.map(([,group = '']) => (group.match(/h6v4/g) ?? []).length - 10), [4,0,10,10,0]);
   const values = [0, 69.9, 70, 89.9, 90, 100];
   const thresholds = values.map((cpu, time) => ({...sample, cpu, memoryUsed:cpu, diskUsed:cpu, time}));
-  const mixed = renderToStaticMarkup(createElement(ServerMetrics, {sample:thresholds[thresholds.length - 1], history:thresholds, live:true}));
+  const highest = thresholds.at(-1);
+  assert.ok(highest);
+  const mixed = renderToStaticMarkup(createElement(ServerMetrics, {sample:highest, history:thresholds, live:true}));
   const tones = [...mixed.matchAll(/<g [^>]*data-tone="([^"]+)"/g)].map(match => match[1]);
   const expected = ['healthy','healthy','degraded','degraded','down','down'];
   assert.deepEqual(tones, [...expected, ...expected, ...expected, ...values.map(() => 'neutral'), ...values.map(() => 'neutral')]);
@@ -463,16 +475,20 @@ const seeded = (seed: number) => () => ((seed = (seed*1664525+1013904223)>>>0)/2
 const key = (p: Point) => p.x+','+p.y;
 
 test('every frame of a falling piece sits on the grid, moves one step and never overlaps the stack', () => {
-  for (const [width,rows,limit] of [[22,22,6],[14,18,5],[8,12,3]]) {
+  const boards: [width: number, rows: number, limit: number][] = [[22,22,6],[14,18,5],[8,12,3]];
+  for (const [width,rows,limit] of boards) {
     const random = seeded(width*rows);let board: Point[] = [],cleared = 0,resets = 0;
     for (let n = 0;n<120;n++) {
       const move = plan(board,width,limit,random);
       if (!move) {assert.ok(board.length>0);board = [];resets++;continue;} // the component clears a full board
       const frames = route(move,width,rows,limit,random),occupied = new Set(board.map(key));
-      assert.ok(frames.length>0);
-      let prev: Pick<Frame,'rotation'|'x'|'y'> = {rotation:frames[0].rotation,x:frames[0].x,y:rows};
+      const [firstFrame] = frames;
+      assert.ok(firstFrame);
+      let prev: Pick<Frame,'rotation'|'x'|'y'> = {rotation:firstFrame.rotation,x:firstFrame.x,y:rows};
+      const variants = shapes[move.kind];
+      assert.ok(variants);
       for (const f of frames) {
-        const cells: Point[] = shapes[move.kind][f.rotation];
+        const cells: Point[] = variants[f.rotation] ?? assert.fail('every frame uses a known rotation');
         assert.ok(Number.isInteger(f.x)&&Number.isInteger(f.y));
         assert.ok(f.x>=0&&f.x+widthOf(cells)<=width,'piece stays inside the board');
         assert.equal(f.y,prev.y-1,'gravity moves exactly one row');
@@ -482,8 +498,9 @@ test('every frame of a falling piece sits on the grid, moves one step and never 
         assert.ok(cells.every(p=>!occupied.has(key({x:p.x+f.x,y:p.y+f.y}))),'no overlap');
         prev = f;
       }
-      const last = frames[frames.length - 1];
-      assert.deepEqual(shapes[move.kind][last.rotation],move.cells);
+      const last = frames.at(-1);
+      assert.ok(last);
+      assert.deepEqual(variants[last.rotation],move.cells);
       assert.deepEqual([last.x,last.y],[move.x,move.y]);
       const locked = [...board,...move.cells.map(p=>({x:p.x+move.x,y:p.y+move.y}))];
       cleared += move.rows.length;board = clearRows(locked,completeRows(locked,width));

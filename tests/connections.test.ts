@@ -83,7 +83,9 @@ test('loopback proof uses a bounded credential-free POST, never follows redirect
   await assert.rejects(machineProof(enrollment,5000,AbortSignal.abort()));
   assert.equal(mock.mock.callCount(),0);
   assert.equal(await machineProof(enrollment,5000,signal),proof);
-  const [url,options] = mock.mock.calls[0].arguments;
+  const firstCall = mock.mock.calls[0];
+  assert.ok(firstCall);
+  const [url,options] = firstCall.arguments;
   assert.equal(url,'http://127.0.0.1:5000/connect/'+enrollment);
   assert.equal(options?.method,'POST');
   assert.deepEqual(options?.headers,{'X-Downbad-Connect':'1'});
@@ -94,7 +96,7 @@ test('loopback proof uses a bounded credential-free POST, never follows redirect
   assert.equal(options?.cache,'no-store');
   assert.ok(options?.signal instanceof AbortSignal);
   await makeRequest(undefined,'team')('/app/api/developers/requests/'+enrollment,'POST',{proof});
-  assert.equal(mock.mock.calls[1].arguments[1]?.redirect,'error');
+  assert.equal(mock.mock.calls[1]?.arguments[1]?.redirect,'error');
   for (const bad of [null,{}, {proof:proof+'='},{proof:proof.slice(1)},{proof:'/'.repeat(43)}]) {
     mock.mock.mockImplementationOnce(async()=>Response.json(bad));
     await assert.rejects(machineProof(enrollment,5000,signal));
@@ -114,8 +116,8 @@ test('the explorer accepts only scoped tokens and same-origin read routes withou
   assert.equal(calls.length,0);
   await inspectDeveloperApi('/v1/monitors',token);
   assert.deepEqual(await inspectDeveloperApi('/mcp',token),{tools:['list_monitors']});
-  assert.equal(calls[0].options?.method,'GET');
-  assert.equal((JSON.parse(String(calls[1].options?.body)) as {method: string}).method,'tools/list');
+  assert.equal(calls[0]?.options?.method,'GET');
+  assert.equal((JSON.parse(String(calls[1]?.options?.body)) as {method: string}).method,'tools/list');
   for (const {options} of calls) {
     assert.equal(options?.credentials,'omit');
     assert.equal(options?.redirect,'error');
@@ -141,8 +143,8 @@ test('a retired dashboard drops late reads, rejects stale writes and isolates th
   await assert.rejects(late,{name:'AbortError'});
   await assert.rejects(alpha('/app/api/incidents','POST',{}),{name:'AbortError'});
   assert.equal(calls.length,1);
-  assert.equal(calls[0].options?.signal?.aborted,true);
-  assert.equal(headersOf(calls[0].options)['X-Downbad-Workspace'],'alpha');
+  assert.equal(calls[0]?.options?.signal?.aborted,true);
+  assert.equal(headersOf(calls[0]?.options)['X-Downbad-Workspace'],'alpha');
 
   for (status of [401,403]) {
     const next = new AbortController();

@@ -22,7 +22,9 @@ function coverageLabel(state:string,count:number,unit:string) {
 }
 
 function localHistory(history:ServerSample[],span:string):MetricHistory {
-  const [seconds,slots]=periods[span];
+  const period=periods[span];
+  if(!period)throw new Error('Unknown history range '+span+'.');
+  const [seconds,slots]=period;
   const width=seconds*1000;
   const until=(Math.floor(Date.now()/width)+1)*width;
   const items:MetricHistory['items']=[];
@@ -34,7 +36,7 @@ function localHistory(history:ServerSample[],span:string):MetricHistory {
     if(!row)items.push({time:t,count:1,sums:nums,peaks:[...nums]});
     else {
       row.count++;
-      nums.forEach((n,i)=>{row.sums[i]+=n;row.peaks[i]=Math.max(row.peaks[i],n)});
+      nums.forEach((n,i)=>{row.sums[i]=(row.sums[i]??0)+n;row.peaks[i]=Math.max(row.peaks[i]??n,n)});
     }
   }
   return {until,width,slots,items};
@@ -90,20 +92,22 @@ export function ServerMetrics({ sample,history,live,api,server }: {
       {['CPU','Memory','Disk','Network in','Network out'].map((title,k)=>{
         const format=(n:number)=>k<3?Math.round(n*10)/10+'%':Math.round(n*10)/10+' kB/s';
         const tone=(n:number)=>k<3?usageTone(n):'neutral';
-        const max=k<3?100:Math.max(1,...items.map(i=>i.sums[k]/i.count));
+        // Every reading array holds the same five metrics, in the order of the titles above.
+        const metric=(list:number[])=>list[k]??0;
+        const max=k<3?100:Math.max(1,...items.map(i=>metric(i.sums)/i.count));
         const points=slots.map((t):Point=>{
           const row=items.find(i=>i.time===t);
-          const value=row?row.sums[k]/row.count:0;
-          return {key:t,stamp:stamp(t,grouped?t+grouped.width:undefined),tone:row?tone(row.peaks[k]):'neutral',
+          const value=row?metric(row.sums)/row.count:0;
+          return {key:t,stamp:stamp(t,grouped?t+grouped.width:undefined),tone:row?tone(metric(row.peaks)):'neutral',
             level:row?value/max*10:null,rows:!row?[[title,'No samples']]:grouped?
-              [['Average',format(value)],['Peak',format(row.peaks[k])],['Reports',row.count]]:[[title,format(value)]]};
+              [['Average',format(value)],['Peak',format(metric(row.peaks))],['Reports',row.count]]:[[title,format(value)]]};
         });
-        const average=items.reduce((n,row)=>n+row.sums[k],0)/count;
+        const average=items.reduce((n,row)=>n+metric(row.sums),0)/count;
         return <section className="card metric-tile" key={title}>
-          <header><h3>{title}</h3><strong data-tone={tone(current[k])}>{span!=='Live' && <small>Latest </small>}{format(current[k])}</strong></header>
+          <header><h3>{title}</h3><strong data-tone={tone(metric(current))}>{span!=='Live' && <small>Latest </small>}{format(metric(current))}</strong></header>
           <p className="hint">{details[k]}</p>
           <Chart key={span} points={points} label={title+' · '+span} className="metric-plot" animate={live && !grouped} line={mode==='line'}/>
-          <footer><span>{count} {count===1?'sample':'samples'}</span><span>{count?'Avg '+format(average)+' · Peak '+format(Math.max(...items.map(i=>i.peaks[k]))):'No reports'}</span></footer>
+          <footer><span>{count} {count===1?'sample':'samples'}</span><span>{count?'Avg '+format(average)+' · Peak '+format(Math.max(...items.map(i=>metric(i.peaks)))):'No reports'}</span></footer>
         </section>;
       })}
     </div>}

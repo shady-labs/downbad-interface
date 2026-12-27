@@ -72,7 +72,7 @@ export function Chart({points,label,className='',line=false,animate=false}: {
     setActive(Math.max(0,Math.min(last,Math.floor((e.clientX-rect.left)*points.length/rect.width))));
   };
   const x = (i:number) => (i+.5)*160/points.length;
-  const y = (i:number) => 48-4.6*(points[i].level ?? 0);
+  const y = (i:number) => 48-4.6*(points[i]?.level ?? 0);
   return <div ref={root} className={'inspect-chart '+className} tabIndex={0} role="slider" aria-label={label}
     aria-valuemin={1} aria-valuemax={last+1} aria-valuenow={index+1}
     aria-valuetext={[point.stamp,...point.rows.map(row=>row.join(' '))].join(', ')}
@@ -82,11 +82,12 @@ export function Chart({points,label,className='',line=false,animate=false}: {
     onKeyDown={e=>{
       const keys: Record<string,number> = {ArrowRight:index+1,ArrowUp:index+1,ArrowLeft:index-1,ArrowDown:index-1,Home:0,End:last};
       if(e.key==='Escape' && visible){e.preventDefault();setActive(null)}
-      if(Object.hasOwn(keys,e.key)){e.preventDefault();setActive(Math.max(0,Math.min(last,keys[e.key])))}
+      const target = Object.hasOwn(keys,e.key) ? keys[e.key] : undefined;
+      if(target !== undefined){e.preventDefault();setActive(Math.max(0,Math.min(last,target)))}
     }}>
     {line ? <svg className="metric-line" viewBox="0 0 160 50" preserveAspectRatio="none" aria-hidden="true">
       {points.map((p,i)=> p.level==null ? null : <g key={i} data-tone={p.tone} opacity={visible && index!==i ? .56 : 1}>
-        {i>0 && points[i-1].level!=null && <line x1={x(i-1)} y1={y(i-1)} x2={x(i)} y2={y(i)}/>}
+        {i>0 && points[i-1]?.level!=null && <line x1={x(i-1)} y1={y(i-1)} x2={x(i)} y2={y(i)}/>}
         <circle cx={x(i)} cy={y(i)} r={visible && index===i?2:1.15}/>
       </g>)}
     </svg> : <BlockGraph columns={points} animate={animate} active={visible ? index : undefined}/>}

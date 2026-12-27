@@ -73,7 +73,7 @@ export function AlertEditor({stale,emailUnavailable,api,demo,editor,servers,moni
       <section className="card card-body compose-fields">
         <label>Source<Dropdown aria-label="Source" value={missing?'missing':choice?choice.source+'/'+choice.id:''} onValueChange={key=>{
           if(key==='missing')return;
-          const [kind,id]=key.split('/');
+          const [kind,id='']=key.split('/');
           const source=kind==='servers'?'servers':'monitors';
           if(source!==choice?.source||choice?.id!==id)rename(previous?.name);
           choose({source,id,target:targets[source].find(t=>t.id===id)});

@@ -28,7 +28,7 @@ function selectedReport() {
   return location.hash.startsWith('#reports?') ? location.hash.slice('#reports?'.length) : '';
 }
 function activeTab(): Tab {
-  const slug = location.hash.slice(1).split('?')[0];
+  const slug = location.hash.slice(1).split('?')[0] ?? '';
   return Object.hasOwn(tabs, slug) ? slug as Tab : 'overview';
 }
 function percent(used: number, total: number) { return total ? Math.floor(100 * used / total) + '%' : '—'; }

@@ -1,14 +1,15 @@
 import {useEffect,useId,useMemo,useRef,useState} from 'react';
 import {clearRows,completeRows,labelCell,plan,route,shapes,type Block,type Frame,type Move,type Point,type Tone} from './tetris.ts';
 
-const warnings=[400,401,408,409,422,429];
-const failures=[403,404,500,502,503,504];
+type Codes=[number,...number[]];
+const warnings:Codes=[400,401,408,409,422,429];
+const failures:Codes=[403,404,500,502,503,504];
 /** Fixed colour per status: 200 green, 403/404/5xx red, 400/408/429 yellow, 401/409/422 purple. */
 export const toneOf=(code:number):Tone=>code===200?'green':code===403||code===404||code>=500?'red':code===400||code===408||code===429?'yellow':'purple';
-const choose=(values:number[])=>values[Math.floor(Math.random()*values.length)];
+const choose=(values:Codes)=>values[Math.floor(Math.random()*values.length)]??values[0];
 function shuffle(values:number[]){
   const result=[...values];
-  for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}
+  for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j]!,result[i]!];} // 0 <= j <= i < length
   return result;
 }
 type Active={id:number;move:Move;code:number;tone:Tone;frames:Frame[];step:number};
@@ -87,9 +88,10 @@ export function ErrorRain(){
   const staticBoard=useMemo(()=>{
     if(size.columns<4||size.limit<3)return [];
     let cells:Block[]=[];
-    for(let i=0;i<5;i++){
-      const move=plan(cells,size.columns,size.limit,()=>.37,[1,4,0,6,3][i]);if(!move)break;
-      const code=move.rows.length?200:[429,503,401,404,422][i];
+    const openings=[[1,429],[4,503],[0,401],[6,404],[3,422]] as const;
+    for(const [i,[kind,failure]] of openings.entries()){
+      const move=plan(cells,size.columns,size.limit,()=>.37,kind);if(!move)break;
+      const code=move.rows.length?200:failure;
       cells=clearRows([...cells,...move.cells.map(p=>({x:p.x+move.x,y:p.y+move.y,piece:i,code,tone:toneOf(code)}))],move.rows);
     }
     return cells;
@@ -102,7 +104,8 @@ export function ErrorRain(){
   const labels=new Map<number,Point>();
   for(const id of new Set(cells.map(c=>c.piece)))labels.set(id,labelCell(cells.filter(c=>c.piece===id)));
   const frame=active&&active.step>=0?active.frames[active.step]:undefined;
-  const falling=active&&frame?shapes[active.move.kind][frame.rotation].map(p=>({x:p.x+frame.x,y:p.y+frame.y})):[];
+  const fallingShape=active&&frame?shapes[active.move.kind]?.[frame.rotation]:undefined;
+  const falling=frame&&fallingShape?fallingShape.map(p=>({x:p.x+frame.x,y:p.y+frame.y})):[];
   const fallingLabel=falling.length?labelCell(falling):undefined;
   const ghost=active&&frame&&frame.y>active.move.y+1?active.move.cells.map(p=>({x:p.x+active.move.x,y:p.y+active.move.y})):[];
 

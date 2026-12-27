@@ -13,7 +13,7 @@ const header = (req: Request, name: string): string | null => {
   return value === undefined ? null : String(value);
 };
 
-export function apiOrigin(value: string | null | undefined): string {
+export function apiOrigin(value?: string | null): string {
   if (!value && process.env.VERCEL) throw new Error('Set OVERLINE_API_ORIGIN');
   const url = new URL(value || 'http://127.0.0.1:4388');
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);

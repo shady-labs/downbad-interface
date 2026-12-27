@@ -148,9 +148,10 @@ export function EmailPanel({api,demo,monitors,email,servers,origin,replace,saved
         const recipients=rule.recipientIds.map(id=>data.recipients.find(r=>r.id===id));
         const count=recipients.filter(r=>r?.verified&&!r.stoppedAt).length;
         const stopped=recipients.filter(r=>r?.stoppedAt);
+        const testIds=tests[rule.id];
         return {id:rule.id,cells:[<>{rule.name}
           {saved?.id===rule.id&&<RuleReceipt rule={saved}/>}
-          {tests[rule.id]&&<small role="status">{testOutcome(rule.id,tests[rule.id],data.deliveries)}</small>}
+          {testIds&&<small role="status">{testOutcome(rule.id,testIds,data.deliveries)}</small>}
           {!!stopped.length&&<small>Opted out · {stopped.map(r=>r?.email).join(', ')}</small>}
           <details><summary>Recipients · {count}</summary>{recipients.filter(r=>!r?.stoppedAt).map(r=>r?.email??'Unavailable').join(', ')||'No active recipients'}</details>
           <details><summary>Conditions</summary>{emailSummary(rule)}</details></>,source,

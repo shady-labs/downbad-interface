@@ -6,9 +6,10 @@ type Window = Pick<MonitorAnalytics,'until'|'width'|'slots'>;
 export function deploymentSlots(events:Deployment[], checks:Check[], window?:Window) {
   const groups = new Map<number, Deployment[]>();
   const times = checks.map(c => c.time).reverse();
+  const firstTime = times[0];
   for (const event of events) {
     // A live marker is attached to the first observation at or after a release.
-    if (!window && event.created < times[0]) continue;
+    if (!window && firstTime !== undefined && event.created < firstTime) continue;
     // Match the right-inclusive historical buckets in the Go analytics query.
     if (window && (event.created < window.until-window.slots*window.width || event.created > window.until)) continue;
     const slot = window ? Math.max(0, window.slots - 1 - Math.floor((window.until-event.created)/window.width))
@@ -23,9 +24,9 @@ export function deploymentSlots(events:Deployment[], checks:Check[], window?:Win
 
 export function markDeployments(points:Point[], groups:Map<number,Deployment[]>):Point[] {
   return points.map((point,index) => {
-    const group = groups.get(index);
-    if (!group?.length) return point;
-    const event = group[0];
+    const group = groups.get(index) ?? [];
+    const [event] = group;
+    if (!event) return point;
     const count = group.length>1 ? ' +'+(group.length-1) : '';
     return {...point, marker:true, rows:[...point.rows,
       ['Deploy',event.environment.slice(0,16)+' · '+event.commit.slice(0,8)+count],
@@ -77,7 +78,7 @@ export function monitorReport(item:Monitor, checks:Check[], events:Deployment[])
     ...(item.type==='http'?{coverageGapAt:item.coverageGap?utc(item.coverageGap):null,lastProbe:probeEvidence(checks[0])}:{}),
     recentCheckWindow:{count:Math.min(24,checks.length),timeZone:'UTC'},
     recentChecks: checks.slice(0,24).map(c=>({time:utc(c.time),state:state(c.state),latencyMs:c.latency ?? null})),
-    latencyAroundLatestWorkspaceDeployment:item.type!=='heartbeat'&&events.length ? compareLatency(checks,events[0]) : null,
+    latencyAroundLatestWorkspaceDeployment:item.type!=='heartbeat'&&events[0] ? compareLatency(checks,events[0]) : null,
     workspaceDeploymentTimes:events.slice(0,10).map(event => utc(event.created)),
   });
 }
