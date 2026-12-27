@@ -60,10 +60,24 @@ test('public UI and demo work without an API or secrets', async t => {
   const lazy = main.match(/\.\/chunks\/[^"']+\.js/)?.[0];
   assert.ok(lazy);
   assert.equal((await fetch(base + '/assets/' + lazy.slice(2))).status, 200);
-  for (const path of ['/assets/main.js', '/assets/app.css', '/assets/theme.css', '/assets/status-history.js', '/assets/down-bad.svg', '/overline.svg'])
+  for (const path of ['/assets/main.js', '/assets/app.css', '/assets/theme.css', '/assets/status-history.js', '/assets/pninefive.svg', '/assets/down-bad.svg', '/overline.svg'])
     assert.equal((await fetch(base + path)).status, 200, path);
   for (const path of ['/.env','/src/site.mjs','/src/server/site.ts','/internal/tick','/app/admin.html','/dist/render.mjs','/assets/../src/ui/main.tsx'])
     assert.equal((await fetch(base + path)).status, 404, path);
+});
+
+test('hosted radar metadata keeps the historical bookmark and advertises the current link', async t => {
+  setEnv(t,'OVERLINE_APP_ORIGIN','https://overline-pilot.vercel.app');
+  setEnv(t,'VERCEL_ENV','production');
+  const base = await listen(t, createSite(offline));
+  for (const slug of ['down-bad','pninefive']) {
+    const html = await (await fetch(base+'/radar/'+slug+'?range=7d')).text();
+    assert.ok(html.includes('rel="icon" href="/assets/pninefive.svg"'));
+    assert.ok(html.includes('rel="canonical" href="https://pninefive.xyz/radar/pninefive"'));
+    assert.ok(html.includes('property="og:site_name" content="pninefive"'));
+  }
+  setEnv(t,'VERCEL_ENV','preview');
+  assert.doesNotMatch(await (await fetch(base+'/radar')).text(), /rel="canonical"/);
 });
 
 test('public pages and assistant guides use the same product name', async t => {

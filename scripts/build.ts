@@ -44,7 +44,7 @@ await Promise.all([
     splitting: true,
     format: 'esm',
     minify: true,
-    external: ['/assets/down-bad.svg'],
+    external: ['/assets/pninefive.svg'],
     plugins: [tailwind],
     loader: { '.png': 'file', '.woff2': 'file', '.svg': 'copy', '.txt': 'copy' },
     assetNames: '[name]-[hash]',
@@ -57,6 +57,7 @@ await Promise.all([
 // Mail clients need stable public paths even after the next web build.
 const assets = new URL('../public/assets/', import.meta.url);
 await mkdir(assets, { recursive: true });
+await copyFile(new URL('down-bad.svg', assets), new URL('pninefive.svg', assets));
 for (const name of ['email-logo-v1.png', 'email-bot-v1.png']) {
   await copyFile(new URL('../src/ui/assets/' + name, import.meta.url), new URL(name, assets));
 }

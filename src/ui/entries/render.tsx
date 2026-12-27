@@ -1,6 +1,6 @@
 import { renderToStaticMarkup, renderToString } from 'react-dom/server';
 import type { ReactNode } from 'react';
-import { brandName, brandTagline } from '../shared/brand.ts';
+import { brandName, brandTagline, publicOrigin, passkeyOrigin } from '../shared/brand.ts';
 import { Brand, Loading } from '../shared/components.tsx';
 import type { StatusSnapshot, Theme } from '../shared/contracts.ts';
 import Home from '../pages/home/Home.tsx';
@@ -13,8 +13,10 @@ export type { StatusSnapshot };
 type PageKind = 'home' | 'connect' | 'workspace' | 'demo' | 'admin' | 'visit';
 
 function documentPage(title: string, body: ReactNode, options: {
-  page?: PageKind; theme?: Theme; styles?: string[]; noindex?: boolean; guide?: boolean; status?: boolean; appOrigin?: string;
+  publicPath?: string; page?: PageKind; theme?: Theme; styles?: string[]; noindex?: boolean; guide?: boolean; status?: boolean; appOrigin?: string;
 } = {}) {
+  const canonical = options.publicPath && process.env.VERCEL_ENV === 'production' &&
+    process.env.OVERLINE_APP_ORIGIN?.replace(/\/$/, '') === passkeyOrigin ? publicOrigin + options.publicPath : undefined;
   const theme = options.theme ?? 'graphite';
   const render = options.page === 'home' || options.status ? renderToString : renderToStaticMarkup;
   return '<!doctype html>' + render(
@@ -22,9 +24,17 @@ function documentPage(title: string, body: ReactNode, options: {
       <head>
         <meta charSet="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content={options.status ? (theme === 'graphite' ? 'dark' : 'light') : 'light dark'} />
-        <title>{title}</title><link rel="icon" href="/assets/down-bad.svg" />
+        <title>{title}</title><link rel="icon" href="/assets/pninefive.svg" />
         {options.page === 'home' && <meta name="description" content={brandTagline} />}
         {options.page === 'home' && <link rel="license" href="/assets/geist-mono-LICENSE.txt" />}
+        {canonical && <>
+          <link rel="canonical" href={canonical} />
+          <meta property="og:url" content={canonical} />
+          <meta property="og:title" content={title} />
+          <meta property="og:site_name" content={brandName} />
+          <meta property="og:type" content="website" />
+          {options.page === 'home' && <meta property="og:description" content={brandTagline} />}
+        </>}
         {options.noindex && <meta name="robots" content="noindex,nofollow" />}
         {options.status && <noscript><meta httpEquiv="refresh" content="60" /></noscript>}
         <link rel="stylesheet" href="/assets/theme.css" />
@@ -45,7 +55,7 @@ function documentPage(title: string, body: ReactNode, options: {
 export function homeHtml(radar?: string) {
   return documentPage(radar ? brandName + ' radar · live availability' : brandName + ' · Uptime monitoring, server health and status pages',
     <div id="overline-root" data-page="home" data-radar={radar}><Home radar={radar} /></div>,
-    { page: 'home', styles: ['app', 'home'] });
+    { page: 'home', publicPath: radar === '/radar/down-bad' ? '/radar/pninefive' : radar ?? '/', styles: ['app', 'home'] });
 }
 
 export function appHtml(page: Exclude<PageKind, 'home'>, appOrigin?: string) {
@@ -68,10 +78,10 @@ export function helpHtml(page: 'docs' | 'changelog') {
       <details><summary>Developer formats</summary><nav aria-label="AI documentation"><a href="/docs.md">View Markdown</a><a href="/llms.txt">Index</a><a href="/openapi.json">OpenAPI</a>
       <button type="button" className="button secondary compact" data-copy-guide="">Copy for AI</button><span role="status" /></nav></details>
       <article><Documentation /></article></> : <Changelog />}</main>
-  </>, { guide: true, styles: ['app'] });
+  </>, { guide: true, publicPath: '/' + page, styles: ['app'] });
 }
 
 export function statusHtml(page: StatusSnapshot, slug: string) {
   return documentPage(page.title + ' · Service status', <div id="status-root" data-snapshot={JSON.stringify(page)} data-slug={slug}><Status page={page} slug={slug} /></div>,
-    { theme: page.theme === 'graphite' ? 'graphite' : 'light', styles: ['status'], status: true });
+    { publicPath: '/status/' + slug, theme: page.theme === 'graphite' ? 'graphite' : 'light', styles: ['status'], status: true });
 }
