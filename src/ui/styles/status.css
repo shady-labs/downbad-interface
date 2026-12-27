@@ -106,3 +106,6 @@ footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .signature { display: inline-flex; align-items: center; gap: .5rem; }
 .signature::before { content: ""; width: 1.375rem; height: 1.375rem; background: url(/assets/down-bad.svg) center/contain no-repeat; }
 .history svg.block-graph { height: calc(100% - .85rem); }
+
+.snapshot-warning {border-left:3px solid var(--amber);background:var(--amber-surface);color:var(--amber);padding:.75rem 1rem}
+.summary.snapshot {margin-top:.75rem;color:var(--muted)}

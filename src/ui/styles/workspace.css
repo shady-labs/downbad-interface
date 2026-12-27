@@ -28,7 +28,7 @@
 .react-dashboard .data-table small { display: block; }
 .react-dashboard .report-time { margin-block: .75rem; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (max-width: 760px) {
+@media (max-width: 60rem) {
   .react-dashboard, .react-dashboard.compact-rail { display: block; }
   .react-dashboard > .rail { position: static; height: auto; border-inline-end: 0; border-bottom: 1px solid var(--line); }
   .react-nav, .react-rail-actions { display: flex; flex-wrap: wrap; align-items: center; }
@@ -79,7 +79,7 @@
 .react-dashboard .console-checks { height: 2.5rem; width: clamp(8rem, 16vw, 18rem); }
 .react-dashboard .demo-tools { border-inline-start: 3px solid var(--signal-up); background: var(--panel); }
 
-@media (max-width: 760px) {
+@media (max-width: 60rem) {
   .react-dashboard > .rail { gap: .65rem; padding: .85rem 1rem; }
   .react-nav { gap: .2rem; }
   .react-nav a { padding: .35rem; font-size: .74rem; }
@@ -229,7 +229,7 @@
 .rail-menu-body .button:disabled { cursor: default; }
 .react-rail-actions > .button .console-icon { display: none; }
 
-@media (min-width: 761px) {
+@media (min-width: 60.001rem) {
   .rail-toggle { display: grid; }
   .react-dashboard.compact-rail { grid-template-columns: 4.5rem minmax(0, 1fr); }
   .compact-rail > .rail { padding: 1rem .5rem; gap: 1rem; align-items: center; }
@@ -290,14 +290,14 @@
 .first-steps {max-width:46rem; margin:1rem auto; }
 .react-dashboard .task-choice {display:grid;justify-content:start;text-align:start;white-space:normal;gap:.3rem;padding:1rem}
 .task-choice small {color:var(--muted); font-weight:450}
-@media(min-width:761px){
+@media(min-width:60.001rem){
   .compact-rail .account-menu, .compact-rail .approval-link span {display:none}
   .compact-rail .rail > .approval-link {justify-content:center;min-height:2.75rem;width:2.75rem}
   .compact-rail .rail .react-nav a:focus-visible span {
     display:block; position:fixed; left:4.5rem; padding:.5rem .8rem; background:var(--panel); border:1px solid var(--line-strong);z-index:10;
   }
 }
-@media(max-width:760px){
+@media(max-width:60rem){
   .react-dashboard > .rail {
     display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:.45rem;padding:.65rem .8rem;align-items:center;overflow:visible;
   }
@@ -341,7 +341,19 @@
 .rail .approval-link .console-icon { display:block; width:1rem; height:1rem; flex:none }
 .rail-menu-body details summary { cursor:pointer; padding:.6rem }
 .dialog-body .actions .task-choice { display:grid; justify-content:start; text-align:left; white-space:normal; gap:.25rem; width:100% }
-@media(min-width:761px) {
+@media(min-width:60.001rem) {
   .compact-rail .rail > .approval-link {position:relative; padding:0}
   .compact-rail .approval-link strong {position:absolute; right:-.2rem; top:-.2rem; font-size:.65rem; padding:.1rem}
+}
+
+/* At high text zoom the workspace picker needs a row of its own. */
+@media(max-width:60rem){
+  .react-dashboard {container-type:inline-size}
+  @container (max-width:18rem){
+    .react-dashboard > .rail {grid-template-columns:minmax(0,1fr) auto auto;padding-inline:.5rem}
+    .rail .mobile-menu {grid-column:3}
+    .rail > .approval-link {grid-column:2}
+    .rail .workspace-control {grid-column:1/-1;grid-row:2}
+    .open-nav .react-rail-actions {grid-template-columns:minmax(0,1fr)}
+  }
 }

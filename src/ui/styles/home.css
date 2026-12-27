@@ -268,3 +268,14 @@ footer .brand {margin-right:auto}
 @media(max-width:22rem) {
   .radar-service {grid-template-columns:minmax(5.5rem,1fr) auto minmax(0,1fr)}
 }
+
+/* The SVG's intrinsic height must not increase the chart track. */
+.graph {grid-template: minmax(0,1fr) / minmax(0,1fr)}
+.graph .radar-chart {min-height:0}
+.gateway-note {display:block;margin:.65rem 1.35rem;color:var(--muted)}
+.radar details > summary {cursor:pointer;width:fit-content;max-width:100%;padding:.75rem 0;font-size:.875rem}
+.radar details > summary:focus-visible {outline:2px solid var(--text)}
+.ai-setup {align-items:start}
+.ai-setup .terminal pre {font-size:.875rem;margin:1rem 0}
+.ai-setup .agent-tasks button {min-height:2.75rem}
+@media(max-width:40rem){.gateway-note{margin-inline:.8rem}}

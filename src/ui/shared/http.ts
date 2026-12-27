@@ -112,11 +112,28 @@ export async function machineProof(id:string, port:number, lifetime:AbortSignal)
 }
 
 // The fragment is a one-time recipient credential. Never include account cookies or follow redirects.
-export async function verifyEmail(token:string) {
+export interface RecipientPreview {workspace:string; slug:string; address:string}
+async function recipientRequest(token:string,action?:'preview'|'preview-stop'|'stop') {
   if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return false;
   const response = await fetch('/app/api/email-verification', {
     method:'POST', credentials:'omit', redirect:'error', cache:'no-store', referrerPolicy:'no-referrer',
-    headers:{'Content-Type':'application/json'}, body:JSON.stringify({token}), signal:AbortSignal.timeout(15000),
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify({token,action}), signal:AbortSignal.timeout(15000),
   });
-  return response.ok && (await response.json())?.ok === true;
+  if(response.status===400)return false;
+  if(!response.ok)throw new Error('Email service unavailable');
+  const data:unknown=await response.json();
+  if(!data||typeof data!=='object')throw new Error('Unexpected email response');
+  return data;
+}
+export async function emailPreview(token:string,stop:boolean):Promise<RecipientPreview|false>{
+  const data=await recipientRequest(token,stop?'preview-stop':'preview');
+  if(!data)return false;
+  if(!('workspace' in data&&typeof data.workspace==='string'&&'slug' in data&&typeof data.slug==='string'&&'address' in data&&typeof data.address==='string'))throw new Error('Preview unavailable');
+  return {workspace:data.workspace,slug:data.slug,address:data.address};
+}
+export async function verifyEmail(token:string,stop=false){
+  const data=await recipientRequest(token,stop?'stop':undefined);
+  if(data===false)return false;
+  if(!('ok' in data&&data.ok===true))throw new Error('Email response unavailable');
+  return true;
 }

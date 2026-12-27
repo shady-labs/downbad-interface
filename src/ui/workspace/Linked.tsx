@@ -5,7 +5,8 @@ import {Pill} from '../shared/components';
 import {errorMessage, type Request} from '../shared/http';
 import {useResource} from '../shared/useResource';
 import {describeMonitor,linkNames,monitorRoute,utcTime} from './monitorFlow';
-import {checkState} from './monitorState';
+import {ObservedAt} from './ObservedAt';
+import {checkState,retryLabel} from './monitorState';
 import {nearbyReading, unchanged, type Association, type Resource, type Event} from './links';
 
 function caption(item:Resource) {
@@ -19,7 +20,7 @@ function LinkedRow({monitor,server,view,events}:{monitor:Monitor;server:Server;v
   const fromServer='history' in view;
   const last=server.history.at(-1);
   const overlap=nearbyReading(monitor,server,events);
-  const retrying=fromServer&&checkState(monitor)==='pending'&&monitor.recentChecks?.[0]?.state==='down';
+  const retrying=fromServer&&retryLabel(monitor);
   const latency=monitor.type==='heartbeat'?null:monitor.recentChecks?.[0]?.latency;
   return <div className="linked-item">
     <div className="actions">
@@ -27,15 +28,23 @@ function LinkedRow({monitor,server,view,events}:{monitor:Monitor;server:Server;v
       : <a className="link-inline" href={'#infrastructure?server='+encodeURIComponent(server.id)}>{server.name}</a>}
       <Pill state={fromServer?checkState(monitor):server.state}/>
       <small>{fromServer ?
-        (monitor.checkedAt?(latency!=null?latency+' ms · ':'')+'Checked '+utcTime(monitor.checkedAt):'No checks yet') :
-        (last?stats(last)+' · Reported '+utcTime(last.time):'No reports yet')}</small>
+        (monitor.checkedAt?<>{latency!=null?latency+' ms · ':''}<ObservedAt at={monitor.checkedAt}/></>:'No checks yet') :
+        (last?<>{stats(last)} · Reported <ObservedAt at={last.time} label="Last agent report"/></>:'No reports yet')}</small>
     </div>
     {fromServer && <small>{describeMonitor(monitor)}</small>}
-    {retrying&&<small>{monitor.recentChecks?.[0]?.detail||'Check failed'} · Waiting for the next check. Down after {monitor.failureThreshold} consecutive failures.</small>}
-    {!retrying && overlap && <small>{overlap.event.label} {utcTime(overlap.event.time)} · {overlap.sample?
-      stats(overlap.sample)+' at '+utcTime(overlap.sample.time):'No host reading within 60s'}</small>}
+    {retrying&&<small>{retrying}{monitor.recentChecks?.[0]?.detail&&' · '+monitor.recentChecks[0].detail}</small>}
+    {!retrying && overlap && <details className="link-evidence">
+      <summary>{overlap.event.label==='Failed check'?'Last failure':overlap.event.label==='Slow check'?'Last slow check':'Last incident'}</summary>
+      <small>{overlap.event.label} · {utcTime(overlap.event.time)}</small>
+      <small>{overlap.sample?'Nearby reading · '+stats(overlap.sample)+' at '+utcTime(overlap.sample.time):'No host reading within 60s'}</small>
+    </details>}
     {fromServer && monitor.status==='down' && <a href={'#alerts?monitor='+encodeURIComponent(monitor.id)}>Review alerts</a>}
   </div>;
+}
+
+function associationSnapshot(id:string,links:Association[],hosts:Server[]) {
+  return JSON.stringify(links.filter(l=>l.monitorId===id).map(l=>
+    [l.serverId,hosts.find(h=>h.id===l.serverId)?.name]).sort(([a],[b])=>String(a).localeCompare(String(b))));
 }
 
 type Choice = {target: Resource; linked:boolean};
@@ -89,7 +98,7 @@ export function Linked({api,source,revision,disabled,pilot=false,demo=false,work
       if(!unchanged(monitor,checks.items.find(x=>x.id===monitor.id)) ||
           !unchanged(server,hosts.items.find(x=>x.id===server.id))) throw new Error('Selection changed. Review the connection again.');
       if (links.items.some(l=>l.monitorId===monitor.id&&l.serverId===server.id)===choice.linked ||
-        linkNames(monitor.id,data!.links,data!.hosts).sort().join('\n')!==linkNames(monitor.id,links.items,hosts.items).sort().join('\n'))
+        associationSnapshot(monitor.id,data!.links,data!.hosts)!==associationSnapshot(monitor.id,links.items,hosts.items))
         throw new Error('Links changed. Review the current connections before continuing.');
       signal.throwIfAborted();
       await api('/links','POST',{monitorId:monitor.id,serverId:server.id,linked:choice.linked,target:choice.linked ? (monitor as Monitor).target ?? "" : undefined},signal);
@@ -105,46 +114,67 @@ export function Linked({api,source,revision,disabled,pilot=false,demo=false,work
     choose(checks.length===1&&!data?.selected.has(checks[0].id)?{target:checks[0],linked:true}:undefined);
     refresh();
   }
+  const setup=useRef<HTMLDivElement>(null);
+  const reviewBox=useRef<HTMLDivElement>(null);
+  useEffect(()=>{if(duplicate)reviewBox.current?.focus();},[duplicate]);
+  function backToDraft(){
+    choose(undefined);setDuplicate(undefined);fail('');
+    if(duplicate) requestAnimationFrame(()=>setup.current?.querySelector<HTMLInputElement>('input')?.focus());
+  }
+  const changeAddress=<button type="button" className="button quiet compact" disabled={pending} onClick={backToDraft}>Change address</button>;
   const already=duplicate?.filter(m=>data?.selected.has(m.id))??[];
+  const matches=duplicate?.filter(m=>!data?.selected.has(m.id))??[];
   const candidate=choice?.linked&&target?('history' in target?source:target) as Monitor:undefined;
   const others=candidate?connections(candidate.id):[];
   const confirm=choice && <div className="link-review">
     {valid && candidate && <>
       <strong>{candidate.name} · {describeMonitor(candidate)}</strong>
-      {others.length>0&&<p className="quality-warning">Already linked to {others.join(', ')}. Those connections will stay in place.</p>}
-      <p>This shows the same check on {fromServer?source.name:target!.name}. The endpoint, access, history and alerts stay unchanged.</p>
+      {others.length>0&&<p className={duplicate?undefined:"quality-warning"}>Already linked to {others.join(', ')}. Those links stay in place.</p>}
+      <p>{!duplicate && <>This shows the same check on {fromServer?source.name:target!.name}. </>}The endpoint, access, history and alerts stay unchanged.</p>
     </>}
     {!choice.linked && <p>Unlink {target!.name} from {source.name}? Both keep running. This only removes the connection.</p>}
     {!valid && <p role="alert">Selection changed. Choose again.</p>}
     <div className="actions">
-      <button type="button" className="button primary compact" disabled={!valid||pending} onClick={change}>{choice.linked?'Confirm link':'Confirm unlink'}</button>
-      <button type="button" className="button quiet compact" disabled={pending} onClick={()=>{choose(undefined);setDuplicate(undefined);fail('');}}>Cancel</button>
+      <button type="button" className="button primary compact" disabled={!valid||pending} onClick={change}>{!choice.linked?'Confirm unlink':duplicate?'Link existing check to '+source.name:'Confirm link'}</button>
+      {duplicate ? changeAddress : <button type="button" className="button quiet compact" disabled={pending} onClick={backToDraft}>Cancel</button>}
     </div>
   </div>;
   return <section className="linked-panel" aria-label={'Linked '+group}>
     <div className="actions">
-      <h3 className={fromServer?'uptime-heading':undefined}>{fromServer?'Device uptime':'Linked servers'}</h3>
-      {fromServer&&<Pill state={disabled?'pending':source.state==='offline'||!source.history.length?source.state:'online'}>
-        {disabled?'Status unavailable':!source.history.length?'Waiting for agent':source.state==='offline'?'Agent offline':'Agent online'}
+      <h3 className={fromServer?'uptime-heading':undefined}>{!fromServer?'Linked servers':source.history.length?'Device uptime':'Public uptime'}</h3>
+      {fromServer&&source.history.length>0&&<Pill state={disabled?'pending':source.state==='offline'?source.state:'online'}>
+        {disabled?'Status unavailable':source.state==='offline'?'Agent offline':'Agent online'}
       </Pill>}
-      <button type="button" className={'button compact '+(fromServer&&!open?'primary':'secondary')} disabled={!canWrite&&!open||pending||checking} aria-expanded={open}
+      <button type="button" className={'button compact '+(fromServer&&source.history.length&&!open?'primary':'secondary')} disabled={!canWrite&&!open||pending||checking} aria-expanded={open}
         onClick={()=>{show(!open);setExisting(false);choose(undefined);setDuplicate(undefined);fail('');notify('');}}>{open?'Close setup':fromServer?'Add uptime check':'Link server'}</button>
     </div>
+    {fromServer&&!source.history.length&&<small>Website and port checks work without the agent.</small>}
     {fromServer&&!disabled&&source.history.length>0&&<small>Tracked automatically by the agent. Website and port checks are optional.</small>}
     {notice&&<p role="status">{notice}</p>}
     {error?<p role="alert">Links unavailable. <button className="button compact secondary" onClick={refresh}>Retry</button></p>:
       !data?<p className="hint">Loading links…</p>:
       !fromServer && !linked.length && !open && <p className="hint">Link a server to see CPU and RAM next to this check.</p>}
     {open && data && <div className="linked-choices">
-      {fromServer && <div hidden={existing} className="uptime-setup">{source.history.length>0
+      {fromServer && <div ref={setup} hidden={existing||!!duplicate} className="uptime-setup">{source.history.length>0
         ? <AddCoverage key={source.id+':'+source.name} server={source} api={api} workspace={workspace} pilot={pilot}
           busy={checking} wait={check} locked={pending}
           reset={()=>{choose(undefined);setDuplicate(undefined);fail('');}}
           disabled={!canWrite||!!choice||existing} demo={demo} refresh={finish} review={review}/>
         : <a className="link-inline" href={'#monitors?new=1&server='+encodeURIComponent(source.id)}>Create a monitor for {source.name} →</a>}</div>}
-      {duplicate && <p role="status">Already monitored. {already.map(m=><a key={m.id} className="link-inline" href={monitorRoute(m.id)}>Already linked · Open {m.name}</a>)}
-        {duplicate.length>1&&'More than one match. Use Link an existing monitor to choose one.'}</p>}
-      {fromServer&&candidates.length>0&&(!duplicate||duplicate.length>1)&&<button className="link-inline uptime-alternative" type="button" disabled={!canWrite}
+      {duplicate&&<div className="match-review" tabIndex={-1} ref={reviewBox}>
+        {already.map(m=><a key={m.id} className="link-inline" href={monitorRoute(m.id)}>Already linked · Open {m.name}</a>)}
+        {duplicate.length>1 && matches.length>0 && <label>Choose a matching monitor
+          <select className="console-input" disabled={!canWrite} value={choice?.target.id??''} onChange={event=>{
+            const target=matches.find(m=>m.id===event.target.value);
+            choose(target?{target,linked:true}:undefined);fail('');
+          }}>
+            <option value="">Select a match</option>
+            {matches.map(m=><option key={m.id} value={m.id}>{caption(m)}</option>)}
+          </select>
+        </label>}
+        {choice?.linked ? confirm : changeAddress}
+      </div>}
+      {fromServer&&candidates.length>0&&!duplicate&&<button className="link-inline uptime-alternative" type="button" disabled={!canWrite}
         aria-expanded={existing} onClick={()=>{setExisting(!existing);choose(undefined);setDuplicate(undefined);fail('');}}>
         {existing?'← Create a new monitor':'Link an existing monitor'}
       </button>}
@@ -159,7 +189,7 @@ export function Linked({api,source,revision,disabled,pilot=false,demo=false,work
           {candidates.map(x=><option key={x.id} value={x.id}>{caption(x)}{fromServer&&connections(x.id).length?' · Linked to '+connections(x.id).join(', '):''}</option>)}
         </select>
       </label>}
-      {choice?.linked && !already.length && confirm}
+      {choice?.linked && !duplicate && confirm}
       {!fromServer && <a className="link-inline" href={'#infrastructure?new=1&monitor='+encodeURIComponent(source.id)}>Connect a server</a>}
     </div>}
     {fromServer&&linked.length>0&&<h3 className="external-heading">Linked checks</h3>}
@@ -169,8 +199,10 @@ export function Linked({api,source,revision,disabled,pilot=false,demo=false,work
       return server && monitor && <div className="linked-row" key={other.id}>
         <LinkedRow view={source} server={server} monitor={monitor} events={data!.events}/>
         {choice&&!choice.linked&&choice.target.id===other.id?confirm:
-          <button type="button" className="button quiet compact" aria-label={'Unlink '+other.name} disabled={!canWrite}
-            onClick={()=>{show(false);choose({target:other,linked:false});fail('');notify('');}}>Unlink</button>}
+          <div className="actions">
+          {fromServer&&<a className="link-inline" href={monitorRoute(monitor.id)+'&edit=1'}>Manage monitor</a>}
+          <button type="button" className="button quiet compact" aria-label={'Unlink only '+other.name} disabled={!canWrite}
+            onClick={()=>{show(false);choose({target:other,linked:false});fail('');notify('');}}>Unlink only</button></div>}
       </div>;
     })}
     {failure && <p role="alert">{failure}</p>}

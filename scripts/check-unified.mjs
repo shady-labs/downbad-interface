@@ -43,7 +43,7 @@ try {
   await page.getByLabel('8-character code').fill(req.code);
   if(manual){
     assert.equal(req.monitorTarget,undefined);
-    await button('Both').click();
+    await button('Server + public check').click();
     await page.getByLabel('Public URL or host:port').fill(monitorTarget);
   }else if(both){
     assert.equal(req.monitorTarget,monitorTarget);
@@ -87,18 +87,52 @@ try {
     await page.getByLabel('Link to server').locator('option:checked').filter({hasText:/remote-api/}).waitFor({state:'attached'});
     await page.locator('[name=target]').fill('https://example.com/');
     await button('Create monitor').click();
-    await page.getByRole('heading',{name:'example.com',exact:true}).waitFor();
+    await page.getByRole('heading',{name:'remote-api',exact:true}).waitFor();
     const monitors=await get('monitors');
     assert.equal(monitors.length,1);
+    assert.equal(monitors[0].name,servers[0].name);
+    assert.equal(monitors[0].target,'https://example.com/');
     const pair={serverId:servers[0].id,monitorId:monitors[0].id};
     assert.deepEqual(await get('links'),[pair]);
 
     await page.getByRole('link',{name:'remote-api',exact:true}).click();
-    await page.getByRole('link',{name:'example.com',exact:true}).waitFor();
+    await page.getByRole('link',{name:'remote-api',exact:true}).waitFor();
     await page.reload();
-    await page.getByRole('link',{name:'example.com',exact:true}).waitFor();
+    await page.getByRole('link',{name:'remote-api',exact:true}).waitFor();
     assert.deepEqual(await get('links'),[pair]);
     console.log('PASS Linked check persisted across both views and reload');
+    await button('Add uptime check').click();
+    await button('Port uptime').click();
+    await page.getByLabel('Host',{exact:true}).fill('example.com:443');
+    await button('Create monitor').click();
+    await see('Uptime monitor created and linked.');
+    const checks=await get('monitors');
+    assert.equal(checks.length,2);
+    assert.ok(checks.every(check=>check.name===servers[0].name));
+    assert.ok(checks.some(check=>check.type==='tcp' && check.target==='example.com:443'));
+    assert.equal((await get('links')).length,2);
+    console.log('PASS Website and port checks both inherit the server name');
+    await button('Add uptime check').click();
+    await button('Website uptime').click();
+    const hostBox=page.getByLabel('Host',{exact:true});
+    const pathBox=page.getByLabel('Path',{exact:true});
+    await hostBox.fill('https://example.com:8443/health');
+    await page.getByRole('combobox',{name:'Protocol'}).selectOption('http');
+    await hostBox.fill('example.org');
+    assert.equal(await pathBox.inputValue(),'/health');
+    await button('Port uptime').click();
+    await hostBox.fill('example.com:9000');
+    await button('Website uptime').click();
+    assert.equal(await pathBox.inputValue(),'/health');
+    assert.equal(await hostBox.inputValue(),'example.org');
+    assert.equal(await page.getByLabel('Port',{exact:true}).inputValue(),'8443');
+    await button('Create monitor').click();
+    await see('Uptime monitor created and linked.');
+    const saved=await get('monitors');
+    assert.equal(saved.length,3);
+    assert.ok(saved.some(m=>m.name==='remote-api' && m.target==='http://example.org:8443/health' && m.published===false));
+    assert.equal((await get('links')).length,3);
+    console.log('PASS Explicit website port and path persisted in PostgreSQL with server name and private visibility');
   }
   await page.close();
 } catch(e) {

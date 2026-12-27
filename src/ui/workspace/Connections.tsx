@@ -6,6 +6,12 @@ import {HttpError, type Request} from '../shared/http';
 import {useResource} from '../shared/useResource';
 import {checkGrant, validID} from './connection';
 
+export function LastTool({item}:{item:DeveloperKey}){
+  return <small>{item.lastTool && item.lastToolAt
+    ? <>Last successful MCP call · <bdi>{item.lastTool}</bdi> · {time(item.lastToolAt)}</>
+    : 'No recent successful MCP call shown'}</small>;
+}
+
 export function Connections({keys,revoke}: {keys:DeveloperKey[]; revoke(key:DeveloperKey):void}) {
   const [history,showHistory]=useState(false);
   const now=Date.now();
@@ -20,18 +26,23 @@ export function Connections({keys,revoke}: {keys:DeveloperKey[]; revoke(key:Deve
       rows={clients.filter(k=>history||active(k)).map(k=>({id:k.id,cells:[
         <><strong>{k.client?.toUpperCase()}</strong><small>{k.name} · #{k.id.slice(0,8)}</small></>,
         <div className="dev-scopes">{k.scopes.map(scope=><code key={scope}>{scope}</code>)}</div>,
-        time(k.lastUsed),time(k.expires),
+        <>{time(k.lastUsed)}{k.client==='mcp' && <LastTool item={k}/>}</>,time(k.expires),
         k.revoked || k.expires<=Date.now() ? <Pill state="paused">{k.revoked?'Revoked':'Expired'}</Pill> :
           <button className="button danger compact" onClick={()=>revoke(k)}>Disconnect</button>
       ]}))}/>
   </>;
 }
 
-export function Consent({api,workspace,id,complete}: {api:Request; workspace:string; id:string; complete(message:string, machine:boolean):void}) {
+export function Consent({api,workspace,workspaceName,id,complete}: {api:Request; workspace:string; workspaceName:string; id:string; complete(message:string, machine:boolean):void}) {
   const path = '/developers/requests/'+id;
   const load = useCallback(async (signal:AbortSignal)=>{
-    if (!validID(id)) throw new Error('Invalid link.');
-    return checkGrant(await api<ConnectionRequest>(path,'GET',undefined,signal),id,workspace);
+    if (!validID(id)) return null;
+    try {
+      return checkGrant(await api<ConnectionRequest>(path,'GET',undefined,signal),id,workspace);
+    } catch (error) {
+      if (error instanceof HttpError && [404,410].includes(error.status)) return null;
+      throw error;
+    }
   },[api,id,path,workspace]);
   const {data,error,refresh:retry} = useResource(load,0);
   const [expired,setExpired] = useState(false);
@@ -65,21 +76,24 @@ export function Consent({api,workspace,id,complete}: {api:Request; workspace:str
       setBusy(false);
     }
   }
-  if (error || expired) return <p role="alert">This link expired or is unavailable. Start login again in your terminal.
-    {error && <button className="button compact" onClick={retry}>Retry</button>}</p>;
+  if (expired || data===null) return <p role="alert">This link expired or is unavailable. Start a new request in your terminal and open the new link.</p>;
+  if (error) return <p role="alert">Couldn’t load this request. <button className="button compact" onClick={retry}>Retry</button></p>;
   if (!data) return <Loading inline label="Checking connection request…"/>;
   if (data.client==='machine' && data.monitorTarget) return <a className="button primary" href={'/connect#request='+id}>Review server and uptime check</a>;
   const elevated=data.scopes.filter(s=>!s.endsWith(':read'));
   return <section className="card card-body dev-tools">
     {data.client==='machine' ? <>
-      <h2>Connect {data.name} to {workspace}?</h2>
+      <h2>Connect {data.name} to <bdi>{workspaceName}</bdi>?</h2>
+      <small>Workspace ID · <bdi>{workspace}</bdi></small>
       <p>{data.platform==='darwin'?'macOS':data.platform==='windows'?'Windows':'Linux'} · {data.environment} · Request expires {time(data.expires)}</p>
       <p>Approve one installation. The agent will send CPU, memory, disk, network and system details to this private workspace until you remove the server in Infrastructure.</p>
       <p>New agents install signed stable updates automatically. Change this in Infrastructure → Agent updates.</p>
       <p>This gives the installer no workspace read access or MCP key. Check the machine name and use only the code from your own terminal.</p>
     </> : <>
-    <h2>Connect {data.client.toUpperCase()} to {workspace}?</h2>
-    <p>Environment <strong>{data.environment}</strong> · Access for {data.grantMinutes} minutes · Request expires {time(data.expires)}</p>
+    <h2>Connect {data.client.toUpperCase()} to <bdi>{workspaceName}</bdi>?</h2>
+      <small>Workspace ID · <bdi>{workspace}</bdi></small>
+    <div>Environment · <strong>{data.environment}</strong><br/>Request expires · {time(data.expires)}</div>
+    <strong>Access after approval · {data.grantMinutes} minutes</strong>
     <div className="dev-grant">Read access<div className="dev-scopes">{data.scopes.filter(s=>s.endsWith(':read')).map(s=><code key={s}>{s}</code>)}</div></div>
     {elevated.length>0 && <div className="dev-grant"><Pill state="attention">Additional permissions</Pill>
       <div className="dev-scopes">{elevated.map(s=><code key={s}>{s}</code>)}</div>

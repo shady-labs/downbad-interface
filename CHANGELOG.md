@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Keep setup on the intended host, preserve explicit ports and paths, show one duplicate review and distinguish retries, outage decisions and reporting gaps.
+- Focus the new alert receipt, verify workspace and recipient before email consent and support stopping alerts from one workspace. Preserve posting drafts and review current history before publishing.
+- Simplify onboarding, public history, quick actions and assistant setup. Clarify access duration, last successful calls, rejected proposals and stale admin data. Track [agent v1.5.1](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.1).
+
+- New website and port checks created from Infrastructure inherit the server name. Linking an existing monitor keeps its name.
+
 - Platform administrators can search reports, filter findings and open individual screenshots from the Reports tab. Each request checks access.
 
 - Device uptime uses existing agent reports automatically. Choose Website uptime for a public URL or Port uptime for a TCP service. Only port checks suggest the outgoing IP. Existing monitors stay unchanged.

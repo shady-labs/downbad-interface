@@ -8,7 +8,7 @@ import {useResource} from '../shared/useResource';
 import {validID} from './connection';
 
 import {describeChange} from './proposal';
-type Props={api:Request;workspace:string;revision:number};
+type Props={api:Request;workspace:string;workspaceName:string;revision:number};
 
 type PageProps = Props & {cursor:string;move(cursor:string):void};
 
@@ -20,7 +20,7 @@ function OlderPage(props:PageProps) {
   return <ActivityPage {...props} feed={feed}/>;
 }
 
-function ActivityPage({api,workspace,cursor,move,feed}:PageProps & {feed:Feed}) {
+function ActivityPage({api,workspace,workspaceName,cursor,move,feed}:PageProps & {feed:Feed}) {
   const latest=useActivity();
   const {data,error,updatedAt}=feed;
   const proposals=usePending(feed);
@@ -68,7 +68,7 @@ function ActivityPage({api,workspace,cursor,move,feed}:PageProps & {feed:Feed}) 
     setBusy(true);
     try {
       const result=await api<{state:string}>('/developers/plans/'+plan.id,'POST',{decision,workspace,digest:plan.digest});
-      setNotice('Proposal '+result.state+'. '+(result.state==='applied'?change?.title+' · '+change?.after:'No edit was applied.'));
+      setNotice(result.state==='applied'?'Proposal applied. '+change?.title+' · '+change?.after:'Proposal rejected. No change applied.');
     } catch (err) {
       setNotice(err instanceof HttpError && err.status===409
         ? 'The proposal changed or is no longer pending. Ask for a fresh plan.'
@@ -85,33 +85,44 @@ function ActivityPage({api,workspace,cursor,move,feed}:PageProps & {feed:Feed}) 
   if (error) return <p role="alert">Activity unavailable. <button onClick={refresh}>Retry</button></p>;
   if (!data) return <Loading inline label="Loading assistant activity…"/>;
   const plans=data.plans??[];
+  const outcome=(item:AssistantPlan)=>({
+    pending:item.expires>Date.now()?'Waiting for approval':'Expired · No change applied',
+    applied:'Change applied',cancelled:'Rejected · No change applied',
+    expired:'Expired · No change applied',stale:'Superseded · No change applied',revoked:'Revoked · No change applied',
+  })[item.state];
   const review=(item:AssistantPlan)=><button className="button compact secondary" disabled={locked===updatedAt}
     onClick={()=>setPlan(item)}>{item.state==='pending'?'Review':'View'} plan</button>;
   return <>
     <div className="actions">
       {!cursor && <h2>{proposals.length ? proposals.length+' approval'+(proposals.length===1?'':'s')+' waiting' : 'No approvals waiting'}</h2>}
       <span className="hint">Policy · {data.writesEnabled?'Only you can apply your proposals':'Changes disabled'}</span>
-      <span className="hint">Workspace · {workspace}</span>
+      <span className="hint">Workspace · <bdi>{workspaceName}</bdi> · <bdi>{workspace}</bdi></span>
       <button className="button compact secondary" onClick={refresh}>Refresh</button>
     </div>
     {notice && <p role="status">{notice}</p>}
     {proposals.length>0 && <div id="pending-approvals" ref={list} tabIndex={-1}>
       <Table title="Pending proposals" columns={['Action','Resource','Expires','Decision']}
       rows={proposals.map(p=>({id:p.id,cells:[describe(p).title,<>{describe(p).name||'Checking resource…'}<small>#{p.target.slice(0,8)}</small></>,time(p.expires),review(p)]}))}/></div>}
-    <Table title="Assistant activity" columns={['Time','Client','Tool','Decision','Outcome','Change']}
-      rows={(data.events??[]).map(item=>{
-        const linked=plans.find(p=>p.id===item.planId);
-        return {id:item.id,cells:[<>{time(item.created)}<details><summary>#{item.id.slice(0,8)}</summary><small>{item.id}</small></details></>,
-          <>{item.client}<small>{item.actor}</small></>,item.tool,item.decision,item.outcome,
-          linked ? review(linked) : item.planId ? 'Plan unavailable' : '—']};
-      })}/>
+    <details className="activity-history" key={proposals.length?'pending':'settled'} open={!proposals.length}>
+      <summary>Activity history · {data.events?.length??0} events on this page</summary>
+      <Table title="Assistant activity" columns={['Result','Time','Client','Tool','Details']}
+        rows={(data.events??[]).map(item=>{
+          const linked=plans.find(p=>p.id===item.planId);
+          return {id:item.id,cells:[
+            linked ? <><strong>{outcome(linked)}</strong>{linked.state!=='pending' && review(linked)}</> :
+              item.planId ? 'Plan unavailable' : item.outcome,
+            time(item.created),<>{item.client}<small>{item.actor}</small></>,item.tool,
+            <details><summary>Tool details</summary><small>Tool decision · {item.decision}<br/>Tool result · {item.outcome}<br/>ID · {item.id}</small></details>,
+          ]};
+        })}/>
+    </details>
     <div className="actions">
       {cursor && <button className="button compact" onClick={()=>move('')}>Newest</button>}
       {data.nextCursor && <button className="button compact" onClick={()=>move(data.nextCursor)}>Older events</button>}
     </div>
     {plan && change && <Modal close={close} title={change.title}>
       <div className="dev-tools">
-        <p>Workspace · <bdi>{workspace}</bdi></p>
+        <p>Workspace · <bdi>{workspaceName}</bdi><small>ID · <bdi>{workspace}</bdi></small></p>
         <strong><bdi>{change.name||'Resource unavailable'}</bdi></strong>
         <details><summary>Resource ID · #{plan.target.slice(0,8)}</summary><bdi>{plan.target}</bdi></details>
         <div className="two-fields">
@@ -120,7 +131,10 @@ function ActivityPage({api,workspace,cursor,move,feed}:PageProps & {feed:Feed}) 
         </div>
         <p>{change.effect} <bdi>{plan.visibility}</bdi></p>
         {plan.state==='pending' && (!current||!change.name) && <p role="alert">Couldn’t confirm this resource. Close this review and refresh before trying again.</p>}
-        <p>{plan.state} · Expires {time(plan.expires)}</p>
+        <p>{outcome(plan)}{current && ' · Expires '+time(plan.expires)}</p>
+        {current && <p role="status">{data.writesEnabled
+          ? 'Only you can approve this proposal. Approval applies the change immediately.'
+          : 'Changes disabled by policy. You can still reject this proposal.'}</p>}
         {current && plan.expires>Date.now() && validID(plan.id) && plan.digest &&
           <div className="actions">
             <button className="button secondary" disabled={busy} onClick={()=>void decide('cancel')}>Reject proposal</button>

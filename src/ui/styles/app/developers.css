@@ -49,3 +49,11 @@
 
 .dev-grant { display:grid; justify-items:start; gap:.5rem; }
 .dev-grant .dev-scopes { max-width:none; }
+
+.automation-links {display:grid;margin-top:1rem;gap:.25rem}
+.automation-links .button {justify-content:space-between;text-align:left;flex-wrap:wrap;gap:.25rem 1rem;min-height:2.75rem;border-bottom:1px solid var(--line)}
+.automation-links small {font-weight:400;color:var(--muted)}
+.activity-history {margin-block:1rem}
+.activity-history > summary {padding:.75rem 0}
+.dev-tools blockquote {margin:0;padding:.8rem 1rem;border-left:3px solid var(--console-purple);background:var(--background)}
+.dev-tools small {display:block}

@@ -72,6 +72,8 @@ try {
     await button('Install manually').press('Enter');
     await see('Operating system');
     await page.keyboard.press('Escape');
+    await see('1 machine · 0 online');
+    assert.equal(await page.getByRole('link',{name:'Review alerts'}).count(),0);
     await page.getByText(/Review restart/).click();
     assert.equal(posts.length,0);
     await button('Clear expired setup').press('Enter');
@@ -107,6 +109,9 @@ try {
     await page.reload();
     await page.getByRole('link',{name:/View existing server/}).click();
     await see('Registration confirmed');
+    await see('Waiting for the first report');
+    await see('Website and port checks work without the agent');
+    assert.ok(await button('Add uptime check').evaluate(el=>el.classList.contains('secondary')));
     assert.equal(page.url(),origin+'/app#infrastructure?server='+serverId);
     assert.equal(await button('Clear expired setup').count(),0);
     stage='reported';

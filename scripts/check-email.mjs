@@ -23,10 +23,10 @@ try {
   p.on('pageerror',err=>errors.push(err.name));
   await p.addInitScript(t=>localStorage.setItem('overline.theme',t),theme);
   const status={configured:true,rules:[],recipients:[],deliveries:[]};
-  const host={id:'db',name:'db-london',history:[],state:'pending'};
+  const host={id:'db',name:'db-london',history:[{time:Date.now(),cpu:12,memory:200,memoryUsed:100,disk:100,diskUsed:20,rx:0,tx:0,os:'linux',arch:'amd64',uptime:300}],state:'online'};
   const hosts=[{...host,id:'api',name:'api-mumbai'},host];
   const proof='a'.repeat(43);
-  let confirms=0,posts=0,visiting=false;
+  let failOnce=true,stops=0,confirms=0,posts=0,visiting=false;
   await p.route('**/*',route=>{
     const request=route.request(),url=new URL(request.url()),path=url.pathname.replace(visiting?visit+'/api':'/app/api','');
     if(visiting)assert.ok(!path.startsWith('/app/api/'));
@@ -36,7 +36,13 @@ try {
     if(path==='/email-verification'){
       assert.equal(request.method(),'POST');
       assert.equal(request.headers()['cookie'],undefined);
-      assert.deepEqual(request.postDataJSON(),{token:proof});++confirms;
+      const {action,token}=request.postDataJSON();
+      assert.equal(token,proof);
+      if(action==='preview'||action==='preview-stop')return json({workspace:'Orbit Labs',slug:'orbit',address:'t•••@example.invalid'});
+      if(action==='stop'){stops++;return json({ok:true});}
+      assert.deepEqual(request.postDataJSON(),{token:proof});
+      if(failOnce){failOnce=false;return route.fulfill({status:503,json:{}});}
+      ++confirms;
       return json({ok:true});
     }
     if(path==='/servers')return json({items:hosts});
@@ -57,7 +63,7 @@ try {
       else if(request.method()==='PATCH')status.rules[0].enabled=request.postDataJSON().enabled;
       else if(request.method()==='DELETE')status.rules=[];
       else throw Error('Unknown write');
-      return json({ok:true});
+      return json(path.endsWith('/test')?{ok:true,deliveryIds:['test']}:path==='/email-alerts/rules'?{ok:true,id:'rule'}:{ok:true});
     }
     if(url.pathname.startsWith('/app/api/')||url.pathname.startsWith(visit+'/api/'))return json({items:[]});
     return route.continue();
@@ -71,10 +77,15 @@ try {
   await p.goto(origin+'/app#verify-email='+proof);
   await button('Verify email').waitFor();
   assert.equal(p.url(),origin+'/app');assert.equal(confirms,0);
-  await button('Verify email').press('Enter');await p.getByText('Email verified.').waitFor();
+  await p.getByText('t•••@example.invalid').waitFor();
+  await button('Verify email').press('Enter');
+  await button('Retry verification').press('Enter');await p.getByText('Email verified.').waitFor();
   assert.equal(confirms,1);
   await p.getByText(/You’re done/).waitFor();
   assert.equal(await p.getByText('Open Alerts →').count(),0);
+  await p.goto(origin+'/app#stop-email='+proof);
+  await button('Stop alerts').waitFor();assert.equal(stops,0);assert.equal(p.url(),origin+'/app');
+  await button('Stop alerts').press('Enter');await p.getByText('Alerts stopped.').waitFor();assert.equal(stops,1);
   await p.goto(origin+'/app?from=email#alerts');
   await p.getByText('No alerts yet').waitFor();
   const choose=async name=>{
@@ -95,7 +106,11 @@ try {
   await p.locator('[name=url]').fill('https://example.org/hook');
   await button('Save webhook alert').press('Enter');
   assert.equal(await p.evaluate(()=>document.activeElement.name),'allServers');
-  await back();
+  assert.equal(new URL(p.url()).hash,'#alerts?server=db&new=1');
+  await p.goBack();
+  await button('Create alert').waitFor();
+  assert.equal(new URL(p.url()).hash,'#alerts?server=db');
+  assert.equal(posts,0);
   await p.reload();
   await p.getByText(/db-london · Includes/).waitFor();
   await choose('Email');
@@ -104,6 +119,7 @@ try {
   await dialog.getByRole('button',{name:'Send verification'}).press('Enter');
   await dialog.getByText(/Waiting for verification/).waitFor();
   assert.equal(await dialog.getByText('Save email alert').count(),0);
+  assert.equal(await dialog.getByText(/Rule summary|Webhooks cover|Send test/).count(),0);
   status.recipients[0].verified=true;
   hosts.reverse();
   await dialog.getByRole('button',{name:'Refresh'}).click();
@@ -122,13 +138,20 @@ try {
   await p.reload();
   await p.getByText(/api-mumbai · Includes/).waitFor();
   await button('Send test to 1 recipient').click();
-  await p.getByText('Accepted by provider').waitFor();
+  const ruleTable=p.getByRole('table',{name:'Email alerts'});
+  await ruleTable.getByText('Test accepted by provider · Inbox receipt unknown').waitFor();
+  await p.getByRole('table',{name:'Email deliveries'}).getByText(/Accepted by provider/).waitFor();
+  assert.equal(await ruleTable.getByText(/Test queued/).count(),0);
   await fit('delivery');
+  await ruleTable.getByText('More',{exact:true}).click();
   await button('Replace').click();
-  await p.getByText(/Both rules may send briefly/).waitFor();
+  const warning=p.getByText(/Both rules may send briefly/);
+  await warning.waitFor();
+  assert.ok((await warning.boundingBox()).y<(await button('Save replacement').boundingBox()).y);
   await p.getByText('Thresholds and timing').click();
   assert.equal(await p.locator('[name=cpu]').inputValue(),'82');
   await back();
+  await ruleTable.getByText('More',{exact:true}).click();
   await button('Disable').click();
   await button('Enable').waitFor();
   assert.ok(await button('Send test to 1 recipient').isDisabled());

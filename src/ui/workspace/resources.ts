@@ -1,10 +1,11 @@
 import type { Request } from '../shared/http';
 
-export type FeatureCommand = 'new-monitor' | 'add-server' | 'add-docker' | 'add-cloud' | 'new-alert' | 'new-component' | 'post-incident' | 'page-settings';
+export type FeatureCommand = 'new-monitor' | 'add-server' | 'add-docker' | 'add-cloud' | 'ai-local' | 'ai-remote' | 'new-alert' | 'new-component' | 'post-incident' | 'page-settings';
 
 export interface FeatureProps {
   api: Request;
   workspace: string;
+  workspaceName?: string;
   demo: boolean;
   visit?: boolean;
   cloudTarget?: string;

@@ -36,7 +36,7 @@ test('public UI and demo work without an API or secrets', async t => {
   assert.ok(html.includes('/demo?outage=1'));
   assert.doesNotMatch(html, /orbit-labs|Last 60 checks/);
   assert.match(html, /<title>down bad · Uptime monitoring/);
-  for (const text of ['Explore simulated workspace','Simulate outage','/docs#mcp']) assert.ok(html.includes(text));
+  for (const text of ['Try demo · No account needed','Simulate outage','/docs#mcp']) assert.ok(html.includes(text));
   assert.match(await (await fetch(base + '/app')).text(), /data-page="workspace"/);
   const docs = await (await fetch(base + '/docs')).text();
   for (const id of ['api','mcp']) assert.ok(docs.includes('id="' + id + '"'));
@@ -93,6 +93,27 @@ test('status prioritizes open notices and links to collapsed resolved timelines'
   assert.match(html, /href="#incident-current"/);
   assert.match(html, /Active incidents.*Latest message.*First message.*Services.*Incident history.*id="incident-old".*<details>/s);
   assert.equal(html.slice(html.indexOf('<main')).split('Current outage').length, 2);
+});
+
+test('status separates page-wide notices from individual component outages and clears after resolution', () => {
+  const notice={id:'new',state:'investigating',impact:'minor',title:'Deliveries delayed',updates:[]};
+  const render=(state, incidents)=>statusHtml({...page,components:[{...page.components[0],state}],incidents},'pilot');
+  const healthy=render('operational',[notice]);
+  assert.match(healthy,/Page-wide incident · Deliveries delayed · minor/);
+  assert.doesNotMatch(healthy,/Some services are degraded/);
+  assert.match(render('degraded',[notice]),/Some services are degraded/);
+  assert.match(render('operational',[notice,{...notice,id:'other',impact:'major',componentId:'one'}]),/Service disruption/);
+  assert.match(render('operational',[{...notice,state:'resolved'}]),/All services operational/);
+});
+
+test('public uptime identifies empty, single and sparse observation windows', () => {
+  const until=Date.now(), since=until-7*3600000;
+  const render=(total,passing)=>statusHtml({...page,incidents:[],components:[{name:'API',state:'operational',
+    windows:[{since,observed:until,until,days:90,total,passing,buckets:total?[{slot:89,total,passing}]:[]}]
+  }]},'pilot').replaceAll('<!-- -->','');
+  assert.match(render(0,0),/No check history/);
+  assert.match(render(1,1),/1 of 1 check passed · Single reading/);
+  assert.match(render(10,9),/9 of 10 checks passed · 7h observed/);
 });
 
 test('paused checks prevent an all-clear and empty pages stay neutral', () => {

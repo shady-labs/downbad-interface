@@ -27,14 +27,14 @@ export function Endpoint({value,change,busy,pilot}:EndpointProps) {
   </div>;
 }
 
-export function CoverageResult({coverage}:{coverage:Coverage}) {
+export function CoverageResult({coverage,review=false}:{coverage:Coverage;review?:boolean}) {
   if(coverage.state==='failed')return <p role="alert">Uptime setup needs attention. {coverage.error} Review the server’s linked monitors before retrying.</p>;
   if(coverage.state==='waiting')return <p role="status">Waiting for the server and uptime link…</p>;
   return <div role="status" className="coverage-plan">
     <strong>{coverage.created?'Uptime monitor created':'Existing monitor reused'} and linked</strong>
     {coverage.checkedAt?<p>Last check · {coverage.status || 'Recorded'} · {time(coverage.checkedAt)}</p>:
       <p>Waiting for the first uptime result…</p>}
-    <a className="link-inline" href={'/app#monitors?monitor='+encodeURIComponent(coverage.monitorId!)}>View uptime check →</a>
+    <a className={review?'button primary':'link-inline'} href={'/app#monitors?monitor='+encodeURIComponent(coverage.monitorId!)}>{!review?'View uptime check →':coverage.status==='down'?'Review failed check':'Review uptime check'}</a>
   </div>;
 }
 
@@ -43,7 +43,13 @@ type CoverageProps={
   workspace:string; review(matches:Monitor[]):void; server:Server; api:Request; pilot:boolean; disabled:boolean; refresh:(notice:string)=>void; demo:boolean;
 };
 
+type Draft = {host?:string; protocol:string; port?:string; path:string};
+const initialDraft:Draft={protocol:'https',path:'/'};
+
 export function AddCoverage(props:CoverageProps) {
+  // Keep each draft only for the lifetime of this server's open form.
+  const [website,setWebsite]=useState(initialDraft);
+  const [port,setPort]=useState(initialDraft);
   const [mode,select]=useState<'website'|'port'>();
   return <>
     <div className="actions coverage-options" role="group" aria-label="External uptime check">
@@ -53,24 +59,24 @@ export function AddCoverage(props:CoverageProps) {
           {kind==='website'?'Website uptime':'Port uptime'}
         </button>)}
     </div>
-    {mode&&<ExternalCheck key={mode} {...props} tcp={mode==='port'}/>}
+    {mode&&<ExternalCheck key={mode} {...props} tcp={mode==='port'}
+      draft={mode==='port'?port:website} update={mode==='port'?setPort:setWebsite}/>}
   </>;
 }
 
-function ExternalCheck({server,api,pilot,disabled,refresh,demo,workspace,review,reset,busy,wait,locked,tcp}:CoverageProps & {tcp:boolean}){
+function ExternalCheck({server,api,pilot,disabled,refresh,demo,workspace,review,reset,busy,wait,locked,tcp,draft,update}:CoverageProps & {tcp:boolean;draft:Draft;update(draft:Draft):void}){
   const load=useCallback((signal:AbortSignal)=>tcp
     ? api<{suggestedIP:string}>('/servers/'+encodeURIComponent(server.id)+'/uptime-hint','GET',undefined,signal)
     : Promise.resolve({suggestedIP:''}),[api,server.id,tcp]);
   const hint=useResource(load,0);
-  const [typed,setHost]=useState<string>();
-  const [protocol,setProtocol]=useState('https');
-  const [port,setPort]=useState(tcp?'':'443');
-  const [path,setPath]=useState('/');
+  const {host:typed,protocol,path}=draft;
+  // Only an implicit port follows protocol changes. Even a typed 443 is explicit.
+  const standard=protocol==='https'?'443':'80';
+  const port=draft.port??(tcp?'':standard);
   const observed=hint.data?.suggestedIP;
   const detected=typed===undefined && !!observed && server.state!=='offline';
   const host=typed??(detected?observed:'');
   const address=host.includes(':')&&!host.startsWith('[')?'['+host+']':host;
-  const standard=protocol==='https'?'443':'80';
   const endpoint=tcp?address+':'+port:protocol+'://'+address+(port===standard?'':':'+port)+path;
   const valid=/^(?:[a-z0-9.-]+|\[[a-f0-9:]+\])$/.test(address)&&/^[1-9]\d{0,4}$/.test(port)&&
     (tcp||path.startsWith('/'))&&validEndpoint(endpoint);
@@ -78,13 +84,15 @@ function ExternalCheck({server,api,pilot,disabled,refresh,demo,workspace,review,
     const raw=value.trim();
     // Split a complete paste immediately. When typing a port or path, wait
     // for blur so a partial port (or the first dot in a URL) cannot consume it.
-    if(complete && validEndpoint(raw) && (tcp ? !raw.includes('://') : raw.includes('://'))){
-      const url=new URL(raw.includes('://')?raw:'tcp://'+raw);
-      setProtocol(url.protocol.slice(0,-1));
-      setPort(url.port||(url.protocol==='https:'?'443':'80'));
-      setHost(url.hostname.replace(/^\[|\]$/g,''));
-      setPath(url.pathname||'/');
-    }else setHost(raw.includes('/')?raw:raw.toLowerCase());
+    // URL strips explicit default ports. Validate its canonical form while
+    // retaining the supplied port separately for future protocol edits.
+    const canonical=raw.replace(/^(https?:\/\/(?:[a-z0-9.-]+|\[[a-f0-9:]+\])):(443|80)(?=\/|$)/,
+      (match,origin,port)=>port===(origin.startsWith('https:')?'443':'80')?origin:match);
+    if(complete && validEndpoint(canonical) && (tcp ? !raw.includes('://') : raw.includes('://'))){
+      const url=new URL(tcp?'tcp://'+raw:raw);
+      update({protocol:url.protocol.slice(0,-1),host:url.hostname.replace(/^\[|\]$/g,''),path:url.pathname||'/',
+        port:url.port||(canonical===raw?undefined:url.protocol==='https:'?'443':'80')});
+    }else update({...draft,host:raw.includes('/')?raw:raw.toLowerCase(),path:raw?path:'/'});
   }
   const [error,fail]=useState('');
 
@@ -119,22 +127,22 @@ function ExternalCheck({server,api,pilot,disabled,refresh,demo,workspace,review,
           autoComplete="off" spellCheck={false} maxLength={300} placeholder={!tcp?'example.com or https://example.com/health':hint.data||hint.error?'Domain or public IP':'Detecting IP…'}/>
       </label>
       {!tcp&&<label>Protocol
-        <select className="console-input" value={protocol} disabled={blocked} onChange={e=>{
-          const next=e.target.value;
-          setProtocol(next);
-          setPort(next==='https'?'443':'80');
-        }}>
+        <select className="console-input" value={protocol} disabled={blocked} onChange={e=>update({...draft,protocol:e.target.value})}>
           <option value="https">HTTPS</option><option value="http">HTTP</option>
         </select>
       </label>}
-      <label>Port<Input inputMode="numeric" required maxLength={5} disabled={blocked} value={port} placeholder="Port" onChange={e=>setPort(e.target.value)}/></label>
+      <label>Port<Input inputMode="numeric" required maxLength={5} disabled={blocked} value={port} placeholder="Port" onChange={e=>update({...draft,port:e.target.value})}/></label>
     </div>
+    {!tcp&&<div className="uptime-path">
+      <label>Path<Input value={path} onChange={e=>update({...draft,path:e.target.value})} autoComplete="off" disabled={blocked} maxLength={300}/></label>
+      {path!=='/'&&<button type="button" className="link-inline" disabled={blocked}
+        onClick={()=>{update({...draft,path:'/'});fail('');reset();}}>Reset to /</button>}
+    </div>}
     <small>{tcp?(detected?'This outgoing IP may be shared. Confirm it accepts public TCP connections on this port.':'Enter a publicly reachable TCP service.')
       :'Use a public website or API. For HTTPS, use the domain on its certificate.'}</small>
     {host&&!valid&&(!tcp||port)&&<small role="status">{tcp?'Use a public host and port.':'Check the host, port and path. Leave out credentials and query strings.'}</small>}
     <details>
       <summary>Advanced options</summary>
-      {!tcp&&<label>Path<Input value={path} onChange={e=>setPath(e.target.value)} autoComplete="off" disabled={blocked} maxLength={300}/></label>}
       <button type="button" className="link-inline" disabled={blocked||disabled||(tcp||!!host)&&!valid}
         onClick={()=>advanced(workspace,server,valid?endpoint:'')}>Advanced setup</button>
       <small> · Location, timing and visibility</small>

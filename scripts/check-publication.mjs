@@ -16,6 +16,7 @@ try{
     const errors=[],writes=[];
     p.on('pageerror',e=>errors.push(e.name));
     const workspace={slug:'orbit',name:'Orbit'};
+    let mode='normal';
     const monitor={id:'m1',name:'Public API',type:'http',target:'https://example.org/',published:false};
     const page={title:'Orbit',description:'Service health',path:'/status/orbit',enabled:false,theme:theme==='light'?'graphite':'light'};
     const incidents=[{id:'i',state:'resolved',title:'File upload delays',impact:'minor',updates:[
@@ -36,7 +37,12 @@ try{
       }
       if(path==='/app/auth/session')return json({user:{name:'Alex'},workspace,workspaces:[workspace]});
       if(path==='/status-page')return json(page);
-      if(path==='/monitors')return json({items:[monitor]});
+      if(path==='/monitors'){
+        if(mode==='error')return r.fulfill({status:503,json:{error:'Try again'}});
+        return json({items:mode==='empty'?[]:mode==='duplicate'?
+          [{...monitor,id:'other',target:'https://example.org:8443/test?token=private'},monitor]:[monitor]});
+      }
+      if(path==='/monitors/m1/analytics')return json({until:Date.now(),total:10,passing:9,buckets:[{slot:89,passing:9,total:10}]});
       if(path==='/incidents')return json({items:incidents});
       if(path==='/status-page/components')return json({items:[],monitors:monitor.published?[{id:monitor.id,name:monitor.name,state:'operational'}]:[]});
       if(url.pathname.startsWith('/app/api/'))return json({items:[]});
@@ -44,8 +50,25 @@ try{
     });
     const button=name=>p.getByRole('button',{name,exact:true});
     await p.goto(origin+'/app#status');
+    if(width===390){
+      mode='error';
+      await button('Add service').click();
+      await button('Retry').click();
+      await p.getByText(/Couldn’t check/).waitFor();
+      assert.equal(await button('Add manual service').count(),0);
+      mode='empty';
+      await button('Retry').click();
+      await button('Add manual service').waitFor();
+      await button('← Back to Status Pages').click();
+      mode='duplicate';
+    }
     await button('Add service').click();
-    await button('Public API · http').click();
+    if(mode==='duplicate'){
+      await button('Public API · example.org · http').click();
+      await p.getByLabel(/I want a separate listing/).check();
+    }else await button('Public API · http').click();
+    const audience=p.getByText(/Only this workspace can see/);
+    assert.ok((await audience.boundingBox()).y<(await button('Add to status page').boundingBox()).y);
     await button('Add to status page').click();
     assert.equal(writes.length,0);
     await p.getByLabel(/Share this monitor/).check();
@@ -54,13 +77,26 @@ try{
     assert.deepEqual(writes,[['/monitors/m1','PATCH',{published:true}]]);
     await button('Page settings').click();
     await p.locator('[name=title]').fill('Orbit status');
-    await button('Save settings').click();
+    await button('Preview changes').click();
     await p.getByRole('heading',{name:'Orbit status'}).waitFor();
+    await button('← Back to settings').click();
+    assert.equal(await p.locator('[name=title]').inputValue(),'Orbit status');
+    assert.equal(writes.length,1);
+    if(width===390){
+      await button('Preview changes').click();
+      await button('Save and review').click();
+    }else{
+      await button('Save settings').click();
+      await p.getByRole('heading',{name:'Orbit status'}).waitFor();
+      await button('Page settings').click();
+      await button('Review publication').press('Enter');
+    }
+    await button('Publish page').waitFor();
     assert.equal(writes[1][2].enabled,undefined);
-    await button('Page settings').click();
-    await button('Review publication').press('Enter');
     await p.getByText('Early investigation').waitFor();
     await p.getByText('Resolved safely').waitFor();
+    await p.getByText(/9 of 10 checks passed/).waitFor();
+    assert.ok(await p.getByLabel(/Anyone with the link/).evaluate(el=>el.compareDocumentPosition(document.querySelector('.history')) & Node.DOCUMENT_POSITION_PRECEDING));
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     if(process.env.SCREEN_DIR)await p.screenshot({path:process.env.SCREEN_DIR+'/publish-'+theme+'-'+width+'.png',fullPage:true});
     await button('Publish page').press('Enter');
@@ -70,8 +106,10 @@ try{
     await button('Publish page').press('Enter');
     await p.getByText(/The page changed/).waitFor();
     assert.equal(writes.length,2);
-    await button('← Back to Status Pages').click();
-    await button('Preview status page').click();
+    assert.equal(await p.getByLabel(/Anyone with the link/).count(),0);
+    await button('Review latest').click();
+    await p.getByLabel(/Anyone with the link/).waitFor();
+    assert.ok(!await p.getByLabel(/Anyone with the link/).isChecked());
     await p.getByText('Later clarification').waitFor();
     await p.getByLabel(/Anyone with the link/).check();
     await button('Publish page').press('Enter');

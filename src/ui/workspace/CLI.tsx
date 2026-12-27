@@ -15,9 +15,8 @@ function Installer({demo,windows}:{demo:boolean;windows:boolean}) {
 
 export function CLI({demo,assistant}:{demo:boolean;assistant?:string}) {
   const [windows,setWindows]=useState(()=>/Windows/i.test(navigator.userAgent));
-  return <div className="dev-grid">
-    <section className="card card-body dev-tools">
-      <h2>1 · Install the CLI</h2>
+  const install=<>
+
       <div className="actions" role="group" aria-label="Operating system">
         {['macOS / Linux','Windows'].map((os,i)=><button key={os} aria-pressed={windows===Boolean(i)}
           className={windows===Boolean(i)?'button primary compact':'button secondary compact'}
@@ -29,12 +28,17 @@ export function CLI({demo,assistant}:{demo:boolean;assistant?:string}) {
       <details><summary>Manual build</summary>
       <p>Use Git and Go 1.27.5 or newer. Automatic Go toolchain selection may download the required version. With GOTOOLCHAIN=local, install it first. Review the checkout before installing.</p>
       <Snippet code={cliCommands.manual}/></details>
-    </section>
+  </>;
+  if(assistant) return <div className="dev-tools">{install}
+    <p>Check that <code>downbad version</code> runs before connecting {assistant}. Add the installation directory to PATH if needed.</p>
+  </div>;
+  return <div className="dev-grid">
+    <section className="card card-body dev-tools"><h2>1 · Install the CLI</h2>{install}</section>
     <section className="card card-body dev-tools">
-      <h2>2 · Verify{!assistant && ' and connect'}</h2>
+      <h2>2 · Verify and connect</h2>
       <p>Add <code>$HOME/.local/bin</code> to PATH, or your Go bin directory for manual builds. Expect the published release version from the signed installer or dev for a local build. Check the <a href="https://github.com/shady-labs/downbad-infra/releases">release</a>.</p>
-      <Snippet code={assistant?'downbad version':cliCommands.verify}/>
-      {assistant?<p>Return to {assistant} setup below for the assistant login. A separate CLI login is unnecessary.</p>:<p>Open the login link from your terminal. Select one workspace, check the permissions and enter your terminal code. Review access under Connections.</p>}
+      <Snippet code={cliCommands.verify}/>
+      <p>Open the login link from your terminal. Select one workspace, check the permissions and enter your terminal code. Review access under Connections.</p>
       <a href="/docs#cli">CLI guide ↗</a>
     </section>
   </div>;

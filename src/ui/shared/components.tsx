@@ -1,5 +1,5 @@
 import { Textarea } from './controls';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useLayoutEffect, useId, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { brandName } from './brand';
 import { errorMessage } from './http';
@@ -38,7 +38,7 @@ export function Table({ title, columns, rows }: {
     <div className="table-header"><h2 className="card-title">{title}</h2><span className="metric">{rows.length}</span></div>
     {rows.length ? <div className="table-wrap"><table className="data-table" aria-label={title}>
       <thead><tr>{columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
-      <tbody>{rows.map(({ id, cells }) => <tr key={id}>{cells.map((cell, index) => <td key={columns[index]}>
+      <tbody>{rows.map(({ id, cells }) => <tr key={id}>{cells.map((cell, index) => <td key={columns[index]} className={columns[index]==='Actions'?'action-col':undefined}>
         <span className="cell-label">{columns[index]}</span><div className="cell-value">{cell}</div>
       </td>)}</tr>)}</tbody>
     </table></div> : <p className="card-body hint">No records yet.</p>}
@@ -48,9 +48,10 @@ export function Table({ title, columns, rows }: {
 export function Modal({ title, close, children }: { title: string; close(): void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = ref.current;
     element?.showModal();
+    element?.querySelector<HTMLElement>('[data-initial-focus]')?.focus();
     return () => { if (element?.open) element.close(); };
   }, []);
   return <dialog ref={ref} aria-labelledby={id} onCancel={event => { event.preventDefault(); close(); }}>

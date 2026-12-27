@@ -14,6 +14,13 @@ const values=(s:ServerSample)=>[s.cpu,ratio(s.memoryUsed,s.memory),ratio(s.diskU
 const periods:Record<string,[number,number]>={'1m':[30,2],'5m':[30,10],'10m':[30,20],'15m':[30,30],'1h':[120,30],'6h':[600,36],'24h':[3600,24],'7d':[21600,28],'30d':[86400,30],'90d':[86400,90]};
 const options=['Live',...Object.keys(periods)].map(s=>[s,s] as const);
 
+function coverageLabel(state:string,count:number,unit:string) {
+  if(state==='Complete')return count+' '+unit+(count===1?'':'s');
+  const label=state==='permission'?'Access denied':state==='Unknown coverage'?'Coverage unknown':
+    state==='Stale'?'Data stale':state==='Limited'?'Data limited':'Data incomplete';
+  return label+' · View details';
+}
+
 function localHistory(history:ServerSample[],span:string):MetricHistory {
   const [seconds,slots]=periods[span];
   const width=seconds*1000;
@@ -53,16 +60,17 @@ export function ServerMetrics({ sample,history,live,api,server }: {
   const docker = !live || services?.docker==='stale'||services?.dockerIssue==='stale'||(services?.dockerObservedAt && Date.now()-services.dockerObservedAt>150000)?'Stale':
     services?.docker==='limited'?'Limited':services?.dockerComplete==null?'Unknown coverage':
     services.dockerComplete?'Complete':services.dockerIssue && services.dockerIssue!=='none'?services.dockerIssue:'Incomplete';
-  const checks = services?.checksComplete==null?'Unknown coverage':!live?'Stale':
+  const checks = !live || services?.checksIssue==='stale'||(services?.checksObservedAt && Date.now()-services.checksObservedAt>150000)?'Stale':
+    services?.checksComplete==null?'Unknown coverage':
     services.checksComplete?'Complete':services.checksIssue && services.checksIssue!=='none'?services.checksIssue:'Incomplete';
+  const showDocker=services && (services.docker!=='off'||services.containers.length>0);
+  const showChecks=services && (services.checks.length>0||services.checksComplete===false||services.config==='invalid');
   const failed = services?.checks.filter(c=>!c.up) ?? [];
   const uptime=Math.floor(sample.uptime/3600);
   const details=['Processor utilization',bytes(sample.memoryUsed)+' of '+bytes(sample.memory),bytes(sample.diskUsed)+' of '+bytes(sample.disk),'Received per second','Sent per second'];
   const count=items.reduce((a,b)=>a+b.count,0);
   const waiting=api && span!=='Live' && !grouped;
   return <>
-    {failed.length>0 && <p className="quality-warning" role="status">{checks==='Complete'?'Failing checks':'Last reported failures'} · {failed.map(c=>c.name).join(', ')}</p>}
-    {services && (docker!=='Complete'||checks!=='Complete') && <p className="hint">Docker · {docker} · Private checks · {checks}. Missing results don’t confirm recovery.</p>}
     <div className="telemetry-header">
       <div><h3>Telemetry</h3><p className="hint">{systems[sample.os ?? 'linux'].label} {sample.kernel} · {sample.arch} · Up {uptime}h {Math.floor(sample.uptime/60)%60}m</p></div>
       <div className="chart-mode" role="group" aria-label="Graph style">
@@ -99,20 +107,27 @@ export function ServerMetrics({ sample,history,live,api,server }: {
         </section>;
       })}
     </div>}
-    {services ? <div className="service-stack">
-      <details><summary><strong>Docker</strong><span>{services.containers.length} containers · {docker} {services.dockerLimit && '· Limit '+services.dockerLimit}</span></summary>
+    {services && (showDocker||showChecks) ? <div className="service-stack" key={server}>
+      {showDocker && <details>
+        <summary><strong>Docker</strong><span>{coverageLabel(docker,services.containers.length,'container')}</span></summary>
+        {docker!=='Complete' && <p>{docker} · Missing container results don’t confirm recovery.</p>}
+        {!!services.dockerLimit && <p>Container limit · {services.dockerLimit}</p>}
         <p>{services.dockerObservedAt?'Observed '+time(services.dockerObservedAt):'Observation time unknown'} · {services.docker}</p>
         {services.containers.length===0 && docker==='Complete' ? <p>No containers found.</p> : <Table title={docker==='Complete'?'Docker containers':'Last reported containers'} columns={['Container', 'State', 'Health']} rows={services.containers.map(item => ({
           id: item.name, cells: [item.name, item.state, item.health],
         }))} />}
-      </details>
-      <details><summary><strong>Private checks · On this machine</strong><span>{services.checks.length} checks · {checks}</span></summary>
+      </details>}
+      {showChecks && <details>
+        <summary><strong>Private checks</strong><span>{coverageLabel(checks,services.checks.length,'check')}</span>
+          {failed.length>0 && <span className="quality-warning">{checks==='Complete'?'Failing':'Last reported failures'} · {failed.map(c=>c.name).join(', ')}</span>}
+        </summary>
+        {checks!=='Complete' && <p>{checks} · Missing check results don’t confirm recovery.</p>}
         <p>The agent tests these endpoints from its own network. A passing local check does not confirm public uptime. <a className="link-inline" href="/docs#private">Setup help</a></p>
         <p>{services.checksObservedAt?'Observed '+time(services.checksObservedAt):'Observation time unknown'} · Configuration {services.config}</p>
         <Table title={checks==='Complete'?'Private checks':'Last reported checks'} columns={['Check', 'Protocol', 'Result', 'Latency']} rows={services.checks.map(item => ({
           id: item.name, cells: [item.name, item.type.toUpperCase(), <Pill state={checks==='Complete' ? (item.up ? 'operational' : 'down') : 'stale'} />, item.latency + ' ms'],
         }))} />
-      </details>
+      </details>}
     </div> : <p><a className="link-inline" href="/docs#private">Agent setup for Docker and private checks</a></p>}
   </>;
 }

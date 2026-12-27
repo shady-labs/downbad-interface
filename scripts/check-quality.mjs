@@ -94,7 +94,11 @@ try {
   await p.getByRole('heading',{name:'API gateway'}).waitFor();
   await p.reload();
   await p.getByText('Mumbai',{exact:true}).waitFor();
-  await p.getByText(/HTTP 200 · 567 ms · Slow response/).waitFor();
+  const latest=p.getByLabel('Latest observation');
+  await latest.getByText(/HTTP 200/).waitFor();
+  await latest.getByText(/567 ms/).waitFor();
+  await p.getByText(/Slow response · Slow at 500 ms or more/).waitFor();
+  assert.doesNotMatch(await p.locator('.history-panel').innerText(),/HTTP 200|567 ms/);
   await fit('observation');
   await p.getByText('Monitor settings',{exact:false}).click();
   await button('Edit monitor').click();

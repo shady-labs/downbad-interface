@@ -1,7 +1,9 @@
 import {summary} from '../shared/status-summary';
-import {useEffect, useRef, useState} from 'react';
+import {useResource} from '../shared/useResource';
+import {sourceName} from './alert-identity';
+import {useCallback,useEffect, useRef, useState} from 'react';
 import {ActionForm, Heading, Pill, stateNames, time} from '../shared/components';
-import type {Incident, Page, Services} from '../shared/contracts';
+import type {Incident, Page, Services, List, Monitor} from '../shared/contracts';
 import {Input, Textarea} from '../shared/controls';
 import type {Request} from '../shared/http';
 import {DiagnosticCopy} from './DiagnosticCopy';
@@ -39,6 +41,16 @@ export function PostStatus({api,data,load,id,update,audience,error,refresh,done,
   const [state,setState]=useState(saved?.state??item?.state??'investigating');
   const [manual,setManual]=useState(saved?.manual??'');
   const options=scopes(data.services);
+  const collisions=options.some((o,i)=>o.value.startsWith('monitor:')&&options.some((p,j)=>i!==j&&p.name===o.name));
+  const loadChecks=useCallback((signal:AbortSignal)=>collisions?api<List<Monitor>>('/monitors','GET',undefined,signal):Promise.resolve({items:[] as Monitor[]}),[api,collisions]);
+  const checks=useResource(loadChecks,0);
+  function scopeLabel(option:{name:string;value:string}){
+    if(!option.value.startsWith('monitor:'))return option.name;
+    const id=option.value.slice(8);
+    const match=checks.data?.items.find(m=>m.id===id);
+    if(match&&checks.data)return sourceName(match,checks.data.items)+' · Monitor';
+    return option.name+' · Monitor'+(collisions?' · '+id.slice(-8):'');
+  }
   const [scope,setScope]=useState(saved?.scope??{value:'',name:'Choose scope'});
   const [page,setPage]=useState(saved?.page??data.page);
   const completed=useRef(false);
@@ -56,7 +68,7 @@ export function PostStatus({api,data,load,id,update,audience,error,refresh,done,
   const service=component??data.services.monitors.find(s=>'monitor:'+s.id===source);
   const headline=summary({
     components:[...data.services.items,...data.services.monitors].map(s=>component===s&&manual?{...s,state:manual}:s),
-    incidents:[...data.incidents.filter(i=>i.id!==id),{...item,title,impact:severity||'',state,id:'draft',opened:0,updates:[]}],
+    incidents:[...data.incidents.filter(i=>i.id!==id),{...item,monitorId:source?.startsWith('monitor:')?source.slice(8):undefined,componentId:component?.id,title,impact:severity||'',state,id:'draft',opened:0,updates:[]}],
   })[1];
   const dirty=!!(title||message||impact||manual||scope.value||state!==(item?.state??'investigating'));
   useEffect(()=>{
@@ -125,7 +137,7 @@ export function PostStatus({api,data,load,id,update,audience,error,refresh,done,
               }}>
               <option disabled value="">Choose scope</option>
               {scope.value && !selected && <option value={scope.value} disabled>{scope.name} · unavailable</option>}
-              {options.map(o=><option key={o.value} value={o.value}>{o.name}{o.value.startsWith('monitor:')?' · Monitor':''}</option>)}
+              {options.map(o=><option key={o.value} value={o.value}>{scopeLabel(o)}</option>)}
             </select></label>
             {scope.value==='page' && <small>Page-wide incidents appear above services. Individual checks can still pass.</small>}
           </>}

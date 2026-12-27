@@ -1,5 +1,6 @@
 import {utcTime} from './monitorFlow';
-import {checkState} from './monitorState';
+import {ObservedAt} from './ObservedAt';
+import {checkState,retryLabel} from './monitorState';
 import {DiagnosticCopy} from './DiagnosticCopy';
 import {locations, probeEvidence, compareLatency, monitorReport, deploymentSlots, markDeployments} from './diagnostics';
 import { useCallback, useState, type ReactNode } from 'react';
@@ -82,23 +83,28 @@ export function CheckHistory({api,item,demo,outdated,children}:{api:Request;item
   const tcp=item.type==='tcp';
   const comparison=!job&&visibleEvents.length ? compareLatency(checks,visibleEvents[0]) : null;
   const s=stats??summary(checks);
-  const latest=checks[0]??item.recentChecks?.[0];
+  const latest=(item.recentChecks?.[0]?.time??0)>(checks[0]?.time??0)?item.recentChecks?.[0]:checks[0];
+  const retry=retryLabel(item);
   const heartbeat=demo?item.checkedAt:item.lastHeartbeatAt;
   const due=heartbeat??(heartbeat===null?item.createdAt:undefined);
   const last=probeEvidence(latest);
+  const degraded=item.type==='http' && latest?.state==='degraded';
+  const threshold=last.slowMs===null?'Slow threshold unknown':last.slowMs===0?'Slow warning disabled':'Slow at '+ms(last.slowMs)+' or more';
   const failure=checks.find(c=>c.state==='down');
   const stale=!item.paused && checks[0] && Date.now()-checks[0].time>(item.intervalSeconds+90)*1000;
   return <>
     {item.type==='http' && item.coverageGap && <p role="status">Coverage gap · {utcTime(item.coverageGap)} · No target result from {locations[item.region??'iad1']}. Previous checks are shown below.</p>}
     <section className="card observation" aria-label="Latest observation">
-      <div><small>Latest result</small><strong><Pill state={item.paused?'paused':latest?.state??checkState(item)}/> {last.httpStatus?'HTTP '+last.httpStatus:latest?.detail}</strong></div>
+      <div><small>Monitor status</small><strong><Pill state={checkState(item)}/> {last.httpStatus?'HTTP '+last.httpStatus:latest?.detail}</strong>{retry && <small>{retry}</small>}</div>
       {job?<><div><small>Last heartbeat</small><strong>{heartbeat?utcTime(heartbeat):heartbeat===null?'Waiting':'Unavailable'}</strong></div>
       <div><small>Expected every {item.intervalSeconds}s</small><strong>{item.paused?'Paused':due?'Next due · '+utcTime(due+item.intervalSeconds*1000):'Due time unavailable'}</strong></div></>:<>
       <div><small>{tcp?'TCP connection time':'Response time'}</small>
-        <strong>{ms(last.durationMs)} {latest && <time title={utcTime(latest.time)}>{utcTime(latest.time)}</time>}</strong></div>
+        <strong>{ms(last.durationMs)} {latest && <ObservedAt at={latest.time}/>}</strong></div>
       <div><small>Check location</small><strong>{last.region?locations[last.region]:tcp?'TCP probe':'Location unavailable'}</strong></div></>}
     </section>
-    {(error || outdated || stale || checkState(item)==='stale') && <p role="status">Stale · Showing the last available observation.</p>}
+    {degraded && <p className="hint">{last.reason==='Unknown'?'Degradation reason unavailable':last.reason} · {threshold}</p>}
+    {(outdated||stale||error) && checkState(item)!=='stale' && <p role="status">History may be out of date.</p>}
+    {checkState(item)==='stale' && <p role="status">Overdue · Showing the last available observation.</p>}
     <section className="card card-body history-panel">
       <div className="history-heading">
         <div><h2 className="card-title">{job?'Heartbeat history':tcp?'Connection history':'Response history'}</h2>
@@ -108,22 +114,23 @@ export function CheckHistory({api,item,demo,outdated,children}:{api:Request;item
       {error && <p role="alert">Refresh failed. <button onClick={refresh}>Retry</button></p>}
       {!error && data?.span!==span && <Loading inline label="Loading checks…" />}
       {data?.span===span && <>
-      {item.type==='http' && latest && <p className="hint" aria-label="Last HTTP observation">
-        HTTP {last.httpStatus??'unknown'} · {last.durationMs===null?'Duration unknown':ms(last.durationMs)} · {last.reason} · {last.slowMs===null?'Slow threshold unknown':last.slowMs===0?'Slow warning disabled':'Slow at '+ms(last.slowMs)+' or more'}
-      </p>}
       {stats && <p className="hint">{stats.total} checks · {span}{stats.since && stats.observed ? ' · '+stamp(stats.since,stats.observed):''}</p>}
       <Chart key={span} points={markDeployments(stats?history(stats,job):readings(checks,item.type),groups)} label={item.name+(job?' heartbeats':tcp?' connection':' response')} className="metric-plot"/>
       {visibleEvents.length>0 && <small className="hint">◆ {visibleEvents.length} workspace deployment{visibleEvents.length===1?'':'s'} · inspect a marker for details</small>}
       {comparison && <p className="hint">Recent average {tcp?'connection':'response'} around {visibleEvents[0].commit.slice(0,8)} · {comparison.beforeMs} ms before ({comparison.beforeCount} samples) · {comparison.afterMs} ms after ({comparison.afterCount} samples). Timing alone does not establish cause.</p>}
       {deployments.error && <small role="alert">Deployment history unavailable or stale.</small>}
-      <div className="history-heading"><small className="history-legend"><span>Operational</span><span>Degraded</span><span>Down</span></small><div className="actions"><small>Latest {checks.length} checks · UTC · Independent of chart range</small>
-        <DiagnosticCopy label="Copy latest checks for AI" report={monitorReport(item,checks,visibleEvents)}/></div></div>
-      {failure && <small>Latest failure in these checks · {utcTime(failure.time)} {failure.detail}</small>}
-      <details><summary>{job?'Heartbeat statistics':'Statistics & percentiles'}</summary><dl className="monitor-stats">{Object.entries({'Uptime':uptime(s.passing,s.total),'Passing':s.passing,'Failed':s.total-s.passing,...(job?{}:{'Avg':ms(s.average),'Min':ms(s.min),'Max':ms(s.max),P95:ms(s.p95),P99:ms(s.p99)})}).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></details>
+      <small className="history-legend"><span>Operational</span><span>Degraded</span><span>Down</span></small>
+      <details><summary>Details</summary>
+        {item.type==='http' && latest && !degraded && <p className="hint">{threshold}</p>}
+        {failure && <small>Latest failure in these checks · {utcTime(failure.time)} {failure.detail}</small>}
+        <div className="actions"><DiagnosticCopy label="Copy latest checks for AI" report={monitorReport(item,checks,visibleEvents)}/></div>
+        <small>{job?'Heartbeat statistics':'Statistics & percentiles'} · {span}</small>
+        <dl className="monitor-stats">{Object.entries({'Uptime':uptime(s.passing,s.total),'Passing':s.passing,'Failed':s.total-s.passing,...(job?{}:{'Avg':ms(s.average),'Min':ms(s.min),'Max':ms(s.max),P95:ms(s.p95),P99:ms(s.p99)})}).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></details>
     </>}
     </section>
     <div className="monitor-columns"><div>
-    {data && <Table title={job?"Latest heartbeat results · UTC":"Recent checks · UTC"} columns={['Time','Status','Result']} rows={checks.slice(0,all?24:3).map((c,i)=>({
+    {data && span!=='Live' && <small>Latest {checks.length} checks · Independent of chart range</small>}
+    {data && <Table title={job?"Latest heartbeat results · UTC":"Latest checks · UTC"} columns={['Time','Status','Result']} rows={checks.slice(0,all?24:3).map((c,i)=>({
       id:c.time+':'+i,cells:[<time title={utcTime(c.time)}>{utcTime(c.time)}</time>,<Pill state={c.state}/>,
         [c.detail || (c.httpStatus && 'HTTP '+c.httpStatus), !job && (c.durationMs??c.latency)!=null && ms(c.durationMs??c.latency)].filter(Boolean).join(' · ') || '—']
     }))}/>}

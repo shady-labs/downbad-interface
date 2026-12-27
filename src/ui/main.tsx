@@ -25,11 +25,18 @@ if (root) {
   const app = <ErrorBoundary><Suspense fallback={<Loading />}><BrowserPage page={page} /></Suspense></ErrorBoundary>;
   const appOrigin = document.body.dataset.appOrigin;
   // Handle the opaque fragment before auth, navigation or any canonical origin redirect.
-  if (page === 'workspace' && location.hash.startsWith('#verify-email=')) {
-    const token = location.hash.slice('#verify-email='.length);
+  // Opening a second recipient link can be a same-document navigation.
+  if(page==='workspace')window.addEventListener('hashchange',event=>{
+    if(!/^#(?:verify|stop)-email=/.test(location.hash))return;
+    event.stopImmediatePropagation();
+    location.reload();
+  },true);
+  const stop=location.hash.startsWith('#stop-email=');
+  if (page === 'workspace' && (stop || location.hash.startsWith('#verify-email='))) {
+    const token = location.hash.slice(location.hash.indexOf('=')+1);
     history.replaceState(null, '', '/app');
     createRoot(root).render(<ErrorBoundary><Suspense fallback={<Loading />}>
-      <VerifyEmail confirm={async ()=>(await import('./shared/http')).verifyEmail(token)} />
+      <VerifyEmail token={token} stop={stop} />
     </Suspense></ErrorBoundary>);
   } else if ((page === 'workspace' || page === 'connect') && appOrigin && location.origin !== appOrigin) {
     location.replace(appOrigin + (page === 'connect' ? '/connect' : '/app') + location.search + location.hash);

@@ -1,7 +1,13 @@
+import {validEndpoint} from './connection.ts';
 import agentRelease from '../shared/agent-release.json' with {type:'json'};
 import type { EmailAlerts, EmailRule, DeveloperOverview, Check, Delivery, Incident, Method, Monitor, Page, Server, Service, Webhook } from '../shared/contracts';
 
 type DemoMonitor = Monitor & {recentChecks: Check[]};
+
+function validateDemoTarget(type:string,target:string){
+  if((type==='http')!==/^https?:\/\//.test(target)||!validEndpoint(target))
+    throw new Error(type==='http'?'Enter a public URL like https://api.example.com/health.':'Enter a public host and port like api.example.com:443.');
+}
 
 function required(value: unknown): string {
   if (typeof value !== 'string' || !value.trim()) throw new Error('Enter a valid value.');
@@ -142,15 +148,21 @@ export function createDemo(initialOutage = false) {
       } else if(group==='recipients' && method==='DELETE'){
         email.recipients=email.recipients.filter(r=>r.id!==key);
       } else if(group==='rules' && !key && method==='POST'){
-        email.rules.push({...payload as EmailRule,id:id(),enabled:true});
+        const rule={...payload as EmailRule,id:id(),enabled:true};
+        email.rules.push(rule);
+        return {ok:true,id:rule.id};
       } else if(group==='rules'){
         const rule=email.rules.find(r=>r.id===key);
         if(!rule)throw new Error('Unknown rule.');
         if(method==='PATCH')rule.enabled=!!body.enabled;
         if(method==='DELETE')email.rules=email.rules.filter(r=>r!==rule);
-        if(action==='test' && method==='POST' && rule.enabled)email.deliveries.unshift({
-          id:id(),ruleId:rule.id,recipientId:rule.recipientIds[0],event:'test',state:'simulated',created:Date.now(),attempts:0,detail:'No email sent',
-        });
+        if(action==='test' && method==='POST' && rule.enabled){
+          const deliveries=rule.recipientIds.map(recipientId=>({
+            id:id(),ruleId:rule.id,recipientId,event:'test',state:'simulated',created:Date.now(),attempts:0,detail:'No email sent',
+          }));
+          email.deliveries.unshift(...deliveries);
+          return {ok:true,deliveryIds:deliveries.map(d=>d.id)};
+        }
       }
       return {ok:true};
     }
@@ -165,12 +177,13 @@ export function createDemo(initialOutage = false) {
         if(!server?.history.length)throw new Error('Check the selected server.');
         const target=text('monitorTarget');
         const type=target.includes('://')?'http':'tcp';
+        validateDemoTarget(type,target);
         const key=type==='http'?new URL(target).href:target;
         const matches=monitors.filter(m=>m.type===type&&m.target&&(type==='http'?new URL(m.target).href:m.target)===key);
         if((matches.length && body.createOnly)||matches.length>1||matches[0]?.paused||matches[0]?.published)throw new Error('Review the existing monitor.');
         let monitor=matches[0];
         if(!monitor){
-          monitor={name:type==='http'?new URL(target).host:target,id:id(),type,target,intervalSeconds:120,
+          monitor={name:server.name,id:id(),type,target,intervalSeconds:120,
             failureThreshold:2,paused:false,published:false,status:'pending',recentChecks:[]};
           check(monitor,0,Date.now());
           monitors.push(monitor);
@@ -262,6 +275,7 @@ export function createDemo(initialOutage = false) {
       if (group === 'monitors') {
         const type = body.type;
         if (type !== 'http' && type !== 'tcp' && type !== 'heartbeat') throw new Error('Unknown monitor type.');
+        if(type!=='heartbeat')validateDemoTarget(type,text('target'));
         const monitor: DemoMonitor = {...base,type, region:body.region==='bom1'||body.region==='sin1'?body.region:'iad1', recentChecks:[], paused:false, status:'pending',
           target:type==='heartbeat' ? undefined : text('target'), published:body.published===true,
           intervalSeconds:Number(body.intervalSeconds ?? 120), failureThreshold:Number(body.failureThreshold ?? 2)};
@@ -307,6 +321,7 @@ export function createDemo(initialOutage = false) {
     }
     if (method === 'PATCH') {
       if ('recentChecks' in item && typeof body.target==='string' && item.target!==body.target) {
+        validateDemoTarget(item.type,body.target);
         if (item===api && outage) throw new Error('Restore the API before changing its target.');
         if (body.replaceTarget!==true || body.expectedTarget!==item.target) throw new Error('Review target changes before replacing this monitor.');
         links=links.filter(row=>row.monitorId!==key);

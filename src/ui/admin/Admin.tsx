@@ -1,7 +1,7 @@
 import Reports from './Reports';
 import type { AdminOverview } from '../shared/contracts';
 import { Input } from '../shared/controls';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ComponentProps } from 'react';
 import { ActionForm, Brand, Heading, Loading, Modal, Pill, Table, field, time } from '../shared/components';
 import { errorMessage } from '../shared/http';
 import { AccessState, useAccess } from '../shared/access';
@@ -16,7 +16,7 @@ const labels: Record<Action, string> = {
   revoke: 'Revoke sessions', 'grant-admin': 'Grant God Mode', 'revoke-admin': 'Revoke God Mode',
 };
 
-type Visit = {workspace:string; kind?:'server'|'monitor'; id?:string; name?:string};
+type Visit = {workspace:string; kind?:'server'|'monitor'|'alerts'; id?:string; name?:string; created?:number};
 const filters = ['#monitoring?late','#monitoring?failed','#fleet?missing','#workspaces?incidents'];
 function activeFilter(){return filters.includes(location.hash)?location.hash.split('?')[1]:'';}
 const effects:Record<string,string>={
@@ -39,6 +39,30 @@ export default function Admin() {
   return <AdminView {...access}/>;
 }
 
+// Keep only the last matching filter during a confirmed visit, per tab.
+// Never put the search in a URL or restore it for a different administrator.
+const returnFilter='downbad.admin.return-filter';
+
+function AdminTable({filtered,...props}:ComponentProps<typeof Table> & {filtered:boolean}){
+  if(!filtered || props.rows.length) return <Table {...props}/>;
+  return <section className="card card-body"><h2 className="card-title">{props.title}</h2>
+    <p role="status">No matching records. Change the filter or clear it.</p></section>;
+}
+
+function Limits({space}:{space:AdminOverview['workspaces'][number]}){
+  const [limits,setLimits]=useState({monitors:space.monitor_limit,servers:space.server_limit,hooks:space.hook_limit});
+  const fields=[['monitors','Monitors',100],['servers','Servers',100],['hooks','Webhooks',25]] as const;
+  const over=fields.filter(([key])=>space[key]>limits[key]);
+  return <>
+    {fields.map(([key,label,max])=><label key={key}>{label} · {space[key]} in use
+      <Input type="number" name={key} min={0} max={max} required defaultValue={limits[key]} aria-label={label}
+        onChange={event=>setLimits({...limits,[key]:event.target.valueAsNumber})}/>
+    </label>)}
+    <p role="status">{over.length>0 && <strong>Below current usage · {over.map(([,label])=>label).join(', ')}. </strong>}
+      Existing resources keep running. New additions are blocked at or above each limit.</p>
+  </>;
+}
+
 function AdminView({request, retire}: ReturnType<typeof useAccess>) {
   const [tab, setTab] = useState(activeTab);
   const [report, setReport] = useState(selectedReport);
@@ -52,6 +76,17 @@ function AdminView({request, retire}: ReturnType<typeof useAccess>) {
   const load = useCallback((signal: AbortSignal) =>
     request<AdminOverview>('/admin/overview', 'GET', undefined, signal), [request]);
   const { data, error, refresh } = useResource(load, 0, 30000, tab !== 'reports');
+  useEffect(()=>{
+    if(!data?.handle) return;
+    try{
+      const cached=sessionStorage.getItem(returnFilter);
+      sessionStorage.removeItem(returnFilter);
+      if(!cached)return;
+      const saved=JSON.parse(cached);
+      if(saved.actor===data.handle && saved.route===location.hash && saved.expires>Date.now() &&
+         typeof saved.query==='string' && saved.query.length<=120)setQuery(saved.query);
+    }catch{/* Optional per-tab recovery. */}
+  },[data?.handle]);
   useEffect(() => {
     function hash() { setTab(activeTab()); setReport(selectedReport()); setFilter(activeFilter()); setQuery(''); record(''); setVisit(undefined); setAction(undefined); }
     window.addEventListener('hashchange', hash);
@@ -66,47 +101,63 @@ function AdminView({request, retire}: ReturnType<typeof useAccess>) {
   }, [data, retire]);
 
   async function enter({workspace:target,kind,id}:Visit) {
+    if(!data || error || busy) return;
     setBusy(true); setFailure('');
     try {
       const visit = await request<{ id: string }>('/admin/manage', 'POST', { action: 'enter', target });
       const destination=kind==='server'?'#infrastructure?server=':kind==='monitor'?'#monitors?monitor=':'';
       const origin=filters.includes(location.hash)?location.hash:'#'+tab;
+      try{
+        sessionStorage.removeItem(returnFilter);
+        if(query.trim()) sessionStorage.setItem(returnFilter,JSON.stringify({
+          actor:data.handle,route:origin,query,expires:Math.min(data.until,Date.now()+15*60_000)
+        }));
+      }catch{/* Entry remains available with storage disabled. */}
       if (retire()) location.assign('/admin/workspace/' + encodeURIComponent(visit.id) +
-        '?from='+encodeURIComponent(origin)+(destination&&id?destination+encodeURIComponent(id):''));
+        '?from='+encodeURIComponent(origin)+(kind==='alerts'?'#alerts':destination&&id?destination+encodeURIComponent(id):''));
     } catch (error) { setFailure(errorMessage(error)); setBusy(false); }
   }
-  const visit = (workspace:string,kind?:Visit['kind'],row?:{id:string;name:string}) =>
+  const visit = (workspace:string,kind?:'server'|'monitor',row?:{id:string;name:string}) =>
     kind&&!row?.id ? <span>Refresh to open</span> :
-      <button className="button secondary compact" disabled={busy} onClick={() => setVisit({workspace,kind,id:row?.id,name:row?.name})}>
+      <button className="button secondary compact" disabled={busy || !!error} onClick={() => setVisit({workspace,kind,id:row?.id,name:row?.name})}>
         {kind?'Open '+kind:'Enter workspace'}</button>;
-  const chosen=visitTarget && data?.workspaces.some(w=>w.slug===visitTarget.workspace) && (!visitTarget.kind||
-    (visitTarget.kind==='server'?data.servers:data.monitors).some(r=>r.id===visitTarget.id && r.workspace===visitTarget.workspace && r.name===visitTarget.name));
+  const chosen=!error && visitTarget && data?.workspaces.some(w=>w.slug===visitTarget.workspace) &&
+    (!visitTarget.kind || (visitTarget.kind==='alerts'
+      ? data.deliveries.some(d=>d.workspace===visitTarget.workspace && d.event===visitTarget.name && d.created===visitTarget.created && d.state==='failed')
+      : (visitTarget.kind==='server'?data.servers:data.monitors).some(r=>r.id===visitTarget.id && r.workspace===visitTarget.workspace && r.name===visitTarget.name)));
   const control = (kind: Action, target: string, label = labels[kind]) =>
-    <button className="button quiet compact" onClick={() => setAction({ kind, target })}>{label}</button>;
+    <button className="button quiet compact" disabled={!!error} onClick={() => setAction({ kind, target })}>{label}</button>;
   const selected = data?.workspaces.find(item => item.slug === action?.target);
   const subject = data?.users.find(item => item.id === action?.target);
   const workspaceName = (slug: string) => data?.workspaces.find(item => item.slug === slug)?.name ?? slug;
-  const match = (item: object, workspace?: string) => [...Object.values(item), workspace ? workspaceName(workspace) : ''].join(' ')
-    .toLowerCase().includes(query.trim().toLowerCase());
+  const needle=query.trim().toLowerCase();
+  const match=(...fields:(string|number|undefined)[])=>!needle||fields.some(value=>value!=null && String(value).toLowerCase().includes(needle));
   const close = () => setAction(undefined);
-
-  const servers=data?.servers.filter(row=>match(row,row.workspace)&&(filter!=='missing'||!row.seen||data.now-Number(row.seen)>90000))??[];
-  const monitors=data?.monitors.filter(row=>match(row,row.workspace)&&(filter!=='late'||(!row.paused&&row.due!=null&&row.due<data.now-90000)))??[];
-  const deliveries=data?.deliveries.filter(row=>match(row,row.workspace)&&(filter!=='failed'||row.state==='failed'))??[];
-  const spaces=data?.workspaces.filter(row=>match(row)&&(filter!=='incidents'||row.incidents>0))??[];
+  const missing=(seen?:number)=>!seen||Number(data?.now)-Number(seen)>90000;
+  const serverState=(seen?:number)=>!seen?'pending':missing(seen)?'offline':'online';
+  const servers=data?.servers.filter(r=>match(r.name,workspaceName(r.workspace),serverState(r.seen),r.cpu==null?'—':r.cpu+'%',
+    percent(r.used,r.memory),percent(r.disk_used,r.disk),time(r.seen)) && (filter!=='missing'||missing(r.seen)))??[];
+  const monitors=data?.monitors.filter(r=>match(r.name,r.kind,workspaceName(r.workspace),r.paused?'paused':r.state,r.failures,time(r.checked)) &&
+    (filter!=='late'||(!r.paused&&r.due!=null&&r.due<data.now-90000)))??[];
+  const deliveries=data?.deliveries.filter(r=>match(workspaceName(r.workspace),r.event,r.state,r.attempts,time(r.created)) && (filter!=='failed'||r.state==='failed'))??[];
+  const spaces=data?.workspaces.filter(r=>match(r.name,r.slug,r.handle?'@'+r.handle:'Unlinked',r.monitors+' / '+r.monitor_limit,r.servers+' / '+r.server_limit,
+    r.hooks+' / '+r.hook_limit,r.incidents) && (filter!=='incidents'||r.incidents>0))??[];
+  const userState=(row:AdminOverview['users'][number])=>row.owner?'Owner':row.admin?'Admin':row.suspended?'Suspended':'Active';
+  const age=data?Math.max(0,Math.round((Date.now()-data.now)/1000)):0;
   return <>
     <header><Brand href="/app" /><strong>God Mode</strong><span id="actor" className="metric">{data && '@' + data.handle}</span>
       <ThemeButton /><a className="button secondary compact" href="/app" onClick={() => retire()}>Exit admin</a></header>
     <main>
       <nav id="tabs" aria-label="Administration">{(Object.keys(tabs) as Tab[]).map(key =>
         <a key={key} href={'#' + key} aria-current={key === tab ? 'page' : undefined}>{tabs[key]}</a>)}</nav>
-      {tab !== 'reports' && <Heading title={tabs[tab]} description={data ? 'Updated ' + time(data.now) + ' · Access until ' + time(data.until) : 'Verifying access…'}>
+      {tab !== 'reports' && <Heading title={tabs[tab]} description={data ? (error?'Last known · '+age+'s ago · ':'Updated ') + time(data.now) + ' · Access until ' + time(data.until) : 'Verifying access…'}>
         <button className="button secondary" onClick={refresh}>Refresh</button>
       </Heading>}
       {receipt && <p role="status">{receipt}</p>}
-      {(error || failure) && <p role="alert">{failure || error}</p>}
+      {(error || failure) && <p role="alert">{failure || error}{error && data && ' · Refresh failed. Showing the previous snapshot.'}</p>}
       {!data && !error && <Loading inline label="Loading admin dashboard…" />}
-      {tab !== 'overview' && tab !== 'reports' && <label>Filter results<Input id="search" type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>}
+      {tab !== 'overview' && tab !== 'reports' && <div className="actions"><label>Filter results<Input id="search" type="search" value={query} maxLength={120} onChange={event => setQuery(event.target.value)} /></label>
+        {query && <button className="button compact" onClick={()=>{setQuery('');document.getElementById('search')?.focus();}}>Clear filter</button>}</div>}
       {tab === 'reports' && error && <button className="button" onClick={refresh}>Retry access check</button>}
       {data && <section id="results">
         {tab === 'reports' && !error && <Reports key={report} slug={report} request={request}/>}
@@ -124,60 +175,64 @@ function AdminView({request, retire}: ReturnType<typeof useAccess>) {
           <div className="god-stats">{[['Users', data.users.length], ['Workspaces', data.workspaces.length], ['Monitors', data.monitors.length],
             ['Servers', data.servers.length], ['Open incidents', data.workspaces.reduce((total, row) => total + Number(row.incidents), 0)]].map(([label, value]) =>
             <div key={label}><a href={'#'+({Users:'users',Workspaces:'workspaces',Monitors:'monitoring',Servers:'fleet'}[String(label)]??'workspaces?incidents')}>{label}<strong>{value}</strong></a></div>)}</div>
-          <section className="card god-health"><Pill state="operational">API online</Pill><Pill state="operational">Database online</Pill>
-            <Pill state={data.worker ? 'operational' : 'down'}>{data.worker ? 'Worker online' : 'Worker overdue'}</Pill>
+          <section className="card god-health">{error ?
+            ['API','Database','Worker'].map(label=><Pill key={label} state="pending">{label} unknown</Pill>) :
+            <><Pill state="operational">API online</Pill><Pill state="operational">Database online</Pill>
+            <Pill state={data.worker ? 'operational' : 'down'}>{data.worker ? 'Worker online' : 'Worker overdue'}</Pill></>}
             <span className="metric">Worker heartbeat · {time(data.settings.heartbeat)}</span>
             <details><summary>Capacity settings</summary>{control('capacity', '', 'Account cap · ' + data.settings.capacity)}</details></section>
         </>}
-        {filter && <p><a href={'#'+tab}>Show all {tabs[tab].toLowerCase()} →</a></p>}
-        {tab === 'workspaces' && <Table title={filter==='incidents'?'Open incidents by workspace · '+spaces.reduce((n,w)=>n+Number(w.incidents),0):'Workspaces'} columns={['Workspace', 'Owner', 'Monitors', 'Servers', 'Hooks', 'Open incidents', 'Manage']}
+        {filter && tab!=='fleet' && <p><a href={'#'+tab}>Show all {tabs[tab].toLowerCase()} →</a></p>}
+        {tab === 'workspaces' && <AdminTable filtered={!!needle} title={filter==='incidents'?'Open incidents by workspace · '+spaces.reduce((n,w)=>n+Number(w.incidents),0):'Workspaces'} columns={['Workspace', 'Owner', 'Monitors', 'Servers', 'Hooks', 'Open incidents', 'Manage']}
           rows={spaces.map(row => ({ id: row.slug, cells: [
             <><strong>{row.name}</strong><small>{row.slug}</small></>, row.handle ? '@' + row.handle : 'Unlinked',
             row.monitors + ' / ' + row.monitor_limit, row.servers + ' / ' + row.server_limit, row.hooks + ' / ' + row.hook_limit,
             row.incidents, <div className="actions">{control('policy', row.slug, 'Settings')}{visit(row.slug)}</div>,
           ] }))} />}
-        {tab === 'users' && <Table title="Accounts" columns={['User', 'Created', 'Sessions', 'Access', 'Manage']}
-          rows={data.users.filter(row => match(row)).map(row => ({ id: row.id, cells: [
+        {tab === 'users' && <AdminTable filtered={!!needle} title="Accounts" columns={['User', 'Created', 'Sessions', 'Access', 'Manage']}
+          rows={data.users.filter(row => match('@'+row.handle,row.name,time(row.created),row.sessions,userState(row))).map(row => ({ id: row.id, cells: [
             <><strong>@{row.handle}</strong><small>{row.name}</small></>, time(row.created), row.sessions,
-            <Pill state={row.suspended ? 'down' : 'operational'}>{row.owner ? 'Owner' : row.admin ? 'Admin' : row.suspended ? 'Suspended' : 'Active'}</Pill>,
+            <Pill state={row.suspended ? 'down' : 'operational'}>{userState(row)}</Pill>,
             row.owner ? 'Protected' : row.admin ? (data.canManageAdmins ? control('revoke-admin', row.id) : 'Protected') :
               <details><summary>Manage access</summary><div className="actions">{data.canManageAdmins && !row.suspended && control('grant-admin', row.id)}
                 {control('revoke', row.id)}{control(row.suspended ? 'restore' : 'suspend', row.id)}</div></details>,
           ] }))} />}
-        {tab === 'fleet' && <div className="actions">
+        {tab === 'fleet' && <div className="actions fleet-filters" role="group" aria-label="Server filter">
           <button className="button compact" aria-pressed={filter==='missing'} onClick={()=>location.hash='fleet?missing'}>Needs attention</button>
           <button className="button compact" aria-pressed={!filter} onClick={()=>location.hash='fleet'}>All servers</button>
         </div>}
-        {tab === 'fleet' && <Table title="Servers" columns={['Server', 'Workspace', 'Agent', 'CPU', 'Memory', 'Disk', 'Last report', 'Manage']}
+        {tab === 'fleet' && <AdminTable filtered={!!needle} title="Servers" columns={['Server', 'Workspace', 'Agent', 'CPU', 'Memory', 'Disk', 'Last report', 'Manage']}
           rows={servers.sort((a,b)=>(a.seen||0)-(b.seen||0)).map((row, index) => ({ id: row.id ?? String(index), cells: [
-            row.name, workspaceName(row.workspace), <Pill state={!row.seen ? 'pending' : data.now - Number(row.seen) > 90000 ? 'offline' : 'online'} />,
+            row.name, workspaceName(row.workspace), <Pill state={serverState(row.seen)} />,
             row.cpu == null ? '—' : row.cpu + '%', percent(row.used, row.memory), percent(row.disk_used, row.disk), time(row.seen), visit(row.workspace,'server',row),
           ] }))} />}
         {tab === 'monitoring' && <>
-          {filter!=='failed' && <Table title={filter==='late'?'Late checks':'Monitor health'} columns={['Monitor', 'Workspace', 'Status', 'Failures', 'Last check', 'Manage']}
+          {filter!=='failed' && <AdminTable filtered={!!needle} title={filter==='late'?'Late checks':'Monitor health'} columns={['Monitor', 'Workspace', 'Status', 'Failures', 'Last check', 'Manage']}
             rows={monitors.map((row, index) => ({ id: row.id ?? String(index), cells: [
               <><strong>{row.name}</strong><small>{row.kind}</small></>, workspaceName(row.workspace), <Pill state={row.paused ? 'paused' : row.state} />,
               row.failures, time(row.checked), visit(row.workspace,'monitor',row),
             ] }))} />}
-          {filter!=='late' && <Table title={filter==='failed'?'Recent delivery failures':'Latest deliveries'} columns={['Workspace', 'Event', 'State', 'Attempts', 'Created']}
+          {filter!=='late' && <AdminTable filtered={!!needle} title={filter==='failed'?'Recent delivery failures':'Latest deliveries'} columns={['Workspace', 'Event', 'State', 'Attempts', 'Created','Manage']}
             rows={deliveries.map((row, index) => ({ id: row.id ?? String(index), cells: [
               workspaceName(row.workspace), row.event, <Pill state={row.state} />, row.attempts, time(row.created),
+              row.state==='failed' ? <button type="button" className="button secondary compact" disabled={busy || !!error}
+                onClick={()=>setVisit({workspace:row.workspace,kind:'alerts',name:row.event,created:row.created})}>Review alerts</button> : '—',
             ] }))} />}
         </>}
-        {tab === 'audit' && <Table title="Admin activity" columns={['When', 'Actor', 'Action', 'Target', 'Details']}
-          rows={data.audit.filter(row => match(row)).slice(0,100).map((row, index) => ({
+        {tab === 'audit' && <AdminTable filtered={!!needle} title="Admin activity" columns={['When', 'Actor', 'Action', 'Target', 'Details']}
+          rows={data.audit.filter(row => match(time(row.created),row.handle??'Former admin',row.action,row.target,row.detail)).slice(0,100).map((row, index) => ({
             id: row.id ?? String(index), cells: [time(row.created), row.handle ?? 'Former admin', row.action, row.target, <details><summary>Event details</summary>{row.id} · {row.detail}</details>],
           }))} />}
       </section>}
       {visitTarget && <Modal title="Enter workspace?" close={()=>setVisit(undefined)}>
         <p>Visit {workspaceName(visitTarget.workspace)} ({visitTarget.workspace}) as a platform administrator. This visit is recorded.</p>
-        {visitTarget.kind && <p>Open {visitTarget.kind} <strong>{visitTarget.name}</strong> · #{visitTarget.id?.slice(0,8)}</p>}
+        {visitTarget.kind==='alerts' ? <p>Review alerts · {visitTarget.name} · {time(visitTarget.created)}</p> : visitTarget.kind && <p>Open {visitTarget.kind} <strong>{visitTarget.name}</strong> · #{visitTarget.id?.slice(0,8)}</p>}
         {!chosen && <p role="alert">Selection unavailable or changed. Refresh and select again.</p>}
         <button className="button primary" disabled={busy||!chosen} onClick={()=>{setVisit(undefined);void enter(visitTarget);}}>Enter workspace</button>
       </Modal>}
     </main>
     {action && data && <Modal title={(action.kind === 'policy' ? selected?.name + ' settings' : labels[action.kind]) + (subject ? ' · @' + subject.handle : '')} close={close}>
-      <ActionForm label={labels[action.kind]} close={close} submit={async form => {
+      <ActionForm disabled={!!error || (action.kind==='policy' && !selected) || (!['capacity','policy'].includes(action.kind) && !subject)} label={labels[action.kind]} close={close} submit={async form => {
         const payload = action.kind === 'policy' ? {
           monitors: Number(field(form, 'monitors')), servers: Number(field(form, 'servers')), hooks: Number(field(form, 'hooks')),
           agentSignup: form.has('agentSignup'), webhookSignup: form.has('webhookSignup'),
@@ -186,9 +241,7 @@ function AdminView({request, retire}: ReturnType<typeof useAccess>) {
         record(labels[action.kind]+' · '+(subject?'@'+subject.handle:selected?.name??'Platform')+' · Completed'); close(); refresh();
       }}>
         {action.kind === 'policy' && selected && <>
-          <label>Monitors<Input type="number" name="monitors" min={0} max={100} required defaultValue={selected.monitor_limit} /></label>
-          <label>Servers<Input type="number" name="servers" min={0} max={100} required defaultValue={selected.server_limit} /></label>
-          <label>Webhooks<Input type="number" name="hooks" min={0} max={25} required defaultValue={selected.hook_limit} /></label>
+          <Limits space={selected}/>
           <label className="checkbox"><Input type="checkbox" name="agentSignup" defaultChecked={selected.agent_signup} />Allow new agents</label>
           <label className="checkbox"><Input type="checkbox" name="webhookSignup" defaultChecked={selected.webhook_signup} />Allow new webhooks</label>
         </>}

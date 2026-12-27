@@ -34,6 +34,13 @@
   .god #actor { width: 100%; }
   .admin-visit { gap: .35rem; }
 }
+.god .fleet-filters [aria-pressed="true"] {
+  color:var(--text);
+  background:color-mix(in srgb,var(--console-purple) 12%,var(--panel));
+  border-color:var(--console-purple);
+  box-shadow:inset 0 -2px var(--action-fill);
+}
+
 
 .god .reports { display: grid; gap: 1rem; grid-template-columns: minmax(0,1fr); overflow-wrap: anywhere; }
 .god .reports .console-input { width: min(100%, 19rem); }

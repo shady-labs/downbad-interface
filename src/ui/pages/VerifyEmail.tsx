@@ -1,34 +1,54 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {Brand} from '../shared/components';
 import {ThemeButton, useDocumentTheme} from '../shared/preferences';
+import {emailPreview,verifyEmail,type RecipientPreview} from '../shared/http';
 
-export default function VerifyEmail({confirm}:{confirm:()=>Promise<boolean>}) {
+export default function VerifyEmail({token,stop}:{token:string;stop:boolean}) {
   useDocumentTheme();
-  const [state,set]=useState<'ready'|'busy'|'verified'|'expired'|'error'>('ready');
-  async function verify() {
+  const [preview,show]=useState<RecipientPreview>();
+  const [revision,retry]=useState(0);
+  const [state,set]=useState<'loading'|'ready'|'busy'|'done'|'expired'|'error'>('loading');
+  useEffect(()=>{
+    let active=true;
+    set('loading');
+    emailPreview(token,stop).then(result=>{
+      if(!active)return;
+      if(!result){set('expired');return;}
+      show(result);
+      set('ready');
+    }).catch(()=>{if(active)set('error');});
+    return ()=>{active=false;};
+  },[revision,token,stop]);
+  async function decide(){
+    if(!preview||state==='busy')return;
     set('busy');
-    try { set(await confirm() ? 'verified' : 'expired'); }
-    catch { set('error'); }
+    try {set(await verifyEmail(token,stop)?'done':'expired');}
+    catch {set('error');}
   }
   return <main className="machine-connect">
     <div className="auth-heading"><Brand/><ThemeButton/></div>
     <section className="card card-body">
       <small>EMAIL ALERTS</small>
-      {state==='verified' ? <>
-        <h1>Email verified.</h1>
-        <p role="status">You’re done. The workspace owner can now save the alert rule. You can close this tab.</p>
-      </> : state==='expired' ? <>
+      {state==='done'?<>
+        <h1>{stop?'Alerts stopped.':'Email verified.'}</h1>
+        <p role="status">{stop?'This workspace will no longer send alerts to this address. Other workspaces are unchanged.':'You’re done. The workspace owner can now save the alert rule. You can close this tab.'}</p>
+      </>:state==='expired'?<>
         <h1>Link unavailable.</h1>
-        <p role="alert">This link may have expired or already been used. Ask the workspace owner to check the address and send a fresh link if needed.</p>
-      </> : <>
-        <h1>Receive email alerts?</h1>
-        <p>Verify only if you expected this invitation. This lets the workspace send alerts to this address. It grants no dashboard access.</p>
-        {state==='error' && <p role="alert">Unable to confirm. Please retry or contact the workspace owner.</p>}
-        <button type="button" className="button primary" disabled={state==='busy'} onClick={()=>void verify()}>
-          {state==='busy'?'Verifying…':'Verify email'}</button>
-        <p className="hint">If you didn’t request alerts, close this page.</p>
+        <p role="alert">{stop?'This subscription is no longer available. Use the latest alert email if you still receive alerts.':'This link has expired, was used or is invalid. Ask the workspace owner for a new invitation.'}</p>
+      </>:<>
+        <h1>{stop?'Stop email alerts?':'Receive email alerts?'}</h1>
+        {preview&&<>
+          <p><strong>{preview.workspace}</strong> · <bdi>{preview.slug}</bdi><br/><bdi>{preview.address}</bdi></p>
+          <p>{stop?'Stop all alerts from this workspace for this address. Other subscriptions stay active.':'Verify only if you expected this invitation. This grants no dashboard access.'}</p>
+        </>}
+        {state==='loading'?<p role="status">Checking link…</p>:<>
+          {state==='error'&&<p role="alert">We couldn’t confirm the result. Try again with this link.</p>}
+          <button type="button" className="button primary" disabled={state==='busy'} onClick={()=>preview?void decide():retry(n=>n+1)}>
+            {state==='busy'?'Checking…':!preview?'Retry':stop?'Stop alerts':state==='error'?'Retry verification':'Verify email'}
+          </button>
+          <p className="hint">Close this tab to leave without making changes.</p>
+        </>}
       </>}
-
     </section>
   </main>;
 }

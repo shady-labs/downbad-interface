@@ -32,11 +32,11 @@ const upstream=await listen(async(req,res)=>{
   for await(const chunk of req) raw+=chunk;
   const body=raw?JSON.parse(raw):{};
   if(path==='/app/api/developers') return json({audit:[],deployments:[],keys:decision==='approve'?[{
-    id,client:'mcp',name:'Local MCP',scopes:['monitors:read'],expires:Date.now()+60000,revoked
+    id,client:'mcp',name:'Local MCP',lastTool:'list_monitors',lastToolAt:Date.now(),scopes:['monitors:read'],expires:Date.now()+60000,revoked
   }]:[]});
   if(path==='/app/api/developers/'+id && req.method==='DELETE'){revoked=Date.now();return json({});}
   if(path==='/app/api/developers/requests/'+id){
-    if(expired) return json({},410);
+    if(expired) return json({},expired);
     if(req.method==='GET') return json({id,client:'mcp',environment:'test',workspace:workspace.slug,
       scopes:['monitors:read','incidents:read','servers:read','alerts:read','status:read','deployments:read','changes:propose'],expires:Date.now()+60000,grantMinutes:60});
     assert.equal(body.workspace,workspace.slug);
@@ -81,22 +81,27 @@ try{
     }
     await open();
     const badge=page.locator('.approval-link');
-    await see('Connect MCP to alpha?');
+    await page.getByRole('heading',{name:/Connect MCP to Alpha/}).waitFor();
     assert.equal(await badge.count(),0);
     await page.getByRole('button',{name:'Workspace: Alpha'}).press('Enter');
     await page.getByRole('button',{name:'Beta',exact:true}).press('Enter');
-    await see('Connect MCP to beta?');
+    await page.getByRole('heading',{name:/Connect MCP to Beta/}).waitFor();
+    assert.match(await page.locator('main').innerText(),/Workspace ID · beta/);
     await badge.waitFor();
     await see('changes:propose');
     await screen('consent');
     await button('Deny').press('Enter');
     await see('Request denied.');
     assert.equal(decision,'deny');
-    expired=true;
+    expired=410;
     await open();
     await see(/link expired/);
-    expired=false;
+    assert.equal(await button('Retry').count(),0);
+    expired=503;
     await page.reload();
+    await button('Retry').waitFor();
+    expired=false;
+    await button('Retry').click();
     const input=page.getByLabel(/8-character code/);
     await input.fill('00000000');
     await input.press('Enter');
@@ -106,6 +111,7 @@ try{
     await button('Approve connection').press('Enter');
     await see('Approved. Return to your terminal');
     assert.equal(decision,'approve');
+    await see(/Last successful MCP call/);
     await button('Disconnect').press('Enter');
     await button('Disconnect client').press('Enter');
     await button('Show inactive clients').click();
@@ -115,11 +121,18 @@ try{
     await see('Pending proposals');
     assert.equal(await button('Assistant activity').getAttribute('aria-pressed'),'true');
     assert.equal(posts,0);
-    await see('denied');await see('failed');await see('success');
+    assert.equal(await button('Review plan').count(),1);
+    await page.getByText(/Activity history/).click();
+    await see('denied');await see('failed');
+    await page.getByText('Tool details',{exact:true}).first().click();
+    await see(/Tool result · success/);
     const review=()=>button('Review plan').first().press('Enter');
     await review();
     const approve=button('Approve and apply');
     assert.ok(await approve.isDisabled());
+    const dialog=page.getByRole('dialog');
+    await dialog.getByText(/Changes disabled by policy/).waitFor();
+    assert.match(await dialog.innerText(),/Workspace · Beta/);
     await page.keyboard.press('Escape');
     enabled=true;
     for(const action of ['cancel','stale','approve']){
@@ -132,7 +145,8 @@ try{
         await page.locator('dialog[open]').evaluate(async d=>Promise.all(d.getAnimations().map(a=>a.finished)));
         await screen('proposal');
         await button('Reject proposal').press('Enter');
-        await see('Proposal cancelled.');
+        await see('Proposal rejected. No change applied.');
+        await page.getByText('Rejected · No change applied',{exact:true}).waitFor();
       } else {
         await approve.evaluate(e=>{e.click();e.click();});
         await see(stale?/proposal changed/:/Proposal applied/);
@@ -170,6 +184,7 @@ try{
       await page.keyboard.press('Escape');
       await button('Workspace tools').press('Enter');
       await button('Sign out').waitFor();
+      await page.waitForFunction(()=>document.activeElement?.textContent==='Account');
       await page.keyboard.press('Escape');
       await button('Quick actions').press('Enter');
       await page.getByLabel('Find a section').waitFor();
@@ -225,8 +240,35 @@ try{
     await button('API keys').waitFor();
     await page.goBack();
     await see('Verify in Cursor');
-    await page.getByText('Alternative · Hosted HTTP').click();
-    await button('Test key access').waitFor();
+    await see(/Use down bad MCP to call get_workspace_health/);
+    await see(/No successful calls shown/);
+    await button('Hosted HTTP').click();
+    for(const format of ['Home','End','Home','End']){
+      await page.getByRole('combobox').press('Enter');
+      await page.getByRole('combobox').press(format);
+      await page.getByRole('combobox').press('Enter');
+      const isCodex=format==='Home';
+      await see(isCodex?'~/.codex/config.toml':'~/.cursor/mcp.json');
+      assert.equal(await button('Copy').count(),1);
+      assert.match(await page.locator('pre').innerText(),isCodex?/mcp_servers.downbad/:/mcpServers/);
+      await page.getByText('Check key permissions').click();
+      await button('Test key access').waitFor();
+      const token=page.locator('input[name=token]');
+      assert.equal(await token.inputValue(),'');
+      await token.fill('synthetic');
+    }
+    await button('API & CLI').click();
+    await page.getByRole('link',{name:/Manage webhooks in Alerts/}).waitFor();
+    await screen('automation');
+    await button('API keys').click();
+    await button('Create API key').click();
+    await page.getByLabel(/Grant additional REST write/).check();
+    await page.getByLabel('alerts:write',{exact:true}).check();
+    await see(/Write · alerts/);
+    await button('Server health').click();
+    await see(/Write · none/);
+    assert.deepEqual(await page.locator('input[name=scopes]:checked').evaluateAll(inputs=>inputs.map(i=>i.value)),['servers:read']);
+    await page.keyboard.press('Escape');
     assert.ok(!logs.join('').includes(code));
     assert.ok(!(await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage,document.cookie]))).includes(code));
     assert.deepEqual(errors,[]);

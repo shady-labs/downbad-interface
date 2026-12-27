@@ -75,6 +75,10 @@ try {
     await p.getByText('TCP connection time').waitFor();
     await p.getByLabel('More timeframes').selectOption('30d');
     await p.getByText(/checks · 30d/).waitFor();
+    await p.getByText('Latest checks · UTC').first().waitFor();
+    await p.getByText(/Independent of chart range/).waitFor();
+    assert.equal(await button('Copy latest checks for AI').count(),0);
+    await p.locator('.history-panel summary').press('Enter');
     await button('Copy latest checks for AI').waitFor();
     await snap('tcp');
     assert.deepEqual(errors,[]);

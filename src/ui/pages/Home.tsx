@@ -22,8 +22,8 @@ export default function Home({ radar }: { radar?: string }) {
 <div className="kicker">Uptime &amp; infrastructure</div>
 <h1>Know when<br/>things go<br/><em>down.</em></h1>
 <p>Watch websites and servers, get alerted and keep customers updated from one workspace.</p>
-<div className={"cta"}><a className={"button primary"} href={"/app"}>{"Start monitoring ↗"}</a><a className={"button quiet"} href={"/demo"}>{"Explore simulated workspace"}</a></div>
-<small><a href="#ai">Set up with AI →</a> · Try the demo without an account.</small>
+<div className={"cta"}><a className={"button primary"} href={"/app"}>{"Start monitoring ↗"}</a><a className={"button quiet"} href={"/demo"}>{"Try demo · No account needed"}</a></div>
+<small><a href="#ai">Set up with AI →</a></small>
 </div>
 <RadarHero feed={feed} />
 </div>
@@ -59,7 +59,7 @@ export default function Home({ radar }: { radar?: string }) {
 <details><summary>{"What can visitors see?"}</summary><p>{"Your public page shows published components and public incidents. Server metrics, container names and private checks stay in your workspace unless you share them."}</p></details>
 </div>
 </section>
-<section className={"wrap closing"}><h2>{"Ready to run your first check?"}</h2><div className={"cta"}><a className={"button primary"} href={"/app"}>{"Create workspace ↗"}</a><a className={"button secondary"} href={"/demo"}>{"Explore simulated workspace"}</a></div></section>
+<section className={"wrap closing"}><h2>{"Ready to run your first check?"}</h2><div className={"cta"}><a className={"button primary"} href={"/app"}>{"Create workspace ↗"}</a><a className={"button secondary"} href={"/demo"}>{"Try demo · No account needed"}</a></div></section>
 </>}</main>
 <footer className={"wrap"}><Brand /><a href="/#product">Features</a><a href="/#faq">FAQ</a><a href="/radar">radar</a><a href={"/docs"}>{"Documentation"}</a><a href={"/docs#mcp"}>{"MCP & API"}</a><a href={"/changelog"}>{"Changelog"}</a><a href={"/app?login"}>{"Sign in"}</a></footer>
 
