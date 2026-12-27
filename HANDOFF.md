@@ -1,5 +1,11 @@
 # pninefive web handoff
 
+## New Delhi field guide · 27 Dec 2026
+
+`/delhi` is a public, unlisted guide with a share preview and three printable sheets. It has no login, analytics, automatic probes or enrollment. Results stay in the tab and clear on exit. Keep personal details out of the page. Permanent contributor hosting is a proposal separate from [cloud probe migration](https://github.com/shady-labs/downbad-infra/issues/157).
+
+Local checks covered the production build, 114 tests, keyboard navigation, both themes at four widths, exact command copies, local summary, reset and print. No Windows shell run. After CI the web maintainer should verify the live SHA, unauthenticated page, preview image, clipboard fallback and health. Roll back the web change alone if needed.
+
 ## God Mode passkey migration · 27 Dec 2026
 
 [API #161](https://github.com/shady-labs/downbad-infra/pull/161) and migration 028 go first. The parallel security observations release owns 027. [Interface #126](https://github.com/shady-labs/downbad-interface/issues/126) remains open for the other domain work. Go to God Mode → Users for totals and per-account status. Older keys may stay Unknown until sign-in. The primary sign-in always uses the current domain. Can’t use your passkey? contains both original-key paths and expands after a browser denial.

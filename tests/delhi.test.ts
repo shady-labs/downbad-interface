@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createSite } from '../src/server/site.ts';
+import { summarizeDelhiChecks } from '../src/ui/pages/delhiResults.ts';
+import { listen } from './helpers.ts';
+
+test('Delhi field guide is public, self-contained and independent of the API', async t => {
+  const base = await listen(t, createSite('http://localhost:1'));
+  const res = await fetch(base + '/delhi');
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-security-policy')!, /connect-src 'none'/);
+  const html = await res.text();
+  assert.match(html, /noindex,nofollow/);
+  assert.match(html, /property="og:url" content="https:\/\/pninefive.xyz\/delhi"/);
+  assert.match(html, /property="og:image" content="https:\/\/pninefive.xyz\/assets\/delhi-guide.png"/);
+  assert.doesNotMatch(html, /analytics\.js|main\.js|<form|<script[^>]*>[^<]+/);
+  for (const file of ['delhi.js', 'delhi-style.css', 'delhi-guide.png']) {
+    assert.ok(html.includes('/assets/' + file));
+    assert.equal((await fetch(base + '/assets/' + file)).status, 200);
+  }
+  assert.ok(html.includes('curl.exe -q -sS --max-time 10'));
+  assert.ok(html.includes('curl -q -sS --max-time 10'));
+  assert.ok(html.includes('community probe proposal'));
+});
+
+test('summary accepts three local curl rows and rejects other clipboard data', () => {
+  const rows = ['0.090000', '0.123000', '0.010000'].map(total => 'http=200 first=0.001000 total=' + total);
+  const valid = rows.join('\r\n');
+  assert.match(summarizeDelhiChecks(valid)!, /median total 90 ms/);
+  const failed = summarizeDelhiChecks(valid.replace('200', '000'))!;
+  assert.match(failed, /2\/3 HTTP 200/);
+  assert.doesNotMatch(failed, /median/);
+  for (const bad of ['', rows[0]!, valid + '\nextra', valid + ' token', valid.replace('0.001', '0.999')]) {
+    assert.equal(summarizeDelhiChecks(bad), null);
+  }
+});
