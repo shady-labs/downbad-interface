@@ -7,6 +7,7 @@ import Home from '../pages/home/Home.tsx';
 import { Documentation } from '../pages/Docs.tsx';
 import { Changelog } from '../pages/Changelog.tsx';
 import { Status } from '../pages/Status.tsx';
+import { Analytics } from '@vercel/analytics/react';
 
 export type { StatusSnapshot };
 
@@ -47,6 +48,7 @@ function documentPage(title: string, body: ReactNode, options: {
       </head>
       <body data-app-origin={options.appOrigin} data-surface={options.status ? 'status' : options.guide ? 'guide' : options.page} className={options.guide ? 'guide' : options.page === 'admin' ? 'god' : undefined} data-demo={options.page === 'demo' ? '' : undefined}>
         {body}
+        <Analytics />
       </body>
     </html>,
   );
