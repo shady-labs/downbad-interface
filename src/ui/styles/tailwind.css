@@ -37,3 +37,16 @@
   --color-amber: var(--amber);
   --color-red: var(--red);
 }
+
+/*
+  Variants that reproduce the existing selectors exactly. Tailwind's defaults differ:
+  its hover only applies on hover-capable devices, and its breakpoints are exclusive.
+  For any other query use an arbitrary variant, e.g. `[@media(max-width:48rem)]:hidden`.
+*/
+@custom-variant hover (&:hover);
+@custom-variant light (&:is([data-theme="light"] *));
+@custom-variant phone (@media (max-width: 40rem));
+@custom-variant tablet (@media (max-width: 60rem));
+@custom-variant desktop (@media (min-width: 60.001rem));
+@custom-variant motion (@media (prefers-reduced-motion: no-preference));
+@custom-variant still (@media (prefers-reduced-motion: reduce));
