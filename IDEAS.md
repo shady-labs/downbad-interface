@@ -2,9 +2,25 @@
 
 Start with the problem a visitor or operator has. This is a working list, not a release schedule. When a change ships, move it to Shipped with a PR link. Add any open follow-up as a separate item.
 
+## P1 · Technical rebrand and domain migration
+
+[Web epic #125](https://github.com/shady-labs/downbad-interface/issues/125) is the high-priority follow-up to [the public rebrand](https://github.com/shady-labs/downbad-interface/issues/116). The team has not picked a sprint or cutover date. The service names below are proposals.
+
+**Start with [radar accuracy](https://github.com/shady-labs/downbad-infra/issues/155).** The pninefive gateway, API and status labels still describe checks of the old pilot host. Measure the apex, `/health` and `/status/pilot` directly. Compare in parallel, mark the change in coverage and preserve the original readings. Prove that an apex failure shows up while the legacy host remains healthy.
+
+| Work that can start in parallel | What to verify |
+| --- | --- |
+| [Backend and scheduler](https://github.com/shady-labs/downbad-infra/issues/156) | Validate `api.pninefive.xyz`, trace the scheduler end to end and keep exactly one job. Retain same-origin dashboard, API and MCP routes. |
+| [Regional probes](https://github.com/shady-labs/downbad-infra/issues/157) | Verify `bom1.probe.pninefive.xyz` and `sin1.probe.pninefive.xyz` one at a time. Keep signed requests and distinguish a coverage gap from a failed check. |
+| [Status and sign-in](https://github.com/shady-labs/downbad-interface/issues/126) | Test `status.pninefive.xyz`, legacy bookmarks and both sign-in paths. Document how to reach status during a website outage. |
+| [Email](https://github.com/shady-labs/downbad-infra/issues/158) | Authenticate `alerts@pninefive.xyz` and confirm alignment, inbox delivery, recovery and opt-outs using an approved test recipient. |
+| [CLI and MCP](https://github.com/shady-labs/downbad-infra/issues/159) and [installed agents](https://github.com/shady-labs/downbad-agent/issues/49) | Verify upgrades, signed releases, issuer boundaries, saved settings, reporting and rollback before considering new technical names. |
+
+[Validate all seven skills](https://github.com/shady-labs/downbad-skills/issues/37) against the confirmed web, CLI and agent contracts. [Final review](https://github.com/shady-labs/downbad-interface/issues/127) requires evidence from all eight workstreams. Keep each legacy route until its consumers have a verified migration path. Record the owner and next review for anything retained. Follow the [compatibility plan](docs/compatibility.md).
+
 ## Current priority · UX · 27 Dec 2026
 
-[Rebrand #116](https://github.com/shady-labs/downbad-interface/issues/116) adds native pninefive.xyz passkeys with a voluntary upgrade after existing sign-in. [API #154](https://github.com/shady-labs/downbad-infra/pull/154) supports both domains. Keep both available for returning users.
+[API #154](https://github.com/shady-labs/downbad-infra/pull/154) and [web #124](https://github.com/shady-labs/downbad-interface/pull/124) shipped native pninefive.xyz passkeys and a voluntary upgrade after existing sign-in. Keep both domains available for returning users.
 
 Finish validation of the existing monitoring experience. The monitoring quality candidate covers the [PC handoff #63](https://github.com/shady-labs/downbad-interface/issues/63), mobile and keyboard access, [missing reports #44](https://github.com/shady-labs/downbad-interface/issues/44), HTTP timing details, a private outage and recovery drill and [chart performance #45](https://github.com/shady-labs/downbad-interface/issues/45). Next, verify the full customer-led Windows journey, repeat the [load benchmarks](docs/observability/route-budgets.md) on an idle host, and keep traffic neutral pending agent capacity data. Recheck the [handoff](HANDOFF.md#current-priorities-and-pending-decisions) for deployment evidence.
 
