@@ -1,5 +1,11 @@
 # pninefive web handoff
 
+## Passkey save recovery · 27 Dec 2026
+
+[Returning sign-in #126](https://github.com/shady-labs/downbad-interface/issues/126) follow-up. A successful original-domain sign-in creates a session. Saving a key on pninefive.xyz still needs device confirmation. Help now groups the old-key choices without disabled providers. A cancelled save can retry in place. Stale requests require fresh old-key proof through the existing backup flow. Never replay a submitted registration or mark a duplicate as migrated. [Recovery guide](docs/compatibility.md#moving-a-passkey).
+
+Web only. Local typecheck, 115 tests, production build and Chrome with disposable credentials passed for cancellation, retry, duplicate, expired request renewal, old and native sign-in, both themes, mobile and keyboard. Release owner verifies CI, deployed assets, smoke and worker after merge. Keep both origins active. Roll back just the web build if necessary. Broader status and domain work is still open.
+
 ## God Mode passkey migration · 27 Dec 2026
 
 [API #161](https://github.com/shady-labs/downbad-infra/pull/161) and migration 028 go first. The parallel security observations release owns 027. [Interface #126](https://github.com/shady-labs/downbad-interface/issues/126) remains open for the other domain work. Go to God Mode → Users for totals and per-account status. Older keys may stay Unknown until sign-in. The primary sign-in always uses the current domain. Can’t use your passkey? contains both original-key paths and expands after a browser denial.
