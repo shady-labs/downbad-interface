@@ -25,17 +25,6 @@
   cursor: pointer;
 }
 .compose-fields .post-audience { font-size: .85rem; }
-.post-preview .card-body > :is(small,strong) {
-  display: block;
-  overflow-wrap: anywhere;
-}
-.post-preview .card-body > small + strong { margin-top: .5rem; }
-.rule-actions { display:flex; flex-wrap:wrap; align-items:flex-start; gap:.5rem; }
-.rule-actions details { text-align:left; }
-.rule-actions summary { min-height:2.75rem; padding:.625rem; cursor:pointer; }
-.rule-actions .button.compact { min-height:2.75rem; white-space:normal; }
-.rule-actions details button { display:block; }
 .data-table tr:has(.rule-saved) { box-shadow:inset 3px 0 var(--action-fill); background:var(--surface); }
-.rule-saved { display:block; margin-top:.5rem; overflow-wrap:anywhere; }
 .status-review .history { height:4.5rem; width:100%; }
 .status-review .history-scale { display:flex; gap:.5rem; flex-wrap:wrap; justify-content:space-between; font-size:.8125rem; }

@@ -1,6 +1,6 @@
 # Windows PowerShell fixture. Never contacts a host or starts a real service.
 $ErrorActionPreference = 'Stop'
-$source = Get-Content -Raw -LiteralPath "$PSScriptRoot/../src/enroll/machine.ps1"
+$source = Get-Content -Raw -LiteralPath "$PSScriptRoot/../src/server/installers/machine.ps1"
 [void][ScriptBlock]::Create($source)
 $source = $source.Replace("'.exe')", "'.ps1')")
 $env:PROCESSOR_ARCHITECTURE = 'AMD64'

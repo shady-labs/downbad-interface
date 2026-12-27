@@ -39,6 +39,30 @@ Build, typecheck, 77 tests, existing admin context and keyboard checks passed. T
 
 **Briefing verification** — Typecheck, 70 tests and the production web build passed locally. Check the docs PR for hosted results. Verify the Vercel production SHA after merge.
 
+## Codebase overhaul · 27 Dec 2026 (in progress)
+
+On `refactor/typescript-tailwind`, in reviewable chunks. Goals: TypeScript only, no `any`, fewer scripts, a feature-grouped UI layout and Tailwind in place of most hand-written CSS, with no visual change.
+
+**Part 1, server and tests.** `src/index.ts` is the Express and Vercel entry. `src/server/` holds `site.ts`, `gateway.ts`, `guides.ts` and the `installers/` scripts. The server imports the esbuild renderer as `#render`: package.json `imports` points at `dist/render.mjs`, and tsconfig `paths` points at `src/ui/render.tsx` for types. Tests are `tests/{server,installers,status-pages,workspace,connections,architecture}.test.ts` plus `helpers.ts`. The architecture test now fails on any JavaScript file. The browser rehearsal scripts were deleted: they needed an uninstalled Playwright and disposable fixtures, and CI never ran them. Historical notes below may still mention them.
+
+**Evidence.** On Node 24: typecheck clean, 87/87 tests, build passed. A scratch visual harness, not committed, records screenshots and full computed styles for 20 routes and dialogs × Light/Graphite × 1366/820/390 px. Its output matched the master baseline except for known run-to-run noise. **Vercel:** the first preview failed because Vercel transpiles `src/index.ts` with the project tsconfig, and the explicit `"types": ["node"]` could not be resolved there. That entry was removed; installed `@types` still load automatically. A local `vercel build` then succeeded, and the packaged function served /, /app, /demo, /docs, /enroll.sh, /llms.txt and assets.
+
+**Part 2, layout.** UI files are grouped by feature. See the README component map. A script moved 59 files and rewrote every relative import with an explicit `.ts`/`.tsx` extension. Visual harness: identical to the master baseline apart from simulated demo values (latency, one metric width).
+
+**Part 3, types and dead CSS.** `noUncheckedIndexedAccess` is on, and the 214 lookups it flagged are fixed with guards, `for…of` loops or typed helpers. Two `!` assertions remain where loop bounds guarantee the index (`ErrorRain.tsx` shuffle, `tetris.ts` `widthAt`). There is no `any`, `@ts-ignore` or `as unknown as` anywhere. 99 rules for 31 classes no component uses were removed after checking that none are built dynamically. Visual harness: no change.
+
+**Part 4, Tailwind pipeline (done).** `scripts/build.ts` compiles `src/ui/styles/tailwind.css` with `@tailwindcss/node` and the oxide scanner over `src/ui/**/*.{ts,tsx}`. It is served as `/assets/tailwind.css` after the page styles. The first attempt blanked every border radius because the theme key `--radius-panel` matched the token's name. A test in `tests/architecture.test.ts` now rejects `:root`, `@property` and `@layer` in the output. The home sections' `block` class collided with Tailwind's `block` and became a padding utility. Visual harness: no change.
+
+**Part 5, CSS to utilities (done).** Four passes, one per area: public pages; account, connect and shell; monitors and infrastructure; alerts, status pages, integrations and admin. About 135 classes moved into JSX, and the CSS went from 2,307 to about 1,630 lines, not counting `tailwind.css`. `app/email.css` became empty and was deleted. Each pass ended with no differences against a master baseline beyond known noise (simulated demo values). Midway, Chrome updated to 159 and native `<select>` controls drew 4px wider, so the baseline was recaptured from `origin/master` on the same Chrome.
+
+**Deliberately left in CSS.** Shared primitives (`.button`, `.card`, `.pill`, console inputs, composer pieces), theme tokens and `.status-review[data-theme]` scopes, SVG fill and stroke, keyframes, `:has()` and sibling logic, and rules whose higher specificity is what makes them win (`.react-dashboard …`, `.linked-panel …`). Also everything for the server-rendered public status page (`Status.tsx`, `status.css`, `StatusHistory.tsx`), which the visual harness can't capture. `max-height: 620px` rules on the sign-in card stay in CSS because no height variant is registered.
+
+**Not covered by screenshots, checked by reading:** hover and focus states, the admin console, the `/connect` review page, closed dialogs and menus. Pass 4 also ran extra click-through captures for the status-page and developer dialogs, which matched.
+
+**CI fix:** the `windows-enrollment` job failed because `scripts/check-machine.ps1` still read `src/enroll/machine.ps1`. It now reads `src/server/installers/machine.ps1`, and `tests/installers.test.ts` checks that every path the script reads exists, so the Linux test job catches a moved file.
+
+**Next:** review the draft PR. A Light/Graphite smoke test of hover states and the admin console in the Vercel preview is worth doing before merge.
+
 ## Sign-in Tetris rework · 27 Dec 2026
 
 On `ux/tetris-grid-motion`. The old animation translated a whole-piece box with CSS, spun it off-grid, and floated the code as a badge above it that jumped into a cell on landing. Now `tetris.ts` `route()` precomputes grid frames (one row per tick, at most one rotation or shift, all moves above the stack). `labelCell()` puts the code in the block nearest the piece's centre. `ErrorRain.tsx` renders the board, falling piece and ghost in one pixel-true SVG. Colours are fixed per code, and pieces fade behind the headline. Interface only. No API, data or credential changes.

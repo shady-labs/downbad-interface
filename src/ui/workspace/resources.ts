@@ -1,4 +1,4 @@
-import type { Request } from '../shared/http';
+import type { Request } from '../shared/http.ts';
 
 export type FeatureCommand = 'new-monitor' | 'add-server' | 'add-docker' | 'add-cloud' | 'ai-local' | 'ai-remote' | 'new-alert' | 'new-component' | 'post-incident' | 'page-settings';
 

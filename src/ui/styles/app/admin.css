@@ -1,6 +1,6 @@
 /* Platform administration */
 #overline-root[data-page="admin"] > header, #overline-root[data-page="admin"] > main { width: min(80rem, 94%); margin: auto; }
-#overline-root[data-page="admin"] > header, .god-health, .admin-visit, .god #tabs {
+#overline-root[data-page="admin"] > header, .admin-visit, .god #tabs {
   display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
 }
 #overline-root[data-page="admin"] > header { padding-block: 1.5rem; }
@@ -12,11 +12,6 @@
 .god #tabs a[aria-current] { box-shadow: inset 0 -3px var(--action-fill); }
 .god #search { max-width: 28rem; margin-top: 1rem; }
 .god #results { display: grid; grid-template-columns: minmax(0,1fr); gap: 1.25rem; margin: 1.5rem 0 4rem; }
-.god-stats { display: grid; grid-template-columns: repeat(5,1fr); gap: .75rem; }
-.god-stats > div { background: var(--surface); border-radius: 1rem; padding: 1.2rem; color: var(--muted); font-size: .875rem; }
-.god-stats strong { display: block; color: var(--text); font-size: 2.25rem; letter-spacing: -.05em; }
-.god-health { padding: 1rem; }
-.god-health button { margin-left: auto; }
 .god .cell-value:has(button) { display: flex; flex-wrap: wrap; gap: .4rem; }
 .god td:has(button) { grid-column: 1/-1; }
 .god .dialog-body form { display: grid; gap: 1rem; }
@@ -28,42 +23,17 @@
 .admin-visit span { color: var(--muted); }
 .admin-visit button { margin-left: auto; }
 @media (max-width: 48rem) {
-  .god-stats { grid-template-columns: repeat(2,1fr); }
-  .god-stats > :last-child { grid-column: 1/-1; }
   .god #tabs { gap: 0 1rem; }
   .god #actor { width: 100%; }
   .admin-visit { gap: .35rem; }
-}
-.god .fleet-filters [aria-pressed="true"] {
-  color:var(--text);
-  background:color-mix(in srgb,var(--console-purple) 12%,var(--panel));
-  border-color:var(--console-purple);
-  box-shadow:inset 0 -2px var(--action-fill);
 }
 
 
 .god .reports { display: grid; gap: 1rem; grid-template-columns: minmax(0,1fr); overflow-wrap: anywhere; }
 .god .reports .console-input { width: min(100%, 19rem); }
 .god .reports select.console-input { width: auto; }
-.report-list { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,25rem),1fr)); }
-.report-list a { display: grid; gap: .55rem; align-content: start; }
-.report-list a:hover { border-color: var(--console-purple); }
-.report-list h2 { font-size: 1.18rem; }
-.report-list h2 span, .report-entry strong { color: var(--console-purple); }
-.report-list p, .report-entry p { line-height: 1.6; white-space: pre-wrap; font-size: .92rem; }
-.report-entries { display: grid; gap: .55rem; }
-.report-entry summary { padding: 1rem; cursor: pointer; font-weight: 650; }
-.report-entry[open] summary { background: var(--console-purple-panel); }
-.report-entry > div { padding: 1rem; display: grid; gap: .8rem; grid-template-columns: minmax(0,1fr); }
-.report-entry h3 { font-size: .92rem; }
 .reports dialog:has(.capture-view) { width: min(94vw,78rem); }
-.capture-view { overflow: auto; max-height: 72vh; }
-.capture-view button { display: block; margin: auto; background: transparent; padding: 0; border: 0; cursor: zoom-in; max-width: 100%; }
-.capture-view img { display: block; max-width: 100%; max-height: 68vh; }
-.capture-view button[aria-pressed=true] { cursor: zoom-out; }
-.capture-view button[aria-pressed=true] img { max-width: none; max-height: none; }
 .reports .button[aria-pressed=true] {
   border-color: var(--console-purple); background: var(--console-purple-panel);
   box-shadow: inset 0 -2px var(--action-fill);
 }
-.report-list .card + .card { margin-top: 0; }

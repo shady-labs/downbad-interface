@@ -21,7 +21,6 @@
 .coverage-add {gap:.875rem;padding-block:.25rem}
 .uptime-fields {display:grid;grid-template-columns:minmax(0,1fr) 8rem 6rem;gap:.75rem}
 .tcp-fields {grid-template-columns:minmax(0,1fr) 8rem}
-.linked-panel .external-heading {border-top:1px solid var(--line);padding-top:.75rem;width:100%}
 .uptime-fields label,.uptime-path label {font-size:.875rem;font-weight:600}
 .uptime-fields select {appearance:auto}
 .linked-panel .uptime-detected {color:var(--console-purple);margin-inline-start:.35rem}
@@ -33,7 +32,6 @@
 .coverage-add .actions small {min-width:0;overflow-wrap:anywhere}
 .linked-panel button.link-inline {background:transparent;border:none;padding:0;color:var(--muted);font-weight:500}
 .linked-panel button.link-inline:hover {color:var(--text)}
-.uptime-alternative {justify-self:start;max-width:100%;min-height:1.75rem}
 .linked-panel .uptime-heading + .pill {flex-shrink:0}
 .linked-panel .uptime-setup .actions {gap:.75rem}
 @media(max-width:680px){

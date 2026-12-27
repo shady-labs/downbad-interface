@@ -69,20 +69,6 @@ form { display: grid; gap: 1rem; }
   font-size: .8125rem;
 }
 
-.skip-link {
-  position: fixed;
-  z-index: 10;
-  top: .5rem;
-  left: .5rem;
-  padding: .625rem .875rem;
-  border-radius: var(--radius-control);
-  background: var(--focus);
-  color: var(--background);
-  transform: translateY(-200%);
-}
-
-.skip-link:focus { transform: none; }
-
 /* A card may be narrower than a single action at larger text sizes. */
 .card :is(.actions, .action-col .cell-value) > .button {
   max-width: 100%;

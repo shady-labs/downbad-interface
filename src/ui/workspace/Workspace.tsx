@@ -1,30 +1,33 @@
-import {requestID, validID} from './connection';
-import {SetupContext} from './FirstSteps';
-import {Passkeys} from './Passkeys';
-import {AccessState, announceChange, useAccess, useAccessChanges} from '../shared/access';
-import { Input } from '../shared/controls';
+import {requestID, validID} from './integrations/connection.ts';
+import {SetupContext} from './monitors/FirstSteps.tsx';
+import {Passkeys} from './account/Passkeys.tsx';
+import {AccessState, announceChange, useAccess, useAccessChanges} from '../shared/access.tsx';
+import { Input } from '../shared/controls.tsx';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActionForm, Brand, Loading, Modal, field } from '../shared/components';
-import type { Account, Session } from '../shared/contracts';
-import { HttpError, errorMessage, makeRequest } from '../shared/http';
-import type { Request } from '../shared/http';
-import { ThemeButton, usePreferences } from '../shared/preferences';
-import type { createDemo } from './demo-model';
-import Auth from './Auth';
-import {ActivityFeed, ApprovalLink} from './ActivityFeed';
-import type { FeatureCommand } from './resources';
+import { ActionForm, Brand, Loading, Modal, field } from '../shared/components.tsx';
+import type { Account, Session } from '../shared/contracts.ts';
+import { HttpError, errorMessage, makeRequest } from '../shared/http.ts';
+import type { Request } from '../shared/http.ts';
+import { ThemeButton, usePreferences } from '../shared/preferences.tsx';
+import type { createDemo } from './demo/demoModel.ts';
+import Auth from './account/Auth.tsx';
+import {ActivityFeed, ApprovalLink} from './integrations/ActivityFeed.tsx';
+import type { FeatureCommand } from './resources.ts';
 
-const AddMonitoring = lazy(()=>import('./AddMonitoring'));
-const Connect = lazy(() => import('./Connect'));
+const AddMonitoring = lazy(()=>import('./infrastructure/AddMonitoring.tsx'));
+const Connect = lazy(() => import('./connect/Connect.tsx'));
 
 const sections = {
-  monitors: { label: 'Monitors', icon: 'M1 8h3V5h3V2h2v9h3V7h3', Page: lazy(() => import('./Monitors')) },
-  infrastructure: { label: 'Infrastructure', icon: 'M2 2h12v5H2zM2 9h12v5H2zM4 4.5h2M4 11.5h2', Page: lazy(() => import('./Infrastructure')) },
-  alerts: { label: 'Alerts', icon: 'M8 1v2M5 3h6v2h1v5h2v2H2v-2h2V5h1zM7 14h2', Page: lazy(() => import('./Alerts')) },
-  status: { label: 'Status Pages', icon: 'M2 2h12v12H2zM3 6h10M5 9h6M5 11h4', Page: lazy(() => import('./StatusPages')) },
-  developers: { label: 'Integrations', icon: 'M5 4L1 8l4 4M11 4l4 4-4 4M10 1L6 15', Page: lazy(() => import('./Developers')) },
+  monitors: { label: 'Monitors', icon: 'M1 8h3V5h3V2h2v9h3V7h3', Page: lazy(() => import('./monitors/Monitors.tsx')) },
+  infrastructure: { label: 'Infrastructure', icon: 'M2 2h12v5H2zM2 9h12v5H2zM4 4.5h2M4 11.5h2', Page: lazy(() => import('./infrastructure/Infrastructure.tsx')) },
+  alerts: { label: 'Alerts', icon: 'M8 1v2M5 3h6v2h1v5h2v2H2v-2h2V5h1zM7 14h2', Page: lazy(() => import('./alerts/Alerts.tsx')) },
+  status: { label: 'Status Pages', icon: 'M2 2h12v12H2zM3 6h10M5 9h6M5 11h4', Page: lazy(() => import('./status-pages/StatusPages.tsx')) },
+  developers: { label: 'Integrations', icon: 'M5 4L1 8l4 4M11 4l4 4-4 4M10 1L6 15', Page: lazy(() => import('./integrations/Developers.tsx')) },
 };
 type Section = keyof typeof sections;
+// Shown only by the compact rail (and the toggle on wide screens); the .compact-rail rules size them.
+const railButton = `hidden place-items-center min-w-8 min-h-8 border border-solid border-transparent rounded-(--radius-control) bg-transparent
+  text-muted hover:bg-surface hover:text-text focus-visible:[outline:2px_solid_var(--focus)]`;
 type Task = {section:Section; label:string; detail:string; aliases:string; action?:FeatureCommand; hash?:string; step?:'cloud'|'ai'};
 const shortcuts:Task[]=[
   {section:'monitors',hash:'#monitors?new=1',label:'New monitor',detail:'Check a public URL or TCP port',aliases:'website uptime http ip endpoint add website'},
@@ -48,7 +51,7 @@ const shortcuts:Task[]=[
 type Demo = ReturnType<typeof createDemo>;
 
 function currentSection(): Section {
-  const hash = location.hash.slice(1).split('?')[0];
+  const hash = location.hash.slice(1).split('?')[0] ?? '';
   return Object.hasOwn(sections, hash) ? hash as Section : 'monitors';
 }
 
@@ -146,18 +149,18 @@ function WorkspaceLayout({ account, request, demo, visit }: {
   const destinations=needle?available.filter(key=>(sections[key].label+' '+(key==='developers'?'developers':'')).toLowerCase().includes(needle)):[];
   const toggleLabel = compact ? 'Expand sidebar' : 'Collapse sidebar';
   const dashboard = <div className={compact ? 'dashboard compact-rail react-dashboard' : 'dashboard react-dashboard'} id="dashboard">
-    <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to main content</a>
+    <a className="fixed top-2 left-2 z-10 p-[.625rem_.875rem] rounded-(--radius-control) bg-focus text-background [transform:translateY(-200%)] focus:[transform:none]" href="#main-content" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to main content</a>
     <aside className={menu?'rail open-nav':'rail'} aria-label="Workspace navigation">
-      <div className="rail-header" aria-label="down bad">
+      <div className="rail-header flex items-center justify-between" aria-label="down bad">
         <Brand href={demo ? '/demo' : '/app'} />
-        <button className="rail-toggle" type="button" aria-label={toggleLabel} title={toggleLabel}
+        <button className={'rail-toggle above-60rem:grid ' + railButton} type="button" aria-label={toggleLabel} title={toggleLabel}
           aria-expanded={!compact} onClick={toggleCompact}>
           <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true">
             <path d="M1 2h14v12H1zM6 2v12"/><path d={compact ? 'm9 5 3 3-3 3' : 'm12 5-3 3 3 3'}/>
           </svg>
         </button>
       </div>
-      <button className="rail-shortcut" type="button" aria-label={'Workspace: '+account.workspace.name}
+      <button className={'rail-shortcut ' + railButton} type="button" aria-label={'Workspace: '+account.workspace.name}
         title={account.workspace.name} onClick={()=>setDialog('switch')} aria-haspopup="dialog">
         {Array.from(account.workspace.name.trim())[0]?.toUpperCase()}
       </button>
@@ -185,7 +188,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
           <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1 3 9h4l-1 6 7-9H9z"/></svg>
           <span>Quick actions</span>
         </button>
-        <button className="rail-shortcut" type="button" title="Workspace tools" aria-label="Workspace tools"
+        <button className={'rail-shortcut ' + railButton} type="button" title="Workspace tools" aria-label="Workspace tools"
           aria-haspopup="dialog" onClick={()=>setDialog('account')}>
           <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true">
             <path d="M1 4h3m3 0h8M1 12h8m3 0h3"/><circle cx="5.5" cy="4" r="1.8"/><circle cx="10.5" cy="12" r="1.8"/>

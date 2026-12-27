@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
-import {Brand} from '../shared/components';
-import {ThemeButton, useDocumentTheme} from '../shared/preferences';
-import {emailPreview,verifyEmail,type RecipientPreview} from '../shared/http';
+import {Brand} from '../shared/components.tsx';
+import {ThemeButton, useDocumentTheme} from '../shared/preferences.tsx';
+import {emailPreview,verifyEmail,type RecipientPreview} from '../shared/http.ts';
 
 export default function VerifyEmail({token,stop}:{token:string;stop:boolean}) {
   useDocumentTheme();

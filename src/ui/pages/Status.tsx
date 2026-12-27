@@ -1,11 +1,11 @@
-import {affectedService, serviceIncident, summary} from '../shared/status-summary';
+import {affectedService, serviceIncident, summary} from '../shared/statusSummary.ts';
 import { useCallback, useEffect, useState } from 'react';
-import {History} from '../shared/StatusHistory';
-import { Ranges } from '../shared/charts/Chart';
-import { useResource } from '../shared/useResource';
-import { HttpError, makeRequest } from '../shared/http';
-import type { StatusSnapshot, Incident } from '../shared/contracts';
-import { stateNames } from '../shared/components';
+import {History} from '../shared/StatusHistory.tsx';
+import { Ranges } from '../shared/charts/Chart.tsx';
+import { useResource } from '../shared/useResource.ts';
+import { HttpError, makeRequest } from '../shared/http.ts';
+import type { StatusSnapshot, Incident } from '../shared/contracts.ts';
+import { stateNames } from '../shared/components.tsx';
 
 const dayMs = 86400000;
 const dateLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });

@@ -1,8 +1,8 @@
-import { Textarea } from './controls';
+import { Textarea } from './controls.tsx';
 import { useLayoutEffect, useId, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { brandName } from './brand';
-import { errorMessage } from './http';
+import { brandName } from './brand.ts';
+import { errorMessage } from './http.ts';
 
 export const stateNames: Record<string, string> = {
   stale: 'Stale', operational: 'Operational', degraded: 'Degraded', down: 'Down', pending: 'Pending',

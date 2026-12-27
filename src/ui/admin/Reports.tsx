@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { AdminReport, ReportEntry, ReportImage, ReportSummary } from '../shared/contracts';
-import { Heading, Loading, Modal } from '../shared/components';
-import { Input } from '../shared/controls';
-import type { Request } from '../shared/http';
-import { useResource } from '../shared/useResource';
+import type { AdminReport, ReportEntry, ReportImage, ReportSummary } from '../shared/contracts.ts';
+import { Heading, Loading, Modal } from '../shared/components.tsx';
+import { Input } from '../shared/controls.tsx';
+import type { Request } from '../shared/http.ts';
+import { useResource } from '../shared/useResource.ts';
 
 const root = '/admin/reports';
 const identifier = /^[a-z0-9-]{1,64}$/;
@@ -27,7 +27,9 @@ function Archive({request}: {request: Request}) {
       {!!data.items.length && <Input type="search" aria-label="Search reports" placeholder="Search reports" value={query} onChange={e => search(e.target.value)}/>}
     </Heading>
     {!items.length && <p role="status">{query ? 'No matching reports.' : 'No reports yet.'}</p>}
-    <div className="report-list">
+    <div className={`grid grid-cols-[repeat(auto-fit,minmax(min(100%,25rem),1fr))] gap-4 [&_a]:grid [&_a]:gap-[.55rem] [&_a]:[align-content:start]
+      [&_a:hover]:border-(--console-purple) [&_h2]:text-[1.18rem] [&_h2_span]:text-(--console-purple)
+      [&_p]:leading-[1.6] [&_p]:whitespace-pre-wrap [&_p]:text-[.92rem] [&_.card+.card]:mt-0`}>
       {items.map(item => <a key={item.slug} href={'#reports?' + item.slug} className="card card-body">
         <small>{item.category} · <time dateTime={item.date}>{item.date}</time></small>
         <h2>{item.title} <span aria-hidden="true">→</span></h2>
@@ -43,7 +45,9 @@ function Capture({slug, image, close}: {slug: string; image: ReportImage; close(
   return <Modal title={image.label} close={close}>
     {image.detail && <p>{image.detail}</p>}
     {failed ? <p role="alert">Screenshot unavailable. <button className="button secondary compact" onClick={() => setFailed(false)}>Retry</button></p> :
-      <div className="capture-view">
+      <div className={`capture-view overflow-auto max-h-[72vh] [&_button]:block [&_button]:m-auto [&_button]:p-0 [&_button]:max-w-full
+        [&_button]:[background:transparent] [&_button]:[border:0] [&_button]:cursor-zoom-in [&_button[aria-pressed=true]]:cursor-zoom-out
+        [&_img]:block [&_img]:max-w-full [&_img]:max-h-[68vh] [&_button[aria-pressed=true]_img]:max-w-none [&_button[aria-pressed=true]_img]:max-h-none`}>
         <button type="button" aria-label="Zoom screenshot" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
           <img src={root + '/' + slug + '/images/' + image.asset} alt={image.label} onError={() => setFailed(true)}/>
         </button>
@@ -52,7 +56,9 @@ function Capture({slug, image, close}: {slug: string; image: ReportImage; close(
 }
 
 function Entry({row, open}: {row: ReportEntry; open(image: ReportImage): void}) {
-  return <details className="card report-entry">
+  return <details className={`card [&_summary]:p-4 [&_summary]:cursor-pointer [&_summary]:font-[650] [&[open]_summary]:[background:var(--console-purple-panel)]
+    [&>div]:grid [&>div]:grid-cols-[minmax(0,1fr)] [&>div]:gap-[.8rem] [&>div]:p-4 [&_h3]:text-[.92rem] [&_strong]:text-(--console-purple)
+    [&_p]:leading-[1.6] [&_p]:whitespace-pre-wrap [&_p]:text-[.92rem]`}>
     <summary>{row.priority && <strong>{row.priority}</strong>} {row.title}</summary>
     <div>
       {row.area && <small>{row.area}</small>}
@@ -97,7 +103,7 @@ function Reader({slug, request}: {slug: string; request: Request}) {
       </select>}
       <small role="status">{rows.length} of {section.entries.length}</small>
     </div>}
-    <div className="report-entries" key={index}>
+    <div className="grid gap-[.55rem]" key={index}>
       {!rows.length && <p>No matching entries.</p>}
       {rows.map(row => <Entry key={row.title} row={row} open={open}/>)}
     </div>

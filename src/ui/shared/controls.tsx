@@ -86,14 +86,15 @@ export function Dropdown({ children, name, value, defaultValue = '', disabled, '
   }
 
   const activeID = open && active >= 0 ? options()[active]?.id : undefined;
-  return <span className="console-select-wrap" ref={root}>
+  return <span className="relative block" ref={root}>
     <button ref={trigger} type="button" role="combobox" className="console-select" disabled={disabled}
       aria-label={label} aria-expanded={open} aria-controls={id} aria-activedescendant={activeID}
       onKeyDown={keyboard} onClick={() => open ? setOpen(false) : start()} onBlur={() => setOpen(false)}>
-      <span>{text || 'Choose an option'}</span><span className="console-select-arrow" aria-hidden="true">▾</span>
+      <span>{text || 'Choose an option'}</span><span className="text-(--console-purple)" aria-hidden="true">▾</span>
     </button>
     {name && <input type="hidden" name={name} value={selected} disabled={disabled} />}
-    <span ref={list} id={id} role="listbox" className="console-select-menu" hidden={!open}
+    <span ref={list} id={id} role="listbox" className={`console-select-menu absolute inset-x-0 [inset-block-start:calc(100%+4px)] z-12 min-w-full max-h-56 overflow-y-auto
+      border border-solid border-(--console-purple) bg-panel text-text [box-shadow:var(--glass-shadow)]`} hidden={!open}
       onPointerMove={event => {
         if (event.target instanceof HTMLElement) {
           const option = event.target.closest('[role="option"]');
@@ -108,7 +109,8 @@ export function Dropdown({ children, name, value, defaultValue = '', disabled, '
 export function Option({ value, children }: { value: string; children: ReactNode }) {
   const id = useId();
   const selection = useContext(SelectionContext);
-  return <span role="option" id={id} className="console-option" data-value={value} data-highlighted={selection.activeID === id ? '' : undefined}
+  return <span role="option" id={id} className={`console-option flex items-center justify-between gap-4 p-[.55rem_.7rem] cursor-pointer hover:bg-(--console-purple-panel)
+    data-highlighted:bg-(--console-purple-panel) data-highlighted:[outline:0] aria-selected:font-[700] aria-selected:text-action light:aria-selected:text-(--console-purple)`} data-value={value} data-highlighted={selection.activeID === id ? '' : undefined}
     aria-selected={selection.value === value} onMouseDown={event => event.preventDefault()}
     onClick={event => { event.preventDefault(); selection.choose(value); }}>
     <span>{children}</span>{selection.value === value && <span aria-hidden="true">▪</span>}

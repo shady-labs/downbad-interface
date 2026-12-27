@@ -1,8 +1,9 @@
-import type { Method } from './contracts';
-import type { DemoSource } from './contracts';
+import type { Method } from './contracts.ts';
+import type { DemoSource } from './contracts.ts';
 
 export class HttpError extends Error {
-  constructor(readonly status: number, message: string) { super(message); }
+  readonly status: number;
+  constructor(status: number, message: string) { super(message); this.status = status; }
 }
 
 export async function readGuide() {

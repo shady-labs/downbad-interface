@@ -1,5 +1,5 @@
-import {Chart, type Point} from './charts/Chart';
-import type {Service} from './contracts';
+import {Chart, type Point} from './charts/Chart.tsx';
+import type {Service} from './contracts.ts';
 
 const dayMs = 86400000;
 const dateLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });

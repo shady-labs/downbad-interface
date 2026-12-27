@@ -1,61 +1,23 @@
 /* Window-sized account entry; only the form panel may scroll. */
-.auth-layout {
-  display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr);
-  height:100%; min-height:0; overflow:hidden; background:var(--background);
-}
-.auth-brand {
-  position:relative; display:flex; flex-direction:column; justify-content:center;
-  min-width:0; min-height:0; overflow:hidden; padding:clamp(2rem,6vw,6rem);
-  background:var(--background);
-  border-inline-end:1px solid color-mix(in srgb,var(--console-purple) 28%,var(--line));
-}
-.auth-brand::after {content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:repeating-linear-gradient(transparent 0 3px,#0000000b 3px 4px);}
-.auth-copy {position:relative; z-index:1; margin:0; width:fit-content; max-width:100%;}
-.auth-copy h1 {font-size:clamp(2.8rem,5.3vw,5.5rem); font-weight:750; letter-spacing:-.065em;line-height:1.12;max-width:12ch;text-shadow:3px 3px 0 var(--background);}
-.auth-yellow {color:var(--action-fill);text-shadow:3px 3px 0 color-mix(in srgb,var(--action-fill) 25%,var(--background));}
-.auth-purple {color:var(--console-purple);text-shadow:3px 3px 0 color-mix(in srgb,var(--console-purple) 25%,var(--background));}
-[data-theme="light"] .auth-yellow {color:#896400;}
-.auth-copy p {max-width:34ch;margin-top:1.8rem;padding-inline-start:1rem;border-inline-start:2px solid var(--console-purple);color:var(--muted);font-size:.85rem;line-height:1.8;}
 .auth-content {min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--background);}
-.auth-tools {display:flex;justify-content:flex-end;padding:1.25rem 1.5rem .5rem;flex:none;}
 .auth-tools .theme-icon {display:grid;place-items:center;width:2.6rem;height:2.6rem;min-height:2.6rem;padding:.65rem;border-color:transparent;background:transparent;}
 .auth-tools .theme-icon:hover {border-color:var(--line);background:var(--panel);}
 .theme-icon svg {width:1.15rem;height:1.15rem;}
-.auth-scroll {flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;padding:1.5rem clamp(1.25rem,4vw,4rem) 3.5rem;overscroll-behavior:contain;}
-.auth-scroll:focus-visible {outline:2px solid var(--focus);outline-offset:-3px;}
+/* Padding stays here: the max-height query below has no Tailwind variant. */
+.auth-scroll {padding:1.5rem clamp(1.25rem,4vw,4rem) 3.5rem;}
 .auth-card {width:min(100%,23rem);min-width:0;margin-block:auto;align-self:center;flex:none;}
 .auth-card .switcher {display:flex;gap:1.75rem;margin:0 0 2rem;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;}
 .auth-card .switcher button {min-height:2.75rem;padding:.65rem 0;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:0;background:none;color:var(--muted);font-size:.8rem;}
 .auth-card .switcher .active {color:var(--text);border-color:var(--console-purple);box-shadow:none;}
 .auth-card h2 {font-size:1.8rem;line-height:1.2;letter-spacing:-.06em;font-weight:650;}
-.auth-card .auth-intro {margin:.75rem 0 1.65rem;color:var(--muted);font-size:.8rem;line-height:1.7;}
 .auth-card form {display:grid;gap:.95rem;margin:0;}
 .auth-card form label {font-size:.78rem;}
 .auth-card form .actions {margin:0;display:block;}
 .auth-card form .button {width:100%;min-height:2.9rem;justify-content:center;font-size:.82rem;}
 .auth-card form .button.primary {box-shadow:4px 4px 0 color-mix(in srgb,var(--action-fill) 25%,var(--background));}
 .auth-card form .button.primary:active {transform:translate(2px,2px);box-shadow:2px 2px 0 color-mix(in srgb,var(--action-fill) 25%,var(--background));}
-.auth-card .auth-help {margin:1.15rem 0 0;font-size:.73rem;color:var(--muted);}
-.auth-help summary {cursor:pointer;width:fit-content;line-height:1.7;}
-.auth-help p {margin-top:.75rem;font-size:.75rem;}
-.auth-help strong {color:var(--text);}
 .auth-upcoming {margin-top:2rem;}
-.auth-divider {display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--muted);font-size:.7rem;}
-.auth-divider small {font-size:.65rem;white-space:nowrap;}
-.auth-providers {display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-top:.8rem;}
-.auth-providers button {display:flex;align-items:center;justify-content:center;gap:.65rem;min-height:2.75rem;border:1px solid var(--line);border-radius:2px;background:transparent;color:var(--muted);font-size:.76rem;}
-.auth-providers button:disabled {opacity:.8;cursor:default;}
-.auth-providers svg {height:1rem;width:1rem;}
-.auth-providers span {font-size:1.1rem;font-weight:650;}
-.auth-card .auth-demo {display:block;width:fit-content;margin:1.8rem auto 0;font-size:.7rem;color:var(--muted);text-decoration:none;}
-.auth-demo:hover {color:var(--text);text-decoration:underline;}
-.auth-card .error-message {font-size:.78rem;margin:.8rem 0;}
-.account-entry {display:grid;gap:1rem;}
-.account-entry p,.account-entry small {font-size:.8rem;color:var(--muted);}
 @media(max-width:60rem) {
-  .auth-layout {grid-template-columns:1fr;}
-  .auth-brand {display:none;}
-  .auth-tools {padding:.75rem 1rem 0;}
   .auth-scroll {padding:1.5rem 1.5rem 2rem;}
   .auth-card {width:min(100%,24rem);}
 }
@@ -67,10 +29,7 @@
 }
 
 /* Decorative Tetris board. Every piece moves cell by cell on the console grid and carries its status code in one block. */
-.error-rain {position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
-.auth-console-grid {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 .auth-console-grid path {fill:none;stroke:color-mix(in srgb,var(--console-purple) 23%,transparent);stroke-width:1;}
-.tetris-board {position:absolute;left:0;bottom:0;overflow:hidden;}
 .tetris-cell,.tetris-piece {color:var(--text);}
 .error-cell {fill:currentColor;fill-opacity:.22;stroke:currentColor;stroke-width:1.5;}
 .error-core {fill-opacity:.9;}
@@ -95,8 +54,4 @@
 .line-complete {animation:tetris-line .48s steps(6,end) forwards;}
 .line-complete .error-cell {fill-opacity:.9;}
 @keyframes tetris-line {0%,33%,67% {opacity:1;} 17%,50%,84%,100% {opacity:0;}}
-.error-rain-toggle {position:absolute;right:1.5rem;top:1.5rem;z-index:2;display:grid;place-items:center;width:2rem;height:2rem;padding:.45rem;color:var(--muted);background:var(--background);border:1px solid var(--line);border-radius:2px;}
-.error-rain-toggle:hover {color:var(--text);border-color:var(--console-purple);}
-.error-rain-toggle:focus-visible {outline:2px solid var(--focus);outline-offset:2px;}
-.error-rain-toggle svg {height:.85rem;width:.85rem;}
 @media(prefers-reduced-motion:reduce) {.just-landed .error-cell,.line-complete {animation:none;}}

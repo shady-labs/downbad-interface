@@ -1,12 +1,12 @@
-import Reports from './Reports';
-import type { AdminOverview } from '../shared/contracts';
-import { Input } from '../shared/controls';
+import Reports from './Reports.tsx';
+import type { AdminOverview } from '../shared/contracts.ts';
+import { Input } from '../shared/controls.tsx';
 import { useCallback, useEffect, useState, type ComponentProps } from 'react';
-import { ActionForm, Brand, Heading, Loading, Modal, Pill, Table, field, time } from '../shared/components';
-import { errorMessage } from '../shared/http';
-import { AccessState, useAccess } from '../shared/access';
-import { ThemeButton } from '../shared/preferences';
-import { useResource } from '../shared/useResource';
+import { ActionForm, Brand, Heading, Loading, Modal, Pill, Table, field, time } from '../shared/components.tsx';
+import { errorMessage } from '../shared/http.ts';
+import { AccessState, useAccess } from '../shared/access.tsx';
+import { ThemeButton } from '../shared/preferences.tsx';
+import { useResource } from '../shared/useResource.ts';
 
 const tabs = { overview: 'Overview', workspaces: 'Workspaces', users: 'Users', fleet: 'Infrastructure', monitoring: 'Monitoring', audit: 'Audit log', reports: 'Reports' };
 type Tab = keyof typeof tabs;
@@ -28,7 +28,7 @@ function selectedReport() {
   return location.hash.startsWith('#reports?') ? location.hash.slice('#reports?'.length) : '';
 }
 function activeTab(): Tab {
-  const slug = location.hash.slice(1).split('?')[0];
+  const slug = location.hash.slice(1).split('?')[0] ?? '';
   return Object.hasOwn(tabs, slug) ? slug as Tab : 'overview';
 }
 function percent(used: number, total: number) { return total ? Math.floor(100 * used / total) + '%' : '—'; }
@@ -172,10 +172,12 @@ function AdminView({request, retire}: ReturnType<typeof useAccess>) {
             <p>Last completed cycle · {time(data.settings.completed)} · Oldest due notification · {data.settings.oldest_due?time(data.settings.oldest_due):'None'}</p>
             {!!data.settings.last_failure && <p role="status">Recent processing failure · {time(data.settings.last_failure)}</p>}
           </section>
-          <div className="god-stats">{[['Users', data.users.length], ['Workspaces', data.workspaces.length], ['Monitors', data.monitors.length],
+          <div className={`grid grid-cols-[repeat(5,1fr)] gap-3 [&>div]:p-[1.2rem] [&>div]:rounded-[1rem] [&>div]:bg-surface [&>div]:text-[.875rem] [&>div]:text-muted
+            [&_strong]:block [&_strong]:text-[2.25rem] [&_strong]:tracking-[-.05em] [&_strong]:text-text
+            below-48rem:grid-cols-[repeat(2,1fr)] below-48rem:[&>:last-child]:col-[1/-1]`}>{[['Users', data.users.length], ['Workspaces', data.workspaces.length], ['Monitors', data.monitors.length],
             ['Servers', data.servers.length], ['Open incidents', data.workspaces.reduce((total, row) => total + Number(row.incidents), 0)]].map(([label, value]) =>
             <div key={label}><a href={'#'+({Users:'users',Workspaces:'workspaces',Monitors:'monitoring',Servers:'fleet'}[String(label)]??'workspaces?incidents')}>{label}<strong>{value}</strong></a></div>)}</div>
-          <section className="card god-health">{error ?
+          <section className="card flex flex-wrap items-center gap-[.8rem] p-4 [&_button]:ml-auto">{error ?
             ['API','Database','Worker'].map(label=><Pill key={label} state="pending">{label} unknown</Pill>) :
             <><Pill state="operational">API online</Pill><Pill state="operational">Database online</Pill>
             <Pill state={data.worker ? 'operational' : 'down'}>{data.worker ? 'Worker online' : 'Worker overdue'}</Pill></>}
@@ -197,7 +199,8 @@ function AdminView({request, retire}: ReturnType<typeof useAccess>) {
               <details><summary>Manage access</summary><div className="actions">{data.canManageAdmins && !row.suspended && control('grant-admin', row.id)}
                 {control('revoke', row.id)}{control(row.suspended ? 'restore' : 'suspend', row.id)}</div></details>,
           ] }))} />}
-        {tab === 'fleet' && <div className="actions fleet-filters" role="group" aria-label="Server filter">
+        {tab === 'fleet' && <div className={`actions [&_[aria-pressed=true]]:text-text [&_[aria-pressed=true]]:[background:color-mix(in_srgb,var(--console-purple)_12%,var(--panel))]
+          [&_[aria-pressed=true]]:border-(--console-purple) [&_[aria-pressed=true]]:[box-shadow:inset_0_-2px_var(--action-fill)]`} role="group" aria-label="Server filter">
           <button className="button compact" aria-pressed={filter==='missing'} onClick={()=>location.hash='fleet?missing'}>Needs attention</button>
           <button className="button compact" aria-pressed={!filter} onClick={()=>location.hash='fleet'}>All servers</button>
         </div>}

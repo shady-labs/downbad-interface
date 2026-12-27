@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { errorMessage } from './http';
+import { errorMessage } from './http.ts';
 
 type Resource<T> =
   | { data: T; error?: string }

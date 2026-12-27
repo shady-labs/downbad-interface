@@ -7,12 +7,15 @@
   "engines": {
     "node": ">=24"
   },
+  "imports": {
+    "#render": "./dist/render.mjs"
+  },
   "scripts": {
-    "start": "node src/index.mjs",
-    "test": "node --test",
-    "build": "npm run typecheck && node scripts/build.mjs",
+    "start": "node src/index.ts",
+    "build": "npm run typecheck && node scripts/build.ts",
     "typecheck": "tsc --noEmit",
-    "pretest": "node scripts/build.mjs",
+    "test": "node --test",
+    "pretest": "node scripts/build.ts",
     "prestart": "npm run build"
   },
   "dependencies": {
@@ -23,11 +26,15 @@
     "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@tailwindcss/node": "^4.3.5",
+    "@tailwindcss/oxide": "^4.3.5",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/turndown": "^5.0.6",
     "esbuild": "^0.28.2",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2"
   }
 }

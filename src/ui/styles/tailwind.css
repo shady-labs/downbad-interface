@@ -1,0 +1,85 @@
+/*
+  Tailwind utilities used in JSX, loaded last on every page.
+
+  - No preflight and no default theme: base styles live in theme.css and app.css,
+    and only the names below exist, so utilities always speak the design tokens.
+  - Utilities are unlayered (utilities.css, not index.css) so they cascade like
+    the hand-written rules they replaced.
+  - `inline` makes utilities read the token on the element itself, which keeps
+    the nested `.status-review[data-theme]` previews correct.
+  - Never give a theme key the same name as a token (for example --radius-panel):
+    Tailwind would emit `--x: var(--x)` at :root and blank the token. Use
+    `rounded-(--radius-panel)` for tokens without a theme key.
+*/
+@import 'tailwindcss/utilities.css';
+@source '../**/*.{ts,tsx}';
+/* Plain words in the source that would otherwise become utilities (and register --tw-* properties). */
+@source not inline('{transform,filter,resize,overline,container,visible}');
+
+@theme inline {
+  --*: initial;
+  --spacing: .25rem;
+
+  --font-mono: var(--mono);
+
+  --color-background: var(--background);
+  --color-panel: var(--panel);
+  --color-surface: var(--surface);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-focus: var(--focus);
+  --color-action: var(--action-fill);
+  --color-action-ink: var(--action-ink);
+  --color-green: var(--green);
+  --color-amber: var(--amber);
+  --color-red: var(--red);
+}
+
+/*
+  Variants that reproduce the existing selectors exactly. Tailwind's defaults differ:
+  its hover only applies on hover-capable devices and its breakpoints are exclusive.
+
+  Breakpoints: `below-40rem:` is (max-width: 40rem), `above-60rem:` is (min-width: 60.001rem).
+  Tailwind orders variants by registration, so max-width ones are listed widest first and
+  min-width ones narrowest first: when several apply, the more specific one wins, as in the
+  original CSS. Add new breakpoints in order rather than using arbitrary media variants,
+  which Tailwind sorts alphabetically.
+*/
+@custom-variant hover (&:hover);
+@custom-variant light (&:is([data-theme="light"] *));
+@custom-variant motion (@media (prefers-reduced-motion: no-preference));
+@custom-variant still (@media (prefers-reduced-motion: reduce));
+@custom-variant below-72rem (@media (max-width: 72rem));
+@custom-variant below-70rem (@media (max-width: 70rem));
+@custom-variant below-1050px (@media (max-width: 1050px));
+@custom-variant below-1000px (@media (max-width: 1000px));
+@custom-variant below-60rem (@media (max-width: 60rem));
+@custom-variant below-58rem (@media (max-width: 58rem));
+@custom-variant below-48rem (@media (max-width: 48rem));
+@custom-variant below-44rem (@media (max-width: 44rem));
+@custom-variant below-700px (@media (max-width: 700px));
+@custom-variant below-680px (@media (max-width: 680px));
+@custom-variant below-650px (@media (max-width: 650px));
+@custom-variant below-40rem (@media (max-width: 40rem));
+@custom-variant below-600px (@media (max-width: 600px));
+@custom-variant below-35rem (@media (max-width: 35rem));
+@custom-variant below-34rem (@media (max-width: 34rem));
+@custom-variant below-33rem (@media (max-width: 33rem));
+@custom-variant below-32rem (@media (max-width: 32rem));
+@custom-variant below-460px (@media (max-width: 460px));
+@custom-variant below-28rem (@media (max-width: 28rem));
+@custom-variant below-430px (@media (max-width: 430px));
+@custom-variant below-420px (@media (max-width: 420px));
+@custom-variant below-26rem (@media (max-width: 26rem));
+@custom-variant below-24rem (@media (max-width: 24rem));
+@custom-variant below-23rem (@media (max-width: 23rem));
+@custom-variant below-22rem (@media (max-width: 22rem));
+@custom-variant above-34rem (@media (min-width: 34rem));
+@custom-variant above-38rem (@media (min-width: 38rem));
+@custom-variant above-800px (@media (min-width: 800px));
+@custom-variant above-60rem (@media (min-width: 60.001rem));
+@custom-variant above-1120px (@media (min-width: 1120px));
+@custom-variant above-74rem (@media (min-width: 74rem));
