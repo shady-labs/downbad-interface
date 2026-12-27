@@ -35,7 +35,7 @@ function CloudVM({start,demo}:{start:Start;demo:boolean}){
       </>}
       {failure && <p role="alert">{failure}</p>}
     </details>}
-    <div className="cloud-choice">
+    <div className="grid gap-[.6rem] min-w-0 [overflow-wrap:anywhere] [&_select]:w-full [&_select]:min-w-0 [&_p]:m-0">
       {targets.length>0 && <label>{selected?'Change VM':'Choose a VM'}<select ref={picker} value={selected} onChange={e=>select(e.target.value)}>
         <option value="">Select an instance</option>{targets.map(row=><option key={row}>{row}</option>)}</select></label>}
       {selected && <p role="status"><strong>{selected}</strong></p>}

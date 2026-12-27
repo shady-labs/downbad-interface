@@ -127,7 +127,7 @@ export function CheckHistory({api,item,demo,outdated,children}:{api:Request;item
         {failure && <small>Latest failure in these checks · {utcTime(failure.time)} {failure.detail}</small>}
         <div className="actions"><DiagnosticCopy label="Copy latest checks for AI" report={monitorReport(item,checks,visibleEvents)}/></div>
         <small>{job?'Heartbeat statistics':'Statistics & percentiles'} · {span}</small>
-        <dl className="monitor-stats">{Object.entries({'Uptime':uptime(s.passing,s.total),'Passing':s.passing,'Failed':s.total-s.passing,...(job?{}:{'Avg':ms(s.average),'Min':ms(s.min),'Max':ms(s.max),P95:ms(s.p95),P99:ms(s.p99)})}).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></details>
+        <dl className="grid grid-cols-[repeat(4,minmax(0,1fr))] gap-px mx-0 my-4 [border:1px_solid_var(--line)] bg-line below-32rem:grid-cols-[repeat(2,minmax(0,1fr))]">{Object.entries({'Uptime':uptime(s.passing,s.total),'Passing':s.passing,'Failed':s.total-s.passing,...(job?{}:{'Avg':ms(s.average),'Min':ms(s.min),'Max':ms(s.max),P95:ms(s.p95),P99:ms(s.p99)})}).map(([label,value])=><div key={label} className="p-[.55rem] bg-panel"><dt className="text-[.72rem] text-muted">{label}</dt><dd className="m-0 font-[700]">{value}</dd></div>)}</dl></details>
     </>}
     </section>
     <div className="monitor-columns"><div>

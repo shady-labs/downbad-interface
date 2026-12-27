@@ -58,7 +58,7 @@ function Settings({server,api,demo,refresh,close,policy}:{policy:UpdatePolicy}&P
   }
   return <>
     <h3>Check version</h3><p className="hint">Request a version check on the next report. Your saved update schedule still applies.</p>
-    <div className="update-readout">
+    <div className="grid gap-[.4rem] p-[.9rem] [border:1px_solid_var(--line)] bg-surface [&_small]:text-muted">
       <strong>{agent.version ?? 'Version unknown'} · Stable</strong>
       <span role="status">{pending && agent.state!=='checking' ? 'Check requested' : status[agent.state ?? 'idle']}</span>
       {pending && (agent.state==='failed' || agent.state==='rolled_back') && <small>Last outcome · {status[agent.state]}</small>}
@@ -86,7 +86,7 @@ function Settings({server,api,demo,refresh,close,policy}:{policy:UpdatePolicy}&P
         <summary>Version pin and maintenance window</summary>
         <label>Version pin<Input name="pin" placeholder="Latest stable" defaultValue={policy.pin} autoComplete="off" spellCheck={false}/></label>
         <p className="hint">Pin to an exact version, such as {agent.version || agentRelease.version}. Clear to follow stable releases.</p>
-        <div className="update-times">
+        <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 below-430px:grid-cols-[1fr] [&_:is(label,input)]:min-w-0 [&_:is(label,input)]:max-w-full">
           <label>Start · UTC<Input type="time" name="from" defaultValue={from}/></label>
           <label>End · UTC<Input type="time" name="until" defaultValue={until}/></label>
         </div>

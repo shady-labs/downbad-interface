@@ -17,7 +17,6 @@
   .guide header nav { width: 100%; order: 1; }
   .guide header .button { margin-left: auto; }
 }
-.server-heading .button { margin-left:auto; }
 
 .demo-tools { max-width:80rem; margin:auto; padding:.85rem 1rem; display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; background:var(--surface); border:1px solid var(--line); border-radius:1rem; font-size:.86rem; }
 .demo-tools div { margin-right:auto; }

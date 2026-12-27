@@ -91,36 +91,6 @@
 .service-stack summary:hover { background: var(--console-purple-panel); }
 .rail-menu-body { display: grid; gap: .35rem; padding-block: .35rem; }
 .rail-menu-body > a:not(.button) { font-size: .75rem; padding: .45rem; color: var(--muted); }
-.server-tabs {
-  display: flex;
-  overflow-x: auto;
-  gap: .35rem;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 1rem;
-  padding: .2rem .2rem .45rem;
-}
-.server-tabs button {
-  display: inline-flex;
-  align-items: center;
-  gap: .6rem;
-  flex: none;
-  padding: .65rem;
-  border: 1px solid var(--line);
-  color: var(--muted);
-  background: var(--panel);
-}
-.server-tabs button[aria-selected="true"] {
-  color: var(--text);
-  background: var(--console-purple-panel);
-  border-color: var(--console-purple);
-  box-shadow: inset 0 -2px var(--action-fill);
-}
-.telemetry-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .7rem; margin-top: 1.25rem; }
-.telemetry-header h3 { font-size: 1rem; }
-.chart-mode { display: flex; gap: .3rem; }
-.chart-mode button { background: var(--panel); color: var(--muted); border: 1px solid var(--line); }
-.chart-mode button[aria-pressed="true"] { color: var(--text); background: var(--console-purple-panel); border-color: var(--console-purple); }
-.telemetry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-block: .8rem; }
 .react-dashboard .metric-tile { margin: 0; padding: .9rem; min-width: 0; }
 .metric-tile header, .metric-tile footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .35rem .6rem; }
 .metric-tile header strong { color: var(--plot-ink); font-size: clamp(1.1rem, 3vw, 1.6rem); }
@@ -133,13 +103,11 @@
 .metric-key span { display: inline-flex; align-items: center; gap: .4rem; }
 .metric-key span::before { content: ""; width: .55rem; height: .55rem; background: var(--plot); box-shadow: inset 0 0 0 1px var(--plot-ink); }
 .react-dashboard .card.metric-tile { border-inline-start: 1px solid var(--line); }
-.telemetry-window .chart-mode { flex-wrap: wrap; }
 .service-stack details { border: 1px solid var(--line); background: var(--panel); margin-top: .5rem; }
 .service-stack summary { padding: .8rem; }
 .service-stack summary span { margin-inline-start: .75rem; color: var(--muted); font-size: .75rem; }
 .service-stack details[open] summary { border-bottom: 1px solid var(--line); background: var(--console-purple-panel); }
 .service-stack .card { border: 0; box-shadow: none; margin: 0; }
-@media (max-width: 600px) { .telemetry-grid { grid-template-columns: minmax(0, 1fr); } }
 
 .agent-os { border: 0; margin: 0; padding: 0; min-width: 0; }
 .agent-os legend { padding: 0; font-weight: 600; }
@@ -176,16 +144,8 @@
 }
 .react-dashboard .data-table tbody tr:hover { background: var(--console-purple-panel); }
 .react-dashboard .incident-entry { border-inline-start: 2px solid var(--console-purple); }
-.telemetry-window { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .85rem; margin-top: .75rem; }
 
-.monitor-stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:1rem 0}
-.monitor-stats div {padding:.55rem;background:var(--panel)}
-.monitor-stats dt {font-size:.72rem;color:var(--muted)}
-.monitor-stats dd {margin:0;font-weight:700}
-.telemetry-window {margin-bottom:1rem}
 .metric-tile footer {flex-wrap:wrap;gap:.3rem}
-
-@media(max-width:32rem){.monitor-stats {grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .react-nav .approval-link {
   justify-content: space-between;
@@ -266,7 +226,6 @@
 .integration-actions button[aria-pressed=true], .dialog-body button[aria-pressed=true] {
   background:var(--console-purple-panel);color:var(--text);border-color:var(--console-purple);
 }
-.first-steps {max-width:46rem; margin:1rem auto; }
 .react-dashboard .task-choice {display:grid;justify-content:start;text-align:start;white-space:normal;gap:.3rem;padding:1rem}
 .task-choice small {color:var(--muted); font-weight:450}
 @media(min-width:60.001rem){

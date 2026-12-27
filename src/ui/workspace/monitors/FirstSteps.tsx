@@ -47,7 +47,7 @@ function StartHere({flow,start}:{flow:NonNullable<React.ContextType<typeof Setup
     <button className="button secondary" onClick={start}>New monitor</button>
   </section>;
   if(flow.skipped)return <EmptyMonitors start={start}/>;
-  return <section className="first-steps dev-tools" aria-label="Choose your first task">
+  return <section className="dev-tools max-w-[46rem] mx-auto my-4" aria-label="Choose your first task">
     <h1 className="page-heading">Welcome to {flow.name}</h1>
     <p>Check uptime from outside, or connect a server for CPU and memory. You can link them at any time.</p>
     <div className="card card-body dev-tools">

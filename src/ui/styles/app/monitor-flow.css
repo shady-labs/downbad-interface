@@ -1,8 +1,7 @@
-.monitor-editor {min-width:0;overflow-wrap:anywhere}
-.monitor-editor form,.monitor-editor details[open],.link-review,.monitor-review {
+.monitor-editor form,.monitor-editor details[open],.link-review {
   display:grid;grid-template-columns:minmax(0,1fr);gap:1rem
 }
-.monitor-review,.link-review {
+.link-review {
   padding:1rem;gap:.6rem;border:1px solid var(--line);border-left:3px solid var(--console-purple);
   background:var(--background);line-height:1.5;overflow-wrap:anywhere;font-size:.875rem;min-width:0
 }
@@ -15,7 +14,6 @@
 .monitor-editor form :is(label,input,select,.two-fields,.console-select),.linked-choices label {min-width:0}
 .monitor-editor :is(button,.button),.link-review button {white-space:normal;overflow-wrap:anywhere;max-width:100%}
 .monitor-editor .console-input:not([type=checkbox]) {width:100%}
-.monitor-back {justify-self:start}
 .server-console .linked-panel {padding:1rem;background:var(--panel);border:1px solid var(--line);margin-block:1rem}
 .linked-choices {grid-template-columns:minmax(0,1fr);gap:.8rem}
 .linked-choices label {display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem}

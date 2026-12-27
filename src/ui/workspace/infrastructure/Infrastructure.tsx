@@ -111,7 +111,7 @@ export default function Infrastructure({ api, both, cloudTarget, workspace, demo
       <button type="button" className="button secondary compact" onClick={()=>{location.hash='infrastructure';}}>View current servers</button></p>}
     {data && !selected && !choosing && selection===null && <p className="hint">Install the down bad agent to track CPU, memory, disk and network traffic.</p>}
     {selected && <section className="server-console" aria-label="Server telemetry">
-      <div className="server-picker">
+      <div className="hidden below-1000px:grid below-1000px:gap-2">
         {servers.length > 4 && <Input aria-label="Find server" placeholder="Find server" value={search} onChange={e => find(e.target.value)}/>}
         <select className="console-input" aria-label="Select server" value={selected.id} onChange={e=>{selectServer(e.target.value);}}>
           {!matching.includes(selected) && <option value={selected.id}>{selected.name}</option>}
@@ -119,7 +119,7 @@ export default function Infrastructure({ api, both, cloudTarget, workspace, demo
         </select>
         {!matching.length && <small>No matching servers</small>}
       </div>
-      <div className="server-tabs"  role="tablist" aria-label="Servers" onKeyDown={event => {
+      <div className="server-tabs flex overflow-x-auto gap-[.35rem] mb-4 p-[.2rem_.2rem_.45rem] [border-bottom:1px_solid_var(--line)]" role="tablist" aria-label="Servers" onKeyDown={event => {
         const index = servers.findIndex(server => server.id === selected.id);
         const next = event.key === 'Home' ? 0 : event.key === 'End' ? servers.length - 1
           : event.key === 'ArrowLeft' ? (index + servers.length - 1) % servers.length
@@ -130,14 +130,15 @@ export default function Infrastructure({ api, both, cloudTarget, workspace, demo
         selectServer(target.id);
         event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
       }}>
-        {servers.map(server => <button type="button" role="tab" id={'server-tab-' + server.id} key={server.id}
+        {servers.map(server => <button type="button" role="tab" className={`inline-flex items-center gap-[.6rem] flex-none p-[.65rem] [border:1px_solid_var(--line)] bg-panel text-muted
+            aria-selected:bg-(--console-purple-panel) aria-selected:border-(--console-purple) aria-selected:text-text aria-selected:[box-shadow:inset_0_-2px_var(--action-fill)]`} id={'server-tab-' + server.id} key={server.id}
           aria-selected={selected.id === server.id} aria-controls="server-telemetry"
           tabIndex={selected.id === server.id ? 0 : -1} onClick={() => selectServer(server.id)}>
           {server.name}<Pill state={server.state} />
         </button>)}
       </div>
       <div id="server-telemetry" role="tabpanel" aria-labelledby={'server-tab-' + selected.id}>
-        <header className="server-heading">
+        <header className="server-heading flex items-center flex-wrap gap-[.5rem_1rem] [&_h2]:text-[1.65rem] [&_h2]:tracking-[-.04em] [&_h2]:[overflow-wrap:anywhere] [&_.button]:ml-auto">
           <div><h2 className="selected-server">{selected.name}</h2>{sample && <p className="hint">Last agent report <ObservedAt at={sample.time} label="Last agent report"/></p>}</div>
           <div className="actions">
             {sample && <a className="button secondary compact" href={'#alerts?server='+encodeURIComponent(selected.id)}>Review alerts</a>}

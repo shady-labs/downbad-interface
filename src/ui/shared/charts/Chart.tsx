@@ -73,7 +73,8 @@ export function Chart({points,label,className='',line=false,animate=false}: {
   };
   const x = (i:number) => (i+.5)*160/points.length;
   const y = (i:number) => 48-4.6*(points[i]?.level ?? 0);
-  return <div ref={root} className={'inspect-chart '+className} tabIndex={0} role="slider" aria-label={label}
+  return <div ref={root} className={`relative min-w-0 cursor-crosshair [touch-action:pan-y] [&>svg]:block [&>svg]:w-full [&>svg]:h-full motion:[&_g]:[transition:opacity_.12s]
+    focus-visible:[outline:2px_solid_var(--action-fill)] focus-visible:[outline-offset:3px] ${className}`} tabIndex={0} role="slider" aria-label={label}
     aria-valuemin={1} aria-valuemax={last+1} aria-valuenow={index+1}
     aria-valuetext={[point.stamp,...point.rows.map(row=>row.join(' '))].join(', ')}
     onFocus={()=>setActive(v=>v ?? last)} onBlur={()=>setActive(null)}
@@ -91,7 +92,8 @@ export function Chart({points,label,className='',line=false,animate=false}: {
         <circle cx={x(i)} cy={y(i)} r={visible && index===i?2:1.15}/>
       </g>)}
     </svg> : <BlockGraph columns={points} animate={animate} active={visible ? index : undefined}/>}
-    {points.map((p,i)=>p.marker && <span key={i} aria-hidden="true" className="deployment-marker"
+    {points.map((p,i)=>p.marker && <span key={i} aria-hidden="true" className={`absolute top-0 bottom-0 [border-inline-start:1px_dashed_var(--text)] pointer-events-none
+      before:content-[''] before:block before:w-[6px] before:h-[6px] before:bg-text before:[transform:translate(-57%,0)_rotate(45deg)] before:[outline:1px_solid_var(--panel)]`}
       style={{left:(i+.375)*100/points.length+'%'}}/>)}
     {visible && root.current && createPortal(<div className="reading-tip" popover="manual" ref={tip} aria-hidden="true">
       {point.stamp && <strong>{point.stamp}</strong>}

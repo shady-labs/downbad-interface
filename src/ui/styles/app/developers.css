@@ -34,14 +34,6 @@
 }
 .dev-permissions legend { font-weight:700; font-size:.85rem; }
 .dev-permissions label,.dev-check { display:flex; align-items:center; }
-.deployment-marker {
-  position:absolute; top:0; bottom:0; border-inline-start:1px dashed var(--text);
-  pointer-events:none;
-}
-.deployment-marker::before {
-  content:''; display:block; width:6px; height:6px; background:var(--text);
-  transform:translate(-57%,0) rotate(45deg); outline:1px solid var(--panel);
-}
 @media(max-width:34rem) {
   .dev-tabs .button { font-size:.75rem; padding:.35rem; }
   .dev-grid { gap:0; }

@@ -73,9 +73,10 @@ export function ServerMetrics({ sample,history,live,api,server }: {
   const count=items.reduce((a,b)=>a+b.count,0);
   const waiting=api && span!=='Live' && !grouped;
   return <>
-    <div className="telemetry-header">
+    <div className="flex flex-wrap justify-between gap-[.7rem] mt-5 [&_h3]:text-[1rem]">
       <div><h3>Telemetry</h3><p className="hint">{systems[sample.os ?? 'linux'].label} {sample.kernel} · {sample.arch} · Up {uptime}h {Math.floor(sample.uptime/60)%60}m</p></div>
-      <div className="chart-mode" role="group" aria-label="Graph style">
+      <div className={`flex gap-[.3rem] [&_button]:[border:1px_solid_var(--line)] [&_button]:bg-panel [&_button]:text-muted
+        [&_button[aria-pressed="true"]]:border-(--console-purple) [&_button[aria-pressed="true"]]:bg-(--console-purple-panel) [&_button[aria-pressed="true"]]:text-text`} role="group" aria-label="Graph style">
         <button className="button compact" aria-pressed={mode==='blocks'} onClick={()=>setMode('blocks')}>Blocks</button>
         <button className="button compact" aria-pressed={mode==='line'} onClick={()=>setMode('line')}>Line</button>
       </div>
@@ -84,11 +85,11 @@ export function ServerMetrics({ sample,history,live,api,server }: {
       <span data-tone="healthy">Normal &lt;70%</span><span data-tone="degraded">Warning 70–89.9%</span>
       <span data-tone="down">Critical ≥90%</span><span data-tone="neutral">Network rate</span>
     </div></details>
-    <div className="telemetry-window"><Ranges options={options} value={span} onChange={setSpan}/>
+    <div className="telemetry-window flex items-center flex-wrap gap-[.5rem_.85rem] mt-3 mb-4"><Ranges options={options} value={span} onChange={setSpan}/>
       <small className="hint">{live?'Latest on the right':'Stale · last report shown'} · {span==='Live'?'Last 24 reports':'Averages colored by peak usage'}</small>
     </div>
     {error && <p role="alert">History refresh failed. Retrying in 30 seconds.</p>}
-    {waiting ? !error && <Loading inline label="Loading history…" /> : <div className="telemetry-grid">
+    {waiting ? !error && <Loading inline label="Loading history…" /> : <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 my-[.8rem] below-600px:grid-cols-[minmax(0,1fr)]">
       {['CPU','Memory','Disk','Network in','Network out'].map((title,k)=>{
         const format=(n:number)=>k<3?Math.round(n*10)/10+'%':Math.round(n*10)/10+' kB/s';
         const tone=(n:number)=>k<3?usageTone(n):'neutral';
@@ -123,7 +124,7 @@ export function ServerMetrics({ sample,history,live,api,server }: {
       </details>}
       {showChecks && <details>
         <summary><strong>Private checks</strong><span>{coverageLabel(checks,services.checks.length,'check')}</span>
-          {failed.length>0 && <span className="quality-warning">{checks==='Complete'?'Failing':'Last reported failures'} · {failed.map(c=>c.name).join(', ')}</span>}
+          {failed.length>0 && <span className="p-4 [border-inline-start:3px_solid_var(--console-purple)] bg-(--console-purple-panel) [overflow-wrap:anywhere]">{checks==='Complete'?'Failing':'Last reported failures'} · {failed.map(c=>c.name).join(', ')}</span>}
         </summary>
         {checks!=='Complete' && <p>{checks} · Missing check results don’t confirm recovery.</p>}
         <p>The agent tests these endpoints from its own network. A passing local check does not confirm public uptime. <a className="link-inline" href="/docs#private">Setup help</a></p>

@@ -53,7 +53,7 @@ function MonitorForm({ regions, proposal, job, dirty, stale, reload, api, server
   const fromServer = !!server && !!serverId && type!=='heartbeat';
   const defaultName = fromServer ? host?.name??'' : type==='heartbeat'?'':(safeTarget(target).split('/')[0] ?? '').slice(0,80);
   const audience=[published?'Status page':'',radar?(paused?'radar paused':'Public radar'):''].filter(Boolean).join(' + ')||'Private';
-  return <div id="monitor-editor" className="monitor-editor" tabIndex={-1} onChange={dirty}
+  return <div id="monitor-editor" className="monitor-editor min-w-0 [overflow-wrap:anywhere]" tabIndex={-1} onChange={dirty}
     onInvalid={e=>{if(custom.current?.contains(e.target as Node))custom.current.open=true;}}>
     <ActionForm close={close} disabled={stale} label={changed ? 'Replace target' : item ? 'Save monitor' : 'Create monitor'} submit={async data => {
     if(serverId && (!host || error)) throw new Error('Review the linked server before creating the monitor.');
@@ -94,7 +94,7 @@ function MonitorForm({ regions, proposal, job, dirty, stale, reload, api, server
       {serverId && data && !host && <small role="alert">Check the intended server and workspace. No selection was substituted.</small>}
     </label>}
     {!item && error && <p role="alert">Servers unavailable. <button type="button" className="button quiet compact" onClick={refresh}>Retry</button></p>}
-    {changed && <section key={target} className="quality-warning" aria-live="polite">
+    {changed && <section key={target} className="p-4 [border-inline-start:3px_solid_var(--console-purple)] bg-(--console-purple-panel) [overflow-wrap:anywhere]" aria-live="polite">
       <strong>Replace this endpoint?</strong>
       <p>{safeTarget(item.target)} → {safeTarget(target)}</p>
       <p>Previous checks and server links will be cleared. Wait for recovery if there’s an active automatic incident, or keep its history by creating another monitor.</p>
@@ -111,7 +111,7 @@ function MonitorForm({ regions, proposal, job, dirty, stale, reload, api, server
     {(item?.visibility === 'both' || item?.visibility === 'radar') && <p className="hint">Public radar is managed separately. Ask a platform operator to unlist it while checks continue. Pausing stops monitoring and hides the radar entry until checks resume.</p>}
     {item && <label className="checkbox"><Input name="paused" type="checkbox" checked={paused} onChange={e=>pause(e.target.checked)} />Pause checks</label>}
     </details>
-    <aside className="monitor-review" aria-label="Review settings">
+    <aside className="monitor-review grid grid-cols-[minmax(0,1fr)] gap-[.6rem] min-w-0 p-4 border border-line border-l-3 border-l-(--console-purple) bg-background text-[.875rem] leading-[1.5] [overflow-wrap:anywhere]" aria-label="Review settings">
       <strong>{(!fromServer&&name)||defaultName||'Review settings'}</strong>
       <span>{paused?'Paused':'Every '+(interval||'—')+'s'} · Mark down after {failures||'—'} failure{failures==='1'?'':'s'}</span>
       <span>Audience · {audience}</span>
@@ -253,7 +253,7 @@ export default function Monitors({ api, workspace, demo, pilot, revision, comman
     {notice && <p role="status">{notice}</p>}
     {error && <p role="alert">{data?'Couldn’t refresh monitors. Showing the last results.':error} <button onClick={refresh}>Retry</button></p>}
     {mode?.kind==='new'?<section className="detail-view">
-      <button className="button quiet compact monitor-back" onClick={close}>← {mode.server?'Back to server':mode.seed?'Back to monitor':'Back to Monitors'}</button>
+      <button className="button quiet compact [justify-self:start]" onClick={close}>← {mode.server?'Back to server':mode.seed?'Back to monitor':'Back to Monitors'}</button>
       <Heading title="New monitor" description={workspace+' · '+(mode.server?'Add uptime to a server':'Set up an uptime check or scheduled job')}/>
       <div className="card card-body"><div hidden={!!duplicate}>{editor}</div>
         {duplicate&&<DuplicateReview change={()=>{setDuplicate(undefined);requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('#monitor-editor input[name=target]')?.focus());}} api={api} {...duplicate} done={id=>{notify('Linked to '+duplicate.host.name+'.');refreshLinks(n=>n+1);leave(monitorRoute(id));}}/>}
@@ -282,8 +282,8 @@ export default function Monitors({ api, workspace, demo, pilot, revision, comman
     </Heading>}
     {!data && !error && <Loading inline label="Loading monitors…" />}
     {data && !monitors.length && <FirstSteps start={()=>location.hash=createRoute()}/>}
-    {!!monitors.length && <section className="card card-body monitor-list" aria-label="Check activity">
-      <div className="actions"><small>Latest checks · {demo?'Simulated':error?'Last snapshot':'Auto-refreshing'}</small></div>
+    {!!monitors.length && <section className="card card-body grid grid-cols-[minmax(0,1fr)] gap-2 [container-type:inline-size]" aria-label="Check activity">
+      <div className="actions [@container(max-width:16rem)]:[overflow-wrap:anywhere] [@container(max-width:16rem)]:min-w-0"><small>Latest checks · {demo?'Simulated':error?'Last snapshot':'Auto-refreshing'}</small></div>
       {monitors.map(item=>{
         const state=checkState(item);
         const duplicateName=monitors.some(m=>m.name===item.name&&m.id!==item.id);
@@ -291,18 +291,18 @@ export default function Monitors({ api, workspace, demo, pilot, revision, comman
         const retry=retryLabel(item);
         const latency=item.recentChecks?.[0]?.latency;
         return <article className="monitor-line" key={item.id}>
-          <div><a className="monitor-link" id={'open-'+item.id} aria-label={item.name+suffix} onClick={e=>{trigger.current=e.currentTarget.id;}} href={'#monitors?monitor='+encodeURIComponent(item.id)}>{item.name}</a>
-          <small><span className={duplicateName?'distinct-target':'target-text'}>{duplicateName?describeMonitor(item):safeTarget(item.target) || 'Scheduled job'}</span>{visibilityLabel(item)}</small></div>
+          <div><a className="text-left font-mono font-[700] text-[1rem] leading-[normal] text-text [overflow-wrap:anywhere] cursor-pointer [border:0] p-0 [background:none] hover:text-(--console-purple)" id={'open-'+item.id} aria-label={item.name+suffix} onClick={e=>{trigger.current=e.currentTarget.id;}} href={'#monitors?monitor='+encodeURIComponent(item.id)}>{item.name}</a>
+          <small><span className={duplicateName?'block [overflow-wrap:anywhere]':'block whitespace-nowrap overflow-hidden text-ellipsis'}>{duplicateName?describeMonitor(item):safeTarget(item.target) || 'Scheduled job'}</span>{visibilityLabel(item)}</small></div>
           <CheckStrip type={item.type} checks={item.recentChecks ?? []}/>
           <Pill state={state}/>
-          <div className="monitor-reading">{item.type!=='heartbeat' && latency!=null && <strong>{latency} ms</strong>}
+          <div className="monitor-reading text-right tabular-nums">{item.type!=='heartbeat' && latency!=null && <strong>{latency} ms</strong>}
             <small>{item.checkedAt?<ObservedAt at={item.checkedAt}/>:item.paused?'Paused':item.type==='heartbeat'?'Waiting for first heartbeat':'Waiting for first check · within '+item.intervalSeconds+'s'}</small>
             {retry&&<small>{retry}{item.recentChecks?.[0]?.detail&&' · '+item.recentChecks[0].detail}</small>}
             {state==='stale' && <small>Overdue · Last known result</small>}</div>
           <button className="button quiet compact" id={'edit-'+item.id} aria-label={'Edit '+item.name+suffix} onClick={e=>{trigger.current=e.currentTarget.id;location.hash=monitorRoute(item.id)+'&edit=1';}}>Edit</button>
         </article>;
       })}
-      <div className="actions">
+      <div className="actions [@container(max-width:16rem)]:[overflow-wrap:anywhere] [@container(max-width:16rem)]:min-w-0">
         <a className="link-inline" href="#alerts">Set up alerts →</a>
         <a className="link-inline" href="#infrastructure">Looking for CPU and memory? View Infrastructure →</a>
       </div>

@@ -22,7 +22,7 @@ function LinkedRow({monitor,server,view,events}:{monitor:Monitor;server:Server;v
   const overlap=nearbyReading(monitor,server,events);
   const retrying=fromServer&&retryLabel(monitor);
   const latency=monitor.type==='heartbeat'?null:monitor.recentChecks?.[0]?.latency;
-  return <div className="linked-item">
+  return <div className="grid gap-[.375rem] flex-[1_1_14rem] min-w-0">
     <div className="actions">
       {fromServer ? <a className="link-inline" href={'#monitors?monitor='+encodeURIComponent(monitor.id)}>{monitor.name}</a>
       : <a className="link-inline" href={'#infrastructure?server='+encodeURIComponent(server.id)}>{server.name}</a>}
@@ -33,7 +33,7 @@ function LinkedRow({monitor,server,view,events}:{monitor:Monitor;server:Server;v
     </div>
     {fromServer && <small>{describeMonitor(monitor)}</small>}
     {retrying&&<small>{retrying}{monitor.recentChecks?.[0]?.detail&&' · '+monitor.recentChecks[0].detail}</small>}
-    {!retrying && overlap && <details className="link-evidence">
+    {!retrying && overlap && <details className="[&_summary]:w-fit [&_summary]:py-[.4rem] [&_summary]:px-0 [&_summary]:text-[.825rem] [&_summary]:cursor-pointer [&_small]:block [&_small]:leading-[1.6]">
       <summary>{overlap.event.label==='Failed check'?'Last failure':overlap.event.label==='Slow check'?'Last slow check':'Last incident'}</summary>
       <small>{overlap.event.label} · {utcTime(overlap.event.time)}</small>
       <small>{overlap.sample?'Nearby reading · '+stats(overlap.sample)+' at '+utcTime(overlap.sample.time):'No host reading within 60s'}</small>
@@ -130,7 +130,7 @@ export function Linked({api,source,revision,disabled,pilot=false,demo=false,work
   const confirm=choice && <div className="link-review">
     {valid && candidate && <>
       <strong>{candidate.name} · {describeMonitor(candidate)}</strong>
-      {others.length>0&&<p className={duplicate?undefined:"quality-warning"}>Already linked to {others.join(', ')}. Those links stay in place.</p>}
+      {others.length>0&&<p className={duplicate?undefined:"p-4 [border-inline-start:3px_solid_var(--console-purple)] bg-(--console-purple-panel) [overflow-wrap:anywhere]"}>Already linked to {others.join(', ')}. Those links stay in place.</p>}
       <p>{!duplicate && <>This shows the same check on {fromServer?source.name:target!.name}. </>}The endpoint, access, history and alerts stay unchanged.</p>
     </>}
     {!choice.linked && <p>Unlink {target!.name} from {source.name}? Both keep running. This only removes the connection.</p>}
@@ -175,7 +175,7 @@ export function Linked({api,source,revision,disabled,pilot=false,demo=false,work
         </label>}
         {choice?.linked ? confirm : changeAddress}
       </div>}
-      {fromServer&&candidates.length>0&&!duplicate&&<button className="link-inline uptime-alternative" type="button" disabled={!canWrite}
+      {fromServer&&candidates.length>0&&!duplicate&&<button className="link-inline [justify-self:start] max-w-full min-h-[1.75rem]" type="button" disabled={!canWrite}
         aria-expanded={existing} onClick={()=>{setExisting(!existing);choose(undefined);setDuplicate(undefined);fail('');}}>
         {existing?'← Create a new monitor':'Link an existing monitor'}
       </button>}
@@ -193,11 +193,11 @@ export function Linked({api,source,revision,disabled,pilot=false,demo=false,work
       {choice?.linked && !duplicate && confirm}
       {!fromServer && <a className="link-inline" href={'#infrastructure?new=1&monitor='+encodeURIComponent(source.id)}>Connect a server</a>}
     </div>}
-    {fromServer&&linked.length>0&&<h3 className="external-heading">Linked checks</h3>}
+    {fromServer&&linked.length>0&&<h3 className="w-full pt-3 [border-top:1px_solid_var(--line)]">Linked checks</h3>}
     {linked.map(other=>{
       const server='history' in source?source:'history' in other?other:undefined;
       const monitor=!('history' in source)?source:!('history' in other)?other:undefined;
-      return server && monitor && <div className="linked-row" key={other.id}>
+      return server && monitor && <div className="flex flex-wrap items-center gap-2" key={other.id}>
         <LinkedRow view={source} server={server} monitor={monitor} events={data!.events}/>
         {choice&&!choice.linked&&choice.target.id===other.id?confirm:
           <div className="actions">
