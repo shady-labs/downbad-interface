@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Count visits to public product pages with Vercel Web Analytics. Exclude private flows and customer status pages, and remove query strings and fragments from page URLs.
+
 - Offer a passkey window when the browser declines the direct sign-in prompt. Keep the user on pninefive.xyz with the same account and workspace.
 
 - [Agent v1.5.2](https://pninefive.xyz/source/agent/releases/tag/v1.5.2) and CLI v1.1.4 start new approvals on [pninefive.xyz](https://pninefive.xyz). Existing installations keep their names, history and credentials. See the [compatibility plan](docs/compatibility.md).

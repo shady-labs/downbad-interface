@@ -30,6 +30,7 @@ await Promise.all([
     entryPoints: {
       main: 'src/ui/entries/main.tsx',
       guide: 'src/ui/entries/guide.ts',
+      analytics: 'src/ui/entries/analytics.ts',
       'status-history': 'src/ui/entries/status-history.tsx',
       theme: 'src/ui/styles/theme.css',
       app: 'src/ui/styles/app.css',

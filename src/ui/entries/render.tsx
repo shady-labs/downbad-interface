@@ -44,6 +44,8 @@ function documentPage(title: string, body: ReactNode, options: {
         {options.status && <script type="module" src="/assets/status-history.js" />}
         {options.guide && <script type="module" src="/assets/guide.js" />}
         {options.page && <script type="module" src="/assets/main.js" />}
+        {process.env.VERCEL_ENV === 'production' && (options.page === 'home' || options.guide) &&
+          <script type="module" src="/assets/analytics.js" />}
       </head>
       <body data-app-origin={options.appOrigin} data-surface={options.status ? 'status' : options.guide ? 'guide' : options.page} className={options.guide ? 'guide' : options.page === 'admin' ? 'god' : undefined} data-demo={options.page === 'demo' ? '' : undefined}>
         {body}
