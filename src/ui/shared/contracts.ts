@@ -219,10 +219,13 @@ interface WorkspaceRow {
   servers: number; server_limit: number; hooks: number; hook_limit: number;
   incidents: number; agent_signup: boolean; webhook_signup: boolean;
 }
-interface UserRow { id: string; handle: string; name: string; created: number; sessions: number; owner: boolean; admin: boolean; suspended: boolean }
+interface UserRow {
+  id: string; handle: string; name: string; created: number; sessions: number; owner: boolean; admin: boolean; suspended: boolean;
+  passkey_status?: 'migrated'|'pending'|'unknown'; native_saved?: boolean; legacy_login?: number|null;
+}
 export interface AdminOverview {
   handle: string; now: number; until: number; worker: boolean; canManageAdmins: boolean;
-  settings: { completed?:number; last_failure?:number; overdue?:number; oldest_due?:number; heartbeat: number; capacity: number };
+  settings: { passkey_tracking_since?:number; completed?:number; last_failure?:number; overdue?:number; oldest_due?:number; heartbeat: number; capacity: number };
   workspaces: WorkspaceRow[];
   users: UserRow[];
   servers: { id: string; workspace: string; name: string; seen?: number; cpu?: number; used: number; memory: number; disk_used: number; disk: number }[];

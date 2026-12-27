@@ -1,5 +1,11 @@
 # pninefive web handoff
 
+## God Mode passkey migration · 27 Dec 2026
+
+[API #161](https://github.com/shady-labs/downbad-infra/pull/161) and migration 028 go first. The parallel security observations release owns 027. [Interface #126](https://github.com/shady-labs/downbad-interface/issues/126) remains open for the other domain work. Go to God Mode → Users for totals and per-account status. Older keys may stay Unknown until sign-in. The primary sign-in always uses the current domain. Can’t use your passkey? contains both original-key paths and expands after a browser denial.
+
+Local typecheck, 112 tests, build, synthetic Chrome and disposable PostgreSQL covered native and legacy sign-in, cancellation, backup, admin authorization, filtering, keyboard and both themes at desktop and phone widths. Release owner should verify production smoke and both domain challenges after CI and merge. Preserve the API and old host on rollback. See [tracking and review](docs/compatibility.md#passkey-migration-in-god-mode).
+
 ## Native passkeys · 27 Dec 2026
 
 [API #154](https://github.com/shady-labs/downbad-infra/pull/154) must be live first. pninefive.xyz is the default RP for new accounts, returning sign-in and backups on the public site. Keep the pilot, its related-origin document and the explicit old-key paths. Session changes must reach sibling tabs without self-dismissing the optional upgrade. Current sessions, old passkeys and pending approvals stay intact.

@@ -7,7 +7,7 @@ import {type Request} from '../../shared/http.ts';
 import {useResource} from '../../shared/useResource.ts';
 
 export function PasskeyHelp() {
-  return <p className="hint">Your device or password manager saves your passkey. For a passkey from before the move, choose “Use my old passkey” on pninefive.xyz. Sync depends on your provider. Without a working passkey, there is no password or email reset.</p>;
+  return <p className="hint">Your device or password manager saves your passkey. Sync depends on your provider. Without a working passkey, there is no password or email reset.</p>;
 }
 
 export function requirePasskeys(){

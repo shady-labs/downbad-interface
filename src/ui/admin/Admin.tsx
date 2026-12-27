@@ -1,3 +1,4 @@
+import {migrationSummary, passkeyLabel} from './passkeyMigration.ts';
 import Reports from './Reports.tsx';
 import type { AdminOverview } from '../shared/contracts.ts';
 import { Input } from '../shared/controls.tsx';
@@ -47,6 +48,30 @@ function AdminTable({filtered,...props}:ComponentProps<typeof Table> & {filtered
   if(!filtered || props.rows.length) return <Table {...props}/>;
   return <section className="card card-body"><h2 className="card-title">{props.title}</h2>
     <p role="status">No matching records. Change the filter or clear it.</p></section>;
+}
+
+function PasskeyMigration({data}:{data:AdminOverview}) {
+  const since=data.settings.passkey_tracking_since;
+  const stats=migrationSummary(data.users);
+  if (!since) return <p role="status">Passkey tracking unavailable. Refresh to check again.</p>;
+  return <section className="card card-body" aria-labelledby="migration-heading">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 id="migration-heading" className="card-title">Passkey migration</h2>
+      <strong>{stats.total ? stats.percent+'% migrated' : 'No accounts'}</strong>
+    </div>
+    <div className="my-3 flex flex-wrap gap-2">
+      <Pill state="operational">{stats.migrated} migrated</Pill>
+      <Pill state="pending">{stats.pending} pending</Pill>
+      <span className="metric">{stats.unknown} unknown</span>
+    </div>
+    <p className="metric">Last old passkey sign-in · {stats.latest ? time(stats.latest) : 'None recorded'}</p>
+    <details className="mt-3 text-[.8rem] text-muted">
+      <summary>How we count accounts</summary>
+      <p className="mt-2">Tracking started {time(since)}. All {stats.total} accounts count, even when filtered.
+        A successful sign-in with a pninefive.xyz passkey counts as migrated. Saving a key alone stays pending.
+        Unknown means we haven’t identified a key yet. Old passkeys still work.</p>
+    </details>
+  </section>;
 }
 
 function Limits({space}:{space:AdminOverview['workspaces'][number]}){
@@ -191,9 +216,12 @@ function AdminView({request, retire}: ReturnType<typeof useAccess>) {
             row.monitors + ' / ' + row.monitor_limit, row.servers + ' / ' + row.server_limit, row.hooks + ' / ' + row.hook_limit,
             row.incidents, <div className="actions">{control('policy', row.slug, 'Settings')}{visit(row.slug)}</div>,
           ] }))} />}
-        {tab === 'users' && <AdminTable filtered={!!needle} title="Accounts" columns={['User', 'Created', 'Sessions', 'Access', 'Manage']}
-          rows={data.users.filter(row => match('@'+row.handle,row.name,time(row.created),row.sessions,userState(row))).map(row => ({ id: row.id, cells: [
+        {tab === 'users' && <PasskeyMigration data={data}/>}
+        {tab === 'users' && <AdminTable filtered={!!needle} title="Accounts" columns={['User', 'Created', 'Sessions', 'Passkey', 'Access', 'Manage']}
+          rows={data.users.filter(row => match('@'+row.handle,row.name,time(row.created),row.sessions,userState(row),passkeyLabel(row),row.legacy_login?time(row.legacy_login):'')).map(row => ({ id: row.id, cells: [
             <><strong>@{row.handle}</strong><small>{row.name}</small></>, time(row.created), row.sessions,
+            <>{passkeyLabel(row)}{row.passkey_status==='pending' && row.native_saved && <small>Saved · sign in to confirm</small>}
+              {row.legacy_login && <small>Old key · {time(row.legacy_login)}</small>}</>,
             <Pill state={row.suspended ? 'down' : 'operational'}>{userState(row)}</Pill>,
             row.owner ? 'Protected' : row.admin ? (data.canManageAdmins ? control('revoke-admin', row.id) : 'Protected') :
               <details><summary>Manage access</summary><div className="actions">{data.canManageAdmins && !row.suspended && control('grant-admin', row.id)}

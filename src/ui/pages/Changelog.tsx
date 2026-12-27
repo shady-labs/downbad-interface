@@ -3,7 +3,7 @@ export function Changelog() {
 <p>{"What’s new in pninefive"}</p>
 <section>
 <h2>Sign in directly on pninefive.xyz</h2>
-<p>Choose Use my old passkey to sign in, then Save passkey. Your account, workspaces and original passkey stay with you.</p>
+<p>Open Can’t use your passkey? and choose Use my old passkey, then Save passkey. Your account, workspaces and original passkey stay with you.</p>
 </section>
 <section>
 <h2>New sign-ins open pninefive.xyz</h2>
