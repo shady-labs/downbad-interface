@@ -2,6 +2,7 @@ import type { PilotOutcome, PilotSession, PilotReading } from '../../shared/cont
 import { makeRequest } from '../../shared/http.ts';
 
 export const policy = 'delhi-1';
+export const ongoingPolicy = 'delhi-ongoing-1';
 export const validID = (text: string) => /^[A-Za-z0-9_-]{43}$/.test(text);
 export const validHours = (start: number, end: number) =>
   Number.isInteger(start) && Number.isInteger(end) && start >= 0 && start < end && end <= 24;
@@ -44,11 +45,12 @@ export function parsePilot(data: unknown): PilotOutcome {
     typeof item.session !== 'string' ||
     !item.session ||
     !seconds(item.stop) ||
-    !item.stop ||
+    (item.ongoing ? item.stop !== 0 || !item.guided || item.promotionPending : !item.stop) ||
     !seconds(item.expires)
   )
     throw invalid;
-  if (item.guided !== undefined && typeof item.guided !== 'boolean') throw invalid;
+  if ([item.guided, item.ongoing, item.promotionPending].some(v => v !== undefined && typeof v !== 'boolean'))
+    throw invalid;
   if (item.state === 'setup' || item.state === 'pairing') {
     if (!item.guided) throw invalid;
     return item;
@@ -72,7 +74,9 @@ type Change =
   | { action: 'status' }
   | { action: 'redeem'; invite: string }
   | { action: 'approve'; device: string; consent: true }
-  | { action: 'accept'; consent: true }
+  | { action: 'accept'; consent: true; policy?: typeof ongoingPolicy }
+  | { action: 'promote'; consent: true; policy: typeof ongoingPolicy }
+  | { action: 'decline-promotion' }
   | { action: 'connect'; locator: string }
   | { action: 'schedule'; start: number; end: number }
   | { action: 'deny' | 'pause' | 'resume' | 'revoke' | 'delete' | 'logout' };
@@ -84,13 +88,16 @@ export async function updatePilot(change: Change, session: string | undefined, s
   if (action === 'approve' && (!change.consent || !validID(change.device)))
     throw new Error('Device ID required');
   if (action === 'schedule' && !validHours(change.start, change.end)) throw new Error('Invalid hours');
-  if (action === 'accept' && change.consent !== true) throw new Error('Consent required');
+  if ((action === 'accept' || action === 'promote') && change.consent !== true)
+    throw new Error('Consent required');
+  if (action === 'promote' && change.policy !== ongoingPolicy)
+    throw new Error('Ongoing consent required');
   if (action === 'connect' && !validID(change.locator)) throw new Error('Invalid pairing link');
   const isPublic = action === 'status' || action === 'redeem';
   if (!isPublic && !session) throw new Error('No pilot session');
   const payload = isPublic
     ? body
-    : { ...body, session, ...(action === 'approve' || action === 'accept' ? { policy } : {}) };
+    : { ...body, session, ...(action === 'approve' || (action === 'accept' && !change.policy) ? { policy } : {}) };
   const data = await request<unknown>(
     '/v1/community/browser/' + action,
     'POST',

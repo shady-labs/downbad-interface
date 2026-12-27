@@ -13,7 +13,7 @@ const unavailable =
   'The pilot is unavailable. No invitation can be accepted right now. If you expect access, check with the coordinator.';
 const done = {
   deleted:
-    'Device and active readings deleted. Stop the program and run .\\pninefive-probe-windows-amd64.exe remove on the PC.',
+    'Device and active readings deleted. Uninstall the Windows service or stop the portable probe and run .\\pninefive-probe-windows-amd64.exe remove.',
   signed_out: 'Signed out. Stop the probe locally if still running.',
   denied: 'Invitation declined. No device was paired. Remove the local identity if you created one.',
 };
@@ -55,6 +55,8 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
         if (data.state !== 'setup' && data.state !== 'pairing') setLink({ kind: 'plain' });
         if (action === 'status') setMessage('');
         if (action === 'schedule') setMessage('Active hours saved.');
+        if (action === 'promote') setMessage('Ongoing hosting accepted. Finish installation on your PC.');
+        if (action === 'decline-promotion') setMessage('Your trial end time is unchanged.');
         if (action === 'approve') setMessage('Pairing approved. A first result is still required.');
         if (action === 'resume') setMessage('Resumed. Check that the program is also running locally.');
         if (action === 'revoke') setMessage('Revoked. No new work will be issued.');
@@ -168,7 +170,8 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
           <h1 ref={title} tabIndex={-1}>
             delhi probe<b>.</b>
           </h1>
-          <p>One PC. One connection. A trial of up to 24 hours.</p>
+          <p>{host?.ongoing ? 'Ongoing hosting · leave at any time.' :
+            host ? 'One PC. One connection. A trial of up to 24 hours.' : 'Your invitation sets the hosting terms.'}</p>
           <ol className="pilot-track" aria-label="Setup progress">
             {steps.map((label, i) => {
               const index = i + 1;
@@ -219,7 +222,7 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
               ) : screen.state === 'login' ? (
                 <Invite send={send} link={link} />
               ) : screen.state === 'invited' ? (
-                <Consent host={screen} send={send} />
+                <Consent key={screen.ongoing ? 'ongoing' : 'trial'} host={screen} send={send} />
               ) : screen.state === 'setup' || screen.state === 'pairing' ? (
                 <Setup host={screen} send={send} link={link} />
               ) : screen.state === 'unavailable' ? (
@@ -236,11 +239,17 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
               ) : null}
             </fieldset>
           </section>
-          <p>
-            {host
+          {screen.state === 'login' || screen.state === 'unavailable' ? (
+            <details>
+              <summary>Already hosting in the background?</summary>
+              <p>Reopen the verified program to pause, resume or uninstall. Browser controls expire 48 hours
+                after invitation. Ask the coordinator to revoke access or delete data if you lose this session.</p>
+            </details>
+          ) : (
+            <p>{host
               ? 'Lost access? Stop the program on your PC and ask the coordinator for help.'
-              : 'No account needed. Your PC only contributes after you agree and connect it.'}
-          </p>
+              : 'No account needed. Your PC only contributes after you agree and connect it.'}</p>
+          )}
         </div>
       </main>
     </>

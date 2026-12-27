@@ -71,7 +71,7 @@ test('pilot gateway isolates host cookies and worker calls from dashboard identi
   assert.deepEqual(response.headers.getSetCookie(), [
     '__Host-p95pilot=fixture; Secure; HttpOnly; Path=/; SameSite=Strict',
   ]);
-  for (const path of ['/v1/community/poll', '/v1/community/result', '/v1/community/pair']) {
+  for (const path of ['/v1/community/poll', '/v1/community/result', '/v1/community/pair', '/v1/community/mode']) {
     const res = await post(path);
     assert.deepEqual(seen.at(-1), {
       path,
@@ -82,7 +82,7 @@ test('pilot gateway isolates host cookies and worker calls from dashboard identi
     });
     assert.deepEqual(res.headers.getSetCookie(), []);
   }
-  for (const path of ['/v1/community/browser/accept', '/v1/community/browser/connect']) {
+  for (const path of ['/v1/community/browser/accept', '/v1/community/browser/connect', '/v1/community/browser/promote', '/v1/community/browser/decline-promotion']) {
     await post(path);
     assert.deepEqual(seen.at(-1), { ...seen[0], path });
   }
@@ -97,7 +97,7 @@ test('pilot gateway isolates host cookies and worker calls from dashboard identi
       .status,
     400,
   );
-  assert.equal(seen.length, 7);
+  assert.equal(seen.length, 10);
 });
 
 test('pilot consent and hours fail closed before any request', async () => {
@@ -218,4 +218,30 @@ test('local Windows verification rejects changed and oversized files', async () 
   const {matchesRelease} = await import('../src/ui/pages/delhi/flow.ts');
   assert.equal(await matchesRelease(new Blob(['different'])), false);
   assert.equal(await matchesRelease(new Blob([new Uint8Array(13 * 1024 * 1024)])), false);
+});
+
+test('ongoing terms are explicit and bound to a host session, with separate decline and trial payloads', async t => {
+  const signal = new AbortController().signal;
+  const host = {session:'private-test',state:'invited',guided:true,ongoing:true,stop:0,expires:1893400000};
+  assert.equal(parsePilot(host).state, 'invited');
+  for (const patch of [{guided:false}, {ongoing:false}, {ongoing:1}, {stop:1}, {promotionPending:true}])
+    assert.throws(() => parsePilot({...host,...patch}));
+  const policy = 'delhi-ongoing-1';
+  await assert.rejects(updatePilot({action:'promote',policy,consent:true}, undefined, signal), /No pilot session/);
+  await assert.rejects(updatePilot({action:'decline-promotion'}, undefined, signal), /No pilot session/);
+  await assert.rejects(updatePilot({action:'promote',policy,consent:false as true}, host.session, signal), /Consent/);
+  await assert.rejects(updatePilot({action:'promote',policy:'delhi-1' as typeof policy,consent:true}, host.session, signal), /Ongoing consent/);
+  let sent: unknown;
+  t.mock.method(globalThis, 'fetch', async (url: string, options: RequestInit) => {
+    sent = {url, body:JSON.parse(String(options.body))};
+    return Response.json(host);
+  });
+  await updatePilot({action:'accept',consent:true}, host.session, signal);
+  assert.deepEqual(sent, {url:'/v1/community/browser/accept',body:{session:host.session,consent:true,policy:'delhi-1'}});
+  for (const action of ['accept','promote'] as const) {
+    await updatePilot({action,consent:true,policy}, host.session, signal);
+    assert.deepEqual(sent, {url:'/v1/community/browser/'+action,body:{session:host.session,consent:true,policy}});
+  }
+  await updatePilot({action:'decline-promotion'}, host.session, signal);
+  assert.deepEqual(sent, {url:'/v1/community/browser/decline-promotion',body:{session:host.session}});
 });

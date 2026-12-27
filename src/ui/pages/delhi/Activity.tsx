@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import type { PilotSession } from '../../shared/contracts.ts';
+import { Promotion } from './Consent.tsx';
+import { Download } from './Setup.tsx';
 import { validHours, localTime, type Send } from './pilot.ts';
 
 const labels = {
@@ -77,11 +79,14 @@ function Hours({ host, send }: { host: PilotSession; send: Send }) {
 
 export function Activity({ host, send }: { host: PilotSession; send: Send }) {
   const [confirm, setConfirm] = useState<'delete' | 'revoke' | 'logout'>();
-  const stopped = Date.now() >= host.stop * 1000;
+  const stopped = !host.ongoing && Date.now() >= host.stop * 1000;
   const available = !stopped && ['waiting', 'fresh', 'paused', 'stale'].includes(host.state);
   const ended = stopped && host.state !== 'revoked' && host.state !== 'quarantined';
   return (
     <div className="grid gap-5">
+      {host.guided && !host.ongoing && host.promotionPending && (available || host.state === 'held') && (
+        <Promotion host={host} send={send} />
+      )}
       <h2>
         {ended
           ? 'Trial ended'
@@ -98,7 +103,7 @@ export function Activity({ host, send }: { host: PilotSession; send: Send }) {
       {host.state === 'waiting' && !ended ? (
         host.guided ? (
           <p>
-            Connected. Leave the program open. This page updates automatically when your first result arrives.
+            Connected. {!host.ongoing && 'Leave the program open. '}This page updates automatically when your first result arrives.
           </p>
         ) : (
           <p>
@@ -110,13 +115,25 @@ export function Activity({ host, send }: { host: PilotSession; send: Send }) {
         <p>
           {ended
             ? 'The trial has ended. Stop the program and remove the local identity.'
-            : instructions[host.state]}
+            : host.ongoing && host.state === 'fresh' ? 'Your latest reading was received.' : instructions[host.state]}
         </p>
+      )}
+      {host.ongoing && (available || host.state === 'held') && (
+        <div className="grid gap-2">
+          <p>If the service isn’t installed, leave v0.3.0 open for up to five minutes. Choose <strong>Yes</strong> at
+            “Install background probe?” and approve Windows with the same administrator account.</p>
+          <details>
+            <summary>Still running the v0.2.0 trial?</summary>
+            <div className="grid gap-3 mt-3">
+              <Download ongoing upgrade />
+            </div>
+          </details>
+        </div>
       )}
       {host.guided && (
         <div className="grid gap-3 grid-cols-2 below-34rem:grid-cols-1">
           <div className="bg-surface p-3">
-            <p>Checks contributed</p>
+            <p>Checks contributed · 48h</p>
             <strong className="text-[1.35rem]">{host.accepted ?? '—'}</strong>
           </div>
           <div className="bg-surface p-3">
@@ -137,7 +154,7 @@ export function Activity({ host, send }: { host: PilotSession; send: Send }) {
           ['Last accepted attempt', localTime(host.lastAttempt)],
           ['Last successful check', localTime(host.lastSuccess)],
           ['Next allowed check', available && host.next ? localTime(host.next) : 'None scheduled'],
-          ['Trial ends', localTime(host.stop)],
+          host.ongoing ? ['Hosting', 'Until disconnected'] : ['Trial ends', localTime(host.stop)],
         ].map(([k, v]) => (
           <div key={k}>
             <dt className="text-muted">{k}</dt>
@@ -182,21 +199,29 @@ export function Activity({ host, send }: { host: PilotSession; send: Send }) {
       {available && (
         <details>
           <summary>Local controls on Windows</summary>
-          <p>
+          {host.ongoing ? (
+            <>
+              <p>Reopen the verified program on the same PC to pause, resume or uninstall with Windows approval.
+                Browser controls expire 48 hours after invitation. Contact the coordinator to revoke or delete after that.</p>
+              <p>For automatic updates, run <code>.\pninefive-probe-windows-amd64.exe updates-off</code> in
+                PowerShell from the verified folder to disable them. Use <code>updates-on</code> to enable again.</p>
+            </>
+          ) : <p>
             In PowerShell, from the verified download folder, use{' '}
             <code>.\pninefive-probe-windows-amd64.exe status</code>. Use <code>pause</code> to stop the
             foreground probe. Run <code>resume</code> then <code>run</code> to restart it. Use{' '}
             <code>quiet 23 7</code> for 11 pm to 7 am device time, <code>quiet off</code> to clear, or{' '}
             <code>limit 32</code> for a 32 MiB budget.
-          </p>
+          </p>}
         </details>
       )}
       <div className="grid gap-3">
         <h2>Leave the pilot</h2>
         <p>
-          Stop with Ctrl+C. To leave permanently, revoke or delete here and run{' '}
-          <code>.\pninefive-probe-windows-amd64.exe remove</code> in PowerShell from the download folder.
-          Delete the program afterward. A job already issued expires within 45 seconds.
+          {host.ongoing ? 'Revoke access or delete data here, then reopen the verified program and confirm removal.' :
+            <>Stop with Ctrl+C. To leave permanently, revoke or delete here and run{' '}
+              <code>.\pninefive-probe-windows-amd64.exe remove</code> in PowerShell from the download folder.</>}
+          {' '}Delete the program afterward. A job already issued expires within 45 seconds.
         </p>
         {confirm ? (
           <div className="grid gap-3">

@@ -224,7 +224,13 @@ interface UserRow {
   id: string; handle: string; name: string; created: number; sessions: number; owner: boolean; admin: boolean; suspended: boolean;
   passkey_status?: 'migrated'|'pending'|'unknown'; native_saved?: boolean; legacy_login?: number|null;
 }
-export interface AdminPilot {
+export interface PilotHosting {
+  guided?: boolean;
+  ongoing?: boolean;
+  promotionPending?: boolean;
+}
+export interface AdminPilot extends PilotHosting {
+  canPromote?: boolean;
   state: 'empty' | 'invited' | 'review' | 'setup' | 'pairing' | 'waiting' | 'fresh' | 'stale' | 'paused'
     | 'held' | 'quarantined' | 'revoked' | 'expired';
   revision: string;
@@ -395,8 +401,7 @@ export interface PilotReading {
   totalMs: number;
   error: string;
 }
-export interface PilotSession {
-  guided?: boolean;
+export interface PilotSession extends PilotHosting {
   accepted?: number;
   reservedKiB?: number;
   limitMiB?: number;

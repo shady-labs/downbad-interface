@@ -4,7 +4,7 @@ import { localTime, type Send } from './pilot.ts';
 import { matchesRelease, windowsSupport, type Link } from './flow.ts';
 
 const executable = 'pninefive-probe-windows-amd64.exe';
-const downloads = 'https://github.com/shady-labs/downbad-agent/releases/download/probe-v0.2.0/';
+const downloads = 'https://github.com/shady-labs/downbad-agent/releases/download/probe-v0.3.0/';
 const instructions = `& {
 $ErrorActionPreference = 'Stop'
 $probe = "${executable}"
@@ -110,7 +110,7 @@ export function useWindowsSupport() {
   return support;
 }
 
-function Download() {
+export function Download({ongoing, upgrade = false}: {ongoing?: boolean; upgrade?: boolean}) {
   const support = useWindowsSupport();
   const [confirmed, setConfirmed] = useState(false);
   if (support === 'checking') return <p>Checking Windows compatibility…</p>;
@@ -125,7 +125,7 @@ function Download() {
     <>
       <div className="grid gap-3">
         <h2>1. Get the Windows probe</h2>
-        <p>Windows x64 · v0.2.0 · Portable program. No admin access or background service.</p>
+        <p>Windows x64 · v0.3.0 · {ongoing ? 'Windows approval required to install the background service.' : 'Portable trial. No admin access needed.'}</p>
         {support === 'unknown' && (
           <label className="flex gap-3 items-start">
             <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
@@ -144,13 +144,13 @@ function Download() {
           <div className="grid gap-2">
             <h3>3. Open the verified program</h3>
             <p>
-              After verification, double-click <code>{executable}</code>. Leave it running. It opens a tab in your default browser
-              where you’ll confirm a matching code.
+              {upgrade && 'Stop the old probe with Ctrl+C. '}After verification, double-click <code>{executable}</code>.
+              {upgrade ? ' Use the same Windows account to keep your pairing.' :
+                ' Keep it open and confirm the matching code in the browser profile that accepted the invite.'}
             </p>
-            <p>
-              Use the same browser profile that accepted this invite. Never share the code or copy the
-              address.
-            </p>
+            {!upgrade && <p>Never share the code or copy the address.</p>}
+            {ongoing && <p>When prompted, choose <strong>Yes</strong> to install the background probe and
+              approve Windows as the same administrator.</p>}
           </div>
         </>
       )}
@@ -188,7 +188,7 @@ export function Setup({ host, link, send }: { host: PilotSession; link: Link; se
           </p>
         </div>
       ) : (
-        <Download />
+        <Download ongoing={host.ongoing} />
       )}
       <p>Complete setup before {localTime(host.expires)}.</p>
       <div className="flex flex-wrap gap-2">

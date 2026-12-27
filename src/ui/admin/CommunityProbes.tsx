@@ -4,7 +4,7 @@ import { Heading, Loading, Modal, Pill, Table } from '../shared/components.tsx';
 import { Input, Textarea } from '../shared/controls.tsx';
 import { HttpError, type Request } from '../shared/http.ts';
 import { useResource } from '../shared/useResource.ts';
-import { agreedStop, controls, istInput, labels, pilotPath, privateLink, snapshot, type Control } from './community.ts';
+import { adminChange, controls, labels, pilotPath, privateLink, snapshot, type Control } from './community.ts';
 
 const states: Record<AdminPilot['state'], string> = {
   empty: 'No participant', invited: 'Invite pending', review: 'Invite opened', setup: 'Waiting for launch', pairing: 'Confirming device',
@@ -13,6 +13,7 @@ const states: Record<AdminPilot['state'], string> = {
 };
 
 const effects = {
+  promote: 'The host will see an offer in their pilot controls. The trial still ends on time unless they accept. Windows asks separately before installing a background service with signed updates.',
   pause: 'Block new checks until an administrator lifts this pause. The host keeps control of their own pause.',
   resume: 'Allow scheduled checks again. The host’s own pause and quiet hours will still apply.',
   quarantine: 'Stop accepting readings from this PC. Returning requires revocation, deletion and a fresh invitation.',
@@ -26,28 +27,27 @@ const date = new Intl.DateTimeFormat('en-GB', {
 const when = (seconds: number) => seconds ? date.format(seconds * 1000) + ' IST' : '—';
 const now = () => Math.floor(Date.now() / 1000);
 
-function CreateInvite({ submit, busy }: { submit(stop: number): void; busy: boolean }) {
-  const [stop, change] = useState('');
+function CreateInvite({ submit, busy }: { submit(skipTrial: boolean): void; busy: boolean }) {
+  const [skipTrial, skip] = useState(false);
   const [confirmed, confirm] = useState(false);
-  const [invalid, warn] = useState(false);
-  return <form className="min-w-0 max-w-[42rem]" onSubmit={event => {
+  return <form className="grid gap-4 min-w-0 max-w-[42rem]" onSubmit={event => {
     event.preventDefault();
-    const cutoff = agreedStop(stop, now());
-    if (!cutoff || !confirmed) return warn(true);
-    submit(cutoff);
+    if (confirmed && !busy) submit(skipTrial);
   }}>
-    <label className="min-w-0 max-w-[21rem]">Agreed stop time · IST
-      <Input type="datetime-local" required min={istInput(now()+960)} max={istInput(now()+86400)}
-        aria-describedby="pilot-time" value={stop} onChange={e => { change(e.target.value); warn(false); }}/>
-    </label>
-    <p className="metric" id="pilot-time">Choose a time more than 15 minutes and up to 24 hours from now.</p>
     <label className="flex items-start gap-2 leading-[1.55]">
-      <Input type="checkbox" className="mt-1" required checked={confirmed} onChange={e => confirm(e.target.checked)}/>
-      The host agreed to this trial and stop time. We reviewed data limits, provider logs and backup retention.
+      <Input type="checkbox" className="mt-1" disabled={busy} aria-describedby="hosting-mode" checked={skipTrial}
+        onChange={e => { skip(e.target.checked); confirm(false); }}/>
+      Skip trial
     </label>
-    {invalid && <p role="alert">Check the agreed time and consent before creating an invite.</p>}
+    <p className="metric" id="hosting-mode" role="status">{skipTrial
+      ? 'Invite this host to run in the background until disconnected. They must agree and approve installation on Windows.'
+      : 'The 24-hour trial starts when you create the link. You can offer ongoing hosting during the trial.'}</p>
+    <label className="flex items-start gap-2 leading-[1.55]">
+      <Input type="checkbox" className="mt-1" required checked={confirmed} disabled={busy} onChange={e => confirm(e.target.checked)}/>
+      I confirmed permission for {skipTrial ? 'ongoing hosting' : 'the 24-hour trial'} and reviewed data limits, provider logs and backup retention with the host.
+    </label>
     <div className="flex flex-wrap items-center gap-3">
-      <button className="button primary" disabled={busy || !confirmed || !stop}>Create invite</button>
+      <button className="button primary" disabled={busy || !confirmed}>Create invite</button>
       <span className="metric">One private link · expires in 15 minutes</span>
     </div>
   </form>;
@@ -76,7 +76,7 @@ function Activity({pilot}: {pilot: AdminPilot}) {
   return <>
     <dl className="grid grid-cols-3 below-48rem:grid-cols-2 below-28rem:grid-cols-1 gap-3 m-0 [&_dd]:m-0 [&_dd]:font-bold">
       {[
-        ['Issued checks', pilot.issued], ['Readings received', pilot.accepted], ['Failed readings', pilot.failed],
+        ['Checks issued · 48h', pilot.issued], ['Readings · 48h', pilot.accepted], ['Failed readings · 48h', pilot.failed],
         ['Last attempt', when(pilot.lastAttempt)], ['Last HTTP 200', when(pilot.lastSuccess)], ['Next allowed', when(pilot.next)],
       ].map(([label, value]) => <div key={label} className="grid gap-1">
         <dt className="metric">{label}</dt><dd>{value}</dd>
@@ -129,15 +129,14 @@ export default function CommunityProbes({request}: {request:Request}) {
     return () => clearTimeout(expiry);
   }, [link, pilot, error, refresh]);
 
-  async function apply(control: Control, stop?: number) {
+  async function apply(control: Control, skipTrial = false) {
     if (!pilot || writing.current || !controls(pilot).includes(control)) return;
     const controller = new AbortController();
     writing.current = controller;
     saving(true); notify(''); show(undefined);
     try {
-      const result = await request<AdminPilot>(pilotPath, 'POST', {
-        action: control, revision: pilot.revision, ...(control === 'invite' ? {stop, confirmed: true} : {}),
-      }, AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]));
+      const result = await request<AdminPilot>(pilotPath, 'POST',
+        adminChange(control, pilot.revision, skipTrial), AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]));
       if (control === 'invite') {
         if (result.state !== 'invited' || !result.revision || !(result.expires > now())) throw new Error();
         show({url: privateLink(result.invite), expires: result.expires, revision: result.revision});
@@ -173,13 +172,13 @@ export default function CommunityProbes({request}: {request:Request}) {
         {pilot.state === 'empty' ? <>
           <p>The probe checks <strong>pninefive.xyz/health</strong> at most once every five minutes.
             {' '}These readings have no effect on customer uptime or alerts.</p>
-          {pilot.ready ? <CreateInvite submit={stop => apply('invite', stop)} busy={busy}/> :
+          {pilot.ready ? <CreateInvite submit={skip => apply('invite', skip)} busy={busy}/> :
             <p role="status">Invites are unavailable until signing is configured.</p>}
         </> : <>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             {['invited','review','setup','pairing'].includes(pilot.state) &&
               <span>Invite expires · {when(pilot.expires)}</span>}
-            <span>Trial ends · {when(pilot.stop)}</span>
+            <span>{pilot.ongoing ? 'Ongoing hosting' : 'Trial ends · ' + when(pilot.stop)}</span>
             {pilot.end > pilot.start && (pilot.start > 0 || pilot.end < 24) &&
               <span>Active hours · {pilot.start}:00–{pilot.end}:00 IST</span>}
           </div>
@@ -188,6 +187,7 @@ export default function CommunityProbes({request}: {request:Request}) {
               show(undefined); setLinkNotice(copied ? 'Link copied. Share it privately.' : 'Link dismissed.');
             }}/>
             : <p>Waiting for the host. Lost the link? Revoke access and delete the old invite before starting again.</p>)}
+          {pilot.promotionPending && <p role="status">Ongoing hosting offered. Ask the host to open their pilot controls before the trial ends.</p>}
           {pilot.state === 'review' && <p>The private link was opened. Waiting for consent.</p>}
           {pilot.state === 'setup' && <p>The host accepted. Waiting for the probe to open.</p>}
           {pilot.state === 'pairing' && <p>Waiting for the host to confirm the PC in their browser.</p>}
@@ -195,7 +195,7 @@ export default function CommunityProbes({request}: {request:Request}) {
           {pilot.state === 'stale' && <p>Missing readings don’t confirm downtime or recovery.</p>}
           {pilot.state === 'held' && <p>Only an administrator can lift this pause. Host preferences still apply.</p>}
           {['revoked','expired'].includes(pilot.state) &&
-            <p>Checks are stopped. Delete the trial data to free this slot.</p>}
+            <p>Checks are stopped. Delete the probe data to free this slot.</p>}
           {!pilot.ready && <p role="alert">Signing unavailable. New checks cannot start.</p>}
           {(!['invited','review','setup','pairing'].includes(pilot.state) || pilot.accepted > 0) &&
             <Activity pilot={pilot}/>}
@@ -213,13 +213,13 @@ export default function CommunityProbes({request}: {request:Request}) {
         </div>
       </section>}
     {pilot && action && <Modal title={labels[action] + '?'} close={() => !busy && select(undefined)}>
-      <p>New Delhi · {states[pilot.state]} · ends {when(pilot.stop)}</p>
+      <p>New Delhi · {states[pilot.state]} · {pilot.ongoing ? 'Ongoing hosting' : 'ends ' + when(pilot.stop)}</p>
       <p className="my-4">{effects[action]}</p>
       {['pause','quarantine','revoke'].includes(action) &&
         <p className="metric mb-4">Already issued work can run for up to 45 seconds. Ask the host to stop the program.</p>}
       <div className="actions end">
         <button data-initial-focus className="button secondary" disabled={busy} onClick={() => select(undefined)}>Cancel</button>
-        <button className={'button ' + (action === 'resume' ? 'primary' : 'danger')} disabled={busy}
+        <button className={'button ' + (action === 'resume' || action === 'promote' ? 'primary' : 'danger')} disabled={busy}
           onClick={() => apply(action)}>{busy ? 'Saving…' : labels[action]}</button>
       </div>
     </Modal>}
