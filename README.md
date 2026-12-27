@@ -1,5 +1,7 @@
 # pninefive web
 
+**Domain migration** · Use [pninefive.xyz](https://pninefive.xyz) for current links and setup. [Web epic #125](https://github.com/shady-labs/downbad-interface/issues/125) tracks proposed service domains, radar corrections and retirement checks. Wait for verified cutovers before changing client defaults or removing compatibility routes.
+
 **Returning users** · On [pninefive.xyz](https://pninefive.xyz/app?login), select **Can’t use your passkey? → Use my old passkey**, confirm on the original site and choose **Save passkey**. You can also choose **Not now**. Your original key keeps working. After saving, choose **Sign in with a passkey** directly on pninefive.xyz. See [sign-in help](docs/compatibility.md#moving-a-passkey).
 
 **God Mode** · [Users](https://pninefive.xyz/admin#users) shows [passkey migration](docs/compatibility.md#passkey-migration-in-god-mode) and the latest old-key sign-in. Only a successful sign-in with a pninefive.xyz key counts as migrated.

@@ -4,6 +4,8 @@
 
 - Find old passkeys under **Can’t use your passkey?**. The primary action always signs in here. God Mode → Users shows verified migration progress and the last old-key sign-in.
 
+- Document the [technical rebrand plan](https://github.com/shady-labs/downbad-interface/issues/125), starting with checks for the public pninefive domain. Existing URLs and installation commands remain unchanged.
+
 - Save a pninefive.xyz passkey after signing in with your old one. Keep both credentials and finish later from your account settings.
 
 - Count visits to public product pages with Vercel Web Analytics. Exclude private flows and customer status pages, and remove query strings and fragments from page URLs.
