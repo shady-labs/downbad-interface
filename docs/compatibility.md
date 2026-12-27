@@ -8,6 +8,8 @@ Use [pninefive.xyz](https://pninefive.xyz), its [API](https://pninefive.xyz/open
 2. You are already signed in on pninefive.xyz after the window succeeds. Choose **Save passkey** to add a key for pninefive.xyz, or **Not now** to keep working. Only **Passkey saved** confirms a new key. If the device prompt closes, choose **Try again**. For an expired request, choose **Verify old passkey**, then **Save passkey**. This uses the signed-in backup flow. It never retries a submitted credential automatically.
 3. Next time choose **Sign in with a passkey** on pninefive.xyz. Test in a second browser session before changing devices. Keep the original key.
 
+A fingerprint prompt can succeed without the browser returning a new passkey. If you see **No new passkey received**, keep the original key and session. Retry with another password manager if offered, or use the old-key flow in a second browser. On a Mac you can try Safari with Apple Passwords. Wait for **Passkey saved** before testing direct sign-in.
+
 If the device reports an existing key, try direct sign-in from a separate browser session. A duplicate notice alone does not confirm migration. If the server response was lost, check your saved keys first. Keep the original session open.
 
 To add the key later from a signed-in session, open **Workspace & account → Passkeys → Add backup passkey**. Select **Verify with my old passkey in a separate window** and choose **Verify and add**. The existing eight-key limit still applies. No account, workspace or passkey is deleted. Existing users must approve creation on their device. No password or email recovery is added.

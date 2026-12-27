@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Explain when the browser returns no new passkey, even after device approval. Keep the session open for retry.
+
 - Document the [New Delhi community probe pilot](https://github.com/shady-labs/downbad-interface/issues/132). The guide still runs only manual checks.
 
 - Shorten sign-in help and remove unavailable sign-in buttons. Retry a cancelled save without signing out, recognize an existing key and request fresh verification when needed. Keep the current session on cancellation.
