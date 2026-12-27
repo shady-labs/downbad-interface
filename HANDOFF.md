@@ -4,6 +4,8 @@
 
 [Agent v1.5.2](https://pninefive.xyz/source/agent/releases/tag/v1.5.2) and CLI v1.1.4 start new approvals on [pninefive.xyz](https://pninefive.xyz). Existing installations keep their names, history and credentials. See the [compatibility plan](docs/compatibility.md).
 
+The signed v1.3.2 → v1.5.1 → v1.5.2 upgrade passed on hosted Linux, Windows and macOS in [agent CI](https://github.com/shady-labs/downbad-agent/actions/runs/52134437514). The Windows enrollment fixture now reads the independently verified manifest. Keep denial, checksum mismatch and first-report tests enabled.
+
 Agent release and CLI provenance verified. Check the deployment SHA, both enrollment scripts, setup guide digests, trusted redirect targets and worker health. Keep the previous web build available for rollback. Publication to external directories remains separate in skills #14.
 
 ## pninefive rollout · 27 Dec 2026

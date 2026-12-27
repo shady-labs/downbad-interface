@@ -2,6 +2,8 @@
 
 [Agent v1.5.2](https://pninefive.xyz/source/agent/releases/tag/v1.5.2) and CLI v1.1.4 start new approvals on [pninefive.xyz](https://pninefive.xyz). Existing installations keep their names, history and credentials. See the [compatibility plan](docs/compatibility.md).
 
+For a release, refresh both signed files in `tests/releases/` together. The Node suite verifies the signature and the Windows enrollment fixture uses the same manifest.
+
 The product name is **pninefive**. The full arcade wordmark appears in the header. Narrow headers and the collapsed dashboard sidebar use `p[95]` with the same accessible name. Existing bookmarks, sign-in links and installation commands still use their original addresses. See [Epic #116](https://github.com/shady-labs/downbad-interface/issues/116) for rollout details.
 
 Use [pninefive.xyz](https://pninefive.xyz) for pages, setup prompts, guides, REST, MCP and the two fixed CLI installer paths. Keep the pilot router online for related-origin sign-in and earlier clients. Share [gateway history](https://pninefive.xyz/radar/pninefive) and use the pninefive favicon. Old bookmarks and the original radar feed ID still work.
