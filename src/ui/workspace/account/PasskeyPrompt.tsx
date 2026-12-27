@@ -6,6 +6,7 @@ import {ActionForm} from '../../shared/components.tsx';
 
 export default function PasskeyPrompt() {
   const [options, setOptions] = useState<PublicKeyCredentialRequestOptionsJSON>();
+  const [adding,setAdding] = useState(false);
   const [expired, setExpired] = useState(false);
   useEffect(() => {
     const opener = window.opener;
@@ -19,6 +20,7 @@ export default function PasskeyPrompt() {
       if (value?.rpId !== location.hostname || value.userVerification !== 'required' ||
           typeof value.challenge !== 'string') return;
       window.removeEventListener('message',receive);
+      setAdding(event.data.purpose==='passkeys');
       setOptions(value);
     }
     window.addEventListener('message',receive);
@@ -36,9 +38,9 @@ export default function PasskeyPrompt() {
     } catch (err) { throw friendlyPasskeyError(err); }
   }
   return <main className="max-w-[30rem] mx-auto p-6">
-    <h1 className="text-[1.5rem]">Sign in to pninefive.xyz</h1>
+    <h1 className="text-[1.5rem]">{adding?'Verify your original passkey':'Sign in to pninefive.xyz'}</h1>
     {expired ? <p>Start again from pninefive.xyz.</p> : <>
-      <p className="my-5 text-[.85rem]">Your saved passkey uses this original domain. Confirm here to finish signing in on pninefive.xyz.</p>
+      <p className="my-5 text-[.85rem]">{adding?'Confirm here to add a passkey to your account on pninefive.xyz.':'Your saved passkey uses this original domain. Confirm here to finish signing in on pninefive.xyz.'}</p>
       <ActionForm label={options?'Confirm with passkey':'Connecting…'} disabled={!options} submit={confirm}>{null}</ActionForm>
     </>}
     <button className="button quiet mt-4" onClick={()=>window.close()}>Cancel</button>

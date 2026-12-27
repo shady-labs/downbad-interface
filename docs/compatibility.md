@@ -1,6 +1,16 @@
 # pninefive compatibility
 
-Use [pninefive.xyz](https://pninefive.xyz), its [API](https://pninefive.xyz/openapi.json), [MCP endpoint](https://pninefive.xyz/mcp) and [public status page](https://pninefive.xyz/status/pilot). One domain keeps navigation and browser approvals together. Keep the original passkey domain and its related-origin document online. If direct login fails, choose **Open passkey window**. The original site prompts for the saved passkey. Only pninefive.xyz receives the session. Users can also sign in separately on the original site under **Can’t use your passkey?**
+Use [pninefive.xyz](https://pninefive.xyz), its [API](https://pninefive.xyz/openapi.json), [MCP endpoint](https://pninefive.xyz/mcp) and [public status page](https://pninefive.xyz/status/pilot). One domain keeps navigation and browser approvals together. Keep the original passkey domain and its related-origin document online.
+
+## Moving a passkey
+
+1. Open [sign-in](https://pninefive.xyz/app?login) and choose **Use my old passkey**. Confirm in the original window on overline-pilot.vercel.app. If pop-ups are blocked, expand **Can’t use your passkey?** and try the old key on this page in a browser that supports related origins. The original site is also available for separate sign-in.
+2. You are already signed in on pninefive.xyz after the window succeeds. Choose **Save passkey** to add a key for pninefive.xyz, or **Not now** to keep working. Cancellation or expiry leaves the old key and session intact. If the save was interrupted, check the list before trying again.
+3. Next time choose **Sign in with a passkey** on pninefive.xyz. Test in a second browser session before changing devices. Keep the original key.
+
+To add the key later from a signed-in session, open **Workspace & account → Passkeys → Add backup passkey**. Select **Verify with my old passkey in a separate window** and choose **Verify and add**. The existing eight-key limit still applies. No account, workspace or passkey is deleted. Existing users must approve creation on their device. No password or email recovery is added.
+
+The original site retains its RP for old clients and in-progress authorizations. Start new standalone signups at pninefive.xyz. Keep the dual-RP API live even during a web rollback.
 
 ## What users should run
 

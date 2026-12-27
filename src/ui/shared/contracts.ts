@@ -358,3 +358,9 @@ export interface AdminReport {
     sections: { title: string; entries: ReportEntry[] }[];
   };
 }
+
+// Returned only after the old credential has authenticated the new session.
+export interface PasskeyLoginResult {
+  ok: boolean;
+  upgrade?: PublicKeyCredentialCreationOptionsJSON;
+}

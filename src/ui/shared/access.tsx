@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Loading} from './components.tsx';
 import {guardRequest, makeRequest} from './http.ts';
 import type {DemoSource} from './contracts.ts';
@@ -16,12 +16,20 @@ export function announceChange(change: Change) {
 }
 
 export function useAccessChanges(kind: Change, enabled: boolean, reset: () => void) {
+  const listening=useRef<BroadcastChannel|null>(null);
   useEffect(() => {
     if (!enabled || typeof BroadcastChannel === 'undefined') return;
     const channel = new BroadcastChannel(channelName);
+    listening.current=channel;
     channel.onmessage = event => { if (event.data === kind) reset(); };
-    return () => channel.close();
+    return () => {listening.current=null;channel.close();};
   }, [kind, enabled, reset]);
+  // Broadcast from the listener itself so this tab keeps the optional
+  // passkey step while other tabs immediately re-check the new session.
+  return useCallback(()=>{
+    if(listening.current) listening.current.postMessage(kind);
+    else announceChange(kind);
+  },[kind]);
 }
 
 export function useAccess(demo?: DemoSource, workspace?: string) {

@@ -17,7 +17,7 @@ export function canRetryInWindow(error: unknown, origin: string) {
 
 // Open synchronously from a user's click. Only this tab issues and redeems
 // the challenge. Never send cookies or the initiating tab's URL to the window.
-export function getWindowAssertion(request: Request, signal: AbortSignal): Promise<AuthenticationResponseJSON> {
+export function getWindowAssertion(request: Request, signal: AbortSignal, purpose:'login'|'passkeys'='login'): Promise<AuthenticationResponseJSON> {
   signal.throwIfAborted();
   if (location.origin !== publicOrigin) throw new Error('Open pninefive.xyz to continue.');
   const popup = window.open(passkeyOrigin + promptPath, '_blank', 'popup,width=480,height=540');
@@ -46,10 +46,10 @@ export function getWindowAssertion(request: Request, signal: AbortSignal): Promi
         phase = 'waiting';
         try {
           const options = await request<PublicKeyCredentialRequestOptionsJSON>(
-            '/app/auth/login/window-options', 'POST', {}, lifetime.signal);
+            '/app/auth/'+purpose+'/window-options', 'POST', {}, lifetime.signal);
           if (lifetime.signal.aborted) return;
           phase = 'sent';
-          peer.postMessage({type:prompt,options},passkeyOrigin);
+          peer.postMessage({type:prompt,options,purpose},passkeyOrigin);
         } catch (err) { stop(); reject(err); }
       } else if (event.data?.type === result && phase === 'sent') {
         const credential = event.data.credential;
@@ -59,4 +59,11 @@ export function getWindowAssertion(request: Request, signal: AbortSignal): Promi
       }
     }, {signal:lifetime.signal});
   });
+}
+
+// A login response must never start registration for an untrusted RP.
+export function nativeEnrollment(options:PublicKeyCredentialCreationOptionsJSON, origin:string) {
+  return origin===publicOrigin && options.rp?.id===new URL(publicOrigin).hostname &&
+    options.authenticatorSelection?.residentKey==='required' &&
+    options.authenticatorSelection.userVerification==='required';
 }

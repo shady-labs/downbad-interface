@@ -1,5 +1,11 @@
 # pninefive web handoff
 
+## Native passkeys · 27 Dec 2026
+
+[API #154](https://github.com/shady-labs/downbad-infra/pull/154) must be live first. pninefive.xyz is the default RP for new accounts, returning sign-in and backups on the public site. Keep the pilot, its related-origin document and the explicit old-key paths. Session changes must reach sibling tabs without self-dismissing the optional upgrade. Current sessions, old passkeys and pending approvals stay intact.
+
+Local disposable TLS PostgreSQL and Chrome virtual credentials covered related sign-in, original window, skip, cancellation, migration, same-workspace return and new signup. Verify CI and both production hosts after release. See [compatibility](docs/compatibility.md). Restore the previous client if needed and keep both API verifiers live.
+
 ## Returning-user sign-in · 27 Dec 2026
 
 Deploy after [API #152](https://github.com/shady-labs/downbad-infra/pull/152). Keep the direct prompt first. After a browser denial, offer **Open passkey window**. The original site prompts on a click. Only pninefive.xyz redeems the one-time challenge. Retain the manual original login link for blocked windows. No setup links or session cookies cross the window boundary.

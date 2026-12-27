@@ -4,7 +4,7 @@ Start with the problem a visitor or operator has. This is a working list, not a 
 
 ## Current priority · UX · 27 Dec 2026
 
-The [#116](https://github.com/shady-labs/downbad-interface/issues/116) follow-up keeps direct passkey login first and offers an original-domain prompt on browser refusal. Release [API #152](https://github.com/shady-labs/downbad-infra/pull/152) first. Keep the original passkey domain online.
+[Rebrand #116](https://github.com/shady-labs/downbad-interface/issues/116) adds native pninefive.xyz passkeys with a voluntary upgrade after existing sign-in. [API #154](https://github.com/shady-labs/downbad-infra/pull/154) supports both domains. Keep both available for returning users.
 
 Finish validation of the existing monitoring experience. The monitoring quality candidate covers the [PC handoff #63](https://github.com/shady-labs/downbad-interface/issues/63), mobile and keyboard access, [missing reports #44](https://github.com/shady-labs/downbad-interface/issues/44), HTTP timing details, a private outage and recovery drill and [chart performance #45](https://github.com/shady-labs/downbad-interface/issues/45). Next, verify the full customer-led Windows journey, repeat the [load benchmarks](docs/observability/route-budgets.md) on an idle host, and keep traffic neutral pending agent capacity data. Recheck the [handoff](HANDOFF.md#current-priorities-and-pending-decisions) for deployment evidence.
 
