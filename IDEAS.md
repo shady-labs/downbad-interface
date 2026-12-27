@@ -68,7 +68,7 @@ This comparison uses public documentation. We did not test their paid dashboard 
 
 ### Transition
 
-Use [pninefive.xyz](https://pninefive.xyz) in customer examples and keep the previous hosts operational. Arcade 03 is the full wordmark. Compact layouts use arcade 04. Preserve the current passkey origin and installed software through the transition. Coordinate repository names, signed downloads, updates and automation before moving any of them. Confirm the publisher and working links before [directory distribution](https://github.com/shady-labs/downbad-skills/issues/14).
+Use [pninefive.xyz](https://pninefive.xyz) in customer examples and keep the previous hosts operational. Arcade 03 is the full wordmark. Compact layouts use arcade 04. Preserve the current passkey origin and installed software through the transition. Keep trusted repository IDs, deployments and installed service names stable under the [compatibility plan](docs/compatibility.md). Confirm the publisher and working links before [directory distribution](https://github.com/shady-labs/downbad-skills/issues/14).
 
 ## pninefive Security
 

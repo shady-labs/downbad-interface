@@ -483,6 +483,11 @@ test('public onboarding uses the new host and fixed source destinations', async 
     assert.ok(text.includes('https://pninefive.xyz'),path);
     assert.doesNotMatch(text,/https?:\/\/(?:cockblock(?:-api)?|overline-pilot)\.vercel\.app/i,path);
   }
+  for (const version of ['v1.5.1',release.version]) {
+    const tag = '/releases/tag/'+version;
+    const link = await fetch(base+'/source/agent'+tag,{redirect:'manual'});
+    assert.equal(link.headers.get('location'),'https://github.com/shady-labs/downbad-agent'+tag);
+  }
   const src = await fetch(base+'/source/skills?next=https://invalid.example',{redirect:'manual'});
   assert.equal(src.headers.get('location'),'https://github.com/shady-labs/downbad-skills');
   assert.equal((await fetch(base+'/source/unknown')).status,404);

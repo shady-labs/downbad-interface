@@ -23,9 +23,14 @@ exit 0
 '@
 }
 
+# The Node suite authenticates this manifest with the pinned release key.
+$entries = @(Get-Content -LiteralPath "$PSScriptRoot/../tests/releases/SHA256SUMS" |
+    Where-Object { $_ -cmatch '^[a-f0-9]{64}  downbad-agent-windows-amd64\.exe$' })
+if ($entries.Count -ne 1) { throw 'Expected one Windows AMD64 release digest' }
+$fixtureDigest = $entries[0].Substring(0, 64)
 function Get-FileHash {
     if ($mode -eq 'mismatch') { return @{Hash='wrong'} }
-    return @{Hash='b0830ed4c73154f9b2dd348f3a8758667c7062093818f26e4be1d0453f1b1104'}
+    return @{Hash=$fixtureDigest}
 }
 function Invoke-RestMethod {
     param([switch]$UseBasicParsing,$Method,$ContentType,$TimeoutSec,$MaximumRedirection,$Uri,$Body)

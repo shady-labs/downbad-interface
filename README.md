@@ -1,5 +1,9 @@
 # pninefive web
 
+[Agent v1.5.2](https://pninefive.xyz/source/agent/releases/tag/v1.5.2) and CLI v1.1.4 start new approvals on [pninefive.xyz](https://pninefive.xyz). Existing installations keep their names, history and credentials. See the [compatibility plan](docs/compatibility.md).
+
+For a release, refresh both signed files in `tests/releases/` together. The Node suite verifies the signature and the Windows enrollment fixture uses the same manifest.
+
 The product name is **pninefive**. The full arcade wordmark appears in the header. Narrow headers and the collapsed dashboard sidebar use `p[95]` with the same accessible name. Existing bookmarks, sign-in links and installation commands still use their original addresses. See [Epic #116](https://github.com/shady-labs/downbad-interface/issues/116) for rollout details.
 
 Use [pninefive.xyz](https://pninefive.xyz) for pages, setup prompts, guides, REST, MCP and the two fixed CLI installer paths. Keep the pilot router online for related-origin sign-in and earlier clients. Share [gateway history](https://pninefive.xyz/radar/pninefive) and use the pninefive favicon. Old bookmarks and the original radar feed ID still work.
@@ -79,7 +83,7 @@ Select **Review alerts** on a reporting server or open **Alerts → Create alert
 
 The API operator configures Brevo. Keep provider credentials off the web project. The React dashboard owns rule setup in `workspace/alerts/EmailAlerts.tsx`, the one-time opt-in page in `pages/VerifyEmail.tsx` and typed requests in `shared/http.ts`.
 
-Agent [v1.5.1](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.1) can send your confirmed public URL or TCP endpoint for review with the hostname and OS. Check all three in the browser before approving. A new Windows Administrator session can lose the suggested endpoint. Choose **Server + public check** and enter it there if needed. Keep reporting machines installed and use **Add uptime check** instead.
+Agent [v1.5.2](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.2) can send your confirmed public URL or TCP endpoint for review with the hostname and OS. Check all three in the browser before approving. A new Windows Administrator session can lose the suggested endpoint. Choose **Server + public check** and enter it there if needed. Keep reporting machines installed and use **Add uptime check** instead.
 
 ## Sprint 4.9 · Connect & monitor
 
@@ -130,7 +134,7 @@ The installer opens `/connect#request=…`. Check the hostname and workspace bef
 
 Wait for the first report in Infrastructure. Closing your browser or coding assistant leaves monitoring running. Open Integrations → Assistants separately if you want assistant access. A skill supplies instructions only.
 
-[v1.5.1 downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.1) · [Review a machine](docs/developers/connect-light.png) · [First report](docs/developers/connect-graphite.png)
+[v1.5.2 downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.2) · [Review a machine](docs/developers/connect-light.png) · [First report](docs/developers/connect-graphite.png)
 
 Existing agents keep running. Earlier installers still require a private code.
 
@@ -196,9 +200,9 @@ Give your assistant on the target computer one prompt.
 
 > Set up monitoring for me using https://pninefive.xyz/get-started.md
 
-The native download links and hashes come from the same [signed release](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.1). The compatibility helper at `/enroll.sh` also checks that release’s Linux installer before requesting access. When rotating versions, update the two enrollment scripts and the signed manifest fixtures alongside the native pins. The manual Linux setup command continues to use the API’s reviewed installer. Pre-v1.4.0 installations need the one-time enable command.
+The native download links and hashes come from the same [signed release](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.2). The compatibility helper at `/enroll.sh` also checks that release’s Linux installer before requesting access. When rotating versions, update the two enrollment scripts and the signed manifest fixtures alongside the native pins. The manual Linux setup command continues to use the API’s reviewed installer. Pre-v1.4.0 installations need the one-time enable command.
 
-The prompt stays readable while the buttons load. The assistant should confirm the intended host, match OS and CPU to one of the six [agent downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.1), check its SHA-256 against the published guide and get permission before running the executable with the single argument `enroll`. Leave the OS and browser prompts to the person installing.
+The prompt stays readable while the buttons load. The assistant should confirm the intended host, match OS and CPU to one of the six [agent downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.2), check its SHA-256 against the published guide and get permission before running the executable with the single argument `enroll`. Leave the OS and browser prompts to the person installing.
 
 - Windows runs the EXE directly as Administrator. No PowerShell script or execution policy change is needed.
 - macOS runs the executable as the signed-in desktop user and registers a LaunchAgent.
