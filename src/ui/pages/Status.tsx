@@ -43,7 +43,7 @@ function Notice({ item, affected }: { item: Incident; affected?: string }) {
 
 export function Status({ page:initial, slug }: { page: StatusSnapshot; slug: string }) {
   const [days,setDays] = useState(90);
-  const load = useCallback((signal:AbortSignal)=>request<StatusSnapshot>('/status/'+encodeURIComponent(slug)+'/data?history=1','GET',undefined,signal).catch(error=>{
+  const load = useCallback((signal:AbortSignal)=>request<StatusSnapshot>('/status/'+encodeURIComponent(slug)+'/data?history=1','GET',undefined,AbortSignal.any([signal,AbortSignal.timeout(10000)])).catch(error=>{
     if(error instanceof HttpError && error.status===404)return null;
     throw error;
   }),[slug]);

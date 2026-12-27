@@ -2,6 +2,10 @@ export function Changelog() {
   return <>
 <p>{"What’s new in pninefive"}</p>
 <section>
+<h2>See what radar checks</h2>
+<p>Open a pninefive monitor on <a href="/radar">radar</a> to see the address being checked. Each address has its own history.</p>
+</section>
+<section>
 <h2>Sign in directly on pninefive.xyz</h2>
 <p>Once you save a pninefive.xyz passkey, signing in with your old key skips setup on every device. You can still add another key under Workspace &amp; account → Passkeys.</p>
 </section>
