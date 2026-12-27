@@ -18,6 +18,8 @@ A retry count refers to failed attempts toward the configured threshold. The mon
 
 [Workspace review and test matrix](docs/workspace-review) · [Light](docs/workspace-review/links-review-light-1366.png) · [Graphite](docs/workspace-review/links-review-graphite-390.png)
 
+**Server + public check** links a matching active private monitor or creates a monitor once after the first report. The interval is how often the endpoint is checked. To rename a new check, use **Monitors → Edit**.
+
 Open **Infrastructure → your server**. **Device uptime** automatically shows whether the agent is checking in. No extra monitor is needed.
 
 For a public service, select **Add uptime check** and choose one of the following.

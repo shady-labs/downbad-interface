@@ -20,7 +20,7 @@ try{
     const connect=()=>page.goto(origin+'/connect#request='+id);
     const issues=[],posts=[];
     let proposed=true, outcome, selected=workspace;
-    const other={...workspace,name:"Second workspace",slug:"second"};
+    const other={...workspace,name:"Second workspace",slug:"second",pilot:false};
     await page.addInitScript(t=>localStorage.setItem('overline.theme',t),theme);
     page.on('pageerror',e=>issues.push(e.name));
     await page.route('**/*',route=>{
@@ -47,6 +47,7 @@ try{
     await connect();
     await button('Connect & monitor').waitFor();
     assert.equal(await button('Connect machine').count(),0);
+    await page.getByText(/New monitors check this endpoint every 120 seconds/).waitFor();
     await shot('approval');
     await button('Deny').press('Enter');
     await page.getByText('Installation denied.').waitFor();
@@ -90,6 +91,7 @@ try{
     await page.getByText(/Workspace changed/).waitFor();
     assert.ok(await button('Connect machine').isDisabled());
     await button('Server + public check').click();
+    await page.getByText(/New monitors check this endpoint every 60 seconds/).waitFor();
     assert.equal(await field.inputValue(),'');
     assert.equal(posts.length,2);
     await page.goto(origin+'/demo#infrastructure');

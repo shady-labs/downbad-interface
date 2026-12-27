@@ -22,7 +22,7 @@ export function Endpoint({value,change,busy,pilot}:EndpointProps) {
         maxLength={300} value={value} onChange={e=>change(e.target.value)} disabled={busy}/>
     </label>:<><small>UPTIME CHECK</small><strong dir="ltr">{value}</strong></>}
     {value&&!validEndpoint(value)&&<small role="alert">Use a clean public HTTP(S) URL or host:port. Remove credentials, queries, fragments and spaces.</small>}
-    <p>After the first report, we’ll link a matching active workspace monitor or create one every {pilot?'120':'60'}s.</p>
+    <p>After the first report, we’ll link a matching active private monitor or create one. New monitors check this endpoint every {pilot?'120':'60'} seconds.</p>
     <p className="hint">Use an endpoint you control. Existing alert rules may apply.</p>
   </div>;
 }

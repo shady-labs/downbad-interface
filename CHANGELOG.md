@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep server selection, email forms, diagnostic actions and connected client controls inside narrow cards at 200% text. Explain how often a new uptime check runs when switching workspaces.
+
 - Keep setup on the intended host, preserve explicit ports and paths, show one duplicate review and distinguish retries, outage decisions and reporting gaps.
 - Focus the new alert receipt, verify workspace and recipient before email consent and support stopping alerts from one workspace. Preserve posting drafts and review current history before publishing.
 - Simplify onboarding, public history, quick actions and assistant setup. Clarify access duration, last successful calls, rejected proposals and stale admin data. Track [agent v1.5.1](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.1).

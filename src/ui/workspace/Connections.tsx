@@ -22,7 +22,7 @@ export function Connections({keys,revoke}: {keys:DeveloperKey[]; revoke(key:Deve
     <p className="hint">Run <code>downbad login</code> for the CLI or <code>downbad login --mcp</code> for an assistant. Open the link from your own terminal.</p>
     {clients.some(k=>!active(k)) && <button className="button compact quiet" aria-pressed={history}
       onClick={()=>showHistory(!history)}>{history?'Active only':'Show inactive clients'}</button>}
-    <Table title="Connected clients"  columns={['Client','Permissions','Last used','Expires','Access']}
+    <Table title="Connected clients"  columns={['Client','Permissions','Last used','Expires','Actions']}
       rows={clients.filter(k=>history||active(k)).map(k=>({id:k.id,cells:[
         <><strong>{k.client?.toUpperCase()}</strong><small>{k.name} · #{k.id.slice(0,8)}</small></>,
         <div className="dev-scopes">{k.scopes.map(scope=><code key={scope}>{scope}</code>)}</div>,
