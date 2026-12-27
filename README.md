@@ -1,5 +1,7 @@
 # pninefive web
 
+**Domain migration** · Use [pninefive.xyz](https://pninefive.xyz) for current links and setup. [Web epic #125](https://github.com/shady-labs/downbad-interface/issues/125) tracks proposed service domains, radar corrections and retirement checks. Wait for verified cutovers before changing client defaults or removing compatibility routes.
+
 **Returning users** · On [pninefive.xyz](https://pninefive.xyz/app?login), select **Use my old passkey**, confirm on the original site and choose **Save passkey**. You can also choose **Not now**. Your original key keeps working. After saving, choose **Sign in with a passkey** directly on pninefive.xyz. See [sign-in help](docs/compatibility.md#moving-a-passkey).
 
 [Agent v1.5.2](https://pninefive.xyz/source/agent/releases/tag/v1.5.2) and CLI v1.1.4 start new approvals on [pninefive.xyz](https://pninefive.xyz). Existing installations keep their names, history and credentials. See the [compatibility plan](docs/compatibility.md).

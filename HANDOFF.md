@@ -42,6 +42,10 @@ Node 24 typecheck, build and 90 tests passed. Local branch matching covered prod
 
 ## Current priorities and pending decisions
 
+**P1 · Domain migration · 27 Dec 2026.** [Web #125](https://github.com/shady-labs/downbad-interface/issues/125) tracks nine linked issues across four repos. Start with [API #155](https://github.com/shady-labs/downbad-infra/issues/155). The API owner should baseline the three legacy radar targets and rehearse an apex-only failure before changing publication. [Web #126](https://github.com/shady-labs/downbad-interface/issues/126) covers status hosting and returning users. Native passkey builds were live at API `3782f83` and web `1cb6edc` when checked. Keep both sign-in origins.
+
+Verified the project cards, native parent links and 11 blockers. This roadmap change schedules no sprint and changes no runtime settings. Service destinations, sender verification and retirement decisions are pending. See [the plan](IDEAS.md#p1--technical-rebrand-and-domain-migration) and [final review](https://github.com/shady-labs/downbad-interface/issues/127) before any cutover. Revert the documentation patch to undo this roadmap edit.
+
 **Monitoring quality · 27 Dec 2026.** Interface release candidate on `feat/monitoring-quality`. See the [live board](https://github.com/orgs/shady-labs/projects/1/views/2) and [roadmap](IDEAS.md#current-priority--ux--27-dec-2026). The release owner should verify CI, merge, match the deployed revision and smoke-test both web addresses. Record final deployment evidence on the PR. Roll back through a web revert if needed. No API, release pin, scheduler, database or Vercel setting changes.
 
 - [HTTP evidence](https://github.com/shady-labs/downbad-infra/issues/125) consumes optional fields from [API #141](https://github.com/shady-labs/downbad-infra/pull/141). Keep old readings valid and the first byte cumulative. Product and API owners still decide simultaneous checks and regional alert policy.
