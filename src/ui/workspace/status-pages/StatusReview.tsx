@@ -156,7 +156,7 @@ export function StatusReview(props:Props){
           {incidents.map(item=><article key={item.id}>
             <div className="history-heading"><strong>{item.title}</strong><Pill state={item.state}/></div>
             <small>{components.find(s=>s.id===affectedService(item))?.name??'Page-wide'}</small>
-            <ol className="incident-timeline">{[...item.updates].sort((a,b)=>b.time-a.time).map((u,i)=>
+            <ol className="grid gap-2.5 list-none p-0 m-[0_0_1rem] [&_li]:border-b [&_li]:border-b-line [&_li]:pb-2.5 [&_p]:mt-1 [&_p]:whitespace-pre-wrap [&_p]:[overflow-wrap:anywhere]">{[...item.updates].sort((a,b)=>b.time-a.time).map((u,i)=>
               <li key={i}><small>{time(u.time)} · {stateNames[u.state]}</small><p>{u.message}</p></li>)}</ol>
           </article>)}
         </section>

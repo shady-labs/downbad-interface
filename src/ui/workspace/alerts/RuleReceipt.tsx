@@ -8,5 +8,5 @@ export function RuleReceipt({rule}:{rule:SavedRule}){
     ref.current?.focus({preventScroll:true});
     ref.current?.scrollIntoView({block:'center'});
   },[rule]);
-  return <span className="rule-saved" tabIndex={-1} ref={ref} role="status">{rule.text}</span>;
+  return <span className="rule-saved block mt-2 [overflow-wrap:anywhere]" tabIndex={-1} ref={ref} role="status">{rule.text}</span>;
 }

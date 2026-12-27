@@ -7,9 +7,16 @@ import { ActionForm, field } from '../../shared/components.tsx';
 import { Dropdown, Input, Option } from '../../shared/controls.tsx';
 import { explorerPaths, inspectDeveloperApi, type Request } from '../../shared/http.ts';
 
+// Segmented tab buttons shared by the Integrations groups and the MCP connection method.
+export const tabGroup=`flex flex-wrap gap-[.3rem] my-4 [&_button]:[background:var(--panel)] [&_button]:border-line [&_button]:text-muted
+  [&_button:hover]:text-text [&_button:hover]:border-line-strong [&_button[aria-pressed=true]]:text-text
+  [&_button[aria-pressed=true]]:border-(--console-purple) [&_button[aria-pressed=true]]:[box-shadow:inset_0_-2px_var(--action-fill)]
+  [&_button[aria-pressed=true]]:[background:color-mix(in_srgb,var(--console-purple)_12%,var(--panel))]
+  below-34rem:[&_.button]:text-[.75rem] below-34rem:[&_.button]:p-[.35rem]`;
+
 export function Snippet({code}: {code: string}) {
   const [notice, setNotice] = useState('');
-  return <div className="dev-code">
+  return <div className="p-[.8rem] m-0 bg-background border border-line [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] [&_pre]:whitespace-pre-wrap [&_pre]:m-[0_0_.7rem] [&_code]:[font:inherit] [&_small]:ml-2">
     <pre><code>{code}</code></pre>
     <button className="button secondary compact" onClick={async () => {
       try { await navigator.clipboard.writeText(code); setNotice('Copied'); }
@@ -41,7 +48,7 @@ function ReadTest({api, demo, path}: {api: Request; demo: boolean; path: string}
           placeholder="dbk_…" autoComplete="off" spellCheck={false} /></label>}
     </ActionForm>
     {result && <div><p role="status">{demo ? 'Demo' : 'Key accepted'} · {mcp ? 'Available tools' : 'Response'}</p>
-      <pre className="dev-response" tabIndex={0}>{result}</pre></div>}
+      <pre className="p-[.8rem] m-0 bg-background border border-line [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] whitespace-pre-wrap max-h-[24rem] overflow-auto" tabIndex={0}>{result}</pre></div>}
   </>;
 }
 
@@ -72,7 +79,7 @@ export function MCP({api,demo,keys,refresh,client,expanded,setClient,setExpanded
     ? '[mcp_servers.downbad]\nurl = "'+url+'"\nbearer_token_env_var = "DOWNBAD_TOKEN"'
     : JSON.stringify({mcpServers:{downbad:{url, ...(client === 'Claude Code' ? {type:'http'} : {}),
         headers:{Authorization:'Bearer '+(client === 'Claude Code' ? '${DOWNBAD_TOKEN}' : '${env:DOWNBAD_TOKEN}')}}}},null,2);
-  return <div className={expanded?'dev-grid':'assistant-intro'}>
+  return <div className={expanded?'grid grid-cols-[repeat(auto-fit,minmax(min(100%,23rem),1fr))] gap-4 below-34rem:gap-0':'max-w-[46rem]'}>
     <section className="card card-body dev-tools"><h2>Connect an assistant</h2>
       <p>MCP lets an assistant read the workspace data you allow. Machine monitoring works independently.</p>
       <label>Which client do you use?<Dropdown value={client} onValueChange={setClient}>
@@ -82,7 +89,7 @@ export function MCP({api,demo,keys,refresh,client,expanded,setClient,setExpanded
         <button className="button primary" onClick={()=>setExpanded(true)}>Show {client} setup</button>
         <a className="button quiet" href="#infrastructure">View infrastructure</a>
       </div> : <>
-      <div className="dev-tabs" role="group" aria-label="Connection method">
+      <div className={tabGroup} role="group" aria-label="Connection method">
         <button type="button" className="button compact" aria-pressed={!hosted} onClick={()=>setHosted(false)}>Local CLI</button>
         <button type="button" className="button compact" aria-pressed={hosted} onClick={()=>setHosted(true)}>Hosted HTTP</button>
       </div>
@@ -134,7 +141,7 @@ const guides = () => ({
   ],
 } as const);
 export function Guide({section}: {section: keyof ReturnType<typeof guides>}) {
-  return <div className="dev-grid">{guides()[section].map(([title, text, code, anchor]) =>
+  return <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,23rem),1fr))] gap-4 below-34rem:gap-0">{guides()[section].map(([title, text, code, anchor]) =>
     <section className="card card-body dev-tools" key={title}><h2>{title}</h2>
       <p>{text}</p><Snippet code={code}/><a href={'/docs#'+anchor}>Read the guide ↗</a>
     </section>)}</div>;

@@ -10,30 +10,6 @@
   overflow: hidden;
 }
 
-.status-layout { display: grid; align-items: start; gap: 1rem; }
-.status-layout > * { min-width: 0; }
-.status-layout .card { margin: 0; }
-
-.publishing-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem 1rem;
-  margin-bottom: 1rem;
-  padding: .875rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-panel);
-  background: linear-gradient(100deg, var(--surface), var(--panel) 58%);
-}
-
-.publishing-identity { min-width: 0; overflow-wrap: anywhere; }
-.publishing-identity h2 { margin-bottom: .1875rem; font-size: 1.0625rem; }
-.publishing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-
-@media (min-width: 74rem) {
-  .status-layout { grid-template-columns: minmax(0, 1.9fr) minmax(18rem, 1fr); }
-}
-
 .card {
   margin-bottom: 1rem;
   border: 1px solid var(--line);
@@ -80,18 +56,6 @@ td small { display: block; margin-top: .25rem; color: var(--muted); overflow-wra
 .cell-label { display: none; }
 .cell-value { min-width: 0; overflow-wrap: anywhere; }
 .metric { color: var(--muted); font: 500 .8125rem/1.45 var(--mono); font-variant-numeric: tabular-nums; }
-
-.incident-feed { margin: 0; padding: 0; list-style: none; }
-.incident-entry { padding: .875rem 1rem; }
-.incident-entry + .incident-entry { border-top: 1px solid var(--line); }
-.incident-entry-header { display: grid; justify-items: start; gap: .5rem; }
-.incident-entry-header h3 { font-size: .9375rem; font-weight: 650; overflow-wrap: anywhere; }
-.incident-entry-meta { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .375rem; }
-.incident-entry-meta .button { padding-inline: .5rem; }
-
-.incident-timeline { display: grid; gap: .625rem; list-style: none; padding: 0; margin: 0 0 1rem; }
-.incident-timeline li { border-bottom: 1px solid var(--line); padding-bottom: .625rem; }
-.incident-timeline p { margin-top: .25rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .empty { display: grid; justify-items: start; gap: .625rem; padding: 1.5rem; }
 .empty h2 { font-size: 1.125rem; }

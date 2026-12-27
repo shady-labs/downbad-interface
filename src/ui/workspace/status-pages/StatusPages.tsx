@@ -63,9 +63,11 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
     </Heading>
     {notice&&<p role="alert">{notice}</p>}
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
-    <section className="publishing-strip" aria-label="Public status page">
-      <div className="publishing-identity"><h2>{page.title}</h2><span className="metric">{page.path}</span></div>
-      <div className="publishing-actions"><Pill state={page.enabled ? 'operational' : 'paused'}>
+    <section className={`flex items-center justify-between gap-[.75rem_1rem] my-3 py-3.5 px-4 border border-line border-l-2
+      border-l-[color:color-mix(in_srgb,var(--console-purple)_58%,var(--line))] rounded-(--radius-panel)
+      [background:color-mix(in_srgb,var(--console-purple-panel)_45%,var(--panel))] below-28rem:items-start below-28rem:flex-col`} aria-label="Public status page">
+      <div className="min-w-0 [overflow-wrap:anywhere] [&_h2]:mb-[.1875rem] [&_h2]:text-[1.0625rem]"><h2>{page.title}</h2><span className="metric">{page.path}</span></div>
+      <div className="flex flex-wrap items-center gap-2 below-48rem:[&_.button.compact]:min-h-11 below-28rem:w-full below-28rem:justify-between"><Pill state={page.enabled ? 'operational' : 'paused'}>
         {page.enabled ? (demo ? 'Preview' : 'Published') : 'Draft'}</Pill>
         {demo || !page.enabled ? <button className={empty || page.enabled ? 'button quiet compact':'button primary compact'} onClick={() => setMode({ kind: 'preview' })}>Preview status page</button>
           : page.enabled && <a className="button quiet compact" href={page.path}>Open status page</a>}
@@ -73,7 +75,7 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
       </div>
     </section>
     <div className="actions"><button className={empty?'button primary':'button secondary'} onClick={() => setMode({ kind: 'component' })}>Add service</button></div>
-    <div className="status-layout">
+    <div className="grid [align-items:start] gap-4 my-3 *:min-w-0 [&_.card]:mx-0 below-60rem:grid-cols-[minmax(0,1fr)] above-74rem:grid-cols-[minmax(0,1.9fr)_minmax(18rem,1fr)]">
       <Table title="Services" columns={['Service', 'Status', 'Source', 'Actions']} rows={[
         ...services.items.map(item => ({ id: item.id, cells: [item.name, <Pill state={item.freshness==='stale'&&item.state!=='down'?'stale':item.state} />, 'Manual',
           <div className="actions"><button className="button secondary compact" onClick={() => setMode({ kind: 'component', item })}>Edit</button>
@@ -81,9 +83,10 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
         ...services.monitors.map(item => ({ id: item.id, cells: [item.name, <Pill state={item.freshness==='stale'&&item.state!=='down'?'stale':item.state} />, 'Monitor', <a href={'#monitors?monitor='+encodeURIComponent(item.id)}>View monitor</a>] })),
       ]} />
       <section className="card"><div className="table-header"><h2 className="card-title">Timeline</h2></div>
-        {incidents.length ? <ul className="incident-feed">{incidents.map(item => <li className="incident-entry" id={'timeline-'+item.id} tabIndex={-1} key={item.id}>
-          <div className="incident-entry-header"><Pill state={item.state} /><h3>{item.title}</h3></div>
-          <div className="incident-entry-meta">{time(item.opened)} <button className="button quiet compact" onClick={() => location.hash='status?post=update&incident='+encodeURIComponent(item.id)}>{item.automatic?'View timeline':'Post update'}</button></div>
+        {incidents.length ? <ul className="m-0 p-0 list-none">{incidents.map(item => <li className={`py-3.5 px-4 border-l-2 border-l-(--console-purple) [&+&]:border-t [&+&]:border-t-line
+          focus:[outline:2px_solid_var(--console-purple)] focus:[outline-offset:-2px]`} id={'timeline-'+item.id} tabIndex={-1} key={item.id}>
+          <div className="grid justify-items-start gap-2 [&_h3]:text-[.9375rem] [&_h3]:font-[650] [&_h3]:[overflow-wrap:anywhere]"><Pill state={item.state} /><h3>{item.title}</h3></div>
+          <div className="flex items-baseline justify-between flex-wrap gap-1.5 [&_.button]:px-2 below-48rem:[&_.button.compact]:min-h-11">{time(item.opened)} <button className="button quiet compact" onClick={() => location.hash='status?post=update&incident='+encodeURIComponent(item.id)}>{item.automatic?'View timeline':'Post update'}</button></div>
         </li>)}</ul> : <p className="card-body hint">No incidents posted yet.</p>}
       </section>
     </div>

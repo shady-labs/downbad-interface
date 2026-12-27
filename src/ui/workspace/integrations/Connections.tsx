@@ -6,6 +6,8 @@ import {HttpError, type Request} from '../../shared/http.ts';
 import {useResource} from '../../shared/useResource.ts';
 import {checkGrant, validID} from './connection.ts';
 
+export const scopeList='flex flex-wrap gap-1 [&_code]:[font:500_.75rem_var(--mono)] [&_code]:bg-surface [&_code]:border [&_code]:border-line [&_code]:p-[.15rem_.35rem]';
+
 export function LastTool({item}:{item:DeveloperKey}){
   return <small>{item.lastTool && item.lastToolAt
     ? <>Last successful MCP call · <bdi>{item.lastTool}</bdi> · {time(item.lastToolAt)}</>
@@ -25,7 +27,7 @@ export function Connections({keys,revoke}: {keys:DeveloperKey[]; revoke(key:Deve
     <Table title="Connected clients"  columns={['Client','Permissions','Last used','Expires','Actions']}
       rows={clients.filter(k=>history||active(k)).map(k=>({id:k.id,cells:[
         <><strong>{k.client?.toUpperCase()}</strong><small>{k.name} · #{k.id.slice(0,8)}</small></>,
-        <div className="dev-scopes">{k.scopes.map(scope=><code key={scope}>{scope}</code>)}</div>,
+        <div className={scopeList+' max-w-[20rem]'}>{k.scopes.map(scope=><code key={scope}>{scope}</code>)}</div>,
         <>{time(k.lastUsed)}{k.client==='mcp' && <LastTool item={k}/>}</>,time(k.expires),
         k.revoked || k.expires<=Date.now() ? <Pill state="paused">{k.revoked?'Revoked':'Expired'}</Pill> :
           <button className="button danger compact" onClick={()=>revoke(k)}>Disconnect</button>
@@ -94,9 +96,9 @@ export function Consent({api,workspace,workspaceName,id,complete}: {api:Request;
       <small>Workspace ID · <bdi>{workspace}</bdi></small>
     <div>Environment · <strong>{data.environment}</strong><br/>Request expires · {time(data.expires)}</div>
     <strong>Access after approval · {data.grantMinutes} minutes</strong>
-    <div className="dev-grant">Read access<div className="dev-scopes">{data.scopes.filter(s=>s.endsWith(':read')).map(s=><code key={s}>{s}</code>)}</div></div>
-    {elevated.length>0 && <div className="dev-grant"><Pill state="attention">Additional permissions</Pill>
-      <div className="dev-scopes">{elevated.map(s=><code key={s}>{s}</code>)}</div>
+    <div className="grid justify-items-start gap-2">Read access<div className={scopeList+' max-w-none'}>{data.scopes.filter(s=>s.endsWith(':read')).map(s=><code key={s}>{s}</code>)}</div></div>
+    {elevated.length>0 && <div className="grid justify-items-start gap-2"><Pill state="attention">Additional permissions</Pill>
+      <div className={scopeList+' max-w-none'}>{elevated.map(s=><code key={s}>{s}</code>)}</div>
       <p>{elevated.includes('changes:propose')?'Review and approve each proposed change separately.':'This client can make changes directly with these permissions.'}</p></div>}
     </>}
     <p>Use the workspace selector to switch before approving. Deny this request if you didn’t start it. Never enter a code sent by another person or an assistant.</p>

@@ -55,18 +55,18 @@ export function NewRule({api,demo,recipients,refresh,close,choice,label,previous
       const result=await api<{id?:string}>(path+'/rules','POST',rule);
       await saved(recipients.filter(r=>rule.recipientIds.includes(r.id)).map(r=>r.email).join(', '),result?.id);
     }}>
-      <fieldset className="email-recipients"><legend>Recipients</legend>
+      <fieldset className="grid gap-2 min-w-0 p-3 border border-line [overflow-wrap:anywhere]"><legend>Recipients</legend>
         {verified.map(r=><label key={r.id} className="checkbox"><Input name="recipient" type="checkbox" value={r.id} defaultChecked={previous?.recipientIds.includes(r.id)}/>{r.email}</label>)}
       </fieldset>
       <label>Rule name<Input key={source+id} name="name" maxLength={80} required value={ruleName??label.slice(0,80)} onChange={e=>rename(e.target.value)}/></label>
       <p className="hint">{servers?'Default conditions include offline, high usage, private check and container problems.':'Get a notification when a monitor goes down.'}</p>
       <label className="checkbox"><Input type="checkbox" name="recovery" defaultChecked={values?.recovery??true}/>Notify me on recovery</label>
-      <details className="email-options"><summary>{servers?'Thresholds and timing':'Timing'}</summary>
+      <details className="min-w-0 [overflow-wrap:anywhere] [&[open]>:not(summary)]:mt-[.8rem]"><summary>{servers?'Thresholds and timing':'Timing'}</summary>
         {servers && <>
           <label className="checkbox"><Input type="checkbox" name="offline" defaultChecked={values?.offline??true}/>Server offline</label>
           <label className="checkbox"><Input type="checkbox" name="checks" defaultChecked={values?.checks??true}/>Private check problems</label>
           <label className="checkbox"><Input type="checkbox" name="containers" defaultChecked={values?.containers??true}/>Container problems</label>
-          <div className="email-levels">
+          <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-[.65rem] [&_input]:min-w-0 [&_label]:min-w-0 below-460px:grid-cols-[minmax(0,1fr)]">
             {['CPU','Memory','Disk'].map(key=><label key={key}>{key} %<Input type="number" required name={key.toLowerCase()} defaultValue={values?.[key.toLowerCase() as 'memory'|'cpu'|'disk']??90} min={0} max={100}/></label>)}
           </div>
           <p className="hint">Use 0 to ignore a resource.</p>
@@ -156,7 +156,8 @@ export function EmailPanel({api,demo,monitors,email,servers,origin,replace,saved
           <details><summary>Recipients · {count}</summary>{recipients.filter(r=>!r?.stoppedAt).map(r=>r?.email??'Unavailable').join(', ')||'No active recipients'}</details>
           <details><summary>Conditions</summary>{emailSummary(rule)}</details></>,source,
           <Pill state={rule.enabled?'operational':'paused'}>{rule.enabled?'Enabled':'Disabled'}</Pill>,
-          <div className="rule-actions">
+          <div className={`flex flex-wrap items-start gap-2 [&_details]:text-left [&_summary]:min-h-11 [&_summary]:p-2.5 [&_summary]:cursor-pointer
+            [&_.button.compact]:min-h-11 [&_.button.compact]:whitespace-normal [&_details_button]:block`}>
             <button className="button secondary compact" disabled={pending||!ready||!rule.enabled||!count} onClick={()=>void test(rule.id)}>Send test to {count} {count===1?'recipient':'recipients'}</button>
             <details><summary>More</summary>
             <button className="button quiet compact" disabled={pending||!ready} onClick={()=>replace(rule)}>Replace</button>
@@ -165,7 +166,7 @@ export function EmailPanel({api,demo,monitors,email,servers,origin,replace,saved
             <button className="button quiet compact" disabled={pending||!!error} onClick={()=>open({kind:'rule',item:rule})}>Delete</button></details>
           </div>]};
       })}/>}
-      {(ready||data.recipients.length>0) && <details className="card card-body email-list">
+      {(ready||data.recipients.length>0) && <details className="card card-body min-w-0 [overflow-wrap:anywhere] [&_.actions]:mt-[.8rem] [&_form]:mt-[.8rem] [&_form]:max-w-[30rem] [&_form]:grid-cols-[minmax(0,1fr)]">
         <summary>Recipients · {data.recipients.length}</summary>
         {data.recipients.map(r=><div key={r.id} className="actions">
           <strong>{r.email}</strong>

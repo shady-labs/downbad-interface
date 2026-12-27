@@ -103,7 +103,7 @@ function ActivityPage({api,workspace,workspaceName,cursor,move,feed}:PageProps &
     {proposals.length>0 && <div id="pending-approvals" ref={list} tabIndex={-1}>
       <Table title="Pending proposals" columns={['Action','Resource','Expires','Decision']}
       rows={proposals.map(p=>({id:p.id,cells:[describe(p).title,<>{describe(p).name||'Checking resource…'}<small>#{p.target.slice(0,8)}</small></>,time(p.expires),review(p)]}))}/></div>}
-    <details className="activity-history" key={proposals.length?'pending':'settled'} open={!proposals.length}>
+    <details className="my-4 [&>summary]:p-[.75rem_0]" key={proposals.length?'pending':'settled'} open={!proposals.length}>
       <summary>Activity history · {data.events?.length??0} events on this page</summary>
       <Table title="Assistant activity" columns={['Result','Time','Client','Tool','Details']}
         rows={(data.events??[]).map(item=>{
@@ -126,8 +126,8 @@ function ActivityPage({api,workspace,workspaceName,cursor,move,feed}:PageProps &
         <strong><bdi>{change.name||'Resource unavailable'}</bdi></strong>
         <details><summary>Resource ID · #{plan.target.slice(0,8)}</summary><bdi>{plan.target}</bdi></details>
         <div className="two-fields">
-          <div>{plan.state==='pending'?'Current':'Before'}<pre className="dev-response">{change.before}</pre></div>
-          <div>Proposed<pre className="dev-response">{change.after}</pre></div>
+          <div>{plan.state==='pending'?'Current':'Before'}<pre className="p-[.8rem] m-0 bg-background border border-line [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] whitespace-pre-wrap max-h-[24rem] overflow-auto">{change.before}</pre></div>
+          <div>Proposed<pre className="p-[.8rem] m-0 bg-background border border-line [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] whitespace-pre-wrap max-h-[24rem] overflow-auto">{change.after}</pre></div>
         </div>
         <p>{change.effect} <bdi>{plan.visibility}</bdi></p>
         {plan.state==='pending' && (!current||!change.name) && <p role="alert">Couldn’t confirm this resource. Close this review and refresh before trying again.</p>}

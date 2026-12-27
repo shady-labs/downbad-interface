@@ -129,7 +129,8 @@ export default function Alerts({ api, demo, revision, command, consumeCommand }:
             return delivery ? delivery.state+' · '+time(delivery.created)+' · '+(delivery.detail || 'See webhook deliveries') : fast?'Queued · Waiting for delivery':'Delivery unavailable · Check Webhook deliveries';
           })()}</small>}</>, webhookSource(rule),
           events[rule.event] ?? rule.event, <Pill state={rule.enabled ? 'operational' : 'paused'}>{rule.enabled ? 'Enabled' : 'Disabled'}</Pill>,
-          <div className="rule-actions">
+          <div className={`flex flex-wrap items-start gap-2 [&_details]:text-left [&_summary]:min-h-11 [&_summary]:p-2.5 [&_summary]:cursor-pointer
+            [&_.button.compact]:min-h-11 [&_.button.compact]:whitespace-normal [&_details_button]:block`}>
             <button className="button secondary compact" disabled={Boolean(pending)} onClick={() => void update(rule, true)}>Send test</button>
             <details><summary>More</summary>
             <button className="button quiet compact" disabled={Boolean(pending)} onClick={() => void update(rule, false)}>{rule.enabled ? 'Disable' : 'Enable'}</button>

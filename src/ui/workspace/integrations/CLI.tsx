@@ -32,7 +32,7 @@ export function CLI({demo,assistant}:{demo:boolean;assistant?:string}) {
   if(assistant) return <div className="dev-tools">{install}
     <p>Check that <code>downbad version</code> runs before connecting {assistant}. Add the installation directory to PATH if needed.</p>
   </div>;
-  return <div className="dev-grid">
+  return <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,23rem),1fr))] gap-4 below-34rem:gap-0">
     <section className="card card-body dev-tools"><h2>1 · Install the CLI</h2>{install}</section>
     <section className="card card-body dev-tools">
       <h2>2 · Verify and connect</h2>

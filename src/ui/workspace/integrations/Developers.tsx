@@ -4,11 +4,11 @@ import {ActionForm, CopyValue, Heading, Loading, Modal, Pill, Table, field, time
 import type {DeveloperKey, DeveloperOverview, IssuedKey} from '../../shared/contracts.ts';
 import {Input} from '../../shared/controls.tsx';
 import {useResource} from '../../shared/useResource.ts';
-import {Explorer, Guide, MCP, Snippet} from './DeveloperTools.tsx';
+import {Explorer, Guide, MCP, Snippet, tabGroup} from './DeveloperTools.tsx';
 import type {FeatureProps} from '../resources.ts';
 
 import {AssistantActivity} from './AssistantActivity.tsx';
-import {Connections, Consent, LastTool} from './Connections.tsx';
+import {Connections, Consent, LastTool, scopeList} from './Connections.tsx';
 import {requestID} from './connection.ts';
 import {approvalsHash, useActivity} from './ActivityFeed.tsx';
 import {CLI} from './CLI.tsx';
@@ -40,6 +40,9 @@ const automation: [Section,string][]=[
 ];
 const resources = ['monitors','incidents','servers','alerts','status','deployments'];
 
+const permissions=`grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-[.8rem] min-w-0 m-0 p-[.8rem] border border-line
+  [&_legend]:font-[700] [&_legend]:text-[.85rem] [&_label]:flex [&_label]:items-center`;
+
 function Permissions() {
   const [writes, setWrites] = useState(false);
   const [reads, setReads] = useState(['monitors']);
@@ -53,18 +56,18 @@ function Permissions() {
       <button type="button" className="button secondary compact" onClick={()=>preset('monitors')}>Monitor reports</button>
       <button type="button" className="button secondary compact" onClick={()=>preset('servers')}>Server health</button>
     </div>
-    <fieldset className="dev-permissions"><legend>Read access</legend>
+    <fieldset className={permissions}><legend>Read access</legend>
       {resources.map(value => <label key={value}><Input type="checkbox" name="scopes" value={value+':read'}
         checked={reads.includes(value)} onChange={event=>setReads(event.target.checked ? [...reads,value] : reads.filter(read=>read!==value))}/>{value}:read</label>)}
     </fieldset>
-    <label className="dev-check"><Input type="checkbox" checked={writes}
+    <label className="flex items-center"><Input type="checkbox" checked={writes}
       onChange={event => {setWrites(event.target.checked);setEdits([]);}}/>Grant additional REST write permissions</label>
-    {writes && <fieldset className="dev-permissions"><legend>Allow creation and updates</legend>
+    {writes && <fieldset className={permissions}><legend>Allow creation and updates</legend>
       {resources.filter(value => value !== 'servers').map(value =>
         <label key={value}><Input type="checkbox" name="scopes" value={value+':write'} checked={edits.includes(value)}
           onChange={event=>setEdits(event.target.checked ? [...edits,value] : edits.filter(edit=>edit!==value))}/>{value}:write</label>)}
     </fieldset>}
-    <div className="dev-summary" role="status">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] items-center gap-4 p-4 border border-line bg-panel text-[.875rem] [overflow-wrap:anywhere]" role="status">
       <span>Read · {['workspace identity',...reads].join(', ')}</span>
       <span>Write · {edits.length?edits.join(', '):'none'}</span>
     </div>
@@ -83,7 +86,7 @@ function Keys({data, revoke}: {data: DeveloperOverview; revoke(key:DeveloperKey)
     <Table title="Script keys" columns={['Key','Permissions','Last used','Expires','Access']} rows={scripts.filter(k=>history||active(k)).map(key => ({
       id:key.id, cells:[
         <><strong>{key.name}</strong><small>#{key.id.slice(0,8)} · {time(key.created)}</small></>,
-        <div className="dev-scopes">{key.scopes.map(scope => <code key={scope}>{scope}</code>)}</div>,
+        <div className={scopeList+' max-w-[20rem]'}>{key.scopes.map(scope => <code key={scope}>{scope}</code>)}</div>,
         <>{time(key.lastUsed)}{key.lastTool && <LastTool item={key}/>}</>, time(key.expires),
         key.revoked ? <Pill state="paused">Revoked</Pill> : key.expires <= now ? <Pill state="paused">Expired</Pill> :
         <button className="button danger compact" onClick={() => revoke(key)}>Revoke</button>,
@@ -145,20 +148,23 @@ export default function Developers({api,demo,revision,workspace,workspaceName=wo
   </>;
   return <>
     <Heading title="Integrations" description="Connect tools and review workspace access."/>
-    <div className="dev-tabs intent-tabs" role="group" aria-label="Integrations">
+    <div className={tabGroup+' below-60rem:grid below-60rem:grid-cols-[1fr_1fr]'} role="group" aria-label="Integrations">
       {groups.map(group=><button className="button compact" key={group.name} aria-pressed={active===group}
         onClick={()=>chooseSection(group.items[0])}>{group.name}</button>)}
     </div>
-    {active.name==='Activity' && <div className="actions integration-actions" role="group" aria-label={active.name}>
+    {active.name==='Activity' && <div className={`actions mb-4 [&_button[aria-pressed=true]]:[background:var(--console-purple-panel)] [&_button[aria-pressed=true]]:text-text
+      [&_button[aria-pressed=true]]:border-(--console-purple)`} role="group" aria-label={active.name}>
       {active.items.map(item=><button className="button compact quiet" key={item} aria-pressed={section===item}
         onClick={()=>chooseSection(item)}>{item}</button>)}
     </div>}
     {section==='Automation' && <>
-      <div className="dev-grid automation">
+      <div className={`grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[.8rem] below-40rem:grid-cols-[minmax(0,1fr)]
+        [&_.task-choice]:p-[1rem_1.25rem] [&_.task-choice]:text-[1rem] [&_small]:font-[450] [&_small]:text-[.8rem]`}>
         {automation.slice(0,2).map(([name,hint])=><button key={name} className="button secondary task-choice" aria-label={name}
           onClick={()=>chooseSection(name)}>{name}<small>{hint}</small></button>)}
       </div>
-      <div className="automation-links">
+      <div className={`grid mt-4 gap-1 [&_.button]:justify-between [&_.button]:text-left [&_.button]:flex-wrap [&_.button]:gap-[.25rem_1rem]
+        [&_.button]:min-h-11 [&_.button]:border-b [&_.button]:border-b-line [&_small]:font-[400] [&_small]:text-muted`}>
         {automation.slice(2).map(([name,hint])=><button key={name} className="button quiet compact" aria-label={name}
           onClick={()=>chooseSection(name)}>{name}<small>{hint}</small></button>)}
         <a className="button quiet compact" href="#alerts">Manage webhooks in Alerts →</a>
@@ -197,7 +203,7 @@ export default function Developers({api,demo,revision,workspace,workspaceName=wo
     </>}
     {section==='MCP' && <>
       <MCP keys={data?.keys??[]} refresh={refresh} client={client} expanded={expanded} setClient={setClient} setExpanded={setExpanded} key={access} api={api} demo={demo}/>
-      <details className="skill-disclosure"><summary>Optional skills</summary>
+      <details className="m-[1.25rem_0] [&_summary]:cursor-pointer [&_summary]:font-[650] [&_p]:m-[.75rem_0]"><summary>Optional skills</summary>
         <p>Skills give your assistant instructions without granting workspace access.</p>
         <button className="button secondary compact" onClick={()=>chooseSection('Skills')}>Browse skills →</button>
       </details>

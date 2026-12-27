@@ -46,7 +46,7 @@ export function ApprovalLink() {
   const count = usePending(feed).length;
   const label = count ? count + ' pending approval' + (count === 1 ? '' : 's') : '';
   return <>
-    <span className="visually-hidden" role="status">{label}</span>
+    <span className="absolute w-px h-px overflow-hidden [clip-path:inset(50%)] whitespace-nowrap" role="status">{label}</span>
     {count > 0 && <a className="approval-link" href={approvalsHash} aria-label={label} title={label}
       onClick={event => {
         const list = document.getElementById('pending-approvals');

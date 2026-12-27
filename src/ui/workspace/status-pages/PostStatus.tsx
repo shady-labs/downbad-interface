@@ -171,25 +171,25 @@ export function PostStatus({api,data,load,id,update,audience,error,refresh,done,
             {dirty&&<div className="actions"><small>Draft kept while this workspace stays open.</small>
               <button type="button" className="button quiet compact" onClick={()=>{completed.current=true;drafts.delete(key);timeline();}}>Discard draft</button>
             </div>}
-            <button type="button" className="button secondary preview-jump" onClick={()=>{preview.current?.focus();preview.current?.scrollIntoView();}}>Preview</button>
+            <button type="button" className="button secondary hidden below-1050px:inline-flex" onClick={()=>{preview.current?.focus();preview.current?.scrollIntoView();}}>Preview</button>
           </>}
         </div>
       </ActionForm>
       <div className="monitor-side">
-        {canWrite && <section className="card post-preview" tabIndex={-1} ref={preview}>
+        {canWrite && <section className="card [&_p]:whitespace-pre-wrap" tabIndex={-1} ref={preview}>
           <div className="table-header"><h2 className="card-title">Preview</h2><small>{data.page.enabled?'Status page':'Draft'}</small></div>
-          <div className="card-body"><small>{data.page.title}</small>
+          <div className="card-body [&>:is(small,strong)]:block [&>:is(small,strong)]:[overflow-wrap:anywhere] [&>small+strong]:mt-2"><small>{data.page.title}</small>
             {severity&&source&&<strong>{headline}</strong>}
             {service&&<p>{component?'Manual status':'Measured status'} · {stateNames[manual||service.state]??service.state}. {component?'':'An incident does not change the check result.'}</p>}
-            <article><div className="actions"><Pill state={state}/>{severity && <Pill state={severity}>{severity.charAt(0).toUpperCase()+severity.slice(1)}</Pill>}</div>
+            <article className="grid gap-[.9rem] mt-3.5 p-4 bg-background border border-line border-l-3 border-l-(--console-purple)"><div className="actions"><Pill state={state}/>{severity && <Pill state={severity}>{severity.charAt(0).toUpperCase()+severity.slice(1)}</Pill>}</div>
               <h3>{item?.title||title||'Incident title'}</h3><small>{name}</small><p>{message||'Your message will appear here.'}</p>
             </article>
-            <button type="button" className="button quiet preview-jump" onClick={()=>field.current?.focus()}>Back to message</button>
+            <button type="button" className="button quiet hidden below-1050px:inline-flex" onClick={()=>field.current?.focus()}>Back to message</button>
           </div>
         </section>}
         {item && <section className="card card-body">
           <div className="history-heading"><h2 className="card-title">Previous updates</h2><DiagnosticCopy report={incidentReport(item)}/></div>
-          <ol className="incident-timeline">{item.updates.map((u,i)=><li key={i}><strong>{stateNames[u.state]??u.state}</strong> <small>{time(u.time)}</small><p>{u.message}</p></li>)}</ol>
+          <ol className="grid gap-2.5 list-none p-0 m-[0_0_1rem] [&_li]:border-b [&_li]:border-b-line [&_li]:pb-2.5 [&_p]:mt-1 [&_p]:whitespace-pre-wrap [&_p]:[overflow-wrap:anywhere]">{item.updates.map((u,i)=><li key={i}><strong>{stateNames[u.state]??u.state}</strong> <small>{time(u.time)}</small><p>{u.message}</p></li>)}</ol>
         </section>}
       </div>
     </div>

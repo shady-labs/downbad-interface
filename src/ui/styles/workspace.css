@@ -24,15 +24,14 @@
 .react-nav a[aria-current="page"] { background: var(--surface); font-weight: 650; }
 .react-rail-actions { margin-top: auto; }
 .react-dashboard .actions { flex-wrap: wrap; }
-.react-dashboard .status-layout, .react-dashboard .publishing-strip, .react-dashboard .card { margin-block: .75rem; }
+.react-dashboard .card { margin-block: .75rem; }
 .react-dashboard .resource { padding: .75rem; }
 .react-dashboard .data-table small { display: block; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 60rem) {
   .react-dashboard, .react-dashboard.compact-rail { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
   .react-dashboard > .rail { position: static; height: auto; border-inline-end: 0; border-bottom: 1px solid var(--line); }
   .react-nav, .react-rail-actions { display: flex; flex-wrap: wrap; align-items: center; }
-  .react-dashboard .fleet, .react-dashboard .status-layout { grid-template-columns: minmax(0, 1fr); }
+  .react-dashboard .fleet { grid-template-columns: minmax(0, 1fr); }
 }
 .dialog-body > *, .dialog-body form > * { margin-block-end: .75rem; }
 .react-nav a:focus-visible, .react-rail-actions a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
@@ -127,10 +126,10 @@
 }
 
 /* Shared dashboard chrome and live telemetry */
-.react-dashboard :is(.card, .publishing-strip, .admin-visit, .demo-tools) {
+.react-dashboard :is(.card, .admin-visit, .demo-tools) {
   border-inline-start: 2px solid color-mix(in srgb, var(--console-purple) 58%, var(--line));
 }
-.react-dashboard :is(.table-header, .publishing-strip, .admin-visit) {
+.react-dashboard :is(.table-header, .admin-visit) {
   background: color-mix(in srgb, var(--console-purple-panel) 45%, var(--panel));
 }
 .react-dashboard .page-title .page-heading::after {
@@ -143,7 +142,6 @@
   border-radius: 0;
 }
 .react-dashboard .data-table tbody tr:hover { background: var(--console-purple-panel); }
-.react-dashboard .incident-entry { border-inline-start: 2px solid var(--console-purple); }
 
 .metric-tile footer {flex-wrap:wrap;gap:.3rem}
 
@@ -222,8 +220,7 @@
   margin-block:0 1rem; font-size:.8rem; background:var(--console-purple-panel);
 }
 .react-dashboard .demo-tools strong { margin-inline-end:auto; }
-.integration-actions {margin-bottom:1rem}
-.integration-actions button[aria-pressed=true], .dialog-body button[aria-pressed=true] {
+.dialog-body button[aria-pressed=true] {
   background:var(--console-purple-panel);color:var(--text);border-color:var(--console-purple);
 }
 .react-dashboard .task-choice {display:grid;justify-content:start;text-align:start;white-space:normal;gap:.3rem;padding:1rem}
@@ -247,7 +244,6 @@
   .open-nav :is(.react-nav,.react-rail-actions) {display:grid;grid-column:1 / -1;grid-template-columns:1fr 1fr;gap:.45rem}
   .open-nav .react-nav a,.open-nav .react-rail-actions .button {min-height:2.75rem;white-space:normal}
   .open-nav .react-rail-actions .account-menu {text-align:center}
-  .react-dashboard .intent-tabs {display:grid;grid-template-columns:1fr 1fr}
   .react-dashboard .demo-tools {gap:.25rem;font-size:.7rem;padding:.4rem}
   .react-dashboard .demo-tools .button {font-size:.7rem;padding:.45rem}
 }
@@ -255,15 +251,6 @@
   .rail .rail-header .brand {font-size:1rem;gap:.4rem}
   .open-nav .react-nav {grid-template-columns:1fr}
 }
-
-.automation {grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
-.react-dashboard .automation .task-choice {padding:1rem 1.25rem;font-size:1rem}
-.automation small {font-weight:450;font-size:.8rem}
-.assistant-intro {max-width:46rem}
-.skill-disclosure {margin:1.25rem 0}
-.skill-disclosure summary {cursor:pointer;font-weight:650}
-.skill-disclosure p {margin:.75rem 0}
-@media(max-width:40rem){.automation {grid-template-columns:minmax(0,1fr)}}
 
 .rail .workspace-picker { display:flex; justify-content:space-between; width:100%; min-width:0; gap:.4rem }
 .rail .workspace-picker span { overflow:hidden;white-space:nowrap;text-overflow:ellipsis }

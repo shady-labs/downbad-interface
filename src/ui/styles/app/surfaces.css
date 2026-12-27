@@ -5,7 +5,7 @@
 .button.primary { border-color: color-mix(in srgb, var(--action-fill) 78%, var(--text)); box-shadow: 2px 2px 0 var(--background); }
 .button.secondary { background: var(--secondary-tint); box-shadow: none; }
 .button.quiet:hover { background: var(--surface); }
-.card, .publishing-strip, .resources > *, .demo-tools { border-radius: var(--radius-panel); }
+.card, .resources > *, .demo-tools { border-radius: var(--radius-panel); }
 .card, dialog { box-shadow: var(--glass-shadow); }
 .table-header { background: var(--surface); }
 .data-table tbody td { overflow-wrap: anywhere; }
