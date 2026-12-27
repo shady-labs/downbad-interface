@@ -1,10 +1,16 @@
 # pninefive web handoff
 
+## Invited Delhi host · 27 Dec 2026
+
+[Web #134](https://github.com/shady-labs/downbad-interface/issues/134) adds [host controls](docs/delhi-pilot.md) under /delhi/pilot. The public guide remains manual. A dedicated browser session gates consent, a public device ID match, recent measurements, local guidance, active hours in IST and withdrawal. No analytics or workspace credentials. Pairing alone proves no traffic.
+
+Node 24 production build and 122 tests passed locally. Synthetic Chrome covered Light and Graphite, desktop and mobile, keyboard, 320px at 200% text, approval, denial, controls and deletion. These checks do not establish a live Delhi result. Keep invitations closed. Release owner to verify the API, signed Windows x64 probe-v0.1.0 and CI before rollout, then verify production SHA, manual guide, closed pilot and health. If needed, stop dispatch first, preserve withdrawal and roll back web. No volunteer activation, trial evidence or wider launch implied.
+
 ## New Delhi field guide · 27 Dec 2026
 
 The unlisted [guide](https://pninefive.xyz/delhi) uses the shared Light and Graphite themes, pixel bot and a responsive India Gate illustration. `DelhiGuide.tsx` renders the two steps, `entries/delhi.ts` selects the command and updates the three readings, and `delhiResults.ts` validates paste input. The example cannot be copied as a real summary. Results stay in this tab, clear on exit and stay out of print. Keep login, analytics and automatic requests off this route.
 
-The [pilot coordinator](https://github.com/shady-labs/downbad-interface/issues/133) still needs consent before collecting a private baseline. The [community probe plan](https://github.com/shady-labs/downbad-interface/issues/132) remains proposed. No installer, enrollment, API, scheduler or cloud probe changes.
+The [pilot coordinator](https://github.com/shady-labs/downbad-interface/issues/133) still needs consent before collecting a private baseline. That manual step is independent of the optional pilot above.
 
 Web release only. The build and all 118 tests passed locally. Chrome checks passed for keyboard, both themes at nine widths, command copies, synthetic results, clipboard fallback and three-page print. Native Windows shell execution was not tested. The release owner should check CI, the production SHA, /delhi assets and health after merge. See the release PR for live evidence. Roll back just the web deployment if needed.
 
@@ -68,9 +74,7 @@ Node 24 typecheck, build and 90 tests passed. Local branch matching covered prod
 
 ## Current priorities and pending decisions
 
-**Community probes · 27 Dec 2026.** [Web #132](https://github.com/shady-labs/downbad-interface/issues/132) is P2 and unscheduled. The pilot coordinator should request permission for [three manual checks](https://github.com/shady-labs/downbad-interface/issues/133) using the [live guide](https://pninefive.xyz/delhi). Keep host details and raw output private. The API owner can start the [data and consent contract](https://github.com/shady-labs/downbad-infra/issues/162) independently. Installing a worker needs a separate decision.
-
-The [roadmap](IDEAS.md#community-probes--new-delhi-first) links nine issues across four repos. Verify parentage, 12 blocking links and project status before planning. No host enrollment, customer traffic, probe activation or signup was added. The release owner should verify the web deployment, guide and health after merge. Revert this docs patch alone to undo the roadmap change.
+**Community probes · 27 Dec 2026.** [Web #132](https://github.com/shady-labs/downbad-interface/issues/132) is P2. The coordinator should obtain permission for [three manual checks](https://github.com/shady-labs/downbad-interface/issues/133), then a separate agreement for one foreground trial. Keep host details and raw output private. Review the [roadmap](IDEAS.md#community-probes--new-delhi-first), live project and [trial evidence](https://github.com/shady-labs/downbad-infra/issues/164) before deciding whether to expand.
 
 **P1 · Domain migration · 27 Dec 2026.** [Web #125](https://github.com/shady-labs/downbad-interface/issues/125) tracks nine linked issues across four repos. Start with [API #155](https://github.com/shady-labs/downbad-infra/issues/155). The API owner should baseline the three legacy radar targets and rehearse an apex-only failure before changing publication. [Web #126](https://github.com/shady-labs/downbad-interface/issues/126) covers status hosting and returning users. Native passkey builds were live at API `3782f83` and web `1cb6edc` when checked. Keep both sign-in origins.
 

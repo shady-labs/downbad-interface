@@ -50,6 +50,12 @@ export function gateway(origin: string, appOrigin: string | null): Forward {
       return;
     }
     const primary = appOrigin === passkeyOrigin && req.headers.host === new URL(publicOrigin).host && process.env.VERCEL_ENV === 'production';
+    const community = target.pathname.startsWith('/v1/community/');
+    const pilotBrowser = /^\/v1\/community\/browser\/(?:status|redeem|approve|deny|pause|resume|schedule|revoke|delete|logout)$/.test(path);
+    if (community && (req.method !== 'POST' || (!pilotBrowser && !/^\/v1\/community\/(poll|result)$/.test(path)))) {
+      res.sendStatus(404);
+      return;
+    }
     const headers = new Headers();
     for (const key of ['accept', 'origin', 'content-type', 'authorization','mcp-protocol-version']) {
       const value = header(req, key);
@@ -80,6 +86,18 @@ export function gateway(origin: string, appOrigin: string | null): Forward {
         target.pathname.startsWith('/app/api/') || target.pathname.startsWith('/v1/') ||
         target.pathname === '/mcp') && header(req, 'x-downbad-workspace') !== null) {
       headers.set('x-downbad-workspace', header(req, 'x-downbad-workspace') ?? '');
+    }
+    // Isolate volunteer pairing from the dashboard, public API keys and signed worker calls.
+    if (community) {
+      headers.delete('authorization');
+      headers.delete('x-downbad-workspace');
+      headers.delete('mcp-protocol-version');
+      res.set('Cache-Control', 'private, no-store');
+      if (pilotBrowser) {
+        const pilotCookies = (req.headers.cookie ?? '').split(/;\s*/).filter(pair => /^__Host-p95pilot=/.test(pair));
+        if (pilotCookies.length > 1) { res.sendStatus(400); return; }
+        if (pilotCookies[0]) headers.set('cookie', pilotCookies[0]);
+      }
     }
     const cookies = (req.headers.cookie || '').split(/;\s*/).filter(pair =>
       /^(?:__Host-)?overline-(session|challenge)=/.test(pair));
@@ -116,7 +134,11 @@ export function gateway(origin: string, appOrigin: string | null): Forward {
     if (appOrigin && response.status === 302 && response.headers.get('location') === '/app?admin-login') {
       res.set('Location', (primary ? publicOrigin : appOrigin) + '/app?admin-login');
     }
-    for (const cookie of response.headers.getSetCookie()) res.append('Set-Cookie', cookie);
+    for (const cookie of response.headers.getSetCookie()) {
+      if (community ? pilotBrowser && cookie.startsWith('__Host-p95pilot=') : !cookie.startsWith('__Host-p95pilot=')) {
+        res.append('Set-Cookie', cookie);
+      }
+    }
     if (!response.body) { res.end(); return; }
     // The capped public snapshot is small. Finish reading it before sending
     // headers so a timeout never streams partial JSON or leaves an orphan pipe.

@@ -31,6 +31,8 @@ await Promise.all([
       main: 'src/ui/entries/main.tsx',
       guide: 'src/ui/entries/guide.ts',
       delhi: 'src/ui/entries/delhi.ts',
+      'delhi-pilot': 'src/ui/entries/delhi-pilot.tsx',
+      'delhi-pilot-style': 'src/ui/styles/delhi-pilot.css',
       'delhi-style': 'src/ui/styles/delhi.css',
       analytics: 'src/ui/entries/analytics.ts',
       'status-history': 'src/ui/entries/status-history.tsx',

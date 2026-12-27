@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import express, { type ErrorRequestHandler, type Express } from 'express';
 // `#render` is the esbuild output of src/ui/render.tsx (see package.json "imports").
-import { appHtml, delhiHtml, helpHtml, homeHtml, statusHtml, type StatusSnapshot } from '#render';
+import { appHtml, delhiHtml, delhiPilotHtml, helpHtml, homeHtml, statusHtml, type StatusSnapshot } from '#render';
 import { apiOrigin, gateway, type Forward } from './gateway.ts';
 import { publicOrigin, passkeyOrigin } from '../ui/shared/brand.ts';
 import release from '../ui/shared/agent-release.json' with { type: 'json' };
@@ -19,6 +19,7 @@ const machineInstallers: [path: string, script: string][] = [
 // Static pages render once at startup.
 const home = homeHtml();
 const delhi = delhiHtml();
+const delhiPilot = delhiPilotHtml();
 const docs = helpHtml('docs');
 const machineGuides = guides(docs);
 const changelog = helpHtml('changelog');
@@ -81,6 +82,16 @@ export function createSite(api = process.env.OVERLINE_API_ORIGIN, app: Express =
     res.send(demo);
   });
   app.get('/skills', (_req, res) => res.redirect('/docs#skills'));
+  app.get('/delhi/pilot', (req, res) => {
+    if (req.originalUrl !== '/delhi/pilot') return res.redirect(303, '/delhi/pilot');
+    res.set({
+      'Cache-Control': 'private, no-store',
+      'Content-Security-Policy': policy.replace("form-action 'self'", "form-action 'none'") + "; connect-src 'self'",
+      'Cross-Origin-Resource-Policy': 'same-origin',
+      'X-Robots-Tag': 'noindex, nofollow, noarchive',
+    });
+    res.send(delhiPilot);
+  });
   app.get('/delhi', (_req, res) => {
     res.set('Content-Security-Policy', policy + "; connect-src 'none'");
     res.send(delhi);

@@ -268,38 +268,38 @@ export function DelhiGuide() {
             <div className="wrap split">
               <div>
                 <div className="eyebrow">
-                  Delhi pilot <i /> Proposed
+                  Delhi pilot <i /> Invite only
                 </div>
                 <h2>
                   From a test to a probe<b>.</b>
                 </h2>
                 <p>
-                  That’s it for today. The pilot would let a volunteer’s PC repeat this check alongside our
-                  cloud probes in Mumbai and Singapore.
+                  The quick test is complete. Only a volunteer with a private invitation can host a probe.
+                  Running the command above never signs you up.
                 </p>
                 <p>
-                  Local computers need a separate worker. There’s no installer or signup yet. The monitoring
-                  agent and MCP are separate.
+                  The pilot uses a separate program. No monitoring agent, dashboard account or MCP connection
+                  is needed. Public applications remain closed.
                 </p>
-                <a href="https://github.com/shady-labs/downbad-infra/issues/125">Regional monitoring ↗</a>
+                <a className="pilot-link" href="/delhi/pilot">Have an invite? Open the pilot →</a>
               </div>
               <ol>
                 {[
                   [
                     'Review the invite',
-                    'A private, single-use invitation would show the target, frequency, shared data and how to leave. Choose New Delhi as the approximate location.',
+                    'Review the destination, network cost, privacy and stop time with the team. Keep the invitation private. You can decline.',
                   ],
                   [
                     'Pair the computer',
-                    'Verify the signed release, run without admin privileges and pair in the browser. No router changes, dedicated public IP or database access.',
+                    'After the team verifies the signed pilot release, share only the public device ID privately. Use the single-use invite in your browser. No admin access needed.',
                   ],
                   [
                     'Confirm the first reading',
-                    'The PC would request work over outbound HTTPS, validate a signed job, check our fixed endpoint and return a signed result. Look for the first reading from New Delhi.',
+                    'Start the probe after approval. Look for a fresh reading in pilot activity. Pairing alone doesn’t confirm a check.',
                   ],
                   [
                     'Pause or leave',
-                    'Pause, restart or remove the worker. Revoke the device and confirm jobs stop. Sleep leaves a gap in coverage and never counts as an outage.',
+                    'Stop the program on your PC at any time. A sleeping PC leaves a gap in coverage and never counts as an outage.',
                   ],
                 ].map(([name, text], i) => (
                   <li key={name}>
@@ -313,7 +313,7 @@ export function DelhiGuide() {
               </ol>
             </div>
             <div className="wrap limits">
-              <strong>Proposed limits</strong>
+              <strong>Pilot limits</strong>
               <span>1 check every 5 min</span>
               <span>8s timeout</span>
               <span>288/day max</span>
@@ -332,7 +332,7 @@ export function DelhiGuide() {
               {[
                 [
                   'One invited host',
-                  'Build a Go worker that requests jobs from our scheduler after the cloud migration. Start with one device. Compare the same URL and timing metric from Delhi, Mumbai and Singapore at similar times. Track missed checks separately.',
+                  'Start with one invited device and an agreed stop time. Compare the same URL and timing metric from Delhi, Mumbai and Singapore at similar times. Track missed checks separately.',
                 ],
                 [
                   'A small group',

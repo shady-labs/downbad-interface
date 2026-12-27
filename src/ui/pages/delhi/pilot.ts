@@ -1,0 +1,90 @@
+import type { PilotOutcome, PilotSession, PilotReading } from '../../shared/contracts.ts';
+import { makeRequest } from '../../shared/http.ts';
+
+export const policy = 'delhi-1';
+export const validID = (text: string) => /^[A-Za-z0-9_-]{43}$/.test(text);
+export const validHours = (start: number, end: number) =>
+  Number.isInteger(start) && Number.isInteger(end) && start >= 0 && start < end && end <= 24;
+
+const known = ['invited', 'waiting', 'fresh', 'paused', 'stale', 'quarantined', 'revoked'];
+const seconds = (time: unknown): time is number =>
+  typeof time === 'number' && Number.isSafeInteger(time) && time >= 0 && time < 1e11;
+function reading(r: PilotReading) {
+  return (
+    r &&
+    seconds(r.at) &&
+    r.at > 0 &&
+    seconds(r.firstMs) &&
+    seconds(r.totalMs) &&
+    r.firstMs <= r.totalMs &&
+    seconds(r.status) &&
+    (r.status === 0 || (r.status >= 100 && r.status < 600)) &&
+    ['', 'network', 'timeout', 'dns', 'tls', 'policy', 'oversize'].includes(r.error)
+  );
+}
+export function parsePilot(data: unknown): PilotOutcome {
+  const invalid = new Error('Unexpected pilot response.');
+  if (!data || typeof data !== 'object' || !('state' in data)) throw invalid;
+  if (data.state === 'deleted' || data.state === 'denied' || data.state === 'signed_out')
+    return { state: data.state };
+  const item = data as PilotSession;
+  if (
+    !known.includes(item.state) ||
+    typeof item.session !== 'string' ||
+    !item.session ||
+    !seconds(item.stop) ||
+    !item.stop ||
+    !seconds(item.expires)
+  )
+    throw invalid;
+  if (item.state === 'invited') return item;
+  if (
+    !validHours(item.start, item.end) ||
+    !seconds(item.lastSuccess) ||
+    !seconds(item.lastAttempt) ||
+    !seconds(item.next)
+  )
+    throw invalid;
+  const recent = item.recent ?? [];
+  if (!Array.isArray(recent) || !recent.every(reading)) throw invalid;
+  return { ...item, recent };
+}
+
+type Change =
+  | { action: 'status' }
+  | { action: 'redeem'; invite: string }
+  | { action: 'approve'; device: string; consent: true }
+  | { action: 'schedule'; start: number; end: number }
+  | { action: 'deny' | 'pause' | 'resume' | 'revoke' | 'delete' | 'logout' };
+export type Send = (change: Change) => void;
+
+const request = makeRequest();
+export async function updatePilot(change: Change, session: string | undefined, signal: AbortSignal) {
+  const { action, ...body } = change;
+  if (action === 'approve' && (!change.consent || !validID(change.device)))
+    throw new Error('Device ID required');
+  if (action === 'schedule' && !validHours(change.start, change.end)) throw new Error('Invalid hours');
+  const isPublic = action === 'status' || action === 'redeem';
+  if (!isPublic && !session) throw new Error('No pilot session');
+  const payload = isPublic ? body : { ...body, session, ...(action === 'approve' ? { policy } : {}) };
+  const data = await request<unknown>(
+    '/v1/community/browser/' + action,
+    'POST',
+    payload,
+    AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+  );
+  signal.throwIfAborted();
+  return parsePilot(data);
+}
+export function localTime(seconds: number) {
+  return seconds
+    ? new Date(seconds * 1000).toLocaleString(undefined, {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        timeZoneName: 'short',
+      })
+    : 'None yet';
+}
