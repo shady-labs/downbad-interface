@@ -4,7 +4,7 @@
 
 **Returning users** · On [pninefive.xyz](https://pninefive.xyz/app?login), select **Can’t use your passkey? → Use my old passkey**, confirm on the original site and choose **Save passkey**. You can also choose **Not now**. Your original key keeps working. After saving, choose **Sign in with a passkey** directly on pninefive.xyz. See [sign-in help](docs/compatibility.md#moving-a-passkey).
 
-**God Mode** · [Users](https://pninefive.xyz/admin#users) shows [passkey migration](docs/compatibility.md#passkey-migration-in-god-mode) and the latest old-key sign-in. Only a successful sign-in with a pninefive.xyz key counts as migrated.
+**God Mode** · [Users](https://pninefive.xyz/admin#users) shows [passkey migration](docs/compatibility.md#passkey-migration-in-god-mode) and the latest old-key sign-in. Only successful sign-ins with a pninefive.xyz key recorded after API migration 028 count as migrated.
 
 [Agent v1.5.2](https://pninefive.xyz/source/agent/releases/tag/v1.5.2) and CLI v1.1.4 start new approvals on [pninefive.xyz](https://pninefive.xyz). Existing installations keep their names, history and credentials. See the [compatibility plan](docs/compatibility.md).
 

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Find old passkeys under **Can’t use your passkey?**. The primary action always signs in here. God Mode → Users shows verified migration progress and the last old-key sign-in.
+- Find old passkeys under **Can’t use your passkey?**. The primary action always signs in here. God Mode → Users shows verified migration progress and the last old-key sign-in since tracking began.
 
 - Document the [technical rebrand plan](https://github.com/shady-labs/downbad-interface/issues/125), starting with checks for the public pninefive domain. Existing URLs and installation commands remain unchanged.
 
