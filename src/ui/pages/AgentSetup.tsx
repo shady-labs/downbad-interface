@@ -1,4 +1,4 @@
-import {machinePrompt} from '../shared/machine';
+import {computerPrompt, machinePrompt} from '../shared/machine';
 import { useEffect, useState } from 'react';
 
 const flows = [
@@ -11,6 +11,17 @@ const flows = [
       'Review the host, workspace and endpoint. Choose Connect & monitor.',
       'Agent running. Waiting for the first report.',
       'First report received. Uptime monitor linked. First check passed.',
+    ],
+  },
+  {
+    label: 'Monitor this PC',
+    prompt: computerPrompt,
+    steps: [
+      'Open Infrastructure yourself and choose the intended workspace.',
+      'Choose Add server and confirm this computer’s operating system.',
+      'Run the one-time command privately on this computer. Windows needs administrator PowerShell.',
+      'Check the local service and wait for the first dashboard report.',
+      'If interrupted, report the last confirmed step and check for an existing server before retrying.',
     ],
   },
   {label: 'Monitor a project', prompt: 'Monitor this project using https://cockblock.vercel.app/get-started.md. Show the plan first.', steps: ['Found a website and a public API.', 'Plan: 2 private checks every 120s. No public changes.', 'Ready for review. Apply these checks?']},
@@ -33,7 +44,8 @@ export function AgentSetup() {
         aria-pressed={i === index} onClick={() => {select(i); advance(0); announce('');}}>{item.label}</button>)}</div>
       {flow.prompt === machinePrompt ?
         <p>Choose a local or remote target. For server metrics, confirm the host, then approve in your browser. The agent installs signed stable updates automatically. No MCP needed. <a href="/docs#servers">How it works ↗</a></p> :
-        index===1 ? <p>Use the CLI to validate the project and review the plan before applying changes. <a href="/docs#config">Project setup ↗</a></p> :
+        flow.prompt === computerPrompt ? <p>Open <a href="/app#infrastructure">Infrastructure ↗</a>, choose your workspace, then Add server. Run the command privately on this PC; on Windows, use administrator PowerShell. Your assistant must ask before controlling a browser. <a href="/docs#servers">Manual setup ↗</a></p> :
+        flow.label === 'Monitor a project' ? <p>Use the CLI to validate the project and review the plan before applying changes. <a href="/docs#config">Project setup ↗</a></p> :
         <p><a href="/docs#mcp">Connect MCP ↗</a> · <a href="/demo#developers">Try Integrations ↗</a></p>}
     </div>
     <div className="terminal">

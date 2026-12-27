@@ -2,6 +2,12 @@
 
 Start with the problem a visitor or operator has. This is a working list, not a release schedule. When a change ships, move it to Shipped with a PR link. Add any open follow-up as a separate item.
 
+## Current priority · UX · 27 Dec 2026
+
+Prioritize the existing monitoring experience before expanding the security product. Start with [clear PC setup #63](https://github.com/shady-labs/downbad-interface/issues/63), then accessible layouts and keyboard journeys, understandable status and missing-report explanations ([#44](https://github.com/shady-labs/downbad-interface/issues/44)), and measured interaction improvements ([#46](https://github.com/shady-labs/downbad-interface/issues/46), [#47](https://github.com/shady-labs/downbad-interface/issues/47)). Add focused issues only for reproduced gaps in those journeys. Keep backend dependencies explicit; network saturation still requires known interface capacity.
+
+Security Pulse, security onboarding and the broader security roadmap remain deferred proposals. Existing authorization, privacy and release safeguards still apply. Sprint numbers below preserve the proposed grouping; they do not override this priority decision. Subscriptions, custom domains and other larger UX features follow demonstrated needs in the current product.
+
 ## Admin reports
 
 [API 133](https://github.com/shady-labs/downbad-infra/pull/133) provides the private archive for the [web reader](README.md#admin-reports). Keep dated audits, reviews and benchmark results accessible to platform admins across releases. Review and import each snapshot separately. Keep evidence out of public assets and load images only on request. This archive records observations and leaves implementation decisions on the delivery board.
