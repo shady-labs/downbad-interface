@@ -59,6 +59,8 @@ On `refactor/typescript-tailwind`, in reviewable chunks. Goals: TypeScript only,
 
 **Not covered by screenshots, checked by reading:** hover and focus states, the admin console, the `/connect` review page, closed dialogs and menus. Pass 4 also ran extra click-through captures for the status-page and developer dialogs, which matched.
 
+**CI fix:** the `windows-enrollment` job failed because `scripts/check-machine.ps1` still read `src/enroll/machine.ps1`. It now reads `src/server/installers/machine.ps1`, and `tests/installers.test.ts` checks that every path the script reads exists, so the Linux test job catches a moved file.
+
 **Next:** review the draft PR. A Light/Graphite smoke test of hover states and the admin console in the Vercel preview is worth doing before merge.
 
 ## Sign-in Tetris rework · 27 Dec 2026

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createPublicKey, verify } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -179,4 +179,12 @@ test('all native download pins match the independently trusted release signature
     const name = 'downbad-agent-'+platform+'-'+cpu+(platform==='windows'?'.exe':'');
     assert.ok(pins.includes(release.hashes[platform][cpu]+'  '+name));
   }
+});
+
+test('the Windows CI check reads installer files that exist', () => {
+  // CI runs scripts/check-machine.ps1 only on Windows; catch moved paths in the regular test job.
+  const script = readFileSync('scripts/check-machine.ps1', 'utf8');
+  const paths = [...script.matchAll(/\$PSScriptRoot\/\.\.\/([^"']+)/g)].map(match => match[1] ?? '');
+  assert.ok(paths.length > 0);
+  for (const path of paths) assert.ok(existsSync(path), path);
 });
