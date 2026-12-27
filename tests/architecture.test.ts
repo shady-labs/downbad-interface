@@ -1,12 +1,20 @@
-import test from 'node:test';
+// Source layout rules that keep the codebase TypeScript-only and the UI layers independent.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, sep } from 'node:path';
+import test from 'node:test';
+
+const files = (root: string) => readdirSync(root, {recursive: true, encoding: 'utf8'}).map(path => path.split(sep).join('/'));
+
+test('source, scripts and tests contain no JavaScript files', () => {
+  for (const root of ['src', 'scripts', 'tests']) {
+    for (const file of files(root)) assert.doesNotMatch(file, /\.[cm]?jsx?$/, root + '/' + file);
+  }
+});
 
 test('UI source is TypeScript and shared modules have no feature dependencies', () => {
   const root = 'src/ui';
-  for (const path of readdirSync(root, {recursive:true})) {
-    const file = path.split(sep).join('/');
+  for (const file of files(root)) {
     assert.doesNotMatch(file, /\.[cm]?jsx?$/, file);
     if (!/\.tsx?$/.test(file)) continue;
     const source = readFileSync(join(root, file), 'utf8');
@@ -24,8 +32,8 @@ test('the theme initializer can run as a classic script before hydration', () =>
 });
 
 test('interactive product charts share the same inspection controls', () => {
-  for(const file of ['pages/RadarChart','pages/Status','workspace/MonitorAnalytics','workspace/ServerMetrics']){
-    const source=readFileSync('src/ui/'+file+'.tsx','utf8');
+  for (const file of ['pages/RadarChart','pages/Status','workspace/MonitorAnalytics','workspace/ServerMetrics']) {
+    const source = readFileSync('src/ui/'+file+'.tsx','utf8');
     assert.ok(source.includes('shared/charts/Chart'),file);
     assert.doesNotMatch(source, /<title>|onPointerMove=/);
   }

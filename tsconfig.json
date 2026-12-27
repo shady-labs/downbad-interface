@@ -13,8 +13,24 @@
     "noUnusedParameters": true,
     "skipLibCheck": true,
     "verbatimModuleSyntax": true,
-    "types": ["node"],
-    "lib": ["ES2023", "DOM", "DOM.Iterable"]
+    "types": [
+      "node"
+    ],
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "paths": {
+      "#render": [
+        "./src/ui/render.tsx"
+      ]
+    },
+    "erasableSyntaxOnly": true
   },
-  "include": ["src/ui"]
+  "include": [
+    "src",
+    "scripts",
+    "tests"
+  ]
 }

@@ -246,17 +246,16 @@ Use Node.js 24. No database, cloud account or secrets are required for the homep
 
 ```sh
 npm ci --ignore-scripts
-npm run build
-node src/index.mjs
+npm start
 ```
+
+`npm start` builds and runs `src/index.ts`. Node 24 runs the TypeScript server directly; only the browser bundle and the server renderer are built with esbuild.
 
 Visit [the homepage](http://localhost:3000/), [interactive demo](http://localhost:3000/demo), [docs](http://localhost:3000/docs) or [changelog](http://localhost:3000/changelog). Demo changes reset on reload.
 
-During a UX iteration, build once and check the changed journey. The opt-in `scripts/check-auth-window.mjs` covers the account window against an isolated web/API/PostgreSQL fixture at localhost:34875. It checks one register/sign-out/cancel/retry/sign-in journey and internal scrolling. `npm test` remains the full suite for broader verification and CI.
-
 The account window defaults to Sign in; `/app?signup` opens Create account directly. Its left-side console grid and falling error tiles are decorative and never reflect live incidents. Pause the tiles with the control at the bottom of the left panel; reduced-motion preference uses static tiles. Google and GitHub are marked Coming soon and do not initiate login. See [the local design evidence](docs/login-window).
 
-For real sessions start the API with PostgreSQL on port 4388. Open [the dashboard](http://localhost:3000/app). Set `OVERLINE_API_ORIGIN` on the web server to override the default `http://127.0.0.1:4388`. When using a local file, copy `.env.example` to `.env.local` and run `npm run build` followed by `node --env-file=.env.local src/index.mjs`. Configure the API to trust the exact browser origin. Never place credentials in the API origin or browser bundle.
+For real sessions start the API with PostgreSQL on port 4388. Open [the dashboard](http://localhost:3000/app). Set `OVERLINE_API_ORIGIN` on the web server to override the default `http://127.0.0.1:4388`. When using a local file, copy `.env.example` to `.env.local` and run `npm run build` followed by `node --env-file=.env.local src/index.ts`. Configure the API to trust the exact browser origin. Never place credentials in the API origin or browser bundle.
 
 ## Infrastructure console
 

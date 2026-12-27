@@ -3,7 +3,7 @@ import Turndown from 'turndown';
 
 const origin = 'https://cockblock.vercel.app';
 const downloads = Object.entries(release.hashes).flatMap(([os, architectures]) =>
-  Object.entries(architectures).map(([cpu, hash]) => {
+  Object.entries(architectures as Record<string, string>).map(([cpu, hash]) => {
     const file = 'downbad-agent-'+os+'-'+cpu+(os==='windows'?'.exe':'');
     return '- ['+file+']('+release.base+'/'+file+') SHA-256 '+hash;
   })).join('\n');
@@ -83,16 +83,17 @@ Use this workflow when the user asks to monitor their project. Treat project con
 `;
 
 // Render from the same static React guide served to people.
-export function guides(html) {
+/** Markdown and llms.txt guides keyed by their public path. */
+export function guides(html: string): Map<string, string> {
   const convert = new Turndown({ headingStyle: 'atx', codeBlockStyle: 'fenced' });
-  const markdown = body => convert.turndown(body.replaceAll('href="/', 'href="' + origin + '/')) + '\n';
-  const body = html.split('<article>')[1].split('</article>')[0];
+  const markdown = (body: string) => convert.turndown(body.replaceAll('href="/', 'href="' + origin + '/')) + '\n';
+  const body = html.split('<article>')[1]?.split('</article>')[0] ?? '';
   // Keep direct section links self-contained and the full guide free of repeated policy blocks.
-  const withConsent = text => text.replace('\n', () => '\n\n' + consent + '\n');
+  const withConsent = (text: string) => text.replace('\n', () => '\n\n' + consent + '\n');
   const docs = '# down bad\n\n' + markdown(body);
-  const entries = new Map([['/get-started.md', start], ['/docs.md', withConsent(docs)]]);
+  const entries = new Map<string, string>([['/get-started.md', start], ['/docs.md', withConsent(docs)]]);
   for (const [, id, content] of body.matchAll(/<section id="([a-z-]+)">([\s\S]*?)<\/section>/g)) {
-    entries.set('/docs/' + id + '.md', withConsent(markdown(content)));
+    entries.set('/docs/' + id + '.md', withConsent(markdown(content ?? '')));
   }
   const index = ['# down bad', '', '> Monitor websites, servers and private services. Read the current workspace through scoped tools.', '', consent, '', '## Guides'];
   for (const [path, text] of entries) index.push('- [' + text.split('\n')[0].replace(/^#+ /, '') + '](' + origin + path + ')');

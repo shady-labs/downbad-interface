@@ -8,6 +8,8 @@ import { Documentation } from './pages/docs';
 import { Changelog } from './pages/changelog';
 import { Status } from './pages/Status';
 
+export type { StatusSnapshot };
+
 type PageKind = 'home' | 'connect' | 'workspace' | 'demo' | 'admin' | 'visit';
 
 function documentPage(title: string, body: ReactNode, options: {

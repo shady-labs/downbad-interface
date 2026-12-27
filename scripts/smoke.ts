@@ -1,3 +1,4 @@
+// Post-release check against a live deployment: RELEASE_ORIGIN=https://… node scripts/smoke.ts
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { setTimeout as wait } from 'node:timers/promises';
@@ -6,15 +7,15 @@ const origin = process.env.RELEASE_ORIGIN;
 if (!origin || !origin.startsWith('https://') || new URL(origin).origin !== origin) {
   throw new Error('Set RELEASE_ORIGIN to the exact HTTPS origin for this project');
 }
-async function check(path, status) {
+async function check(path: string, status: number): Promise<void> {
   const response = await fetch(origin + path, { redirect: 'manual', signal: AbortSignal.timeout(10000) });
   assert.equal(response.status, status, path + ' returned ' + response.status);
   if (path === '/admin') {
-    const redirect = new URL(response.headers.get('location'), origin);
+    const redirect = new URL(response.headers.get('location') ?? '', origin);
     assert.equal(redirect.pathname + redirect.search, '/app?admin-login');
   }
   if (path === '/health') {
-    const health = await response.json();
+    const health = await response.json() as { api: string; worker: string };
     assert.equal(health.api, 'online');
     assert.equal(health.worker, 'online');
   } else if (path.startsWith('/assets/')) {
@@ -31,7 +32,7 @@ for (let attempt = 1; ; attempt++) {
     break;
   } catch (error) {
     if (attempt >= 4) throw error;
-    console.warn(error.message);
+    console.warn(error instanceof Error ? error.message : String(error));
     await wait(10000);
   }
 }

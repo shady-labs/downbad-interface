@@ -39,6 +39,14 @@ Build, typecheck, 77 tests, existing admin context and keyboard checks passed. T
 
 **Briefing verification** — Typecheck, 70 tests and the production web build passed locally. Check the docs PR for hosted results. Verify the Vercel production SHA after merge.
 
+## Codebase overhaul · 27 Dec 2026 (in progress)
+
+On `refactor/typescript-tailwind`, in reviewable chunks. Goals: TypeScript only, no `any`, fewer scripts, a feature-grouped UI layout and Tailwind in place of most hand-written CSS, with no visual change.
+
+**Part 1, server and tests.** `src/index.ts` is the Express and Vercel entry. `src/server/` holds `site.ts`, `gateway.ts`, `guides.ts` and the `installers/` scripts. The server imports the esbuild renderer as `#render`: package.json `imports` points at `dist/render.mjs`, and tsconfig `paths` points at `src/ui/render.tsx` for types. Tests are `tests/{server,installers,status-pages,workspace,connections,architecture}.test.ts` plus `helpers.ts`. The architecture test now fails on any JavaScript file. The browser rehearsal scripts were deleted: they needed an uninstalled Playwright and disposable fixtures, and CI never ran them. Historical notes below may still mention them.
+
+**Evidence.** On Node 24: typecheck clean, 87/87 tests, build passed. A scratch visual harness, not committed, records screenshots and full computed styles for 20 routes and dialogs × Light/Graphite × 1366/820/390 px. Its output matched the master baseline except for known run-to-run noise. **Check before merge:** that the Vercel preview builds the TypeScript `src/index.ts` entry.
+
 ## Sign-in Tetris rework · 27 Dec 2026
 
 On `ux/tetris-grid-motion`. The old animation translated a whole-piece box with CSS, spun it off-grid, and floated the code as a badge above it that jumped into a cell on landing. Now `tetris.ts` `route()` precomputes grid frames (one row per tick, at most one rotation or shift, all moves above the stack). `labelCell()` puts the code in the block nearest the piece's centre. `ErrorRain.tsx` renders the board, falling piece and ghost in one pixel-true SVG. Colours are fixed per code, and pieces fade behind the headline. Interface only. No API, data or credential changes.

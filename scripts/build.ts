@@ -1,24 +1,25 @@
+// Builds browser assets into public/assets and the server renderer into dist/render.mjs.
 import { copyFile, mkdir } from 'node:fs/promises';
-import { build } from 'esbuild';
 import { fileURLToPath } from 'node:url';
+import { build, type BuildOptions } from 'esbuild';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const config = { absWorkingDir: root, bundle: true, logLevel: 'info' };
+const shared: BuildOptions = { absWorkingDir: root, bundle: true, logLevel: 'info' };
+
 await Promise.all([
-  // The pre-paint script must run synchronously without module imports.
-  build({ ...config, entryPoints: ['src/ui/shared/theme-init.ts'], outfile: 'public/assets/theme-init.js', format: 'iife', minify: true }),
+  // The pre-paint theme script must run synchronously without module imports.
+  build({ ...shared, entryPoints: ['src/ui/shared/theme-init.ts'], outfile: 'public/assets/theme-init.js', format: 'iife', minify: true }),
   build({
-    ...config,
+    ...shared,
     entryPoints: {
       main: 'src/ui/main.tsx',
       guide: 'src/ui/pages/guide.ts',
-
+      'status-history': 'src/ui/pages/status-history.tsx',
       theme: 'src/ui/styles/theme.css',
       app: 'src/ui/styles/app.css',
       home: 'src/ui/styles/home.css',
       status: 'src/ui/styles/status.css',
       workspace: 'src/ui/styles/workspace.css',
-      'status-history': 'src/ui/pages/status-history.tsx',
       'geist-mono-LICENSE': 'src/ui/assets/geist-mono-LICENSE.txt',
       'down-bad': 'src/ui/assets/down-bad.svg',
     },
@@ -32,19 +33,12 @@ await Promise.all([
     chunkNames: 'chunks/[name]-[hash]',
     define: { 'process.env.NODE_ENV': '"production"' },
   }),
-  build({
-    ...config,
-    entryPoints: ['src/ui/render.tsx'],
-    outfile: 'dist/render.mjs',
-    platform: 'node',
-    format: 'esm',
-    packages: 'external',
-  }),
+  build({ ...shared, entryPoints: ['src/ui/render.tsx'], outfile: 'dist/render.mjs', platform: 'node', format: 'esm', packages: 'external' }),
 ]);
 
 // Mail clients need stable public paths even after the next web build.
 const assets = new URL('../public/assets/', import.meta.url);
-await mkdir(assets, {recursive:true});
+await mkdir(assets, { recursive: true });
 for (const name of ['email-logo-v1.png', 'email-bot-v1.png']) {
-  await copyFile(new URL('../src/ui/assets/'+name, import.meta.url), new URL(name, assets));
+  await copyFile(new URL('../src/ui/assets/' + name, import.meta.url), new URL(name, assets));
 }

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Codebase overhaul, part 1: the Express server, build and release check are now TypeScript under `src/server` and `scripts`. Node 24 runs them directly. The 21 unit test files are merged into 6 strict TypeScript files (87 tests). The unused Playwright rehearsal scripts and email-art exporter are removed. No visible change.
+
 - Rebuild the sign-in Tetris so every piece moves and rotates cell by cell on the grid, carries its status code inside one block from spawn to landing, shows a landing ghost, fades behind the headline and uses fixed colours per code.
 
 - Redesign account entry with sign-in first, icon-only theme switching, quieter recovery/demo links and reserved Google/GitHub options. Contain app scrolling inside panels and add a left-side console grid with pausable, decorative falling error codes.

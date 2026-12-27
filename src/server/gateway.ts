@@ -2,8 +2,18 @@ import { createHmac } from 'node:crypto';
 import { isIP } from 'node:net';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
+import type { ReadableStream as WebReadableStream } from 'node:stream/web';
+import type { Request, Response } from 'express';
 
-export function apiOrigin(value) {
+/** Proxies one request to the API. `render` replaces the body with a page when the API answers OK. */
+export type Forward = (req: Request, res: Response, render?: (response: globalThis.Response) => Promise<void>) => Promise<void>;
+
+const header = (req: Request, name: string): string | null => {
+  const value = req.headers[name];
+  return value === undefined ? null : String(value);
+};
+
+export function apiOrigin(value: string | null | undefined): string {
   if (!value && process.env.VERCEL) throw new Error('Set OVERLINE_API_ORIGIN');
   const url = new URL(value || 'http://127.0.0.1:4388');
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
@@ -15,38 +25,42 @@ export function apiOrigin(value) {
 }
 
 // The API accepts this observation for this credential only, for up to a minute.
-export function reportSignature(key,stamp,ip,authorization) {
+export function reportSignature(key: string, stamp: string, ip: string, authorization: string): string {
   return createHmac('sha256',key).update(['downbad.report.v1',stamp,ip,authorization].join('\n')).digest('hex');
 }
 
 // Preserve browser origin, cookies and payload. Never forward arbitrary destinations
 // or follow redirects with a user's credentials.
-export function gateway(origin, appOrigin) {
+export function gateway(origin: string, appOrigin: string | null): Forward {
   return async function forward(req, res, render) {
     const path = req.originalUrl;
     const target = new URL(origin + path);
     const installer = req.method === 'HEAD' && /^\/cli\/install\.(?:ps1|sh)$/.test(path);
     if (installer) {
       const result = await fetch(target, {method:'HEAD',redirect:'error',signal:AbortSignal.timeout(5000)});
-      return res.status(result.status === 200 ? 200 : 503).end();
+      res.status(result.status === 200 ? 200 : 503).end();
+      return;
     }
     if (target.origin !== origin || target.pathname !== path.split('?')[0] ||
         !/^\/(?:$|health$|mcp$|openapi\.json$|install\.sh$|v1\/|heartbeat\/|status\/|admin(?:\/|$)|app\/(?:auth|api)\/)/.test(target.pathname)) {
-      return res.sendStatus(404);
+      res.sendStatus(404);
+      return;
     }
     const headers = new Headers();
     for (const key of ['accept', 'origin', 'content-type', 'authorization','mcp-protocol-version']) {
-      if (req.headers[key]) headers.set(key, req.headers[key]);
+      const value = header(req, key);
+      if (value) headers.set(key, value);
     }
     if (target.pathname === '/v1/agent/report' && req.method === 'POST') {
-      if (req.headers['downbad-agent']) headers.set('downbad-agent', req.headers['downbad-agent']);
+      const agent = header(req, 'downbad-agent');
+      if (agent) headers.set('downbad-agent', agent);
       // The API sees this proxy's outbound connection. Forward only a single
       // edge observation, never a caller-supplied suggestion or an IP chain.
       headers.set('user-agent','downbad-report-gateway');
       const ip = req.headers['x-vercel-forwarded-for'];
       const key=process.env.DOWNBAD_REPORT_RELAY_KEY;
       const auth=headers.get('authorization');
-      if (process.env.VERCEL === '1' && key?.length>=32 && auth && typeof ip === 'string' && isIP(ip) && !ip.includes('%')) {
+      if (process.env.VERCEL === '1' && key && key.length>=32 && auth && typeof ip === 'string' && isIP(ip) && !ip.includes('%')) {
         const stamp=String(Math.floor(Date.now()/1000));
         headers.set('downbad-report-ip',ip);
         headers.set('downbad-report-time',stamp);
@@ -55,8 +69,8 @@ export function gateway(origin, appOrigin) {
     }
     if ((/^\/admin\/workspace\/[^/]+\/api\/email-alerts(?:\/|$)/.test(target.pathname) ||
         target.pathname.startsWith('/app/api/') || target.pathname.startsWith('/v1/') ||
-        target.pathname === '/mcp') && req.headers['x-downbad-workspace'] !== undefined) {
-      headers.set('x-downbad-workspace', req.headers['x-downbad-workspace']);
+        target.pathname === '/mcp') && header(req, 'x-downbad-workspace') !== null) {
+      headers.set('x-downbad-workspace', header(req, 'x-downbad-workspace') ?? '');
     }
     const cookies = (req.headers.cookie || '').split(/;\s*/).filter(pair =>
       /^(?:__Host-)?overline-(session|challenge)=/.test(pair));
@@ -68,10 +82,12 @@ export function gateway(origin, appOrigin) {
     if (radar) res.once('close', () => {
       if (!res.writableEnded) controller.abort();
     });
-    const response = await fetch(target, {
+    // Node's fetch streams the incoming request body; `duplex` is required for that and missing from DOM types.
+    const init: RequestInit & { duplex?: 'half' } = {
       headers, method: req.method, redirect: 'manual', signal: radar ? AbortSignal.any([controller.signal, AbortSignal.timeout(8500)]) : AbortSignal.timeout(55000),
-      ...(hasBody ? {body:req, duplex:'half'} : {})
-    });
+      ...(hasBody ? { body: req as unknown as BodyInit, duplex: 'half' } : {}),
+    };
+    const response = await fetch(target, init);
     // A tab may have left before the API sent headers. Do not attach a
     // Node readable to a closed response. Its later timeout could go unhandled.
     if (res.destroyed || res.writableEnded) {
@@ -85,16 +101,17 @@ export function gateway(origin, appOrigin) {
       res.set('Cross-Origin-Resource-Policy', 'same-origin');
     }
     for (const key of ['content-type','location','www-authenticate','x-visit-ended','retry-after','x-downbad-correlation']) {
-      if (response.headers.has(key)) res.set(key, response.headers.get(key));
+      const value = response.headers.get(key);
+      if (value !== null) res.set(key, value);
     }
     if (appOrigin && response.status === 302 && response.headers.get('location') === '/app?admin-login') {
       res.set('Location', appOrigin + '/app?admin-login');
     }
     for (const cookie of response.headers.getSetCookie()) res.append('Set-Cookie', cookie);
-    if (!response.body) return res.end();
+    if (!response.body) { res.end(); return; }
     // The capped public snapshot is small. Finish reading it before sending
     // headers so a timeout never streams partial JSON or leaves an orphan pipe.
-    if (radar) return res.end(Buffer.from(await response.arrayBuffer()));
-    await pipeline(Readable.fromWeb(response.body), res);
+    if (radar) { res.end(Buffer.from(await response.arrayBuffer())); return; }
+    await pipeline(Readable.fromWeb(response.body as WebReadableStream<Uint8Array>), res);
   };
 }
