@@ -8,6 +8,10 @@ Prioritize the existing monitoring experience before expanding the security prod
 
 Security Pulse, security onboarding and the broader security roadmap remain deferred proposals. Existing authorization, privacy and release safeguards still apply. Sprint numbers below preserve the proposed grouping; they do not override this priority decision. Subscriptions, custom domains and other larger UX features follow demonstrated needs in the current product.
 
+## Deployment budget
+
+Use [opt-in previews](RELEASING.md) to reserve shared deployment capacity for production and hosted reviews. GitHub CI covers every PR.
+
 ## Admin reports
 
 [API 133](https://github.com/shady-labs/downbad-infra/pull/133) provides the private archive for the [web reader](README.md#admin-reports). Keep dated audits, reviews and benchmark results accessible to platform admins across releases. Review and import each snapshot separately. Keep evidence out of public assets and load images only on request. This archive records observations and leaves implementation decisions on the delivery board.

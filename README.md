@@ -166,7 +166,7 @@ See [our product comparison and naming discussion](IDEAS.md#product-name-and-dif
 
 ## Continuous integration
 
-[GitHub Actions](.github/workflows/ci.yml) runs on pull requests to master, pushes to master and manual runs. Node 24 installs the lockfile with lifecycle scripts disabled, typechecks the UI, runs the Node tests and builds the production assets. Vercel handles previews and production independently.
+[GitHub Actions](.github/workflows/ci.yml) runs on every pull request, pushes to master and manual runs. Node 24 installs the lockfile with lifecycle scripts disabled, typechecks the UI, runs the Node tests and builds the production assets. Vercel handles previews and production independently.
 
 Browse the [proposed roadmap](IDEAS.md#proposed-roadmap) and [questions for the team](IDEAS.md#questions-for-the-team). To suggest a change, describe the customer problem, a trade-off and how we could test the idea.
 
@@ -323,10 +323,10 @@ GitHub protects `master` for everyone, including admins. Direct pushes, force pu
 
 1. Start a short-lived branch from the latest `master`. Use a fork if you lack write access.
 2. Run the [local checks](CONTRIBUTING.md), update [HANDOFF.md](HANDOFF.md) before each push and push your branch.
-3. Open a pull request into `master`. Describe how you tested the change and review the Vercel preview. A contributor with merge access can merge their own PR without a second approval.
+3. Open a pull request into `master`. Include test results. For a hosted preview, use a branch like `preview/login` and review the build for the current commit. A contributor with merge access can merge their own PR without a second approval.
 4. Merge on GitHub and verify the [production release](RELEASING.md). GitHub automatically deletes eligible source branches in this repository after merge. Forks control their own cleanup.
 
-Vercel builds branch previews and publishes successful `master` builds to production. Run the full test suite locally and include the results in your PR. Use `/demo` for preview checks without an API.
+Vercel automatically deploys `master` to production and creates previews only for `preview/*` branches. Ordinary branches use GitHub CI. Run the full test suite locally and include the results in your PR. Use `/demo` for preview checks without an API.
 
 ## Project guides
 
