@@ -151,7 +151,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
   const dashboard = <div className={compact ? 'dashboard compact-rail react-dashboard' : 'dashboard react-dashboard'} id="dashboard">
     <a className="fixed top-2 left-2 z-10 p-[.625rem_.875rem] rounded-(--radius-control) bg-focus text-background [transform:translateY(-200%)] focus:[transform:none]" href="#main-content" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to main content</a>
     <aside className={menu?'rail open-nav':'rail'} aria-label="Workspace navigation">
-      <div className="rail-header flex items-center justify-between" aria-label="pninefive">
+      <div className="rail-header flex items-center justify-between">
         <Brand href={demo ? '/demo' : '/app'} />
         <button className={'rail-toggle above-60rem:grid ' + railButton} type="button" aria-label={toggleLabel} title={toggleLabel}
           aria-expanded={!compact} onClick={toggleCompact}>

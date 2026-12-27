@@ -34,6 +34,10 @@ test('public UI and demo work without an API or secrets', async t => {
   assert.match(header(home,'vary'), /Accept/);
   const html = await home.text();
   assert.doesNotMatch(html, /down bad/i);
+  assert.match(html, /<a href="\/" class="brand" aria-label="pninefive">/);
+  for (const variant of ['full', 'short']) {
+    assert.ok(html.includes(`<svg class="brand-${variant}"`));
+  }
   assert.ok(html.includes('Live gateway monitor'));
   assert.ok(html.includes('/demo?outage=1'));
   assert.doesNotMatch(html, /orbit-labs|Last 60 checks/);

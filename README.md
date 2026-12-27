@@ -1,6 +1,6 @@
 # pninefive web
 
-The product name is **pninefive**. Existing bookmarks, sign-in links and installation commands still use their original addresses. See [Epic #116](https://github.com/shady-labs/downbad-interface/issues/116) for rollout details.
+The product name is **pninefive**. The full arcade wordmark appears in the header. Narrow headers and the collapsed dashboard sidebar use `p[95]` with the same accessible name. Existing bookmarks, sign-in links and installation commands still use their original addresses. See [Epic #116](https://github.com/shady-labs/downbad-interface/issues/116) for rollout details.
 
 [Current priorities and pending decisions](HANDOFF.md#current-priorities-and-pending-decisions) · [Live delivery board](https://github.com/orgs/shady-labs/projects/1/views/2) · [Roadmap](https://github.com/shady-labs/downbad-interface/blob/master/IDEAS.md)
 

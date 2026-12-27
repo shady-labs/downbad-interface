@@ -6,7 +6,11 @@
 
 Node 24 typecheck, build and 101 tests passed. Local Chrome covered home, demo, docs, radar, sign-in, connect and changelog at 320, 375 and 1440 pixels in both themes with synthetic data. This checked rendering and keyboard focus, without a real sign-in.
 
-Pending maintainer review. Verify the API email subject and radar labels before the web rollout. Test DNS, HTTPS, existing passkeys and enrollment separately before switching any links. No production change.
+Selected arcade 03 (full) and 04 (compact) in `src/ui/shared/Wordmark.tsx`. The compact version appears in headers up to 23rem and in the collapsed desktop sidebar. Both link variants announce pninefive. Repeated the local checks above and tested collapse and expand in both themes.
+
+HTTPS verified separately on 27 Dec. Vercel issued the missing apex certificate. Both addresses serve valid TLS for the root and www. HTTP and www redirect to [the secure site](https://pninefive.xyz/). The public health endpoint reported the API and worker online. The live site still uses the previous branding.
+
+Pending maintainer review. Verify the API email subject and radar labels before the web rollout. Check existing passkeys, enrollment and client compatibility separately before switching links. No rebrand deployment yet.
 
 ## Opt-in Vercel previews · 27 Dec 2026
 

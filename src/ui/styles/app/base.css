@@ -46,11 +46,19 @@ p { line-height: 1.55; }
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: .625rem;
   width: fit-content;
-  font-weight: 720;
-  font-size: 1.1875rem;
-  letter-spacing: -.04em;
+  color: var(--text);
+  min-height: 1.75rem;
+}
+.brand svg { width: auto; flex: none; overflow: visible; fill: currentColor; stroke: currentColor; stroke-width: .095; }
+.brand-gold { color: var(--action-fill); }
+[data-theme="light"] .brand-gold { color: #896400; }
+.brand-purple { color: var(--console-purple); }
+.brand-full { display: block; height: 1.1875rem; }
+.brand-short { display: none; height: 1.4375rem; }
+@media (max-width: 23rem) {
+  header .brand-full { display: none; }
+  header .brand-short { display: block; }
 }
 
 .loading {

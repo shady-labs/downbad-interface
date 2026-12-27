@@ -11,10 +11,7 @@ export const stateNames: Record<string, string> = {
   offline: 'Offline', warning: 'High usage', attention: 'Needs attention',
 };
 
-export function Brand({ href = '/' }: { href?: string }) {
-  // Wordmark only; the small block reads as a terminal cursor.
-  return <a href={href} className="brand">{brandName}<span className="inline-block self-end w-[.48em] h-[.14em] mb-[.3em] -ml-[.3em] bg-action light:bg-[#896400]" aria-hidden="true" /></a>;
-}
+export { Brand } from './Wordmark.tsx';
 
 export function Loading({ label, inline = false }: { label?: string; inline?: boolean }) {
   return <div className={'pixel-loader' + (inline ? ' inline-loader' : ' screen-loader')} role="status">

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use the three-colour arcade wordmark in both themes and replace the collapsed sidebar initials with `p[95]`.
+
 - Use pninefive on the landing page, radar, sign-in screens, dashboard, public status pages and assistant guides. [Epic #116](https://github.com/shady-labs/downbad-interface/issues/116).
 
 - See DNS, TCP, TLS and time to first byte under HTTP timings and in the latest checks copied for AI when the probe recorded them.
