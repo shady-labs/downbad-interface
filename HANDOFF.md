@@ -1,5 +1,11 @@
 # pninefive web handoff
 
+## Distribution · 27 Dec 2026
+
+[Agent v1.5.2](https://pninefive.xyz/source/agent/releases/tag/v1.5.2) and CLI v1.1.4 start new approvals on [pninefive.xyz](https://pninefive.xyz). Existing installations keep their names, history and credentials. See the [compatibility plan](docs/compatibility.md).
+
+Agent release and CLI provenance verified. Check the deployment SHA, both enrollment scripts, setup guide digests, trusted redirect targets and worker health. Keep the previous web build available for rollback. Publication to external directories remains separate in skills #14.
+
 ## pninefive rollout · 27 Dec 2026
 
 [Epic #116](https://github.com/shady-labs/downbad-interface/issues/116) · Use [pninefive.xyz](https://pninefive.xyz) for pages, setup prompts, guides, REST, MCP and the two fixed CLI installer paths. Keep the pilot router online for related-origin sign-in and earlier clients. Share [gateway history](https://pninefive.xyz/radar/pninefive) and use the pninefive favicon. Old bookmarks and the original radar feed ID still work.

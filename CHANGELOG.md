@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Agent v1.5.2](https://pninefive.xyz/source/agent/releases/tag/v1.5.2) and CLI v1.1.4 start new approvals on [pninefive.xyz](https://pninefive.xyz). Existing installations keep their names, history and credentials. See the [compatibility plan](docs/compatibility.md).
+
 - Use [pninefive.xyz](https://pninefive.xyz) for pages, setup prompts, guides, REST, MCP and the two fixed CLI installer paths. Keep the pilot router online for related-origin sign-in and earlier clients. Share [gateway history](https://pninefive.xyz/radar/pninefive) and use the pninefive favicon. Old bookmarks and the original radar feed ID still work.
 
 - Use the three-colour arcade wordmark in both themes and replace the collapsed sidebar initials with `p[95]`.

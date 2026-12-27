@@ -2,6 +2,10 @@ export function Changelog() {
   return <>
 <p>{"What’s new in pninefive"}</p>
 <section>
+<h2>New sign-ins open pninefive.xyz</h2>
+<p>Agent v1.5.2 and CLI v1.1.4 use the new address. Existing agents keep reporting without another setup. Your CLI commands and saved connections still work. <a href="/docs#servers">See setup instructions</a>.</p>
+</section>
+<section>
 <h2>down bad is now pninefive</h2>
 <p>Our new home is <a href="/">pninefive.xyz</a>. Your monitors, alerts and installed agents keep working. You can still use your existing passkey on the original sign-in page.</p>
 </section>
