@@ -1,5 +1,11 @@
 # pninefive web handoff
 
+## Returning-user sign-in · 27 Dec 2026
+
+Deploy after [API #152](https://github.com/shady-labs/downbad-infra/pull/152). Keep the direct prompt first. After a browser denial, offer **Open passkey window**. The original site prompts on a click. Only pninefive.xyz redeems the one-time challenge. Retain the manual original login link for blocked windows. No setup links or session cookies cross the window boundary.
+
+Tested using an isolated Chrome virtual passkey and disposable PostgreSQL. Immediate prompt failure, cancellation and return to the same workspace passed. Check the hosted Windows and web runs, then verify both origins, the related-origin document and worker. Roll the web build back first if needed.
+
 ## Distribution · 27 Dec 2026
 
 [Agent v1.5.2](https://pninefive.xyz/source/agent/releases/tag/v1.5.2) and CLI v1.1.4 start new approvals on [pninefive.xyz](https://pninefive.xyz). Existing installations keep their names, history and credentials. See the [compatibility plan](docs/compatibility.md).

@@ -2,7 +2,8 @@ import {publicOrigin,passkeyOrigin} from '../../shared/brand.ts';
 import {PasskeyHelp, friendlyPasskeyError, requirePasskeys} from './Passkeys.tsx';
 import {announceChange} from '../../shared/access.tsx';
 import { Input } from '../../shared/controls.tsx';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import {canRetryInWindow, getWindowAssertion} from './passkeyWindow.ts';
 import { ActionForm } from '../../shared/components.tsx';
 import { ThemeButton } from '../../shared/preferences.tsx';
 import type { Request } from '../../shared/http.ts';
@@ -17,20 +18,43 @@ export default function Auth({ request, complete, initialLogin, admin, connect, 
 }) {
   const [login, setLogin] = useState(initialLogin || admin);
   const [choosing,choose]=useState(Boolean(connect && !admin));
+  const [useWindow, setWindow] = useState(false);
+  const active = useRef<AbortController | null>(null);
+  useEffect(() => () => active.current?.abort(), [login]);
   const [draft, setDraft] = useState({name:'', handle:''});
+  const mode = !login ? 'register' : useWindow ? 'window' : 'login';
+  const labels = {register:'Create account with a passkey',window:'Open passkey window',login:'Sign in with a passkey'};
   const title = admin ? 'Confirm admin access' : login ? 'Sign in' : 'Create account';
 
   async function authenticate(form: FormData) {
     const key = requirePasskeys();
     const route = login ? '/app/auth/login' : '/app/auth/register';
     const payload = Object.fromEntries(form);
-    const credential = login
-      ? await navigator.credentials.get({ publicKey: key.parseRequestOptionsFromJSON(
-          await request<PublicKeyCredentialRequestOptionsJSON>(route + '/options', 'POST', payload)) })
-      : await navigator.credentials.create({ publicKey: key.parseCreationOptionsFromJSON(
-          await request<PublicKeyCredentialCreationOptionsJSON>(route + '/options', 'POST', payload)) });
-    if (!(credential instanceof PublicKeyCredential)) throw new Error('Select a passkey and try again.');
-    await request(route + '/verify', 'POST', credential.toJSON());
+    const controller = new AbortController();
+    active.current = controller;
+    const {signal} = controller;
+    let response;
+    if (login && useWindow) {
+      response = await getWindowAssertion(request,signal);
+    } else {
+      try {
+        const credential = login
+          ? await navigator.credentials.get({publicKey:key.parseRequestOptionsFromJSON(
+              await request<PublicKeyCredentialRequestOptionsJSON>(route + '/options','POST',payload,signal)),signal})
+          : await navigator.credentials.create({publicKey:key.parseCreationOptionsFromJSON(
+              await request<PublicKeyCredentialCreationOptionsJSON>(route + '/options','POST',payload,signal)),signal});
+        if (!(credential instanceof PublicKeyCredential)) throw new Error('Select a passkey and try again.');
+        response = credential.toJSON();
+      } catch (err) {
+        if (login && canRetryInWindow(err,location.origin)) {
+          setWindow(true);
+          return;
+        }
+        throw err;
+      }
+    }
+    signal.throwIfAborted();
+    await request(route + '/verify', 'POST', response, signal);
     setDraft({name:'', handle:''});
     announceChange('session');
     if (admin) location.replace('/admin');
@@ -64,14 +88,16 @@ export default function Auth({ request, complete, initialLogin, admin, connect, 
       <h2>{title}</h2>
       <p className="m-[.75rem_0_1.65rem] text-[.8rem] leading-[1.7] text-muted">{connect ? 'Keep the installer open. You’ll review the server after this step.' : login ? 'Welcome back. Continue with your saved passkey.' : 'Start with a workspace and save a passkey.'}</p>
       {error && <p className="error-message m-[.8rem_0] text-[.78rem]" role="alert">{error}</p>}
-      <ActionForm key={String(login)} label={login ? 'Sign in with a passkey' : 'Create account with a passkey'} submit={async data=>{try { await authenticate(data); } catch (err) {throw friendlyPasskeyError(err);}}}>
+      {login && useWindow && <p role="status" className="mb-4 text-[.8rem]">No passkey received. Confirm in a separate window on overline-pilot.vercel.app to sign in here.</p>}
+      <ActionForm key={mode} label={labels[mode]} submit={async data=>{try { await authenticate(data); } catch (err) {throw friendlyPasskeyError(err);}}}>
         {!login && <>
           <label>Workspace name<Input name="name" value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})} maxLength={60} placeholder="Acme Engineering" required /></label>
           <label>Username<Input name="handle" value={draft.handle} onChange={e=>setDraft({...draft,handle:e.target.value})} maxLength={32} minLength={3} spellCheck={false} autoComplete="username webauthn" placeholder="acme-eng" required /></label>
         </>}
       </ActionForm>
+      {login && useWindow && <button className="button quiet mt-2" onClick={()=>{active.current?.abort();setWindow(false);}}>Retry on this page</button>}
       <details className="m-[1.15rem_0_0] text-[.73rem] text-muted [&_p]:mt-3 [&_p]:text-[.75rem] [&_strong]:text-text"><summary className="w-fit leading-[1.7] cursor-pointer">{login?'Can’t use your passkey?':'About your passkey'}</summary>
-        {login && <p>Retry a cancelled prompt or choose another device in your browser. Open the same address you used to register.</p>}
+        {login && <p>Choose the device or password manager that holds your saved passkey.</p>}
         <PasskeyHelp/>
         {location.origin===publicOrigin && <p><a href={passkeyOrigin+(connect?'/connect':'/app')+location.search+location.hash}>Use the original sign-in page</a> if your browser cannot use your passkey here.</p>}
         {!login && <p>After signup, add a backup under Workspace &amp; account → Passkeys.</p>}

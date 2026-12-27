@@ -1,6 +1,6 @@
 # pninefive compatibility
 
-Use [pninefive.xyz](https://pninefive.xyz), its [API](https://pninefive.xyz/openapi.json), [MCP endpoint](https://pninefive.xyz/mcp) and [public status page](https://pninefive.xyz/status/pilot). One domain keeps navigation and browser approvals together. Keep the original passkey domain and its related-origin document online. Browsers without related-origin support can finish login on the original site.
+Use [pninefive.xyz](https://pninefive.xyz), its [API](https://pninefive.xyz/openapi.json), [MCP endpoint](https://pninefive.xyz/mcp) and [public status page](https://pninefive.xyz/status/pilot). One domain keeps navigation and browser approvals together. Keep the original passkey domain and its related-origin document online. If direct login fails, choose **Open passkey window**. The original site prompts for the saved passkey. Only pninefive.xyz receives the session. Users can also sign in separately on the original site under **Can’t use your passkey?**
 
 ## What users should run
 
