@@ -1,5 +1,11 @@
 # pninefive web handoff
 
+## Returning sign-in guidance · 27 Dec 2026
+
+[Returning sign-in #126](https://github.com/shady-labs/downbad-interface/issues/126). Docs and changelog now explain why old-key sign-in can go straight to the workspace. Use Workspace & account → Passkeys → Add backup passkey for another device. The server decides whether to offer setup.
+
+Node 24 clean install, typecheck, 122 tests and production build passed. At push, hosted checks and rollout are pending. Release owner should verify API first, then web, and confirm both sign-in domains and worker health. Keep both keys usable. No migration or key rotation is required.
+
 ## Invited Delhi host · 27 Dec 2026
 
 [Web #134](https://github.com/shady-labs/downbad-interface/issues/134) adds [host controls](docs/delhi-pilot.md) under /delhi/pilot. The public guide remains manual. A dedicated browser session gates consent, a public device ID match, recent measurements, local guidance, active hours in IST and withdrawal. No analytics or workspace credentials. Pairing alone proves no traffic.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Skip the setup prompt on old-key sign-in once the account has a pninefive.xyz passkey. You can still add a backup manually.
+
 - Add a separate [invitation and activity page](docs/delhi-pilot.md) for a private New Delhi trial. Invited hosts can review costs and privacy, approve a specific PC, set hours, pause, revoke or delete. The public guide still works without pairing.
 
 - Use the full-width [Delhi field guide](https://pninefive.xyz/delhi) on desktop or phone. Pick your OS, try sample data or paste three timings for a local block chart and a private summary. Printing includes both commands and leaves out your results.
