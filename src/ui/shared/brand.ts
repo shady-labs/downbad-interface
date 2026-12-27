@@ -1,2 +1,2 @@
-export const brandName = 'down bad';
-export const brandTagline = 'Uptime monitoring for when things go down bad.';
+export const brandName = 'pninefive';
+export const brandTagline = 'Monitor uptime and server health, get alerts and share status updates with pninefive.';

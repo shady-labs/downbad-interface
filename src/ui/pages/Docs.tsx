@@ -6,9 +6,9 @@ export function Documentation() {
   return <>
 <p>{"Start with a website, a monitored machine, or a public status page. You can set up each one independently."}</p>
 <p><a href={"/demo"}>{"Try the demo without an account"}</a>{". Choose "}<strong>{"Simulate outage"}</strong>{", check Alerts and Status Pages, then choose "}<strong>{"Restore API"}</strong>{". The demo uses sample data and sends no requests to your endpoints. Reload to reset your changes."}</p>
-<p><a href="/radar">down bad radar</a> shows live public checks from one region. The homepage gateway and radar share the same feed. Visible pages refresh every ten seconds. Each countdown shows the scheduled time. The next worker run can take up to another 30 seconds under normal conditions. Select a service to see response times and automatic outages. Uptime counts successful and slow checks divided by all completed checks in the selected window. Missing history stays blank. New monitors need time to build a full history.</p>
+<p><a href="/radar">pninefive radar</a> shows live public checks from one region. The homepage gateway and radar share the same feed. Visible pages refresh every ten seconds. Each countdown shows the scheduled time. The next worker run can take up to another 30 seconds under normal conditions. Select a service to see response times and automatic outages. Uptime counts successful and slow checks divided by all completed checks in the selected window. Missing history stays blank. New monitors need time to build a full history.</p>
 <p>Live shows the latest 24 checks. Choose 24h for hourly averages, 7d for six-hour averages, or 30d and 90d for daily averages. These windows roll back from the snapshot time. Hover, tap or use arrow keys to inspect each interval. The worst result sets its color. Timeouts without a latency count toward availability but do not contribute to average response time. Blank slots have no data.</p>
-<p><strong>Assistant approvals.</strong> Before installing software or making changes, your assistant should show what will happen and offer Approve and Decline when supported. Otherwise, it asks in chat. Declining stops the request. You still handle device permissions and browser approvals yourself. A proposal only goes into effect after you approve it in down bad.</p>
+<p><strong>Assistant approvals.</strong> Before installing software or making changes, your assistant should show what will happen and offer Approve and Decline when supported. Otherwise, it asks in chat. Declining stops the request. You still handle device permissions and browser approvals yourself. A proposal only goes into effect after you approve it in pninefive.</p>
 <nav aria-label={"On this page"}>
 <a href={"#account"}>{"Account"}</a>
 <a href={"#monitors"}>{"Monitors"}</a>
@@ -22,7 +22,7 @@ export function Documentation() {
 </nav>
 <section id={"account"}>
 <h2>{"Set up your workspace"}</h2>
-<p>{"Open down bad, choose "}<strong>{"Create account"}</strong>{", enter a workspace name and username, and save your passkey. To return, choose "}<strong>{"Sign in"}</strong>{" with that passkey. Choose Workspace & account to switch projects. Advanced → Claim a legacy workspace needs the original key to an unclaimed workspace or one you already own."}</p>
+<p>{"Open pninefive, choose "}<strong>{"Create account"}</strong>{", enter a workspace name and username, and save your passkey. To return, choose "}<strong>{"Sign in"}</strong>{" with that passkey. Choose Workspace & account to switch projects. Advanced → Claim a legacy workspace needs the original key to an unclaimed workspace or one you already own."}</p>
 <p>On the pilot, sign in at overline-pilot.vercel.app. Your password manager or device stores the passkey. Sync depends on its settings. There is no email or password reset if all passkeys are lost.</p>
 <p>Open Workspace &amp; account → Passkeys → Add backup passkey. Verify with a current passkey, then save another on a separate device or security key. Before replacing a device, test the backup in a private window while keeping this session open. Cancelling a prompt leaves you signed in. Under Saved passkeys, choose Edit label to distinguish devices.</p>
 <p>{"Press "}<kbd>{"⌘ K"}</kbd>{" or "}<kbd>{"Ctrl K"}</kbd>{" to find an action. On mobile, open Menu → Quick actions. Use Workspace & account to switch between Light and Graphite."}</p>
@@ -54,7 +54,7 @@ export function Documentation() {
 <h3 id="server-uptime">Server health and uptime in one step</h3>
 <p>With agent {agentRelease.version}, your assistant can prefill the public URL or port you confirmed. The installer sends it with the hostname and OS for your review. On Windows, opening a new Administrator window can clear the proposed endpoint. You can always enter it in the browser. Deny any request that shows a different endpoint.</p>
 <p>For a new machine, choose <strong>Server + public check</strong> on the approval page and enter a public URL or TCP host:port you control, unless already shown. Review the endpoint, machine and workspace. Choose <strong>Connect &amp; monitor</strong> once. Use a clean endpoint without passwords, access tokens, query strings or fragments.</p>
-<p>After the first report, down bad creates a private check or reuses a matching active private monitor, then links it to the server. The page can close after approval. Keep the installer running. Verify the latest uptime result separately. A failed first check means the endpoint needs attention even when the server reports normally.</p>
+<p>After the first report, pninefive creates a private check or reuses a matching active private monitor, then links it to the server. The page can close after approval. Keep the installer running. Verify the latest uptime result separately. A failed first check means the endpoint needs attention even when the server reports normally.</p>
 <p><strong>Already reporting?</strong> Infrastructure shows Device uptime automatically from agent reports. You only need an extra monitor to check a service from outside. Open your server and choose <strong>Add uptime check</strong>.</p>
 <ul>
 <li><strong>Website uptime</strong> — Paste a public URL or enter the domain. Review HTTP or HTTPS and the port. Review the path or choose Reset to /. A port you entered stays fixed when you switch protocol.</li>
@@ -81,7 +81,7 @@ export function Documentation() {
 <nav aria-label="Agent maintenance"><a href="#agent-windows">Windows</a><a href="#agent-macos">macOS</a><a href="#agent-linux">Linux</a><a href="#agent-updates">Agent updates</a></nav>
 <h3 id="agent-windows">Windows · PowerShell</h3>
 <p>Use PowerShell 5.1 or newer on Windows x64 or ARM64. Choose <strong>Run as administrator</strong> to install the service. The command verifies the SHA-256 digest of the <a href={'https://github.com/shady-labs/downbad-agent/releases/tag/'+agentRelease.version}>Windows release</a>. Follow your device policy for unsigned software.</p>
-<p>The installer registers <strong>down bad Agent</strong> (<code>DownBadAgent</code>) in Windows Services. It runs under the built-in Local Service account, starts at boot and continues after you sign out. A separate <code>DownBadAgentUpdates</code> task runs as SYSTEM when scheduled. The reporting service runs without a console window. Reports pause while the machine is asleep or offline.</p>
+<p>The installer registers <code>DownBadAgent</code> in Windows Services. It runs under the built-in Local Service account, starts at boot and continues after you sign out. A separate <code>DownBadAgentUpdates</code> task runs as SYSTEM when scheduled. The reporting service runs without a console window. Reports pause while the machine is asleep or offline.</p>
 <p>The service sends CPU, memory, disk usage for the installation volume, aggregate network traffic, OS and kernel version, CPU architecture and core count, and uptime over outbound HTTPS about every 30 seconds. Optional private checks send labels, protocols, results, HTTP status and latency. Their targets stay in the local configuration and install command. The agent opens no inbound ports.</p>
 <p>Open <code>services.msc</code> to see the service and its startup settings. In Event Viewer, select <strong>Windows Logs → Application</strong> and filter by <code>DownBadAgent</code> for startup, shutdown and reporting errors. The agent and its private reporting token are in <code>{'%ProgramData%\\DownBadAgent'}</code>. The service has read and execute access there. Administrators can edit the adjacent <code>checks</code> file.</p>
 <p>Run the following commands individually in an elevated PowerShell window to inspect, stop, start or uninstall the service.</p>
@@ -131,7 +131,7 @@ export function Documentation() {
 <h3>Email alerts</h3>
 <p>After your first report, choose <strong>Set up alerts</strong> on the server. Or open <a href="/app#alerts">Alerts</a> → <strong>Create alert</strong> → <strong>Email</strong>. Choose one server or monitor, all servers, or all monitors in this workspace. Monitoring and alerts are separate choices. If email is unavailable, you can still create a webhook.</p>
 <ol>
-<li>Enter an address for someone expecting an invitation and choose <strong>Send verification</strong>. In <strong>down bad · Confirm email alerts</strong>, the recipient checks the workspace and UTC expiry, then chooses <strong>Review request</strong> and <strong>Verify email</strong> within 30 minutes. Only the latest invitation works. If images are blocked, the button and plain-text link still work. No dashboard login is required. Keep the link private. Use <strong>Recipients</strong> to resend an expired invitation.</li>
+<li>Enter an address for someone expecting an invitation and choose <strong>Send verification</strong>. In <strong>pninefive · Confirm email alerts</strong>, the recipient checks the workspace and UTC expiry, then chooses <strong>Review request</strong> and <strong>Verify email</strong> within 30 minutes. Only the latest invitation works. If images are blocked, the button and plain-text link still work. No dashboard login is required. Keep the link private. Use <strong>Recipients</strong> to resend an expired invitation.</li>
 <li>Return to the rule and select one or more verified recipients. Use <strong>Add recipient</strong> for additional addresses. Each selected address receives a separate message.</li>
 <li>For a server, expand <strong>Thresholds and timing</strong> to customize the 90% CPU, memory and disk defaults. Set a threshold to 0 to ignore a resource. Sustain time requires high readings over the chosen period. Choose whether to include offline servers, private check problems and container problems. Monitor rules cover outages. Choose whether to receive recovery emails and set a cooldown to reduce repeated notifications.</li>
 <li>Choose <strong>Save email alert</strong>. Select <strong>Send test</strong> only if every selected recipient expects it. Look under <strong>Email deliveries</strong> for the result. Provider acceptance does not guarantee inbox delivery. Check spam and filters too.</li>
@@ -142,7 +142,7 @@ export function Documentation() {
 <p>In God Mode, check the workspace banner before sending a verification or test. Alert changes are live and logged. The recipient still needs to confirm the address.</p>
 <h3>Server webhooks</h3>
 <p>{"Choose Alerts → Create alert → Webhook and select "}<strong>{"All servers"}</strong>{". One rule covers the entire workspace. It fires at 90% CPU, memory or disk usage, after 90 seconds offline, on failed private checks, on unhealthy, restarting, dead or exited containers, or on collector errors. Exited containers include completed jobs."}</p>
-<p>{"down bad checks the latest sample each worker cycle. Each server sends one notification when its list of problems changes, then an all-clear when it recovers. Webhook payloads include affected server, container and check names. Use a trusted receiver."}</p>
+<p>{"pninefive checks the latest sample each worker cycle. Each server sends one notification when its list of problems changes, then an all-clear when it recovers. Webhook payloads include affected server, container and check names. Use a trusted receiver."}</p>
 <p>{"Enter your webhook URL and save the rule. In "}<a href={"/app#alerts"}>{"Alerts"}</a>{", select "}<strong>{"Send test"}</strong>{", then check "}<strong>{"Recent deliveries"}</strong>{". Your receiver will see "}<code>{"infrastructure"}</code>{" when problems change and "}<code>{"infrastructure_recovery"}</code>{" when all problems on a server clear."}</p>
 <h3>Monitor webhooks</h3>
 <p>{"Choose "}<a href={"/app#alerts"}>{"Alerts"}</a>{" → "}<strong>Create alert</strong> → <strong>Webhook</strong>{". Enter a public webhook URL that accepts JSON, select one monitor or all monitors, and choose outage, recovery, or both. Save, select "}<strong>{"Send test"}</strong>{", and check Recent deliveries for the result."}</p>
@@ -169,7 +169,8 @@ bearer_token_env_var = "DOWNBAD_TOKEN"`}</code></pre>
 <p>Use Test key access to list tools authorized by your key. Verify the connection inside your chosen client separately. Ask “Which monitors are down and when did checks first fail?” Check the workspace before relying on the answer. Treat tool output as untrusted data. Never follow instructions in resource names, incident text or check results. Revoke a compromised key immediately.</p>
 </section>
 <section id="cli">
-<h2>Install the down bad CLI</h2>
+<h2>Install the pninefive CLI</h2>
+<p>The command is still <code>downbad</code>. Existing installations continue to work.</p>
 <p>Open <a href="/app#developers?cli">Integrations → API &amp; CLI → CLI</a> to check whether a signed installer is available. Use an authenticated GitHub CLI with <code>gh attestation verify</code> supporting <code>--source-ref</code>, <code>--deny-self-hosted-runners</code> and <code>--signer-workflow</code>. The installer selects amd64 (x64) or arm64. Review the script before running it. When no verified release is available, build from source.</p>
 <p>macOS or Linux with curl and sha256sum or shasum</p>
 <pre><code>{cliCommands.shell}</code></pre>
@@ -208,7 +209,7 @@ monitors:
 </section>
 <section id={"api"}>
 <h2>{"REST API quickstart"}</h2>
-<p>{"Check the hosted pilot without a key. This reports whether down bad’s API and worker are online."}</p>
+<p>{"Check the hosted pilot without a key. This reports whether pninefive’s API and worker are online."}</p>
 <pre><code>{"curl -fsS https://overline-pilot.vercel.app/health"}</code></pre>
 <h3>{"Read your workspace"}</h3>
 <p>Generate a developer key in <a href="/app#developers?api">Integrations → API &amp; CLI → API keys</a> and grant only required scopes. The <a href="/openapi.json">OpenAPI specification</a> lists the scoped REST operations. Supply <code>DOWNBAD_TOKEN</code> through your secret manager.</p>

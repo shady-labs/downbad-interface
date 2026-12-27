@@ -1,4 +1,4 @@
-# down bad web
+# pninefive web
 
 Keep machine setup separate from assistant authorization. Test /connect, login, local verification, code fallback, denial, progress, first report and optional MCP links. Never log a grant, code, proof or URL fragment. Preserve legacy #developers links and match downloads to the signed agent release.
 
@@ -10,13 +10,15 @@ For combined enrollment, always show the exact host, endpoint and workspace befo
 
 Keep the goal explicit. Ask for missing target and coverage before inspecting a machine. Preserve approval through sign-up and sign-in. Keep remote OS selection explicit. Never send cloud inventory to storage, commands, assistants or APIs. Require a first report before calling a server monitored. Keep links scoped to the dashboard and revalidate both records and the current monitor target. Check target selection and links in the browser after a build, using disposable local services only.
 
-Use lowercase **down bad** and **radar** in customer copy. Keep the dotted background in Light and Graphite. Start with the customer task, make the next action clear and disclose optional settings on demand. Keep legacy integration hashes. Distinguish page refresh, last observation and partial coverage. Never use a fallback selection for destructive operations. Test changing workspaces, missing targets and a reordered list while dialogs are open.
+Use lowercase **pninefive** and **radar** in customer copy. Keep the dotted background in Light and Graphite. Start with the customer task, make the next action clear and disclose optional settings on demand. Keep legacy integration hashes. Distinguish page refresh, last observation and partial coverage. Never use a fallback selection for destructive operations. Test changing workspaces, missing targets and a reordered list while dialogs are open.
 
 Keep lifecycle settings on the dashboard session. Preserve the build header only on agent reports. Never interpolate host data, credentials or arbitrary URLs into update commands. Validate the release and signed manifest before rotating pins. For policy changes, check old agents, simulation, stale targets and both themes in the browser.
 
+Keep existing commands, package IDs, service names, signed release paths and sign-in origins compatible. Follow [the rename plan](https://github.com/shady-labs/downbad-interface/issues/116) before switching links.
+
 ## Team updates
 
-When asked what's happening with down bad, what needs attention or what to build next, start with a **live, read-only** check.
+When asked what's happening with pninefive, what needs attention or what to build next, start with a **live, read-only** check.
 
 1. Read both [Sprint epics](https://github.com/orgs/shady-labs/projects/1/views/1) and [All issues](https://github.com/orgs/shady-labs/projects/1/views/2) on private GitHub Project 1. Use the GitHub connector or authenticated CLI. For a CLI read, run `gh project item-list 1 --owner shady-labs --limit 500 --format json` and compare the item count with `totalCount`. Fetch any remaining pages before claiming full coverage. Check In Progress, blockers and open P1 work, including standalone issues under Later.
 2. Cross-check relevant issues, dependencies, comments and open PRs across downbad-interface, downbad-infra, downbad-agent and downbad-skills. Read the Parallel work section of open PRs for unmerged updates and work missing from the board. Verify merges on master and, where applicable, deployment or release evidence before calling work live.
@@ -80,7 +82,7 @@ For UI changes run `npm start`, test desktop, mobile and keyboard navigation, an
 ## Shared workflow
 
 1. Start a short-lived branch from the latest `origin/master`. Preserve local edits. Use a fork if needed. Open a PR into protected `master` for each affected repo. Never push directly to `master`.
-2. Keep the existing stack and component boundaries. Use **down bad** in product copy and docs. Preserve deployed URLs, passkey origins, cookies, configuration keys, agent identifiers and webhook headers. For a shared contract change, link the PRs, keep the old client working and deploy the compatible API first.
+2. Keep the existing stack and component boundaries. Use **pninefive** in product copy and docs. Preserve deployed URLs, passkey origins, cookies, configuration keys, agent identifiers and webhook headers. For a shared contract change, link the PRs, keep the old client working and deploy the compatible API first.
 3. Add regression coverage for behavior changes. Run the local checks below. Report what ran, what skipped and any failures. Vercel previews do not run the full suite. Keep live credentials and customer data out of tests, previews, commits and logs.
 4. Follow [Keep parallel work visible](#keep-parallel-work-visible) on each push.
 5. Include test evidence and release considerations in the PR. Use ordinary branches by default. Choose `preview/<name>` for a hosted review, with one path segment after the prefix. Check the Vercel preview at the current head only for those branches. Every PR runs GitHub CI. Merge only when authorized and checks pass. Confirm GitHub removed the merged source branch. Leave unrelated branches alone.

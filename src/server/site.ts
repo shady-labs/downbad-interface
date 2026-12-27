@@ -92,7 +92,7 @@ export function createSite(api = process.env.OVERLINE_API_ORIGIN, app: Express =
   const apiUnavailable: ErrorRequestHandler = (error, _req, res, next) => {
     if (res.destroyed) return;
     if (res.headersSent) return next(error);
-    res.status(502).json({ error: 'down bad API unavailable.' });
+    res.status(502).json({ error: 'pninefive API unavailable.' });
   };
   app.use(apiUnavailable);
   return app;

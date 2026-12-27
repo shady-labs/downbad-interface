@@ -1,4 +1,12 @@
-# down bad web handoff
+# pninefive web handoff
+
+## pninefive transition · 27 Dec 2026
+
+[Epic #116](https://github.com/shady-labs/downbad-interface/issues/116) · Local branch `brand/pninefive` across all four repositories. Use pninefive on the landing page, radar, sign-in screens, dashboard, public status pages and assistant guides. The product name is **pninefive**. Existing bookmarks, sign-in links and installation commands still use their original addresses.
+
+Node 24 typecheck, build and 101 tests passed. Local Chrome covered home, demo, docs, radar, sign-in, connect and changelog at 320, 375 and 1440 pixels in both themes with synthetic data. This checked rendering and keyboard focus, without a real sign-in.
+
+Pending maintainer review. Verify the API email subject and radar labels before the web rollout. Test DNS, HTTPS, existing passkeys and enrollment separately before switching any links. No production change.
 
 ## Opt-in Vercel previews · 27 Dec 2026
 
@@ -256,9 +264,9 @@ At each handoff record the sprint, epics, active PRs and owners, verified revisi
 
 Check both themes, keyboard and phone layouts for changed screens. Verify scoped reads after workspace changes and use synthetic demo data. Confirm the preview SHA before merging and smoke-test the affected routes after an authorized deployment.
 
-## Open naming decision
+## Naming decision
 
-Review [the product comparison and launch questions](IDEAS.md#product-name-and-differentiation) before choosing a domain or publishing directory listings. DownBad at downbad.app is a separate monitoring product. Its MCP entry belongs to downbadapp. Use shady-labs links in our setup guides. No rename or migration has been approved.
+[The rename plan](IDEAS.md#product-name-and-differentiation) tracks the transition to pninefive. DownBad at downbad.app is a separate product. Its MCP entry belongs to downbadapp. Use shady-labs links in setup guides.
 
 ## GitHub Actions
 

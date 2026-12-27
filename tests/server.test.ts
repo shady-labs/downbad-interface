@@ -33,10 +33,11 @@ test('public UI and demo work without an API or secrets', async t => {
   const home = await fetch(base, {headers:{accept:'text/html'}});
   assert.match(header(home,'vary'), /Accept/);
   const html = await home.text();
+  assert.doesNotMatch(html, /down bad/i);
   assert.ok(html.includes('Live gateway monitor'));
   assert.ok(html.includes('/demo?outage=1'));
   assert.doesNotMatch(html, /orbit-labs|Last 60 checks/);
-  assert.match(html, /<title>down bad · Uptime monitoring/);
+  assert.match(html, /<title>pninefive · Uptime monitoring/);
   for (const text of ['Try the demo','Simulate outage','/docs#mcp']) assert.ok(html.includes(text));
   assert.match(await (await fetch(base + '/app')).text(), /data-page="workspace"/);
   const docs = await (await fetch(base + '/docs')).text();
@@ -58,6 +59,17 @@ test('public UI and demo work without an API or secrets', async t => {
     assert.equal((await fetch(base + path)).status, 200, path);
   for (const path of ['/.env','/src/site.mjs','/src/server/site.ts','/internal/tick','/app/admin.html','/dist/render.mjs','/assets/../src/ui/main.tsx'])
     assert.equal((await fetch(base + path)).status, 404, path);
+});
+
+test('public pages and assistant guides use the same product name', async t => {
+  const base = await listen(t, createSite(offline));
+  for (const path of ['/app','/connect','/demo','/docs','/changelog','/get-started.md','/llms.txt']) {
+    const response = await fetch(base + path);
+    assert.equal(response.status, 200, path);
+    const body = await response.text();
+    assert.match(body, /pninefive/, path);
+    assert.doesNotMatch(body, /down bad/i, path);
+  }
 });
 
 test('only the no-store connect page allows loopback installer requests', async t => {
@@ -107,8 +119,8 @@ test('radar pages render without credentials and read through the public gateway
   for (const path of ['/radar','/radar/github']) {
     const html = await (await fetch(site + path)).text();
     assert.ok(html.includes('data-radar="' + path + '"'));
-    assert.ok(html.includes('down bad radar'));
-    assert.doesNotMatch(html, /Down Bad|Overline/);
+    assert.ok(html.includes('pninefive radar'));
+    assert.doesNotMatch(html, /down bad|Overline/);
   }
   assert.equal((await fetch(site + '/radar/github/private')).status, 404);
   assert.deepEqual(await json(await fetch(site + '/v1/radar')), {items:[]});

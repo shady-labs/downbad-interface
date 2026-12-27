@@ -1,4 +1,6 @@
-# down-bad-interface
+# pninefive web
+
+The product name is **pninefive**. Existing bookmarks, sign-in links and installation commands still use their original addresses. See [Epic #116](https://github.com/shady-labs/downbad-interface/issues/116) for rollout details.
 
 [Current priorities and pending decisions](HANDOFF.md#current-priorities-and-pending-decisions) · [Live delivery board](https://github.com/orgs/shady-labs/projects/1/views/2) · [Roadmap](https://github.com/shady-labs/downbad-interface/blob/master/IDEAS.md)
 
@@ -79,7 +81,7 @@ Agent [v1.5.1](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.1) 
 
 ## Sprint 4.9 · Connect & monitor
 
-For server health plus uptime, choose **Server + public check** on the enrollment page. Enter a public URL or TCP host:port you control if the installer hasn't supplied it. Review the hostname, workspace and endpoint, then press **Connect & monitor** once. The browser can close after approval. Keep the installer running. Once the server reports, down bad links a matching active private monitor or creates and links a new one. Check the timestamp of the uptime result separately.
+For server health plus uptime, choose **Server + public check** on the enrollment page. Enter a public URL or TCP host:port you control if the installer hasn't supplied it. Review the hostname, workspace and endpoint, then press **Connect & monitor** once. The browser can close after approval. Keep the installer running. Once the server reports, pninefive links a matching active private monitor or creates and links a new one. Check the timestamp of the uptime result separately.
 
 For an existing server, follow [the server setup steps](#add-a-check-to-the-intended-server). If the endpoint already exists, review the exact match before linking it. Resolve paused, public, ambiguous matches or quota problems in Monitors. Setup adds no public listing, assistant access or notification rules. Existing workspace alerts may apply.
 
@@ -138,7 +140,7 @@ Assistants should offer native Approve and Decline choices when supported and as
 
 ## Workspace sidebar
 
-On desktop, use the button next to the down bad logo to collapse the sidebar. Hover over an icon for its label. Select the workspace initial to switch workspaces, the lightning bolt for quick actions or the sliders for workspace tools. The yellow number opens pending approvals. Use the button below the logo to expand the sidebar again.
+On desktop, use the button next to the pninefive logo to collapse the sidebar. Hover over an icon for its label. Select the workspace initial to switch workspaces, the lightning bolt for quick actions or the sliders for workspace tools. The yellow number opens pending approvals. Use the button below the logo to expand the sidebar again.
 
 The dashboard remembers your preference in this browser. At 760 pixels wide or less, navigation labels stay visible.
 
@@ -172,7 +174,7 @@ Ask your agent for the sprint goal and epic summaries. Ask for a breakdown of an
 
 Choose an epic for a coordinated release or pick an unblocked child issue to contribute independently. Follow the [sprint delivery procedure](AGENTS.md#sprint-delivery) and link your PR to the relevant issues across repositories.
 
-See [our product comparison and naming discussion](IDEAS.md#product-name-and-differentiation) before proposing a domain or AI directory listing.
+See [our naming decision and transition plan](IDEAS.md#product-name-and-differentiation) before proposing an AI directory listing.
 
 ## Continuous integration
 
@@ -222,7 +224,7 @@ The [pixel bot](src/ui/styles/app/loader.css) appears after 300 ms. It uses a st
 
 See [AGENTS.md](AGENTS.md) for React component placement, typed requests, theme conventions and the API boundary, local checks and the shared PR workflow.
 
-[Open down bad radar](https://overline-pilot.vercel.app/radar) to compare real endpoint observations. The homepage shows four monitors, /radar shows the full selection and /radar/github opens one history. The hero uses the real down bad gateway. Live starts with the latest 24 individual checks and 24h uptime. The hero and homepage list share a timeframe. Radar and each service page also default to Live. The landing page follows the sign-in window's style: hero, spec strip, live radar, assistant prompts, feature tiles, host agent and a closing call to action. It has no FAQ. The wordmark has no logo mark; emails keep their versioned logo PNGs.
+[Open pninefive radar](https://overline-pilot.vercel.app/radar) to compare real endpoint observations. The homepage shows four monitors, /radar shows the full selection and /radar/github opens one history. The hero uses the real pninefive gateway. Live starts with the latest 24 individual checks and 24h uptime. The hero and homepage list share a timeframe. Radar and each service page also default to Live. The landing page follows the sign-in window's style: hero, spec strip, live radar, assistant prompts, feature tiles, host agent and a closing call to action. It has no FAQ. The wordmark has no logo mark; emails keep their versioned logo PNGs.
 
 | Range | Columns | Each column |
 | --- | ---: | --- |
@@ -242,7 +244,7 @@ Monitors show where a check is visible. Only selected pilot checks can appear on
 
 For machine reports, the same-origin gateway forwards the optional `Downbad-Agent` build header only on `POST /v1/agent/report`. The API verifies the host token separately. Existing installations can keep sending reports without the header.
 
-The web application for down bad monitoring, incidents, private infrastructure and public status pages. This public repository owns the UI, browser clients, public status rendering and same-origin gateway. The [API and monitoring agent](https://github.com/shady-labs/cockblock-api) run separately.
+The web application for pninefive monitoring, incidents, private infrastructure and public status pages. This public repository owns the UI, browser clients, public status rendering and same-origin gateway. The [API and monitoring agent](https://github.com/shady-labs/cockblock-api) run separately.
 
 [Hosted pilot](https://overline-pilot.vercel.app/) · [Try the demo](https://overline-pilot.vercel.app/demo) · [User guide](https://overline-pilot.vercel.app/docs)
 
@@ -265,7 +267,7 @@ For real sessions start the API with PostgreSQL on port 4388. Open [the dashboar
 
 ## Infrastructure console
 
-In **Infrastructure → Add server**, choose Install manually and select the target OS. On Windows, run PowerShell as Administrator to install the **down bad Agent** service. It starts at boot and continues after sign-out. On macOS, use Terminal to install the per-user agent, which starts at sign-in. Both desktop commands verify their [release assets](https://github.com/shady-labs/downbad-agent/releases). Linux uses a shell with curl and Docker. Keep each one-time command private. The in-app **Infrastructure** docs explain data collection, Windows Services, Event Viewer and removal.
+In **Infrastructure → Add server**, choose Install manually and select the target OS. On Windows, run PowerShell as Administrator to install the `DownBadAgent` service. It starts at boot and continues after sign-out. On macOS, use Terminal to install the per-user agent, which starts at sign-in. Both desktop commands verify their [release assets](https://github.com/shady-labs/downbad-agent/releases). Linux uses a shell with curl and Docker. Keep each one-time command private. The in-app **Infrastructure** docs explain data collection, Windows Services, Event Viewer and removal.
 
 [Light setup preview](docs/agent/light.png) · [Graphite setup preview](docs/agent/graphite.png)
 
@@ -303,7 +305,7 @@ Read [SKILLS.md](SKILLS.md) for rendering, state, build, and verification conven
 
 The server checks the API before sending admin or workspace visit HTML. Only the API grants access. Browser requests use relative paths so passkeys and cookies remain on the web origin. Public HTML uses the API’s published status snapshot. The compact JSON feed remains at `/status/{slug}/data`.
 
-## Use down bad
+## Use pninefive
 
 ### Publish a standalone status page
 
@@ -320,7 +322,7 @@ Deleting a manual component removes it from the page and keeps past incident upd
 
 ### Add monitoring or connect it to a page
 
-- For an **HTTP** monitor, enter the URL to check. down bad sends a GET and expects a 2xx response. For **TCP**, enter `host:port`.
+- For an **HTTP** monitor, enter the URL to check. pninefive sends a GET and expects a 2xx response. For **TCP**, enter `host:port`.
 - For a **heartbeat** monitor, save its private URL when you create it. Send a POST to that URL after every successful scheduled job. The interval and grace period determine when a heartbeat is missed.
 - Add a webhook in **Alerts** for outage, recovery, or both. Test it from the dashboard and inspect **Recent deliveries**. Webhook receivers can deduplicate using the `X-Overline-Delivery` header.
 - Enable **Show on the public status page** on a monitor to add it alongside manual components. Its state follows the checks, and its automatic incidents follow the worker’s outage and recovery transitions.

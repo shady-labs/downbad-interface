@@ -11,7 +11,7 @@ export function PasskeyHelp() {
 export function requirePasskeys(){
   const key=window.PublicKeyCredential;
   if (!key?.parseCreationOptionsFromJSON || !key.parseRequestOptionsFromJSON || !navigator.credentials)
-    throw new Error('Open down bad in a current browser that supports passkeys.');
+    throw new Error('Open pninefive in a current browser that supports passkeys.');
   return key;
 }
 

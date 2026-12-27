@@ -42,7 +42,7 @@ const state = (value:string) => [
   'minor','major','maintenance','investigating','identified','monitoring','resolved',
 ].includes(value) ? value : 'unknown';
 const report = (kind:string, observations:object) => [
-  'down bad · '+kind+' · UTC',
+  'pninefive · '+kind+' · UTC',
   JSON.stringify(observations, null, 2),
   'Read-only analysis. Do not make changes. Analyze these observations. Separate evidence from hypotheses and flag missing data.'
 ].join('\n');

@@ -112,7 +112,7 @@ export function MCP({api,demo,keys,refresh,client,expanded,setClient,setExpanded
     </section>
     {expanded && <section className="card card-body dev-tools"><h2>Verify in {client}</h2>
       <p>Ask your assistant to run this check. Match its time and tool name to your credential below.</p>
-      <blockquote>Use down bad MCP to call get_workspace_health. If MCP is unavailable, say so. Do not use the browser.</blockquote>
+      <blockquote>Use pninefive MCP to call get_workspace_health. If MCP is unavailable, say so. Do not use the browser.</blockquote>
       {demo ? <p>Demo · No client connected.</p> : <>
         <button type="button" className="button secondary compact" onClick={refresh}>Refresh tool use</button>
         {calls.length ? calls.map(k=><div key={k.id}><bdi>{k.name}</bdi> · #{k.id.slice(0,8)}<LastTool item={k}/></div>) :

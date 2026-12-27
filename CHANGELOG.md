@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use pninefive on the landing page, radar, sign-in screens, dashboard, public status pages and assistant guides. [Epic #116](https://github.com/shady-labs/downbad-interface/issues/116).
+
 - See DNS, TCP, TLS and time to first byte under HTTP timings and in the latest checks copied for AI when the probe recorded them.
 - Infrastructure explains delayed reports and incomplete collectors. Missing network readings leave gaps. Short intervals show seconds and monitor deployment markers use UTC.
 - Monitor this PC guides you to Install manually. Phone dashboards reclaim the sidebar space, and controls and tooltips wrap at enlarged text sizes.
