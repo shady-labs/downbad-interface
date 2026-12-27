@@ -212,7 +212,7 @@ The [pixel bot](src/ui/styles/app/loader.css) appears after 300 ms. It uses a st
 
 See [AGENTS.md](AGENTS.md) for React component placement, typed requests, theme conventions and the API boundary, local checks and the shared PR workflow.
 
-[Open down bad radar](https://overline-pilot.vercel.app/radar) to compare real endpoint observations. The homepage shows four monitors, /radar shows the full selection and /radar/github opens one history. The hero uses the real down bad gateway. Live starts with the latest 24 individual checks and 24h uptime. The hero and homepage list share a timeframe. Radar and each service page also default to Live.
+[Open down bad radar](https://overline-pilot.vercel.app/radar) to compare real endpoint observations. The homepage shows four monitors, /radar shows the full selection and /radar/github opens one history. The hero uses the real down bad gateway. Live starts with the latest 24 individual checks and 24h uptime. The hero and homepage list share a timeframe. Radar and each service page also default to Live. The landing page follows the sign-in window's style: hero, spec strip, live radar, assistant prompts, feature tiles, host agent and a closing call to action. It has no FAQ. The wordmark has no logo mark; emails keep their versioned logo PNGs.
 
 | Range | Columns | Each column |
 | --- | ---: | --- |

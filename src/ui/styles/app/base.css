@@ -53,13 +53,6 @@ p { line-height: 1.55; }
   letter-spacing: -.04em;
 }
 
-.brand-mark {
-  width: 2rem;
-  height: 2rem;
-  flex: 0 0 auto;
-  background: url(/assets/down-bad.svg) center/contain no-repeat;
-}
-
 .loading {
   min-height: 100vh;
   min-height: 100svh;

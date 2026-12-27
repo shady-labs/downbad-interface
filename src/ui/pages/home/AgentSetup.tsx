@@ -40,9 +40,9 @@ export function AgentSetup() {
   const flow = flows[index] ?? flows[0];
   return <section className={`wrap setup ai-setup grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[clamp(2rem,5vw,5rem)] [align-items:start] [border-block:1px_solid_var(--line)] py-16
     below-58rem:grid-cols-[minmax(0,1fr)] below-58rem:gap-12 below-40rem:py-12`} id="ai" aria-label="Set up with AI">
-    <div><span className="kicker">Set up with AI</span>
+    <div><span className="block mb-5 text-[.72rem] uppercase tracking-[.12em] text-(--console-purple) font-[700]">Set up with AI</span>
       <h2>Choose what<br />to monitor<span>.</span></h2>
-      <p>Pick a task. Copy the prompt into your coding assistant or step through an example here. Investigations and reports need a connected workspace.</p>
+      <p className="ps-4 [border-inline-start:2px_solid_var(--console-purple)]">Pick a task, copy the prompt into your coding assistant, or step through it here. Investigations and reports need a connected workspace.</p>
       <div className="agent-tasks flex flex-wrap justify-start gap-[.45rem]">{flows.map((item, i) => <button disabled={!ready} key={item.label} className={'button '+(i === index ? 'primary' : 'secondary')}
         aria-pressed={i === index} onClick={() => {select(i); advance(0); announce('');}}>{item.label}</button>)}</div>
       {flow.prompt === machinePrompt ?
@@ -52,7 +52,7 @@ export function AgentSetup() {
         <p><a href="/docs#mcp">Connect MCP ↗</a> · <a href="/demo#developers">Try Integrations ↗</a></p>}
     </div>
     <div className="terminal min-w-0 p-[clamp(1rem,3vw,2rem)] [border:1px_solid_#333940] rounded-(--radius-panel) bg-[#101316] text-[#f4f7fa] [box-shadow:var(--glass-shadow)]">
-      <div className="flex items-center justify-between pb-4 [border-bottom:1px_solid_#333940] text-[.78rem] text-[#a7afb9] below-40rem:text-[.74rem]"><span>Assistant prompt</span><span>Simulated demo</span></div>
+      <div className="flex items-center justify-between pb-4 [border-bottom:1px_solid_#333940] text-[.78rem] text-[#a7afb9] below-40rem:text-[.74rem]"><span>assistant prompt · {index + 1}/{flows.length}</span><span>simulated</span></div>
       <pre className="my-4 mx-0 whitespace-pre-wrap [overflow-wrap:anywhere] [font:.875rem/1.75_var(--mono)]"><code>{flow.prompt}</code></pre>
       <footer className="agent-tasks flex flex-wrap justify-start gap-[.45rem]">
         <button disabled={!ready} className="button primary" onClick={async () => {
