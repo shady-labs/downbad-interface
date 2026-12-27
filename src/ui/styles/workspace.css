@@ -1,6 +1,6 @@
 .react-dashboard {
   display: grid;
-  grid-template-columns: 14rem minmax(0, 1fr);
+  grid-template-columns: 14.75rem minmax(0, 1fr);
   height: 100%;
   min-height: 0;
   overflow: hidden;
@@ -38,9 +38,6 @@
 .react-dashboard .table-wrap { max-width: 100%; }
 .react-dashboard .resource strong { font-variant-numeric: tabular-nums; }
 
-
-
-.react-dashboard { grid-template-columns: 14.75rem minmax(0, 1fr); }
 .react-dashboard > .rail { gap: 1.15rem; padding: 1.4rem 1rem 1rem; }
 .react-dashboard > main { padding-top: clamp(1.2rem, 3vw, 2.5rem); }
 .react-dashboard .page-title { padding-block-end: 1.15rem; border-bottom: 1px solid var(--line); }
@@ -272,5 +269,8 @@
     .rail > .approval-link {grid-column:2}
     .rail .workspace-control {grid-column:1/-1;grid-row:2}
     .open-nav .react-rail-actions {grid-template-columns:minmax(0,1fr)}
+    .react-dashboard .observation {grid-template-columns:minmax(0,1fr)}
+    .react-dashboard .observation > div:nth-child(3) {border:0;border-top:1px solid var(--line)}
+    .react-dashboard main :is(.button,.pill) {max-width:100%;white-space:normal;overflow-wrap:anywhere}
   }
 }

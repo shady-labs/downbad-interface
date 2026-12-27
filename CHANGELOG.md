@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- See DNS, TCP, TLS and time to first byte under HTTP timings and in the latest checks copied for AI when the probe recorded them.
+- Infrastructure explains delayed reports and incomplete collectors. Missing network readings leave gaps. Short intervals show seconds and monitor deployment markers use UTC.
+- Monitor this PC guides you to Install manually. Phone dashboards reclaim the sidebar space, and controls and tooltips wrap at enlarged text sizes.
+- radar reserves room for results during loading. Range changes reuse localized date formats and unchanged charts skip repeat work during refresh.
+
 - GitHub CI runs on every PR. Vercel automatically deploys `master` to production and limits branch previews to `preview/*`.
 
 - Landing page redesign in the sign-in window's style: heavy mono heading with offset shadows, a purple rule beside the intro, scanlines, a short spec strip and tighter feature tiles. The FAQ is gone, header and footer links are lowercase, and the theme toggle is an icon. The logo mark is removed everywhere; the wordmark ends in a small cursor block, and the collapsed dashboard rail shows `db`.

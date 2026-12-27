@@ -20,7 +20,7 @@ const flows: [Flow, ...Flow[]] = [
     prompt: computerPrompt,
     steps: [
       'Open Infrastructure yourself and choose the intended workspace.',
-      'Choose Add server and confirm this computer’s operating system.',
+      'Choose Add server → Install manually. Select this PC’s OS, name it and choose Get install command.',
       'Run the one-time command privately on this computer. Windows needs administrator PowerShell.',
       'Check the local service and wait for the first dashboard report.',
       'If interrupted, report the last confirmed step and check for an existing server before retrying.',
@@ -47,12 +47,12 @@ export function AgentSetup() {
         aria-pressed={i === index} onClick={() => {select(i); advance(0); announce('');}}>{item.label}</button>)}</div>
       {flow.prompt === machinePrompt ?
         <p>Choose a local or remote target. For server metrics, confirm the host, then approve in your browser. The agent installs signed stable updates automatically. No MCP needed. <a href="/docs#servers">How it works ↗</a></p> :
-        flow.prompt === computerPrompt ? <p>Open <a href="/app#infrastructure">Infrastructure ↗</a>, choose your workspace, then Add server. Run the command privately on this PC; on Windows, use administrator PowerShell. Your assistant must ask before controlling a browser. <a href="/docs#servers">Manual setup ↗</a></p> :
+        flow.prompt === computerPrompt ? <p>Open <a href="/app#infrastructure">Infrastructure ↗</a> yourself. Check your workspace, then choose <strong>Add server → Install manually</strong>. Select this PC’s OS, name it and choose Get install command. Run it privately on this PC. Windows needs administrator PowerShell. Your assistant must ask before controlling a browser. <a href="/docs#manual-setup">Manual setup ↗</a></p> :
         flow.label === 'Monitor a project' ? <p>Use the CLI to validate the project and review the plan before applying changes. <a href="/docs#config">Project setup ↗</a></p> :
         <p><a href="/docs#mcp">Connect MCP ↗</a> · <a href="/demo#developers">Try Integrations ↗</a></p>}
     </div>
     <div className="terminal min-w-0 p-[clamp(1rem,3vw,2rem)] [border:1px_solid_#333940] rounded-(--radius-panel) bg-[#101316] text-[#f4f7fa] [box-shadow:var(--glass-shadow)]">
-      <div className="flex items-center justify-between pb-4 [border-bottom:1px_solid_#333940] text-[.78rem] text-[#a7afb9] below-40rem:text-[.74rem]"><span>assistant prompt · {index + 1}/{flows.length}</span><span>simulated</span></div>
+      <div className="flex flex-wrap items-center justify-between pb-4 [border-bottom:1px_solid_#333940] text-[.78rem] text-[#a7afb9] below-40rem:text-[.74rem]"><span>assistant prompt · {index + 1}/{flows.length}</span><span>simulated</span></div>
       <pre className="my-4 mx-0 whitespace-pre-wrap [overflow-wrap:anywhere] [font:.875rem/1.75_var(--mono)]"><code>{flow.prompt}</code></pre>
       <footer className="agent-tasks flex flex-wrap justify-start gap-[.45rem]">
         <button disabled={!ready} className="button primary" onClick={async () => {

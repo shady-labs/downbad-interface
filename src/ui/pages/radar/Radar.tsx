@@ -192,7 +192,7 @@ export function Radar({path,feed}: {path?:string; feed: Feed}) {
   const rows = path ? items : items?.slice(0,4);
   const healthy = items?.filter(i => stateOf(i,now)==='operational').length;
   const latest = Math.max(0,...(items ?? []).map(i => i.checked ?? 0));
-  return <section className={'wrap radar py-[clamp(2rem,5vw,4.5rem)] px-0 [border-bottom:1px_solid_var(--line)] tabular-nums '+(path?'radar-page':'radar-mini')} aria-label="down bad radar">
+  return <section className={'wrap radar py-[clamp(2rem,5vw,4.5rem)] px-0 [border-bottom:1px_solid_var(--line)] tabular-nums '+(path?'radar-page min-h-svh':'radar-mini')} aria-label="down bad radar">
     {!slug && <div className={'flex items-center justify-between gap-4 mb-[1.8rem] ' + (path
       ? '[background:radial-gradient(var(--line)_1px,transparent_1px)_right/14px_14px] [border-bottom:1px_solid_var(--line)] pb-[2.3rem] below-44rem:relative below-44rem:mb-0 below-44rem:pb-[1.2rem]'
       : 'below-44rem:flex-col below-44rem:items-start')}>

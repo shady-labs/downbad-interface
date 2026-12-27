@@ -2,7 +2,7 @@ import {utcTime} from './monitorFlow.ts';
 import {ObservedAt} from './ObservedAt.tsx';
 import {checkState,retryLabel} from './monitorState.ts';
 import {DiagnosticCopy} from '../diagnostics/DiagnosticCopy.tsx';
-import {locations, probeEvidence, compareLatency, monitorReport, deploymentSlots, markDeployments} from '../diagnostics/diagnostics.ts';
+import {httpTimings, locations, probeEvidence, compareLatency, monitorReport, deploymentSlots, markDeployments} from '../diagnostics/diagnostics.ts';
 import { useCallback, useState, type ReactNode } from 'react';
 import { Chart, Ranges, type Point } from '../../shared/charts/Chart.tsx';
 import type { Check, Deployment, List, Monitor, MonitorAnalytics, RadarBucket } from '../../shared/contracts.ts';
@@ -62,6 +62,26 @@ function history(data:MonitorAnalytics,job:boolean):Point[]{
   });
 }
 
+function HttpTimings({check}: {check: Check}) {
+  const timings = httpTimings(check);
+  if (!timings) return null;
+  const fields = [
+    ['DNS lookup', timings.dnsMs],
+    ['TCP connection', timings.connectMs],
+    ['TLS handshake', timings.tlsMs],
+    ['First byte from start', timings.firstByteMs],
+  ] as const;
+  return <details className="col-span-full min-w-0 border-t border-line px-4 text-[.875rem]">
+    <summary>HTTP timings</summary>
+    <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3 pb-4">
+      {fields.map(([label, value]) => <div key={label}>
+        <dt className="text-muted">{label}</dt>
+        <dd className="m-0 font-[700]">{value === null ? 'Unavailable' : ms(value)}</dd>
+      </div>)}
+    </dl>
+  </details>;
+}
+
 export function CheckHistory({api,item,demo,outdated,children}:{api:Request;item:Monitor;demo:boolean;outdated:boolean;children:ReactNode}){
   const [all,showAll]=useState(false);
   const [span,setSpan]=useState('Live');
@@ -85,7 +105,10 @@ export function CheckHistory({api,item,demo,outdated,children}:{api:Request;item
   const latestEvent=visibleEvents[0];
   const comparison=!job&&latestEvent ? compareLatency(checks,latestEvent) : null;
   const s=stats??summary(checks);
-  const latest=(item.recentChecks?.[0]?.time??0)>(checks[0]?.time??0)?item.recentChecks?.[0]:checks[0];
+  // The list can refresh before detailed history. Never carry timings over to a newer result.
+  const sample = item.recentChecks?.[0];
+  const observations = sample && (!checks[0] || sample.time > checks[0].time) ? [sample, ...checks] : checks;
+  const latest = observations[0];
   const retry=retryLabel(item);
   const heartbeat=demo?item.checkedAt:item.lastHeartbeatAt;
   const due=heartbeat??(heartbeat===null?item.createdAt:undefined);
@@ -103,6 +126,7 @@ export function CheckHistory({api,item,demo,outdated,children}:{api:Request;item
       <div><small>{tcp?'TCP connection time':'Response time'}</small>
         <strong>{ms(last.durationMs)} {latest && <ObservedAt at={latest.time}/>}</strong></div>
       <div><small>Check location</small><strong>{last.region?locations[last.region]:tcp?'TCP probe':'Location unavailable'}</strong></div></>}
+      {item.type === 'http' && latest && <HttpTimings check={latest}/>}
     </section>
     {degraded && <p className="hint">{last.reason==='Unknown'?'Degradation reason unavailable':last.reason} · {threshold}</p>}
     {(outdated||stale||error) && checkState(item)!=='stale' && <p role="status">History may be out of date.</p>}
@@ -125,7 +149,7 @@ export function CheckHistory({api,item,demo,outdated,children}:{api:Request;item
       <details><summary>Details</summary>
         {item.type==='http' && latest && !degraded && <p className="hint">{threshold}</p>}
         {failure && <small>Latest failure in these checks · {utcTime(failure.time)} {failure.detail}</small>}
-        <div className="actions"><DiagnosticCopy label="Copy latest checks for AI" report={monitorReport(item,checks,visibleEvents)}/></div>
+        <div className="actions"><DiagnosticCopy label="Copy latest checks for AI" report={monitorReport(item,observations,visibleEvents)}/></div>
         <small>{job?'Heartbeat statistics':'Statistics & percentiles'} · {span}</small>
         <dl className="grid grid-cols-[repeat(4,minmax(0,1fr))] gap-px mx-0 my-4 [border:1px_solid_var(--line)] bg-line below-32rem:grid-cols-[repeat(2,minmax(0,1fr))]">{Object.entries({'Uptime':uptime(s.passing,s.total),'Passing':s.passing,'Failed':s.total-s.passing,...(job?{}:{'Avg':ms(s.average),'Min':ms(s.min),'Max':ms(s.max),P95:ms(s.p95),P99:ms(s.p99)})}).map(([label,value])=><div key={label} className="p-[.55rem] bg-panel"><dt className="text-[.72rem] text-muted">{label}</dt><dd className="m-0 font-[700]">{value}</dd></div>)}</dl></details>
     </>}

@@ -1,4 +1,4 @@
-import {ObservedAt} from '../monitors/ObservedAt.tsx';
+import {AgentReport} from './AgentReport.tsx';
 import {query,describeMonitor,monitorRoute,serverRoute} from '../monitors/monitorFlow.ts';
 import {unchanged} from '../monitors/links.ts';
 import {Linked} from '../monitors/Linked.tsx';
@@ -98,7 +98,7 @@ export default function Infrastructure({ api, both, cloudTarget, workspace, demo
   }, [updates,match]);
   const sample = selected?.history.at(-1);
   return <>
-    <Heading title="Infrastructure" description={servers.length?servers.length+(servers.length===1?' machine · ':' machines · ')+servers.filter(s=>s.state==='online').length+' online':'Connect a Windows, macOS or Linux machine.'}>
+    <Heading title="Infrastructure" description={servers.length?servers.length+(servers.length===1?' machine · ':' machines · ')+(error?'Status unavailable':servers.filter(s=>['online','warning','attention'].includes(s.state)).length+' reporting'):'Connect a Windows, macOS or Linux machine.'}>
       <button className="button primary" onClick={() => setupServer()}>Add server</button>
     </Heading>
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
@@ -115,7 +115,7 @@ export default function Infrastructure({ api, both, cloudTarget, workspace, demo
         {servers.length > 4 && <Input aria-label="Find server" placeholder="Find server" value={search} onChange={e => find(e.target.value)}/>}
         <select className="console-input" aria-label="Select server" value={selected.id} onChange={e=>{selectServer(e.target.value);}}>
           {!matching.includes(selected) && <option value={selected.id}>{selected.name}</option>}
-          {matching.map(s=><option key={s.id} value={s.id}>{s.name} · {s.state}</option>)}
+          {matching.map(s=><option key={s.id} value={s.id}>{s.name} · {error?'Status unavailable':s.state}</option>)}
         </select>
         {!matching.length && <small>No matching servers</small>}
       </div>
@@ -134,12 +134,12 @@ export default function Infrastructure({ api, both, cloudTarget, workspace, demo
             aria-selected:bg-(--console-purple-panel) aria-selected:border-(--console-purple) aria-selected:text-text aria-selected:[box-shadow:inset_0_-2px_var(--action-fill)]`} id={'server-tab-' + server.id} key={server.id}
           aria-selected={selected.id === server.id} aria-controls="server-telemetry"
           tabIndex={selected.id === server.id ? 0 : -1} onClick={() => selectServer(server.id)}>
-          {server.name}<Pill state={server.state} />
+          {server.name}<Pill state={error?'stale':server.state} />
         </button>)}
       </div>
       <div id="server-telemetry" role="tabpanel" aria-labelledby={'server-tab-' + selected.id}>
         <header className="server-heading flex items-center flex-wrap gap-[.5rem_1rem] [&_h2]:text-[1.65rem] [&_h2]:tracking-[-.04em] [&_h2]:[overflow-wrap:anywhere] [&_.button]:ml-auto">
-          <div><h2 className="selected-server">{selected.name}</h2>{sample && <p className="hint">Last agent report <ObservedAt at={sample.time} label="Last agent report"/></p>}</div>
+          <div className="min-w-0 [overflow-wrap:anywhere]"><h2 className="selected-server">{selected.name}</h2>{sample && <AgentReport server={selected} sample={sample} refreshFailed={!!error}/>}</div>
           <div className="actions">
             {sample && <a className="button secondary compact" href={'#alerts?server='+encodeURIComponent(selected.id)}>Review alerts</a>}
             {(sample || selected.agent) && <button className="button secondary compact" disabled={!!error}

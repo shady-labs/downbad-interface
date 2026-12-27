@@ -4,7 +4,7 @@ Start with the problem a visitor or operator has. This is a working list, not a 
 
 ## Current priority · UX · 27 Dec 2026
 
-Prioritize the existing monitoring experience before expanding the security product. Start with [clear PC setup #63](https://github.com/shady-labs/downbad-interface/issues/63), then accessible layouts and keyboard journeys, understandable status and missing-report explanations ([#44](https://github.com/shady-labs/downbad-interface/issues/44)), and measured interaction improvements ([#46](https://github.com/shady-labs/downbad-interface/issues/46), [#47](https://github.com/shady-labs/downbad-interface/issues/47)). Add focused issues only for reproduced gaps in those journeys. Keep backend dependencies explicit; network saturation still requires known interface capacity.
+Finish validation of the existing monitoring experience. The monitoring quality candidate covers the [PC handoff #63](https://github.com/shady-labs/downbad-interface/issues/63), mobile and keyboard access, [missing reports #44](https://github.com/shady-labs/downbad-interface/issues/44), HTTP timing details, a private outage and recovery drill and [chart performance #45](https://github.com/shady-labs/downbad-interface/issues/45). Next, verify the full customer-led Windows journey, repeat the [load benchmarks](docs/observability/route-budgets.md) on an idle host, and keep traffic neutral pending agent capacity data. Recheck the [handoff](HANDOFF.md#current-priorities-and-pending-decisions) for deployment evidence.
 
 Security Pulse, security onboarding and the broader security roadmap remain deferred proposals. Existing authorization, privacy and release safeguards still apply. Sprint numbers below preserve the proposed grouping; they do not override this priority decision. Subscriptions, custom domains and other larger UX features follow demonstrated needs in the current product.
 
@@ -32,7 +32,7 @@ The [follow-up review](docs/workspace-review) covers 75 checkpoints across four 
 
 **In progress · [HTTP check locations](https://github.com/shady-labs/downbad-infra/issues/125)** — Choose one location for public HTTP checks. Keep US East as the default and offer Mumbai and Singapore after independent verification. Show why a successful HTTP response can be slow using the recorded threshold, duration and actual location. Missing probes leave a gap. Keep existing alert policy and one scheduler.
 
-The pilot established feasibility only. Per-phase timing, multiple simultaneous locations and regional alert policies remain separate decisions. Release the compatible API before web and verify each deployment.
+[API #141](https://github.com/shady-labs/downbad-infra/pull/141) records optional phase timings. The web release surfaces them under HTTP timings and in diagnostics. Multiple simultaneous locations and regional alert policies still need a separate product decision.
 
 ## Product direction
 

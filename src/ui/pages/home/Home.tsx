@@ -32,7 +32,7 @@ const tile =
 const tileTitle =
   "flex items-baseline justify-between gap-2 text-[1.05rem]/[1.3] tracking-[-.05em] font-[650]";
 const tileText = "text-[.8rem]/[1.7] text-muted";
-const art = "grid content-center h-[6.5rem]";
+const art = "grid grid-cols-[minmax(0,1fr)] content-center min-h-[6.5rem] [overflow-wrap:anywhere]";
 const toast =
   "flex items-center gap-[.65rem] p-[.8rem] border border-line bg-surface text-[.74rem]";
 
@@ -124,7 +124,7 @@ export default function Home({ radar }: { radar?: string }) {
                 <RadarHero feed={feed} />
               </div>
             </section>
-            <section aria-label="At a glance" className="border-b border-line bg-panel">
+            <section aria-label="At a glance" className="@container border-b border-line bg-panel">
               <dl className="wrap grid grid-cols-[repeat(4,minmax(0,1fr))] below-58rem:grid-cols-[repeat(2,minmax(0,1fr))]">
                 {specs.map(([value, text]) => (
                   <div

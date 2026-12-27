@@ -33,3 +33,24 @@ export function historyPoints(item: RadarItem, days: number) {
     return { start, end:start === undefined ? undefined : start + width, value:bins.get(slot) };
   });
 }
+
+// Polls return fresh objects even when only the clock or a different range
+// changed. Keep comparisons scoped to exactly what historyPoints displays.
+export function sameHistory(a: RadarItem, b: RadarItem, days: number) {
+  if (a.slug !== b.slug || a.name !== b.name) return false;
+  if (!days) {
+    const before = a.samples ?? [], after = b.samples ?? [];
+    return before.length === after.length && before.every((s,i) => {
+      const next = after[i];
+      return next && s.time === next.time && s.latency === next.latency && s.state === next.state;
+    });
+  }
+  const left = a.windows?.find(w => w.days === days);
+  const right = b.windows?.find(w => w.days === days);
+  const before = left?.buckets ?? [], after = right?.buckets ?? [];
+  return left?.until === right?.until && before.length === after.length && before.every((s,i) => {
+    const next = after[i];
+    return next && s.slot === next.slot && s.latency === next.latency && s.state === next.state
+      && s.passing === next.passing && s.total === next.total;
+  });
+}

@@ -34,4 +34,4 @@ export function settingsMatch(before:Monitor,now?:Monitor) {
 export function linkNames(monitor:string,links:{monitorId:string;serverId:string}[],hosts:Server[]){
   return links.filter(l=>l.monitorId===monitor).map(l=>hosts.find(h=>h.id===l.serverId)?.name??'Unknown server');
 }
-export const utcTime=(ms:number)=>new Date(ms).toISOString().slice(0,19).replace('T',' ')+' UTC';
+export {utcTime} from '../../shared/charts/time.ts';

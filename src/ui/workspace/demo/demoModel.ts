@@ -66,7 +66,18 @@ export function createDemo(initialOutage = false) {
     const detail = failed ? 'HTTP 503' : m.type==='http' ? 'HTTP 200' : m.type==='tcp' ? 'Connected' : 'Heartbeat received';
     m.checkedAt=time;
     m.status=state;
-    m.recentChecks.unshift({time,state,detail,latency,...(m.type==='http'?{region:m.region??'iad1',httpStatus:failed?503:200,durationMs:latency,slowMs:500}:{})});
+    const reading: Check = {time, state, detail, latency};
+    if (m.type === 'http') {
+      reading.region = m.region ?? 'iad1';
+      reading.httpStatus = failed ? 503 : 200;
+      reading.durationMs = latency;
+      reading.slowMs = 500;
+      // Only the two built-in HTTPS fixtures have simulated phase measurements.
+      if (seeds.some(([, , target]) => target && target === m.target)) {
+        reading.phases = {dnsMs: 3, connectMs: 9, tlsMs: 17, firstByteMs: latency - 1};
+      }
+    }
+    m.recentChecks.unshift(reading);
     m.recentChecks.length=Math.min(24,m.recentChecks.length);
   }
   function sample(server: Server,i: number,time: number,high=false) {

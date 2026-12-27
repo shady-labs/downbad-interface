@@ -1,3 +1,4 @@
+import {utcTime} from '../../shared/charts/time.ts';
 import type {Check, Deployment, Incident, Monitor, MonitorAnalytics, Server} from '../../shared/contracts.ts';
 import type {Point} from '../../shared/charts/Chart.tsx';
 
@@ -30,7 +31,7 @@ export function markDeployments(points:Point[], groups:Map<number,Deployment[]>)
     const count = group.length>1 ? ' +'+(group.length-1) : '';
     return {...point, marker:true, rows:[...point.rows,
       ['Deploy',event.environment.slice(0,16)+' · '+event.commit.slice(0,8)+count],
-      ['Recorded',new Date(event.created).toLocaleString()]]};
+      ['Recorded',utcTime(event.created)]]};
   });
 }
 
@@ -58,9 +59,22 @@ export function compareLatency(checks:Check[], event:Deployment) {
 }
 
 export const locations = {iad1:'US East',bom1:'Mumbai',sin1:'Singapore'};
+const metric = (n?: number) => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : null;
+
+export function httpTimings(check?: Check) {
+  const phases = check?.phases;
+  if (!phases) return null;
+  const measured = {
+    dnsMs: metric(phases.dnsMs),
+    connectMs: metric(phases.connectMs),
+    tlsMs: metric(phases.tlsMs),
+    firstByteMs: metric(phases.firstByteMs),
+  };
+  return Object.values(measured).some(value => value !== null) ? measured : null;
+}
+
 export function probeEvidence(c?:Check) {
   const region=c?.region==='iad1'||c?.region==='bom1'||c?.region==='sin1'?c.region:null;
-  const metric=(n?:number)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0?n:null;
   const code=metric(c?.httpStatus);
   const historic=c?.detail?.match(/^HTTP ([1-5][0-9]{2})$/);
   const httpStatus=code!==null && code>=100 && code<=599?code:historic?Number(historic[1]):null;
@@ -72,12 +86,21 @@ export function probeEvidence(c?:Check) {
 }
 
 export function monitorReport(item:Monitor, checks:Check[], events:Deployment[]) {
+  const recent = checks.slice(0, 24);
+  const http = item.type === 'http';
   return report('Monitor', {
     freshness: ['pending','paused','fresh','stale'].includes(item.freshness??'')?item.freshness:'unknown',
     type:item.type, paused:item.paused, intervalSeconds:item.intervalSeconds,
-    ...(item.type==='http'?{coverageGapAt:item.coverageGap?utc(item.coverageGap):null,lastProbe:probeEvidence(checks[0])}:{}),
-    recentCheckWindow:{count:Math.min(24,checks.length),timeZone:'UTC'},
-    recentChecks: checks.slice(0,24).map(c=>({time:utc(c.time),state:state(c.state),latencyMs:c.latency ?? null})),
+    ...(http ? {
+      coverageGapAt: item.coverageGap ? utc(item.coverageGap) : null,
+      lastProbe: probeEvidence(recent[0]),
+      timingNote: 'firstByteMs includes elapsed time from check start. Missing timings are unavailable or inapplicable.',
+    } : {}),
+    recentCheckWindow:{count:recent.length,timeZone:'UTC'},
+    recentChecks: recent.map(c=>({
+      time:utc(c.time), state:state(c.state), latencyMs:metric(c.latency),
+      ...(http ? {phases: httpTimings(c)} : {}),
+    })),
     latencyAroundLatestWorkspaceDeployment:item.type!=='heartbeat'&&events[0] ? compareLatency(checks,events[0]) : null,
     workspaceDeploymentTimes:events.slice(0,10).map(event => utc(event.created)),
   });

@@ -156,7 +156,7 @@ footer .brand {margin-right:auto}
   .time-picker button,.stage .time-picker button {padding:.54rem .48rem;font-size:.74rem}
 }
 
-.ai-setup .agent-tasks button {min-height:2.45rem;font-size:.8rem;padding:.54rem .75rem}
+.ai-setup .agent-tasks button {min-height:2.75rem;font-size:.8rem;padding:.54rem .75rem}
 
 
 @media(max-width:22rem) {
@@ -167,5 +167,15 @@ footer .brand {margin-right:auto}
 .graph .radar-chart {min-height:0}
 .radar details > summary {cursor:pointer;width:fit-content;max-width:100%;padding:.75rem 0;font-size:.875rem}
 .radar details > summary:focus-visible {outline:2px solid var(--text)}
-.ai-setup .agent-tasks button {min-height:2.75rem}
 
+
+/* Size against the actual text scale, including browser text-only zoom. */
+.top { container-type: inline-size }
+@container (max-width: 19rem) {
+  .top nav { height:auto; flex-wrap:wrap; padding-block:.35rem; gap:.15rem }
+  .top nav > div:last-child { flex-wrap:wrap; gap:.25rem; font-size:.72rem }
+  .top nav a[href="/app?login"] { padding-inline:.25rem; height:auto; min-height:2.4rem }
+  main dl.wrap { grid-template-columns: minmax(0,1fr) }
+  main dl.wrap > div { border-inline-end:1px solid var(--line) }
+}
+main .button { max-width:100%; white-space:normal; text-align:center; overflow-wrap:anywhere }
