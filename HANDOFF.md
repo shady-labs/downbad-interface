@@ -1,5 +1,11 @@
 # pninefive web handoff
 
+## Passkey save recovery · 27 Dec 2026
+
+[Returning sign-in #126](https://github.com/shady-labs/downbad-interface/issues/126) follow-up. A successful original-domain sign-in creates a session. Saving a key on pninefive.xyz still needs device confirmation. Help now groups the old-key choices without disabled providers. A cancelled save can retry in place. Stale requests require fresh old-key proof through the existing backup flow. Never replay a submitted registration or mark a duplicate as migrated. [Recovery guide](docs/compatibility.md#moving-a-passkey).
+
+Web only. Reconciled the separate #130 field guide. Local typecheck, web tests, production build and Chrome with disposable credentials passed for cancellation, retry, duplicate, expired request renewal, old and native sign-in, both themes, mobile and keyboard. Release owner verifies CI, deployed assets, smoke and worker after merge. Keep both origins active. Roll back just the web build if necessary. Broader status and domain work is still open.
+
 ## New Delhi field guide · 27 Dec 2026
 
 `/delhi` is a public, unlisted guide with a share preview and three printable sheets. It has no login, analytics, automatic probes or enrollment. Results stay in the tab and clear on exit. Keep personal details out of the page. Permanent contributor hosting is a proposal separate from [cloud probe migration](https://github.com/shady-labs/downbad-infra/issues/157).

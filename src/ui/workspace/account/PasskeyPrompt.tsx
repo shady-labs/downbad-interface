@@ -40,7 +40,7 @@ export default function PasskeyPrompt() {
   return <main className="max-w-[30rem] mx-auto p-6">
     <h1 className="text-[1.5rem]">{adding?'Verify your original passkey':'Sign in to pninefive.xyz'}</h1>
     {expired ? <p>Start again from pninefive.xyz.</p> : <>
-      <p className="my-5 text-[.85rem]">{adding?'Confirm here to add a passkey to your account on pninefive.xyz.':'Your saved passkey uses this original domain. Confirm here to finish signing in on pninefive.xyz.'}</p>
+      <p className="my-5 text-[.85rem]">{adding?'Confirm here to add a passkey to your account on pninefive.xyz.':'Confirm your old key here. Save a new one back on pninefive.xyz.'}</p>
       <ActionForm label={options?'Confirm with passkey':'Connecting…'} disabled={!options} submit={confirm}>{null}</ActionForm>
     </>}
     <button className="button quiet mt-4" onClick={()=>window.close()}>Cancel</button>

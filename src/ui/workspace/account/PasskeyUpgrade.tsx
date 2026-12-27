@@ -1,49 +1,68 @@
 import {useEffect, useRef, useState} from 'react';
 import {nativeEnrollment} from './passkeyWindow.ts';
+import {messages, renewUpgrade, saveUpgrade, type SaveState} from './passkeySave.ts';
 import type {Request} from '../../shared/http.ts';
 import {requirePasskeys} from './Passkeys.tsx';
 
-// A successful login already created the session. No outcome of this optional
-// ceremony can revoke it or remove the credential that just worked.
 export default function PasskeyUpgrade({options,request,finish}:{
   options: PublicKeyCredentialCreationOptionsJSON; request: Request; finish():void;
 }) {
-  const [status,setStatus]=useState<'ready'|'saving'|'failed'|'saved'>('ready');
+  const [status,setStatus]=useState<SaveState>('ready');
   const pending=useRef<AbortController|null>(null);
+  const current=useRef(options);
+  const [retryUntil,setRetryUntil]=useState(()=>Date.now()+170_000);
   const heading=useRef<HTMLHeadingElement>(null);
+  const busy=status==='saving'||status==='verifying';
+  const renew=status==='renew'||status==='stopped';
+  const canSave=status==='ready'||status==='retry';
   useEffect(()=>{
     heading.current?.focus();
     return ()=>pending.current?.abort();
   },[]);
+  useEffect(()=>{
+    if(status!=='ready' && status!=='retry') return;
+    // Keep the two-minute device prompt inside the five-minute server challenge.
+    const timer=setTimeout(()=>setStatus('renew'), Math.max(0,retryUntil-Date.now()));
+    return ()=>clearTimeout(timer);
+  },[status,retryUntil]);
+
   async function save() {
-    if (pending.current || status==='saved') return;
+    if (pending.current || !(canSave||renew)) return;
     const {signal}=pending.current=new AbortController();
-    setStatus('saving');
     try {
-      if(!nativeEnrollment(options, location.origin)) throw new Error();
-      const key=requirePasskeys();
-      const saved=await navigator.credentials.create({publicKey:key.parseCreationOptionsFromJSON(options),signal});
-      if (!(saved instanceof key)) throw new Error();
-      const result=await request<{ok:boolean}>('/app/auth/passkeys/verify','POST',saved.toJSON(),signal);
-      if (!result?.ok) throw new Error();
-      setStatus('saved');
-    } catch {
-      if(!signal.aborted) setStatus('failed');
+      if (renew) {
+        setStatus('verifying');
+        const result=await renewUpgrade(request,signal,location.origin,options.user.id);
+        if (signal.aborted) return;
+        if (result.options) {
+          current.current=result.options;
+          setRetryUntil(Date.now()+170_000);
+        }
+        setStatus(result.status);
+        return;
+      }
+      if (Date.now()>=retryUntil) {setStatus('renew');return;}
+      setStatus('saving');
+      const outcome=await saveUpgrade(request,signal,async()=>{
+        const creation=current.current;
+        if(!nativeEnrollment(creation, location.origin)) throw new Error();
+        const key=requirePasskeys();
+        const saved=await navigator.credentials.create({publicKey:key.parseCreationOptionsFromJSON(creation),signal});
+        if (!(saved instanceof key)) throw new Error();
+        return saved.toJSON() as RegistrationResponseJSON;
+      });
+      if (!signal.aborted) setStatus(outcome);
     } finally {pending.current=null;}
   }
   return <>
-    <h2 ref={heading} tabIndex={-1}>You’re signed in.</h2>
-    <p className="my-5 text-[.85rem] leading-[1.6]" role="status">
-      {status==='saved' ? 'Passkey saved. Next time, sign in directly on pninefive.xyz.' :
-       status==='failed' ? 'We couldn’t confirm the new passkey. Your original one still works. You can try again under Workspace & account → Passkeys.' :
-       'Save a passkey for pninefive.xyz to sign in here next time. Your original passkey will keep working.'}
-    </p>
+    <h2 ref={heading} tabIndex={-1}>{status==='signedOut'?'Sign in again':'You’re signed in.'}</h2>
+    <p className="my-5 text-[.85rem] leading-[1.6]" role="status">{messages[status]}</p>
     <div className="grid gap-3">
-      {(status==='ready'||status==='saving') && <button className="button primary" disabled={status==='saving'} onClick={save}>
-        {status==='saving'?'Saving…':'Save passkey'}
+      {(canSave||busy||renew) && <button className="button primary" disabled={busy} onClick={save}>
+        {busy?'Waiting…':renew?'Verify old passkey':status==='retry'?'Try again':'Save passkey'}
       </button>}
-      <button className={status==='ready'||status==='saving'?'button quiet':'button primary'} disabled={status==='saving'} onClick={finish}>
-        {status==='ready'||status==='saving'?'Not now':'Continue'}
+      <button className={canSave||busy||renew?'button quiet':'button primary'} disabled={busy} onClick={finish}>
+        {status==='ready'||busy?'Not now':'Continue'}
       </button>
     </div>
   </>;

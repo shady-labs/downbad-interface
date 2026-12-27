@@ -11,9 +11,6 @@ import {errorMessage, type Request } from '../../shared/http.ts';
 import {ErrorRain} from './ErrorRain.tsx';
 
 const purple = 'text-(--console-purple) [text-shadow:3px_3px_0_color-mix(in_srgb,var(--console-purple)_25%,var(--background))]';
-const provider = `flex items-center justify-center gap-[.65rem] min-h-[2.75rem] border border-solid border-line rounded-[2px] bg-transparent
-  text-[.76rem] text-muted disabled:opacity-80 disabled:cursor-default`;
-
 export default function Auth({ request, announceSession, complete, initialLogin, admin, connect, error }: {
   request: Request; announceSession():void; complete(): void; initialLogin: boolean; admin: boolean; connect?: boolean; error?: string;
 }) {
@@ -55,7 +52,7 @@ export default function Auth({ request, announceSession, complete, initialLogin,
         response = credential.toJSON();
       } catch (err) {
         if (method==='login' && canRetryInWindow(err,location.origin)) {
-          setFailure('No passkey received. Try again or use your old passkey below.');
+          setFailure('No passkey selected.');
           if (help.current) {
             help.current.open=true;
             help.current.querySelector('summary')?.focus();
@@ -103,7 +100,7 @@ export default function Auth({ request, announceSession, complete, initialLogin,
         <button className="button quiet compact" onClick={()=>{setLogin(true);choose(false);}}>Already have an account? Sign in</button>
         <small className="text-[.8rem] text-muted">Keep the installer open. Account access alone won’t install anything.</small>
       </div> : <>
-      {connect && !admin && <button type="button" className="button quiet compact" disabled={working} onClick={()=>setLogin(!login)}>{login?"Need a workspace? Create account":"Already registered? Sign in"}</button>}
+      {connect && !admin && <button type="button" className="button quiet compact" disabled={working} onClick={()=>{setFailure('');setLogin(!login);}}>{login?"Need a workspace? Create account":"Already registered? Sign in"}</button>}
       {!admin && !connect && <div className="switcher" aria-label="Account access">
         <button type="button" className={login ? 'active' : ''} aria-pressed={login} disabled={working} onClick={() => setLogin(true)}>Sign in</button>
         <button type="button" className={!login ? 'active' : ''} aria-pressed={!login} disabled={working} onClick={() => {
@@ -111,8 +108,10 @@ export default function Auth({ request, announceSession, complete, initialLogin,
           else {setLogin(false);setFailure('');}
         }}>Create account</button>
       </div>}
-      <h2>{title}</h2>
-      <p className="m-[.75rem_0_1.65rem] text-[.8rem] leading-[1.7] text-muted">{connect ? 'Keep the installer open. You’ll review the server after this step.' : login ? 'Welcome back. Continue with your saved passkey.' : 'Start with a workspace and save a passkey.'}</p>
+      <h2 className={login && !connect ? 'mb-6' : undefined}>{title}</h2>
+      {(!login || connect) && <p className="m-[.75rem_0_1.65rem] text-[.8rem] leading-[1.7] text-muted">
+        {connect ? 'Keep the installer open. You’ll review the server next.' : 'Create a workspace and save your passkey.'}
+      </p>}
       {error && <p className="error-message m-[.8rem_0] text-[.78rem]" role="alert">{error}</p>}
       {originalPage && !login ? <a className="button primary" href={publicOrigin+'/app?signup'}>Create account on pninefive.xyz</a> : login ? <>
         {failure && <p className="error-message mb-4" role="alert">{failure}</p>}
@@ -124,20 +123,16 @@ export default function Auth({ request, announceSession, complete, initialLogin,
           <label>Workspace name<Input name="name" value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})} maxLength={60} placeholder="Acme Engineering" required /></label>
           <label>Username<Input name="handle" value={draft.handle} onChange={e=>setDraft({...draft,handle:e.target.value})} maxLength={32} minLength={3} spellCheck={false} autoComplete="username webauthn" placeholder="acme-eng" required /></label>
       </ActionForm>}
-      <details ref={help} key={login?'login':'signup'} className="m-[1.15rem_0_0] text-[.73rem] text-muted [&_p]:mt-3 [&_p]:text-[.75rem] [&_strong]:text-text"><summary className="w-fit leading-[1.7] cursor-pointer">{login?'Can’t use your passkey?':'About your passkey'}</summary>
-        {login && <p>Choose the device or password manager that holds your saved passkey.</p>}
-        {login && location.origin===publicOrigin && <button className="button secondary compact mt-3" type="button" disabled={working}
-          onClick={()=>signIn('window')}>Use my old passkey</button>}
-        {login && location.origin===publicOrigin && <p>Pop-ups blocked? <button type="button" className="underline" disabled={working} onClick={()=>signIn('original')}>Try my old passkey on this page</button></p>}
-        <PasskeyHelp/>
-        {location.origin===publicOrigin && <p><a href={passkeyOrigin+(connect?'/connect':'/app')+location.search+location.hash}>Use the original sign-in page</a> if your browser cannot use your passkey here.</p>}
-        {!login && <p>After signup, add a backup under Workspace &amp; account → Passkeys.</p>}
+      <details ref={help} key={login?'login':'signup'} className="mt-5 text-[.78rem] text-muted">
+        <summary className="w-fit leading-[1.7] cursor-pointer">{login?'Can’t use your passkey?':'About your passkey'}</summary>
+        {login && location.origin===publicOrigin ? <div className="grid gap-2 mt-3">
+          <button className="button secondary compact" type="button" disabled={working}
+            onClick={()=>signIn('window')}>Use my old passkey</button>
+          <button type="button" className="button quiet compact" disabled={working}
+            onClick={()=>signIn('original')}>Try my old passkey on this page</button>
+          {failure && <a className="justify-self-center py-1" href={passkeyOrigin+(connect?'/connect':'/app')+location.search+location.hash}>Open original sign-in page</a>}
+        </div> : <PasskeyHelp/>}
       </details>
-      {!admin && <div className="auth-upcoming" aria-label="Upcoming sign-in options">
-        <div className="flex justify-between items-center gap-3 pt-5 [border-top:1px_solid_var(--line)] text-[.7rem] text-muted"><span>More ways to sign in</span><small className="text-[.65rem] whitespace-nowrap">Coming soon</small></div>
-        <div className="grid grid-cols-[1fr_1fr] gap-[.65rem] mt-[.8rem]"><button type="button" className={provider} disabled aria-label="Google sign-in, coming soon"><span className="text-[1.1rem] font-[650]" aria-hidden="true">G</span>Google</button>
-          <button type="button" className={provider} disabled aria-label="GitHub sign-in, coming soon"><svg className="size-4" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.82.09-.65.35-1.08.64-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.86v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</button></div>
-      </div>}
       {!connect && !admin && <a className="auth-demo block w-fit mt-[1.8rem] mx-auto mb-0 text-[.7rem] text-muted no-underline hover:text-text hover:underline" href="/demo">Just looking? Try the demo</a>}
       </>}
     </div></div></section>

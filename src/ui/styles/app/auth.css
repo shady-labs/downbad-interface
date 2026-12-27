@@ -16,7 +16,6 @@
 .auth-card form .button {width:100%;min-height:2.9rem;justify-content:center;font-size:.82rem;}
 .auth-card form .button.primary {box-shadow:4px 4px 0 color-mix(in srgb,var(--action-fill) 25%,var(--background));}
 .auth-card form .button.primary:active {transform:translate(2px,2px);box-shadow:2px 2px 0 color-mix(in srgb,var(--action-fill) 25%,var(--background));}
-.auth-upcoming {margin-top:2rem;}
 @media(max-width:60rem) {
   .auth-scroll {padding:1.5rem 1.5rem 2rem;}
   .auth-card {width:min(100%,24rem);}
@@ -24,7 +23,6 @@
 @media(max-height:620px) {
   .auth-scroll {padding-block:1rem 1.5rem;}
   .auth-card .switcher {margin-bottom:1.25rem;}
-  .auth-upcoming {margin-top:1.25rem;}
   .auth-card .auth-demo {margin-top:1.25rem;}
 }
 

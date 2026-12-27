@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Shorten sign-in help and remove unavailable sign-in buttons. Retry a cancelled save without signing out, recognize an existing key and request fresh verification when needed. Keep the current session on cancellation.
+
 - Share the [Delhi field guide](https://pninefive.xyz/delhi) without signing in. Copy the command for your computer, summarize three timings locally or print the guide.
 
 - Find old passkeys under **Can’t use your passkey?**. The primary action always signs in here. God Mode → Users shows verified migration progress and the last old-key sign-in since tracking began.
