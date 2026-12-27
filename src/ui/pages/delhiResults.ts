@@ -1,6 +1,6 @@
 // Only parse the numeric output format from the two fixed curl commands.
 // Never echo arbitrary pasted text into the shareable summary.
-export function summarizeDelhiChecks(value: string): string | null {
+export function readDelhiChecks(value: string) {
   const lines = value.trim().split(/\r?\n/);
   if (value.length > 512 || lines.length !== 3) return null;
   const results = [];
@@ -16,7 +16,7 @@ export function summarizeDelhiChecks(value: string): string | null {
     .filter((r) => r.status === '200')
     .map((r) => r.total)
     .sort((a, b) => a - b);
-  return [
+  const summary = [
     'New Delhi · pninefive.xyz/health',
     'Time (IST), OS, connection, VPN: [fill in]',
     ...results.map((r) => 'HTTP ' + r.status + ' · first ' + r.first + ' ms · total ' + r.total + ' ms'),
@@ -24,4 +24,8 @@ export function summarizeDelhiChecks(value: string): string | null {
       ? '3/3 HTTP 200 · median total ' + good[1] + ' ms'
       : good.length + '/3 HTTP 200 · check failures with the team',
   ].join('\n');
+  return { results, good: good.length, median: good.length === 3 ? good[1] : null, summary };
+}
+export function summarizeDelhiChecks(value: string) {
+  return readDelhiChecks(value)?.summary ?? null;
 }

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { DelhiSkyline } from './DelhiSkyline.tsx';
 import { Brand } from '../shared/Wordmark.tsx';
 import { brandName, publicOrigin } from '../shared/brand.ts';
 
@@ -14,24 +14,35 @@ const title = 'New Delhi probe guide · pninefive';
 const description =
   'Try three simple timing checks from New Delhi and explore the community probe proposal. No account or installation needed.';
 
-function Sheet({ number, children }: { number: string; children: ReactNode }) {
+const icons = {
+  theme:
+    'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
+  print: 'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',
+  pin: 'M12 22S4 14 4 10a8 8 0 0 1 16 0c0 4-8 12-8 12zM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+  clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 6v6l4 2',
+  pulse: 'M1 13h6l3-9 4 16 3-10 2 3h4',
+  check: 'M9 12l2 2 4-5M12 2l9 4v6q-1 7-9 10-8-3-9-10V6z',
+  copy: 'M9 9h12v12H9zM5 15H3V3h12v2',
+  play: 'M6 4l13 8-13 8z',
+  lock: 'M5 11h14v10H5zM8 11V7a4 4 0 1 1 8 0v4M12 15v2',
+};
+function Icon({ name }: { name: keyof typeof icons }) {
   return (
-    <section className="paper" id={'p' + number}>
-      <div className="top">
-        <Brand />
-        <span>field guide / 0{number}</span>
-      </div>
-      {children}
-      <div className="foot">
-        <span>
-          <a href="/">{brandName}</a> · New Delhi
-        </span>
-        <span>0{number} / 03</span>
-      </div>
-    </section>
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d={icons[name]} />
+    </svg>
   );
 }
-
 export function DelhiGuide() {
   return (
     <html lang="en" data-theme="graphite">
@@ -60,313 +71,322 @@ export function DelhiGuide() {
         <script src="/assets/theme-init.js" />
         <script type="module" src="/assets/delhi.js" />
       </head>
-      <body>
-        <nav aria-label="Field guide">
-          <a href="#p1">01 Test</a>
-          <a href="#p2">02 Pilot</a>
-          <a href="#p3">03 Community</a>
-          <button id="theme">Theme</button>
-          <button id="print">Print / PDF</button>
-        </nav>
-        <main>
-          <Sheet number="1">
-            <div className="hero">
-              <div>
-                <span className="eyebrow">New Delhi / India &nbsp; · &nbsp; field test</span>
-                <h1>
-                  Delhi probe<em>.</em>
-                </h1>
-                <p>
-                  Check how fast pninefive responds from a PC in New Delhi. Run three requests, then share the
-                  results privately.
-                </p>
-              </div>
-              <svg viewBox="0 0 236 175" className="art" shapeRendering="crispEdges" aria-hidden="true">
-                <path
-                  fill="#282a34"
-                  d="M0 175v-32h9v-12h10v12h10v-24h8v-8h6v8h8v16h10v-9h10v49h98v-39h11v-16h6v-7h6v7h8v23h6v-20h16v17h10v35Z"
-                />
-                <path
-                  stroke="#a88bd5"
-                  strokeDasharray="4 4"
-                  fill="none"
-                  d="M10 70h27V34h42V17h62V36h62v43h20"
-                />
-                <path fill="#ffda38" d="M5 65h10v10H5zm70-53h10v10H75zm124 19h10v10h-10zm19 43h10v10h-10z" />
-                <path
-                  fill="#c29fff"
-                  d="M70 163v-12h5v-43h4V85h-4v-9h5V62h5v-8h14v-6h8v-6h22v6h8v6h14v8h5v14h5v9h-4v23h4v43h5v12h10v8H60v-8Z"
-                />
-                <path
-                  fill="#ffdb35"
-                  d="M76 159h23v-40h4v-8h7v-5h16v5h7v8h4v40h23v-6h-6V84h-6V62H88v22h-6v69h-6Z"
-                />
-                <path fill="#141618" d="M101 163v-35h3v-8h5v-5h5v-3h8v3h5v5h5v8h3v35Z" />
-                <path
-                  fill="#141618"
-                  d="M74 78h88v4H74zm6 9h76v3H80zm10 6h56v4H90zm2-26h52v5H92zm-2 40h5v35h-5zm51 0h5v35h-5zm-63 41h20v4H78zm60 0h20v4h-20z"
-                />
-                <path
-                  fill="#ffdb35"
-                  d="M52 163h132v5H52zm-21 8h174v4H31zM33 83h5v5h5v5h-5v5h-5v-5h-5v-5h5zM170 11h5v5h5v5h-5v5h-5v-5h-5v-5h5z"
-                />
-              </svg>
+      <body data-surface="guide">
+        <header>
+          <div className="wrap bar">
+            <Brand />
+            <nav aria-label="Field guide">
+              <a href="#p1">Quick test</a>
+              <a href="#p2">Delhi pilot</a>
+              <a href="#p3">Community</a>
+            </nav>
+            <div className="tools">
+              <button id="theme" aria-label="Switch theme">
+                <Icon name="theme" />
+              </button>
+              <button id="print">
+                <Icon name="print" />
+                Print<span> / PDF</span>
+              </button>
             </div>
-            <div className="inner">
-              <div className="section">
-                <span className="number">01</span>
+          </div>
+        </header>
+        <main>
+          <section id="p1" aria-label="Quick test">
+            <div className="hero">
+              <div className="wrap intro">
                 <div>
-                  <h2>Start on the PC in New Delhi</h2>
-                  <p>
-                    Use a New Delhi connection you’re allowed to test from. Open a regular terminal. You only
-                    need curl. No admin rights, Docker, API key or open port.
-                  </p>
-                  <p>
-                    <strong>What runs</strong> · Three HTTPS requests to{' '}
-                    <a href="https://pninefive.xyz/health">pninefive.xyz/health</a>, then the command exits.
-                    Our service can see the connection’s public IP. Nothing is installed or enrolled.
-                  </p>
-                </div>
-              </div>
-              <div className="section">
-                <span className="number">02</span>
-                <div>
-                  <h2>Run one command for your OS</h2>
-                  <p>
-                    Paste one complete block. Each request has a 10-second limit. Press Ctrl+C to stop early.
-                    If a VPN or proxy is in use, mention it with your results.
-                  </p>
-                  <div className="terminal">
-                    <div className="tab">
-                      Windows · PowerShell<button data-copy="win">Copy command</button>
-                    </div>
-                    <pre id="win">{windows}</pre>
+                  <div className="eyebrow">
+                    <Icon name="pin" />
+                    New Delhi / India <i /> field test
                   </div>
-                  <div className="terminal">
-                    <div className="tab">
-                      Linux or macOS · Terminal<button data-copy="unix">Copy command</button>
-                    </div>
-                    <pre id="unix">{unix}</pre>
+                  <h1>
+                    delhi probe
+                    <b>.</b>
+                  </h1>
+                  <p>Run three quick checks from your Delhi PC to see how fast pninefive responds.</p>
+                  <div className="facts">
+                    <span>
+                      <Icon name="clock" />
+                      ~30 seconds
+                    </span>
+                    <span>
+                      <Icon name="pulse" />3 requests
+                    </span>
+                    <span>
+                      <Icon name="check" />
+                      No install
+                    </span>
                   </div>
                 </div>
+                <DelhiSkyline />
               </div>
-              <div className="section">
-                <span className="number">03</span>
-                <div>
-                  <h2>Share the three result lines privately</h2>
-                  <p>
-                    Include the time in IST, your OS, Wi-Fi or Ethernet, VPN status and the three lines. Leave
-                    out IPs, screenshots, logs and credentials.
-                  </p>
-                  <div className="packet">
-                    <pre>http=200 first=0.180000 total=0.205000</pre>
-                    <div className="small">Example only · first byte 180 ms · full request 205 ms</div>
+            </div>
+            <div className="wrap work">
+              <section className="step">
+                <h2>
+                  <small>01</small>Run the test
+                </h2>
+                <p>
+                  On the Delhi PC, paste this in <strong id="shell">PowerShell</strong>.
+                </p>
+                <div className="print-note">
+                  Open the shell for your OS on the Delhi computer. Paste the matching block and press Enter.
+                </div>
+                <div className="panel">
+                  <div className="switch" role="group" aria-label="Operating system">
+                    {(['Windows', 'macOS', 'Linux'] as const).map((os) => (
+                      <button key={os} data-os={os} aria-pressed={os === 'Windows'}>
+                        {os}
+                      </button>
+                    ))}
                   </div>
-                  <div className="sample screen">
-                    <label htmlFor="input">
-                      <b>Summarize the three lines</b>
-                    </label>
-                    <div className="small">
-                      Optional. Your browser keeps the results on this page. Paste only the three http= lines.
+                  {(['win', 'unix'] as const).map((id) => (
+                    <div className="command" key={id} hidden={id === 'unix'} id={id + '-box'}>
+                      <h3>{id === 'win' ? 'Windows · PowerShell' : 'macOS or Linux · Terminal'}</h3>
+                      <pre id={id} tabIndex={0}>
+                        {(id === 'win' ? windows : unix)
+                          .split(/(https:\/\/pninefive.xyz\/health|'.*?'|ForEach-Object|for n in|do\b|done)/g)
+                          .map((part, i) =>
+                            i % 2 ? (
+                              <span
+                                key={i}
+                                className={
+                                  part.startsWith('https') ? 'url' : part.startsWith("'") ? 'fmt' : 'keyword'
+                                }
+                              >
+                                {part}
+                              </span>
+                            ) : (
+                              part
+                            ),
+                          )}
+                      </pre>
+                      <div className="action">
+                        <button className="primary" data-copy={id}>
+                          <Icon name="copy" />
+                          <span>Copy command</span>
+                        </button>
+                        <span>Press Enter to run</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <details>
+                  <summary>What does this command do?</summary>
+                  <p>
+                    Use a connection you’re allowed to test. curl makes three HTTPS requests to
+                    pninefive.xyz/health, then exits. Our service sees your public IP. No enrollment, admin
+                    access, Docker or open ports are needed.
+                  </p>
+                  <p>
+                    Each request has a 10-second limit. Press Ctrl+C to stop. If you get a timeout or TLS
+                    error, stop and tell the team the error category. Keep certificate checks on.
+                  </p>
+                </details>
+              </section>
+              <section className="step">
+                <h2>
+                  <small>02</small>Check your results
+                </h2>
+                <p>
+                  Copy the three lines starting with <code>http=</code> from your terminal.
+                </p>
+                <div className="panel results">
+                  <div id="edit">
+                    <div className="slots">
+                      <label htmlFor="input">Paste results</label>
+                      <span className="pixel-bot" aria-hidden="true" />
                     </div>
                     <textarea
                       spellCheck="false"
                       autoComplete="off"
+                      autoCapitalize="off"
                       maxLength={512}
                       id="input"
-                      placeholder="Paste the three curl results here"
-                    ></textarea>
-                    <output id="out" aria-live="polite"></output>
-                    <div className="buttons">
-                      <button id="copyresult" data-copy="out" disabled>
-                        Copy summary
+                      placeholder={'http=… first=… total=…\n'.repeat(3).trim()}
+                    />
+                    <div className="action">
+                      <button id="example">
+                        <Icon name="play" />
+                        Try example
+                      </button>
+                      <span>
+                        <Icon name="lock" />
+                        Stays in your browser
+                      </span>
+                    </div>
+                  </div>
+                  <div id="report" hidden>
+                    <div className="reading">
+                      <strong id="score" />
+                      <span id="median" />
+                    </div>
+                    <div className="times">
+                      {[1, 2, 3].map((i) => (
+                        <div className="reading-row" key={i}>
+                          <span />
+                          <div className="blocks" aria-hidden="true">
+                            {Array.from({ length: 24 }, (_, n) => (
+                              <i key={n} />
+                            ))}
+                          </div>
+                          <b />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="action">
+                      <button data-copy="out" className="primary" id="copyresult">
+                        <Icon name="copy" />
+                        <span>Copy summary</span>
                       </button>
                       <button id="reset">Clear</button>
                     </div>
                   </div>
-                  <p className="small">
-                    HTTP 200 confirms a response. HTTP 000 means no status arrived. For a timeout or TLS
-                    error, report the error category and stop. Keep certificate checks on.
-                  </p>
                 </div>
-              </div>
+                <p id="message" role="status" />
+                <output id="out" className="sr" />
+                <div className="print-note">
+                  Record the three http= lines. Each gives the HTTP status, time to first byte and total time
+                  in seconds.
+                </div>
+                <details>
+                  <summary>What should I share?</summary>
+                  <p>
+                    Share results privately with the team. Fill in the time in IST, OS, Wi-Fi or Ethernet and
+                    VPN status. Leave out IPs, screenshots, logs and credentials.
+                  </p>
+                  <p>
+                    HTTP 200 means success. HTTP 000 means no status arrived. “First” is the time to the first
+                    byte and “total” covers the whole request.
+                  </p>
+                </details>
+              </section>
             </div>
-          </Sheet>
-          <Sheet number="2">
-            <div className="article">
-              <span className="eyebrow">02 / New Delhi pilot &nbsp; · &nbsp; proposed</span>
-              <h2>
-                From one test to a probe<em>.</em>
-              </h2>
-              <p className="intro">
-                A permanent probe would check our public service at intervals from your connection. It would
-                give us a New Delhi perspective alongside our cloud measurements.
-              </p>
-              <div className="call">
-                <b>Stop after page 1 for now.</b>
+          </section>
+          <section id="p2" className="band">
+            <div className="wrap split">
+              <div>
+                <div className="eyebrow">
+                  Delhi pilot <i /> Proposed
+                </div>
+                <h2>
+                  From a test to a probe<b>.</b>
+                </h2>
                 <p>
-                  Today’s remote checks use approved Vercel hosts in Mumbai and Singapore. Local PCs need a
-                  new worker. There’s no contributor installer or registration link yet.
+                  That’s it for today. The pilot would let a volunteer’s PC repeat this check alongside our
+                  cloud probes in Mumbai and Singapore.
                 </p>
-              </div>
-              <div className="network">
-                <div>
-                  <svg viewBox="0 0 40 36">
-                    <path d="M3 4h34v22H3zM20 26v6m-9 0h18M8 9l6 5-6 5m10 0h9" />
-                  </svg>
-                  <b>Your PC</b>
-                  <small>Asks for work</small>
-                </div>
-                <i>→</i>
-                <div>
-                  <svg viewBox="0 0 40 36">
-                    <path d="M4 4h32v11H4zM4 21h32v11H4zM9 9h4m-4 17h4m7-17h10M20 26h10" />
-                  </svg>
-                  <b>pninefive</b>
-                  <small>Offers a signed job</small>
-                </div>
-                <i>→</i>
-                <div>
-                  <svg viewBox="0 0 40 36">
-                    <path d="M20 3l14 5v10c0 8-8 12-14 15C14 30 6 26 6 18V8zM13 17l5 5 10-10" />
-                  </svg>
-                  <b>Your PC</b>
-                  <small>Checks and reports</small>
-                </div>
-              </div>
-              <h3>What setup would look like</h3>
-              <div className="rows">
-                <div className="row">
-                  <b>01 / Invite</b>
-                  <p>
-                    The team sends a private, single-use invite. Review the target, frequency, data sent and
-                    how to leave. Choose New Delhi as the approximate location.
-                  </p>
-                </div>
-                <div className="row">
-                  <b>02 / Install</b>
-                  <p>
-                    Verify the signed probe release. Start it as an unprivileged process. Pair this device in
-                    the browser. No router setup, public IP requirement or database credentials.
-                  </p>
-                </div>
-                <div className="row">
-                  <b>03 / First result</b>
-                  <p>
-                    The PC asks for work over outbound HTTPS, validates the job, checks our fixed health
-                    endpoint and returns a signed result. Confirm a fresh reading under New Delhi.
-                  </p>
-                </div>
-                <div className="row">
-                  <b>04 / Leave</b>
-                  <p>
-                    Pause, restart or remove the worker. Revoke its device identity and verify it receives no
-                    more jobs. A sleeping PC leaves a coverage gap. It must never mark a service down.
-                  </p>
-                </div>
-              </div>
-              <div className="note">
-                <b>Suggested starting limits</b>
                 <p>
-                  One request every five minutes, one at a time, with an eight-second timeout. At most 288
-                  scheduled checks per day. No catch-up burst after sleep. The monitoring agent and MCP stay
-                  separate.
+                  Local computers need a separate worker. There’s no installer or signup yet. The monitoring
+                  agent and MCP are separate.
                 </p>
+                <a href="https://github.com/shady-labs/downbad-infra/issues/125">Regional monitoring ↗</a>
               </div>
-              <p className="refs">
-                <a href="https://github.com/shady-labs/downbad-infra/issues/125">Regional monitoring</a>
-                <a href="https://github.com/shady-labs/downbad-infra/blob/7ed76ab37ce237b746b7dfb02f0609b617132212/internal/regional/probe.go">
-                  Current probe code
-                </a>
-                <a href="https://curl.se/docs/manpage.html#-w">curl timing fields</a>
-              </p>
+              <ol>
+                {[
+                  [
+                    'Review the invite',
+                    'A private, single-use invitation would show the target, frequency, shared data and how to leave. Choose New Delhi as the approximate location.',
+                  ],
+                  [
+                    'Pair the computer',
+                    'Verify the signed release, run without admin privileges and pair in the browser. No router changes, dedicated public IP or database access.',
+                  ],
+                  [
+                    'Confirm the first reading',
+                    'The PC would request work over outbound HTTPS, validate a signed job, check our fixed endpoint and return a signed result. Look for the first reading from New Delhi.',
+                  ],
+                  [
+                    'Pause or leave',
+                    'Pause, restart or remove the worker. Revoke the device and confirm jobs stop. Sleep leaves a gap in coverage and never counts as an outage.',
+                  ],
+                ].map(([name, text], i) => (
+                  <li key={name}>
+                    <small>0{i + 1}</small>
+                    <div>
+                      <h3>{name}</h3>
+                      <p>{text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
-          </Sheet>
-          <Sheet number="3">
-            <div className="article">
-              <span className="eyebrow">03 / Community probes &nbsp; · &nbsp; proposal</span>
-              <h2>
-                Host a probe in your city<em>.</em>
-              </h2>
-              <p className="intro">
-                What if developers could volunteer a spare computer to show how a public service feels on real
-                networks? Delhi would be our first contributor location. One connection represents one path,
-                never an entire city.
-              </p>
-              <div className="rows">
-                <div className="row">
-                  <div>
-                    <span className="eyebrow">Phase 01</span>
-                    <b>Delhi first</b>
-                  </div>
-                  <p>
-                    Build a separate Go worker and outbound job queue under our existing scheduler. Start with
-                    a single invited device. Compare the same URL and timing metric from Delhi, Mumbai and
-                    Singapore at similar times. Record misses separately.
-                  </p>
-                </div>
-                <div className="row">
-                  <div>
-                    <span className="eyebrow">Phase 02</span>
-                    <b>Invite a small group</b>
-                  </div>
-                  <p>
-                    Try different networks. Rehearse sleep, disconnect, invalid jobs, key revocation and
-                    removal. Measure data use, resource usage and cost. Give hosts a local log, schedule,
-                    bandwidth cap and pause button.
-                  </p>
-                </div>
-                <div className="row">
-                  <div>
-                    <span className="eyebrow">Phase 03</span>
-                    <b>Public signup</b>
-                  </div>
-                  <p>
-                    Anyone can apply. Publish the worker source, signed builds, eligibility criteria and abuse
-                    contact. Review hosts, verify network diversity and let contributors opt into public
-                    credit. Keep a global stop switch.
-                  </p>
-                </div>
-              </div>
-              <h3 className="sub">What we owe every contributor</h3>
-              <div className="sub">
-                <p>
-                  <b>Control.</b> Limit checks to an exact list of pninefive-owned HTTPS paths on the device.
-                  No arbitrary URLs, redirects, private or metadata addresses, custom headers, scripts or
-                  commands. Enforce the limits even if a job is signed.
-                </p>
-                <p>
-                  <b>Privacy.</b> Share only a pseudonymous device ID, job ID, coarse location, time, status,
-                  timings and an error category. Exclude response bodies and host telemetry. Explain IP
-                  visibility, deletion and retention before enrollment. Publish only aggregate results with
-                  enough independent hosts.
-                </p>
-                <p>
-                  <b>Trust.</b> Use expiring jobs, device-specific credentials and duplicate rejection.
-                  Compare results with independent trusted checks. Community readings stay separate from
-                  official uptime, incidents, billing and customer alerts. No customer targets during this
-                  rollout.
-                </p>
-              </div>
-              <div className="wide">
-                <img src="/assets/email-bot-v1.png" alt="" />
-                <div>
-                  <h3>Help shape the pilot.</h3>
-                  <p>
-                    Would you run this continuously or only at certain hours? Would you prefer a native app or
-                    Docker? What information would you want to see before volunteering your connection?
-                  </p>
-                </div>
-              </div>
-              <p className="refs">
-                <a href="https://github.com/shady-labs/downbad-infra/issues/157">Cloud probe migration</a>
-                <a href="https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html">
-                  OWASP destination controls
-                </a>
-              </p>
+            <div className="wrap limits">
+              <strong>Proposed limits</strong>
+              <span>1 check every 5 min</span>
+              <span>8s timeout</span>
+              <span>288/day max</span>
+              <span>No catch-up bursts</span>
             </div>
-          </Sheet>
+          </section>
+          <section id="p3" className="wrap community">
+            <div className="eyebrow">
+              Community <i /> Roadmap
+            </div>
+            <h2>
+              Beyond Delhi<b>.</b>
+            </h2>
+            <p>One connection shows one network path. It can’t speak for a whole city.</p>
+            <div className="phases">
+              {[
+                [
+                  'One invited host',
+                  'Build a Go worker that requests jobs from our scheduler after the cloud migration. Start with one device. Compare the same URL and timing metric from Delhi, Mumbai and Singapore at similar times. Track missed checks separately.',
+                ],
+                [
+                  'A small group',
+                  'Try different networks. Test disconnects, sleep, invalid jobs, revocation and removal. Measure cost and resource use. Give hosts local logs, a schedule, bandwidth limits and a pause button.',
+                ],
+                [
+                  'Open applications',
+                  'Publish source, signed releases, eligibility and an abuse contact. Review hosts and network diversity. Make public credit optional and keep a global stop switch.',
+                ],
+              ].map(([name, text], i) => (
+                <article key={name}>
+                  <small>Phase 0{i + 1}</small>
+                  <h3>{name}</h3>
+                  <p>{text}</p>
+                </article>
+              ))}
+            </div>
+            <details>
+              <summary>How would contributors stay in control?</summary>
+              <p>
+                Only allow exact pninefive-owned HTTPS paths on the device, even for signed jobs. Block
+                arbitrary targets, redirects, private and metadata addresses, custom headers, scripts and
+                commands.
+              </p>
+              <p>
+                Share only a pseudonymous device ID, job ID, coarse location, time, status, timings and an
+                error category. Exclude response bodies and host telemetry. Explain IP visibility, deletion
+                and retention before enrollment. Publish aggregates only with enough independent hosts.
+              </p>
+              <p>
+                Use expiring jobs, device credentials and duplicate rejection. Compare against independent
+                trusted checks. Keep community results separate from official uptime, incidents, billing and
+                alerts. No customer targets during this rollout.
+              </p>
+            </details>
+            <p>
+              Help shape the pilot. Would you prefer scheduled hours or continuous checks? A native app or
+              Docker? Tell the team what you’d need to know before volunteering.
+            </p>
+          </section>
         </main>
+        <footer>
+          <div className="wrap">
+            <Brand />
+            <a href="https://github.com/shady-labs/downbad-infra/issues/157">Cloud migration ↗</a>
+            <a href="https://github.com/shady-labs/downbad-infra/blob/7ed76ab37ce237b746b7dfb02f0609b617132212/internal/regional/probe.go">
+              Probe code ↗
+            </a>
+            <a href="https://curl.se/docs/manpage.html#-w">curl timings ↗</a>
+            <a href="https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html">
+              Destination controls ↗
+            </a>
+          </div>
+        </footer>
       </body>
     </html>
   );

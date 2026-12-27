@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSite } from '../src/server/site.ts';
-import { summarizeDelhiChecks } from '../src/ui/pages/delhiResults.ts';
+import { readDelhiChecks, summarizeDelhiChecks } from '../src/ui/pages/delhiResults.ts';
 import { listen } from './helpers.ts';
 
 test('Delhi field guide is public, self-contained and independent of the API', async t => {
@@ -21,6 +21,11 @@ test('Delhi field guide is public, self-contained and independent of the API', a
   assert.ok(html.includes('curl.exe -q -sS --max-time 10'));
   assert.ok(html.includes('curl -q -sS --max-time 10'));
   assert.ok(html.includes('community probe proposal'));
+  assert.deepEqual([...html.matchAll(/data-os="([^"]+)"/g)].map(match => match[1]), ['Windows', 'macOS', 'Linux']);
+  assert.equal(html.match(/class="reading-row"/g)?.length, 3);
+  assert.match(html, /id="example"/);
+  assert.match(html, /id="report" hidden/);
+  assert.doesNotMatch(html, /<script[^>]+src="https?:/);
 });
 
 test('summary accepts three local curl rows and rejects other clipboard data', () => {
@@ -33,4 +38,17 @@ test('summary accepts three local curl rows and rejects other clipboard data', (
   for (const bad of ['', rows[0]!, valid + '\nextra', valid + ' token', valid.replace('0.001', '0.999')]) {
     assert.equal(summarizeDelhiChecks(bad), null);
   }
+});
+
+test('Delhi timings preserve request order and only show a median for three successes', () => {
+  const lines = ['0.128', '0.092', '0.106'].map(total => 'http=200 first=0.08 total=' + total).join('\n');
+  const data = readDelhiChecks(lines);
+  assert.deepEqual(data?.results.map(r => r.total), [128, 92, 106]);
+  assert.equal(data?.median, 106);
+  assert.equal(data?.summary, summarizeDelhiChecks(lines));
+  const partial = readDelhiChecks(lines.replace('http=200', 'http=503'));
+  assert.equal(partial?.good, 2);
+  assert.equal(partial?.results[0]?.status, '503');
+  assert.equal(partial?.median, null);
+  assert.equal(readDelhiChecks(lines + '\nextra'), null);
 });
