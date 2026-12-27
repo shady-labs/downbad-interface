@@ -12,6 +12,12 @@ Use [pninefive.xyz](https://pninefive.xyz) for pages, setup prompts, guides, RES
 
 [Current priorities and pending decisions](HANDOFF.md#current-priorities-and-pending-decisions) · [Live delivery board](https://github.com/orgs/shady-labs/projects/1/views/2) · [Roadmap](https://github.com/shady-labs/downbad-interface/blob/master/IDEAS.md)
 
+## Public page analytics
+
+Vercel Web Analytics counts page views on the production [homepage](https://pninefive.xyz), radar, docs and changelog. The browser entry in `src/ui/entries/analytics.ts` strips query strings and fragments from page URLs and groups radar detail pages under `/radar`. It sends no custom events. Workspaces, sign-in, enrollment, admin, demo, customer status pages, previews and legacy domains are excluded.
+
+To verify a release, visit a public page in a regular browser and check its page views in [Vercel Analytics](https://vercel.com/team-shady/cockblock/analytics). A successful script download alone does not confirm ingestion. Local tests use the built browser entry without sending traffic to Vercel.
+
 ## Investigate a slow or missing reading
 
 - In **Monitors**, open the check and expand **HTTP timings** when available. DNS, TCP and TLS are separate durations. First byte is cumulative from check start. A missing phase is unavailable. Under **Response history → Details**, copy the latest checks for AI without the monitor name or URL. Compare the check location and threshold before drawing conclusions about a slow HTTP 200.
