@@ -2,6 +2,10 @@ export function Changelog() {
   return <>
 <p>{"What’s new in pninefive"}</p>
 <section>
+<h2>down bad is now pninefive</h2>
+<p>Our new home is <a href="/">pninefive.xyz</a>. Your monitors, alerts and installed agents keep working. You can still use your existing passkey on the original sign-in page.</p>
+</section>
+<section>
 <h2>Check the right service</h2>
 <p>New checks use your server name. You can rename one later in Monitors. Review a matching endpoint before linking, keep your custom port when switching protocols and see retry progress separately from downtime.</p>
 <p>Alert tests now have a delivery receipt. Recipients can review the workspace before verifying and stop its alerts from an email. Publishing a status page asks for a fresh review if its content changed.</p>
@@ -63,7 +67,7 @@ export function Changelog() {
 </section>
 <section>
 <h2>Monitor analytics and server history</h2>
-<p>Inspect individual stacks across pninefive. Monitor details include P95 and P99 latency. Infrastructure separates incoming and outgoing traffic and stores numeric trends for up to 90 days. Public status pages refresh in place and support four uptime windows.</p>
+<p>Inspect individual stacks across down bad. Monitor details include P95 and P99 latency. Infrastructure separates incoming and outgoing traffic and stores numeric trends for up to 90 days. Public status pages refresh in place and support four uptime windows.</p>
 </section>
 <section>
 <h2>radar history</h2>
@@ -71,14 +75,14 @@ export function Changelog() {
 </section>
 <section>
 <h2>Live gateway</h2>
-<p>The homepage graph follows the real pninefive gateway. The radar page shows how old each reading is and when the next check is due.</p>
+<p>The homepage graph follows the real down bad gateway. The radar page shows how old each reading is and when the next check is due.</p>
 </section>
 <section>
 <h2>Monitor visibility</h2>
 <p>Look under each monitor name to see whether it is private, on the status page, on public radar or on both.</p>
 </section>
 <section>
-<h2>pninefive radar</h2>
+<h2>down bad radar</h2>
 <p>Follow ten live endpoints on <a href="/radar">radar</a>. Compare uptime across four time windows, then open a service to see the last 24 checks and recent outages.</p>
 </section>
 <section>
@@ -94,7 +98,7 @@ export function Changelog() {
 <p>Choose your target OS in <a href="/app#infrastructure">Infrastructure</a>. Copy a PowerShell, Mac Terminal or Linux shell command. Windows runs a service at boot. macOS starts at login. All platforms support private checks. Docker inventory is available on Linux and macOS. <a href="/docs#servers">Installation guide ↗</a></p>
 </section>
 <section>
-<h2>{"Explore pninefive without signing up"}</h2>
+<h2>{"Explore down bad without signing up"}</h2>
 <p>{"Switch themes on the "}<a href={"/"}>{"homepage"}</a>{" or open the "}<a href={"/demo"}>{"interactive demo"}</a>{". Simulate an API outage, follow the alert and preview a status page. The demo runs locally in your browser and resets on reload."}</p>
 </section>
 <section>

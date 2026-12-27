@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use [pninefive.xyz](https://pninefive.xyz) for pages, setup prompts, guides, REST, MCP and the two fixed CLI installer paths. Keep the pilot router online for related-origin sign-in and earlier clients.
+
 - Use the three-colour arcade wordmark in both themes and replace the collapsed sidebar initials with `p[95]`.
 
 - Use pninefive on the landing page, radar, sign-in screens, dashboard, public status pages and assistant guides. [Epic #116](https://github.com/shady-labs/downbad-interface/issues/116).

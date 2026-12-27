@@ -53,7 +53,7 @@ Describe what each shipped check observes, its limits and when it last ran. Neve
 | | pninefive | DownBad at downbad.app |
 | --- | --- | --- |
 | Publisher | [shady-labs](https://github.com/shady-labs) | [downbadapp](https://github.com/downbadapp) |
-| AI integration | [Seven skills](https://github.com/shady-labs/downbad-skills) and [read-only MCP tools](https://cockblock.vercel.app/docs#mcp) | [Plugin with four skills](https://github.com/downbadapp/downbad-plugin) and [MCP tools](https://downbad.app/docs/how-to/mcp-server/) that include writes |
+| AI integration | [Seven skills](https://github.com/shady-labs/downbad-skills) and [read-only MCP tools](https://pninefive.xyz/docs#mcp) | [Plugin with four skills](https://github.com/downbadapp/downbad-plugin) and [MCP tools](https://downbad.app/docs/how-to/mcp-server/) that include writes |
 | Starting point | Enroll a host, add a monitor or publish a standalone status page | Enter a domain to discover website, certificate, DNS and registration checks |
 
 The [MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers?search=app.downbad) named `app.downbad/mcp` points to the other publisher. Use our own docs for connection details. Check the publisher and endpoint before providing a workspace credential.
@@ -68,7 +68,7 @@ This comparison uses public documentation. We did not test their paid dashboard 
 
 ### Transition
 
-Change display names first. Keep existing public links until DNS, HTTPS and each route have been checked. Preserve the current passkey origin and installed software through the transition. Coordinate repository names, signed downloads, updates and automation before moving any of them. Confirm the publisher and working links before [directory distribution](https://github.com/shady-labs/downbad-skills/issues/14).
+Use [pninefive.xyz](https://pninefive.xyz) in customer examples and keep the previous hosts operational. Arcade 03 is the full wordmark. Compact layouts use arcade 04. Preserve the current passkey origin and installed software through the transition. Coordinate repository names, signed downloads, updates and automation before moving any of them. Confirm the publisher and working links before [directory distribution](https://github.com/shady-labs/downbad-skills/issues/14).
 
 ## pninefive Security
 
@@ -510,23 +510,23 @@ Start with a specific target and coverage. Return users to their original approv
 
 The cloud picker accepts local CLI snapshots. Continuous inventory sync, provider roles and cloud posture checks remain separate work. Before building them, validate demand for ongoing discovery, review the minimum permissions and design revocation and retention controls.
 
-- Sprint 4 · [Developer console and AI onboarding](https://github.com/shady-labs/cockblock/pull/19), [scoped REST, read-only MCP, CLI and manual or CI deployment events](https://github.com/shady-labs/cockblock-api/pull/16), diagnostic exports, YAML for public HTTP and TCP monitors, page settings and webhooks, and [seven agent skills](https://github.com/shady-labs/downbad-skills).
+- Sprint 4 · [Developer console and AI onboarding](https://github.com/shady-labs/downbad-interface/pull/19), [scoped REST, read-only MCP, CLI and manual or CI deployment events](https://github.com/shady-labs/downbad-infra/pull/16), diagnostic exports, YAML for public HTTP and TCP monitors, page settings and webhooks, and [seven agent skills](https://github.com/shady-labs/downbad-skills).
 
-- [Pixel bot loader](https://github.com/shady-labs/cockblock/pulls?q=is%3Apr+head%3Afeat%2Fpixel-loader) for slow requests in both themes with a still pose for reduced motion.
+- [Pixel bot loader](https://github.com/shady-labs/downbad-interface/pulls?q=is%3Apr+head%3Afeat%2Fpixel-loader) for slow requests in both themes with a still pose for reduced motion.
 
-- Sprint 3.5 brings shared chart inspection, monitor analytics, infrastructure trends and refreshing public uptime windows. [API PR #15](https://github.com/shady-labs/cockblock-api/pull/15).
+- Sprint 3.5 brings shared chart inspection, monitor analytics, infrastructure trends and refreshing public uptime windows. [API PR #15](https://github.com/shady-labs/downbad-infra/pull/15).
 
-- Compare radar response times across Live, 24h, 7d, 30d and 90d. [History API](https://github.com/shady-labs/cockblock-api/pull/14).
+- Compare radar response times across Live, 24h, 7d, 30d and 90d. [History API](https://github.com/shady-labs/downbad-infra/pull/14).
 
-- Live gateway hero and ten-second radar refresh with per-monitor ages and due times. [Timing API](https://github.com/shady-labs/cockblock-api/pull/13).
+- Live gateway hero and ten-second radar refresh with per-monitor ages and due times. [Timing API](https://github.com/shady-labs/downbad-infra/pull/13).
 
-- Show the actual audience of each monitor, including checks listed on both public surfaces. [Visibility API](https://github.com/shady-labs/cockblock-api/pull/12).
+- Show the actual audience of each monitor, including checks listed on both public surfaces. [Visibility API](https://github.com/shady-labs/downbad-infra/pull/12).
 
-- [pninefive radar](https://overline-pilot.vercel.app/radar) and a live homepage sample. [Feed PR](https://github.com/shady-labs/cockblock-api/pull/10).
+- [pninefive radar](https://pninefive.xyz/radar) and a live homepage sample. [Feed PR](https://github.com/shady-labs/downbad-infra/pull/10).
 
 - Health colors for each sample, a threshold key and a simulated CPU spike in the demo.
 
 - Shared the original 24-sample Infrastructure block style across the site. See the [console guide](README.md#infrastructure-console).
 
 - Public incident anchors, newest-first active timelines, resolved disclosures and UTC snapshot time. See the [status page guide](README.md#publish-a-standalone-status-page).
-- [Steady telemetry charts and five-second polling](https://github.com/shady-labs/cockblock/pull/6).
+- [Steady telemetry charts and five-second polling](https://github.com/shady-labs/downbad-interface/pull/6).

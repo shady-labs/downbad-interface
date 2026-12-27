@@ -5,6 +5,8 @@ import express, { type ErrorRequestHandler, type Express } from 'express';
 // `#render` is the esbuild output of src/ui/render.tsx (see package.json "imports").
 import { appHtml, helpHtml, homeHtml, statusHtml, type StatusSnapshot } from '#render';
 import { apiOrigin, gateway, type Forward } from './gateway.ts';
+import { publicOrigin, passkeyOrigin } from '../ui/shared/brand.ts';
+import release from '../ui/shared/agent-release.json' with { type: 'json' };
 import { guides } from './guides.ts';
 
 const assets = fileURLToPath(new URL('../../public/assets/', import.meta.url));
@@ -29,6 +31,8 @@ const noPreviewApi: Forward = async (_req, res) => { res.status(503).json({ erro
 export function createSite(api = process.env.OVERLINE_API_ORIGIN, app: Express = express(), configuredOrigin = process.env.OVERLINE_APP_ORIGIN): Express {
   const appOrigin = configuredOrigin ? apiOrigin(configuredOrigin) : null;
   const workspace = appHtml('workspace', appOrigin ?? undefined);
+  const canonical = appHtml('workspace', publicOrigin);
+  const primary = (host?: string) => appOrigin === passkeyOrigin && host === new URL(publicOrigin).host && process.env.VERCEL_ENV === 'production';
   const forward = !api && process.env.VERCEL_ENV === 'preview' ? noPreviewApi : gateway(apiOrigin(api), appOrigin);
 
   app.disable('x-powered-by');
@@ -41,16 +45,34 @@ export function createSite(api = process.env.OVERLINE_API_ORIGIN, app: Express =
     next();
   });
 
+  // The original passkey domain also forwards here. Only the fixed production
+  // site may request its credentials. Preview and self-hosted sites never opt in.
+  if (appOrigin === passkeyOrigin && process.env.VERCEL_ENV === 'production') {
+    app.get('/.well-known/webauthn', (_req, res) => res.json({ origins: [publicOrigin] }));
+  }
+
+  // Stable human-facing links. Download commands keep the signed publisher IDs.
+  const source = 'https://github.com/shady-labs/';
+  const sources = new Map([
+    ['interface','downbad-interface'], ['infra','downbad-infra'], ['skills','downbad-skills'],
+    ['agent','downbad-agent'], ['agent/releases','downbad-agent/releases'],
+    ['agent/releases/tag/'+release.version,'downbad-agent/releases/tag/'+release.version],
+    ['cli/releases','downbad-infra/releases'], ['cli/guide','downbad-infra/blob/master/docs/cli.md'],
+  ]);
+  for (const [slug, repo] of sources) {
+    app.get('/source/'+slug, (_req,res) => res.redirect(302, source+repo));
+  }
+
   // Pages
   app.get('/', (req, res) => {
     res.vary('Accept');
     return req.get('accept')?.includes('text/html') ? res.send(home) : forward(req, res);
   });
   app.get(/^\/radar(?:\/[a-z0-9-]{1,40})?\/?$/, (req, res) => res.send(homeHtml(req.path.replace(/\/$/, ''))));
-  app.get('/app', (_req, res) => res.send(workspace));
-  app.get('/connect', (_req, res) => {
+  app.get('/app', (req, res) => res.send(primary(req.headers.host) ? canonical : workspace));
+  app.get('/connect', (req, res) => {
     res.set('Content-Security-Policy', policy + "; connect-src 'self' http://127.0.0.1:*/connect/");
-    res.send(appHtml('connect', appOrigin ?? undefined));
+    res.send(appHtml('connect', primary(req.headers.host) ? publicOrigin : appOrigin ?? undefined));
   });
   app.get('/demo', (_req, res) => {
     res.set('Content-Security-Policy', policy + "; connect-src 'none'");

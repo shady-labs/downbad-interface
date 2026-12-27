@@ -1,16 +1,12 @@
 # pninefive web handoff
 
-## pninefive transition · 27 Dec 2026
+## pninefive rollout · 27 Dec 2026
 
-[Epic #116](https://github.com/shady-labs/downbad-interface/issues/116) · Local branch `brand/pninefive` across all four repositories. Use pninefive on the landing page, radar, sign-in screens, dashboard, public status pages and assistant guides. The product name is **pninefive**. Existing bookmarks, sign-in links and installation commands still use their original addresses.
+[Epic #116](https://github.com/shady-labs/downbad-interface/issues/116) · Use [pninefive.xyz](https://pninefive.xyz) for pages, setup prompts, guides, REST, MCP and the two fixed CLI installer paths. Keep the pilot router online for related-origin sign-in and earlier clients.
 
-Node 24 typecheck, build and 101 tests passed. Local Chrome covered home, demo, docs, radar, sign-in, connect and changelog at 320, 375 and 1440 pixels in both themes with synthetic data. This checked rendering and keyboard focus, without a real sign-in.
+Review the full and compact marks in both themes. Check pninefive.xyz and the original RP after deploying, including the related-origin document, login, installer bytes and worker.
 
-Selected arcade 03 (full) and 04 (compact) in `src/ui/shared/Wordmark.tsx`. The compact version appears in headers up to 23rem and in the collapsed desktop sidebar. Both link variants announce pninefive. Repeated the local checks above and tested collapse and expand in both themes.
-
-HTTPS verified separately on 27 Dec. Vercel issued the missing apex certificate. Both addresses serve valid TLS for the root and www. HTTP and www redirect to [the secure site](https://pninefive.xyz/). The public health endpoint reported the API and worker online. The live site still uses the previous branding.
-
-Pending maintainer review. Verify the API email subject and radar labels before the web rollout. Check existing passkeys, enrollment and client compatibility separately before switching links. No rebrand deployment yet.
+The release owner verifies the API before the web rollout, then the agent source and skills. Track final deployment checks on the epic. Preserve previous hosts, published downloads, updater paths, migration guards and the single scheduler. Revert the affected PR or restore the last working deployment if needed.
 
 ## Opt-in Vercel previews · 27 Dec 2026
 
@@ -187,7 +183,7 @@ For rollback restore the previous web deployment before reverting a dependent AP
 
 ## Agent v1.3.0 rollout
 
-API #97 and web #70 precede agent #25 and the canonical origin fix #26. The deployed /connect page passed a Chrome rehearsal with a synthetic passkey session and the isolated Go API. Open overline-pilot.vercel.app directly for passkey and browser verification. The guide, compatibility scripts and dashboard downloads now use the signed manifest for all six targets. Preserve v1.2.1 code entry on old links. The API’s embedded Linux manual installer remains independently pinned. To revert the download change, restore the prior web pins and guide together. Keep /connect and migration 014 for existing downloads.
+API #97 and web #70 precede agent #25 and the canonical origin fix #26. The deployed /connect page passed a Chrome rehearsal with a synthetic passkey session and the isolated Go API. Open pninefive.xyz directly for passkey and browser verification. The guide, compatibility scripts and dashboard downloads now use the signed manifest for all six targets. Preserve v1.2.1 code entry on old links. The API’s embedded Linux manual installer remains independently pinned. To revert the download change, restore the prior web pins and guide together. Keep /connect and migration 014 for existing downloads.
 
 Rehearsed a passkey session with disposable TLS PostgreSQL, the Go API and a Go enrollment fixture in Chrome. Local browser verification and private code fallback each produced a sample. Denial added no server. All left developer keys empty. The fixture substitutes service startup. Native installation belongs to the agent matrix. Roll back download pins first and keep /connect available to released clients.
 
@@ -298,25 +294,25 @@ Node 24 typecheck, build and 26 tests passed. Standalone Chrome verified both th
 
 ## Sprint 3.5 · Observability
 
-[API PR #15](https://github.com/shady-labs/cockblock-api/pull/15) and migration 009 go first. Reuse shared/charts/Chart.tsx for graph inspection. Use the scoped analytics and history endpoints. The live inventory remains available immediately. Numeric server history accumulates after release. Demo data stays local. Status pages hydrate their server snapshot and request the published history every 30 seconds. A missing page clears the display and temporary refresh failures label the previous snapshot stale.
+[API PR #15](https://github.com/shady-labs/downbad-infra/pull/15) and migration 009 go first. Reuse shared/charts/Chart.tsx for graph inspection. Use the scoped analytics and history endpoints. The live inventory remains available immediately. Numeric server history accumulates after release. Demo data stays local. Status pages hydrate their server snapshot and request the published history every 30 seconds. A missing page clears the display and temporary refresh failures label the previous snapshot stale.
 
 Node 24 typecheck, build and 24 tests passed. Chrome exercised radar, signed-in monitors and infrastructure, public pages and demo in Light and Graphite at 320, 390 and 1280px against isolated Go and PostgreSQL data. Checked keyboard, touch, viewport edges, native dialogs, range selection and style persistence. Web release pending at PR creation. Verify deployed SHA, assets, pilot status, radar and demo. Restore the previous web deployment if needed. No frontend credentials changed.
 
 ## Radar timeframes
 
-[API PR #14](https://github.com/shady-labs/cockblock-api/pull/14) is live. The homepage, radar list and detail views open on Live. The hero and homepage rows share a selection and request. Use RadarChart.tsx for interaction and radarHistory.ts for sparse slot mapping. Blank history is expected for young monitors. Never backfill with live samples.
+[API PR #14](https://github.com/shady-labs/downbad-infra/pull/14) is live. The homepage, radar list and detail views open on Live. The hero and homepage rows share a selection and request. Use RadarChart.tsx for interaction and radarHistory.ts for sparse slot mapping. Blank history is expected for young monitors. Never backfill with live samples.
 
 Node 24 build and 22 tests passed. Chrome checked all five ranges on all three views with real public results and 90 days of synthetic PostgreSQL data, both themes, keyboard, hover and touch from 320 to 1280px. Web production verification pending at PR creation. Check deployed commit, assets, health and controls on both public domains. No setup changes. Roll back with the previous Vercel web deployment.
 
 ## Live gateway and radar timing
 
-[API PR #13](https://github.com/shady-labs/cockblock-api/pull/13) supplies serverTime and nextDue. The homepage shares one radar request across the hero and list. The hero selects the down-bad slug. Keep the outage exercise in /demo. Only new sample timestamps animate the latest stack with motion enabled. Radar gateway requests cancel on disconnect and return a complete bounded snapshot.
+[API PR #13](https://github.com/shady-labs/downbad-infra/pull/13) supplies serverTime and nextDue. The homepage shares one radar request across the hero and list. The hero selects the down-bad slug. Keep the outage exercise in /demo. Only new sample timestamps animate the latest stack with motion enabled. Radar gateway requests cancel on disconnect and return a complete bounded snapshot.
 
 Node 24 build and 19 tests passed. Chrome checked desktop and phone layouts in Light and Graphite, keyboard navigation, a simulated 503, delayed data, recovery, empty responses and demo isolation. A local stream timeout prompted a gateway fix and a disconnect regression test. Verify the deployed SHA, health, live gateway and radar polling after merging. No configuration change. Restore the previous web deployment if necessary.
 
 ## Architecture cleanup
 
-[API PR #12](https://github.com/shady-labs/cockblock-api/pull/12) goes first. Read the effective visibility field for monitor labels. Older responses retain the status checkbox fallback. Shared contracts, theme loading and polling live in `src/ui/shared`. The demo runs in strict TypeScript. Preserve the CSS import order in `styles/app.css`.
+[API PR #12](https://github.com/shady-labs/downbad-infra/pull/12) goes first. Read the effective visibility field for monitor labels. Older responses retain the status checkbox fallback. Shared contracts, theme loading and polling live in `src/ui/shared`. The demo runs in strict TypeScript. Preserve the CSS import order in `styles/app.css`.
 
 Node 24 typecheck, build and 16 tests passed. Headless Chrome with synthetic local Go and PostgreSQL data verified all four labels, theme persistence, keyboard dialog controls, radar, demo failure and recovery, and the four workspace sections at desktop and phone widths. No customer login used. At PR creation production checks are pending. Verify the web SHA, pilot routing, radar refresh and health after merge. No migration or configuration change.
 
@@ -326,7 +322,7 @@ Node 24 typecheck, build and 16 tests passed. Headless Chrome with synthetic loc
 
 ## Live radar
 
-[API PR #10](https://github.com/shady-labs/cockblock-api/pull/10) is live. The pilot has ten HTTPS monitors. The landing page, /radar and /radar/:slug use the public /v1/radar feed. The API controls the allowlist. Graphs show the latest 24 samples independently of the uptime selector. Uptime reflects recorded checks, including partial windows. Unobserved slots stay blank. Keep the brand lowercase and preserve legacy URL, cookie, storage and agent identifiers.
+[API PR #10](https://github.com/shady-labs/downbad-infra/pull/10) is live. The pilot has ten HTTPS monitors. The landing page, /radar and /radar/:slug use the public /v1/radar feed. The API controls the allowlist. Graphs show the latest 24 samples independently of the uptime selector. Uptime reflects recorded checks, including partial windows. Unobserved slots stay blank. Keep the brand lowercase and preserve legacy URL, cookie, storage and agent identifiers.
 
 Node 24 build and 13 tests passed. Standalone Chrome verified the live feed in both themes at desktop and mobile sizes, keyboard range selection, theme toggling, detail navigation and a simulated 503. After the web merge verify pilot and direct web URLs, public feed, demo isolation and worker health. No credentials or migrations are needed.
 
@@ -334,7 +330,7 @@ Start with the [component map](README.md#repository-structure), [local setup](RE
 
 ## Shared graphs
 
-Follow the [PR #3 reference](https://github.com/shady-labs/cockblock/pull/3) and [current Graphite preview](docs/telemetry/graphite.png). Use `src/ui/shared/BlockGraph.tsx` for segmented plots. Infrastructure shows up to 24 samples by default with one ten-row stack per report. The newest stack retains its health color and uses motion to show updates. Keep Line mode, the time filters below the graphs and five-second polling.
+Follow the [PR #3 reference](https://github.com/shady-labs/downbad-interface/pull/3) and [current Graphite preview](docs/telemetry/graphite.png). Use `src/ui/shared/BlockGraph.tsx` for segmented plots. Infrastructure shows up to 24 samples by default with one ten-row stack per report. The newest stack retains its health color and uses motion to show updates. Keep Line mode, the time filters below the graphs and five-second polling.
 
 Use `usageTone` for CPU, memory and disk with transitions at 70% and 90%. Network rates stay neutral until capacity is available. Monitor strips show categorical results. The homepage and sign-in illustrations use the same geometry. Public pages keep 90 UTC days, with blank days for missing checks and exact values on inspection.
 
@@ -356,7 +352,7 @@ Node 24 build and all nine tests passed. Local Chrome verified polling and three
 
 - React and TypeScript own the UI. Express serves the server-rendered public pages and checks admin and workspace visit access via the API before sending privileged HTML. Keep its gateway allowlist narrow and the direct Express import in `src/index.mjs` for Vercel detection.
 - Zustand stores theme and sidebar preferences. Graphite is the dashboard default. Published pages use their own theme. Follow [SKILLS.md](SKILLS.md) for state ownership and build conventions.
-- The [API repository](https://github.com/shady-labs/cockblock-api) owns authorization, PostgreSQL, monitoring, agents, webhooks and scheduled work. Use the Node API on port 4388 for the complete dashboard until Go has route parity. Trust the exact local web origin. The in-memory demo needs no API.
+- The [API repository](https://github.com/shady-labs/downbad-infra) owns authorization, PostgreSQL, monitoring, agents, webhooks and scheduled work. Use the Node API on port 4388 for the complete dashboard until Go has route parity. Trust the exact local web origin. The in-memory demo needs no API.
 - Repeat the authenticated God Mode browser check when changing admin routes.
 
 ## Cross-platform agent installation
@@ -379,11 +375,11 @@ Vercel builds merges into `master` for production in `team-shady/cockblock`. Oth
 
 ## Live pilot routing
 
-Use [overline-pilot.vercel.app](https://overline-pilot.vercel.app) for sign-in, agents, webhooks and public links. The personal Vercel project now serves only routing rules. It sends API, auth, installer, heartbeat, health and internal requests directly to the team API and other requests to the team web project. Merges into either repository’s `master` affect the live pilot.
+Use [pninefive.xyz](https://pninefive.xyz) for the website, dashboard, guides, /mcp and /v1. Keep the original Vercel router for earlier clients, passkeys and the scheduler. The API project remains the direct destination for provider webhooks and internal jobs. Do not change the original RP ID or give previews production origins. After deploying, check the original RP’s `/.well-known/webauthn` for the single pninefive origin and test both passkey paths before retiring any compatibility routes.
 
 The existing Supabase database and the single 30-second Cron job are unchanged. Cron still posts to the pilot's /internal/tick. Keep the original pilot origin for passkeys. The restricted database connection, CA and worker token are configured on the production API. Never put them in previews. After a release check /health for both services online, /app, /demo, /status/pilot and /install.sh. Verify the worker heartbeat advances.
 
-For a service regression restore its previous working team deployment. For a routing failure promote the last compatible combined deployment from the personal project's history after checking schema compatibility. Keep one scheduler. The router source is in [the web repository](https://github.com/shady-labs/cockblock/blob/master/deploy/pilot/config.json). To rebuild it, copy only that file to .vercel/output/config.json in an empty directory linked to the personal pilot, set .vercel/output/builds.json to `{"target":"production"}`, stage with `vercel deploy --prebuilt --prod --skip-domain`, test the candidate, then promote it. No router deployment is needed for normal releases.
+For a service regression restore its previous working team deployment. For a routing failure promote the last compatible combined deployment from the personal project's history after checking schema compatibility. Keep one scheduler. The router source is in [the web repository](https://github.com/shady-labs/downbad-interface/blob/master/deploy/pilot/config.json). To rebuild it, copy only that file to .vercel/output/config.json in an empty directory linked to the personal pilot, set .vercel/output/builds.json to `{"target":"production"}`, stage with `vercel deploy --prebuilt --prod --skip-domain`, test the candidate, then promote it. No router deployment is needed for normal releases.
 
 ## Sign-in on deployment aliases
 

@@ -1,3 +1,4 @@
+import {shareOrigin} from '../../shared/brand.ts';
 import {AgentReport} from './AgentReport.tsx';
 import {query,describeMonitor,monitorRoute,serverRoute} from '../monitors/monitorFlow.ts';
 import {unchanged} from '../monitors/links.ts';
@@ -180,7 +181,7 @@ export default function Infrastructure({ api, both, cloudTarget, workspace, demo
         selectServer(result.id);
         setOrigin(null);
         if (demo) setDialog(undefined);
-        else setDialog({ name: result.name, system, command: installCommand(system, location.origin, result.code, options) });
+        else setDialog({ name: result.name, system, command: installCommand(system, shareOrigin(location.origin), result.code, options) });
         if(pairing){
           try{
             await api('/links','POST',{serverId:result.id,monitorId:pairing.id,target:pairing.target??'',linked:true});

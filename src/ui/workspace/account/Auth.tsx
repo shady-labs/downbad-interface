@@ -1,3 +1,4 @@
+import {publicOrigin,passkeyOrigin} from '../../shared/brand.ts';
 import {PasskeyHelp, friendlyPasskeyError, requirePasskeys} from './Passkeys.tsx';
 import {announceChange} from '../../shared/access.tsx';
 import { Input } from '../../shared/controls.tsx';
@@ -72,6 +73,7 @@ export default function Auth({ request, complete, initialLogin, admin, connect, 
       <details className="m-[1.15rem_0_0] text-[.73rem] text-muted [&_p]:mt-3 [&_p]:text-[.75rem] [&_strong]:text-text"><summary className="w-fit leading-[1.7] cursor-pointer">{login?'Can’t use your passkey?':'About your passkey'}</summary>
         {login && <p>Retry a cancelled prompt or choose another device in your browser. Open the same address you used to register.</p>}
         <PasskeyHelp/>
+        {location.origin===publicOrigin && <p><a href={passkeyOrigin+(connect?'/connect':'/app')+location.search+location.hash}>Use the original sign-in page</a> if your browser cannot use your passkey here.</p>}
         {!login && <p>After signup, add a backup under Workspace &amp; account → Passkeys.</p>}
       </details>
       {!admin && <div className="auth-upcoming" aria-label="Upcoming sign-in options">

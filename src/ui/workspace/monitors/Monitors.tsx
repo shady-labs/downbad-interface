@@ -1,3 +1,4 @@
+import {shareOrigin} from '../../shared/brand.ts';
 import {ObservedAt} from './ObservedAt.tsx';
 import {consumeProposal, createRoute, describeMonitor, linkNames, matching, monitorRoute, serverRoute, settingsMatch} from './monitorFlow.ts';
 import type {Association} from './links.ts';
@@ -245,7 +246,7 @@ export default function Monitors({ api, workspace, demo, pilot, revision, comman
           }
         }
         markClean();edit('');
-        if (saved.heartbeatPath) setMode({ kind: 'heartbeat', id:saved.id, url: new URL(saved.heartbeatPath, location.origin).href });
+        if (saved.heartbeatPath) setMode({ kind: 'heartbeat', id:saved.id, url: new URL(saved.heartbeatPath, shareOrigin(location.origin)).href });
         else leave(monitorRoute(saved.id));
         refresh();
       }} />:null;

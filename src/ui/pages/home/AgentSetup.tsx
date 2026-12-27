@@ -26,7 +26,7 @@ const flows: [Flow, ...Flow[]] = [
       'If interrupted, report the last confirmed step and check for an existing server before retrying.',
     ],
   },
-  {label: 'Monitor a project', prompt: 'Monitor this project using https://cockblock.vercel.app/get-started.md. Show the plan first.', steps: ['Found a website and a public API.', 'Plan: 2 private checks every 120s. No public changes.', 'Ready for review. Apply these checks?']},
+  {label: 'Monitor a project', prompt: 'Monitor this project using https://pninefive.xyz/get-started.md. Show the plan first.', steps: ['Found a website and a public API.', 'Plan: 2 private checks every 120s. No public changes.', 'Ready for review. Apply these checks?']},
   {label: 'Investigate', prompt: 'Use pninefive MCP in read-only mode to check failing monitors, recent deployments and incident timelines. Separate evidence from hypotheses.', steps: ['Gateway · 3 failed checks since 14:32 UTC.', 'Production deploy · 14:29 UTC. Other checks normal.', 'Inspect the gateway logs next. Cause unconfirmed.']},
   {label: 'Report', prompt: 'Use pninefive MCP in read-only mode to summarize reliability for the last 7 days. Include P95, downtime and missing coverage for each monitor.', steps: ['Website · 5,040 completed checks · 7 days.', '5,038 passing · 99.96% availability · P95 182 ms.', '2 failures. Exact downtime between polls is unknown.']},
 ];
