@@ -30,6 +30,8 @@ await Promise.all([
     entryPoints: {
       main: 'src/ui/entries/main.tsx',
       guide: 'src/ui/entries/guide.ts',
+      delhi: 'src/ui/entries/delhi.ts',
+      'delhi-style': 'src/ui/styles/delhi.css',
       analytics: 'src/ui/entries/analytics.ts',
       'status-history': 'src/ui/entries/status-history.tsx',
       theme: 'src/ui/styles/theme.css',
@@ -55,10 +57,10 @@ await Promise.all([
   build({ ...shared, entryPoints: ['src/ui/entries/render.tsx'], outfile: 'dist/render.mjs', platform: 'node', format: 'esm', packages: 'external' }),
 ]);
 
-// Mail clients need stable public paths even after the next web build.
+// Mail clients and link previews need stable paths across builds.
 const assets = new URL('../public/assets/', import.meta.url);
 await mkdir(assets, { recursive: true });
 await copyFile(new URL('down-bad.svg', assets), new URL('pninefive.svg', assets));
-for (const name of ['email-logo-v1.png', 'email-bot-v1.png']) {
+for (const name of ['email-logo-v1.png', 'email-bot-v1.png', 'delhi-guide.png']) {
   await copyFile(new URL('../src/ui/assets/' + name, import.meta.url), new URL(name, assets));
 }

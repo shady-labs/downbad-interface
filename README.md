@@ -1,5 +1,7 @@
 # pninefive web
 
+**[New Delhi field guide](https://pninefive.xyz/delhi)** · Share this public link for three manual checks of our health endpoint. Windows, macOS and Linux commands are copyable. Results are processed in the browser. The permanent probe and community sections describe a proposal.
+
 **Domain migration** · Use [pninefive.xyz](https://pninefive.xyz) for current links and setup. [Web epic #125](https://github.com/shady-labs/downbad-interface/issues/125) tracks proposed service domains, radar corrections and retirement checks. Wait for verified cutovers before changing client defaults or removing compatibility routes.
 
 **Returning users** · On [pninefive.xyz](https://pninefive.xyz/app?login), select **Can’t use your passkey? → Use my old passkey**, confirm on the original site and choose **Save passkey**. You can also choose **Not now**. Your original key keeps working. After saving, choose **Sign in with a passkey** directly on pninefive.xyz. See [sign-in help](docs/compatibility.md#moving-a-passkey).
