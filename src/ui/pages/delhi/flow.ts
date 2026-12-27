@@ -42,7 +42,7 @@ export async function windowsSupport(ua: string, hints?: ClientHints) {
 
 // Pin only after the signed draft was verified and an independent build matched.
 // Never upload a selected file or trust a digest supplied by its download link.
-const windowsDigest = 'e3db29b4b048e5a32c61b5803fb121adb1f351d2d55d2a0058070d99d08f16d8';
+const windowsDigest = '299a9334af31a54faf8d8d34636090015b95e4ef121687236ef0d700f961d80f';
 export async function matchesRelease(file: Blob) {
   if (file.size < 1 || file.size > 12 * 1024 * 1024) return false;
   const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());

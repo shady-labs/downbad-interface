@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSite } from '../src/server/site.ts';
 import type { AdminPilot } from '../src/ui/shared/contracts.ts';
-import { agreedStop, controls, istInput, pilotPath, privateLink, snapshot } from '../src/ui/admin/community.ts';
+import { adminChange, controls, pilotPath, privateLink, snapshot } from '../src/ui/admin/community.ts';
 import { listen } from './helpers.ts';
 
 const empty: AdminPilot = {
@@ -10,15 +10,20 @@ const empty: AdminPilot = {
   start:0, end:24, accepted:0, failed:0, issued:0, recent:[],
 };
 
-test('Delhi invitations use explicit IST stop times and a bounded window even outside India', () => {
-  const now = Date.UTC(2026, 11, 31, 18, 30) / 1000;
-  assert.equal(istInput(now), '2027-01-01T00:00');
-  assert.equal(agreedStop('2027-01-01T00:15', now), undefined);
-  assert.equal(agreedStop('2027-01-01T00:16', now), now + 960);
-  assert.equal(agreedStop('2027-01-02T00:00', now), now + 86400);
-  assert.equal(agreedStop('2027-01-02T00:01', now), undefined);
-  for (const value of ['', '2027-01-01', '2027-01-01T10:00Z', '2027-01-01T10:00+05:30'])
-    assert.equal(agreedStop(value, now), undefined);
+test('trial is the default, only explicit skip bypasses it, offers require guided active hosts', () => {
+  assert.deepEqual(adminChange('invite', 'one'), {action:'invite',revision:'one',confirmed:true,skipTrial:false});
+  assert.deepEqual(adminChange('invite', 'one', true), {action:'invite',revision:'one',confirmed:true,skipTrial:true});
+  assert.deepEqual(adminChange('promote', 'one'), {action:'promote',revision:'one',confirmed:true});
+  assert.deepEqual(adminChange('resume', 'one'), {action:'resume',revision:'one'});
+  for (const state of ['waiting','fresh','stale','paused','held'] as const) {
+    const trial = {...empty,state,guided:true,canPromote:true,stop:1893400000};
+    assert.ok(controls(trial).includes('promote'));
+    for (const patch of [{ready:false},{canPromote:false},{guided:false},{promotionPending:true},{ongoing:true,stop:0}])
+      assert.ok(!controls({...trial,...patch}).includes('promote'));
+  }
+  assert.throws(() => snapshot({...empty,ongoing:true}));
+  assert.throws(() => snapshot({...empty,guided:true,ongoing:true,promotionPending:true}));
+  assert.throws(() => snapshot({...empty,guided:true,ongoing:true,stop:12345}));
 });
 
 test('God Mode cannot replace another invite, release a host pause or delete live data', () => {

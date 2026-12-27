@@ -1,5 +1,11 @@
 # pninefive web handoff
 
+## Ongoing Delhi hosting · 27 Dec 2026
+
+[Community probes #132](https://github.com/shady-labs/downbad-interface/issues/132) · [Coordinator and host guide](docs/delhi-pilot.md). God Mode defaults to a 24-hour trial. Skip trial asks the host for ongoing consent immediately. Offer ongoing hosting leaves a paired trial untouched until accepted. The Windows service requires local approval. Keep the trial foreground, the invite single use and the quick test optional. No live invitation or field test during rollout.
+
+Deploy the matching API before the host flow. Verify the signed probe-v0.3.0 download against the web pin before merging. Local Node 24 build and suite plus isolated Chrome flows covered both themes, keyboard, 320px at 200% text, decline, acceptance, holds and withdrawal. The integrated branch retains the service cutover evidence in #144. See the PR for final CI and deployment evidence. Preserve operator-assisted withdrawal if the web flow is rolled back. The coordinator owns private permissions, provider retention, bandwidth, real Windows resource and restart checks and matched readings.
+
 ## Technical rebrand · status and radar · 27 Dec 2026
 
 [Web #125](https://github.com/shady-labs/downbad-interface/issues/125) · [Status #126](https://github.com/shady-labs/downbad-interface/issues/126) · [Integration #127](https://github.com/shady-labs/downbad-interface/issues/127). [Web #142](https://github.com/shady-labs/downbad-interface/pull/142) and [API #170](https://github.com/shady-labs/downbad-infra/pull/170) shipped. The web gateway uses api.pninefive.xyz. The [status host](https://status.pninefive.xyz/) passed the public-only route matrix on both addresses. Verify the status alias independently of /status/pilot. See [acceptance evidence, outage fallback and retention decisions](docs/technical-rebrand). Roll back the upstream separately and preserve both sign-in domains. No retirements.

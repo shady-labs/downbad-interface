@@ -279,8 +279,8 @@ export function DelhiGuide() {
                   Running the command above never signs you up.
                 </p>
                 <p>
-                  The pilot uses a separate program. No monitoring agent, dashboard account or MCP connection
-                  is needed. Public applications remain closed.
+                  Trials last 24 hours. If offered, you can accept ongoing hosting with automatic signed updates.
+                  No account, monitoring agent or MCP connection needed.
                 </p>
                 <a className="pilot-link" href="/delhi/pilot">Open pilot controls →</a>
               </div>
@@ -288,7 +288,7 @@ export function DelhiGuide() {
                 {[
                   [
                     'Review the invite',
-                    'Review the destination, network cost, privacy and stop time with the team. Keep the invitation private. You can decline.',
+                    'Check the hosting terms, network cost and privacy with the team. Keep the invitation private. You can decline.',
                   ],
                   [
                     'Download on Windows x64',
@@ -296,7 +296,7 @@ export function DelhiGuide() {
                   ],
                   [
                     'Connect your PC',
-                    'The program opens your browser. Check that both codes match, then confirm that PC. Keep the program open.',
+                    'The program opens your browser. Check that both codes match, then confirm that PC. Keep a trial open. For ongoing hosting, approve the Windows installation.',
                   ],
                   [
                     'Check your contribution',
@@ -333,7 +333,7 @@ export function DelhiGuide() {
               {[
                 [
                   'One invited host',
-                  'Start with one invited device and an agreed stop time. Compare the same URL and timing metric from Delhi, Mumbai and Singapore at similar times. Track missed checks separately.',
+                  'Start with one invited device and explicit host consent. Compare the same URL and timing metric from Delhi, Mumbai and Singapore at similar times. Track missed checks separately.',
                 ],
                 [
                   'A small group',

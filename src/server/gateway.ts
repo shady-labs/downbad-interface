@@ -51,8 +51,8 @@ export function gateway(origin: string, appOrigin: string | null): Forward {
     }
     const primary = appOrigin === passkeyOrigin && req.headers.host === new URL(publicOrigin).host && process.env.VERCEL_ENV === 'production';
     const community = target.pathname.startsWith('/v1/community/');
-    const pilotBrowser = /^\/v1\/community\/browser\/(?:status|redeem|accept|connect|approve|deny|pause|resume|schedule|revoke|delete|logout)$/.test(path);
-    if (community && (req.method !== 'POST' || (!pilotBrowser && !/^\/v1\/community\/(poll|result|pair)$/.test(path)))) {
+    const pilotBrowser = /^\/v1\/community\/browser\/(?:status|redeem|accept|promote|decline-promotion|connect|approve|deny|pause|resume|schedule|revoke|delete|logout)$/.test(path);
+    if (community && (req.method !== 'POST' || (!pilotBrowser && !/^\/v1\/community\/(poll|result|pair|mode)$/.test(path)))) {
       res.sendStatus(404);
       return;
     }

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Default New Delhi invites to a 24-hour trial. God Mode can skip the trial or offer ongoing hosting. With host consent, a Windows service runs after restarts and checks for signed updates.
+
 - Publish [pilot status](https://status.pninefive.xyz/) and record the radar, regional probe, API and email cutovers. Keep existing status links available.
 
 - Show the measured address on first-party radar details. Isolate the public status hostname from dashboard sessions, customer routes and analytics.

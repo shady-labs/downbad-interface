@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { PilotSession } from '../../shared/contracts.ts';
 import { useWindowsSupport } from './Setup.tsx';
 import type { Link } from './flow.ts';
-import { localTime, policy, validID, type Send } from './pilot.ts';
+import { localTime, ongoingPolicy, policy, validID, type Send } from './pilot.ts';
 
 export function Invite({ send, link }: { send: Send; link: Link }) {
   const [invite, setInvite] = useState('');
@@ -94,48 +94,85 @@ export function Invite({ send, link }: { send: Send; link: Link }) {
   );
 }
 
+function OngoingTerms() {
+  return (
+    <div className="grid gap-3 bg-surface p-4">
+      <p><strong>No end date.</strong> Approve installation as a Windows administrator to run in the
+        background after restarts. Reopen the program to pause or uninstall anytime.</p>
+      <p>Automatic signed updates from GitHub use up to 1 MiB for checks and 12 MiB for downloads
+        per day, separate from the probe budget. GitHub sees your IP.</p>
+    </div>
+  );
+}
+
+export function Promotion({host, send}: {host: PilotSession; send: Send}) {
+  const [agree, setAgree] = useState(false);
+  return (
+    <section className="grid gap-3">
+      <h2>Keep hosting after your trial?</h2>
+      <p>The coordinator offered ongoing hosting. If you decline or do nothing, checks stop by {localTime(host.stop)}.</p>
+      <OngoingTerms />
+      <p>Same health checks and privacy terms. The 128 MiB default budget renews daily.
+        Cleanup removes readings older than 48 hours. Your pairing stays until withdrawal.
+        Browser controls expire 48 hours after invitation. Either side can end hosting.</p>
+      <label className="flex items-start gap-3">
+        <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />
+        I have permission for ongoing hosting and accept these terms ({ongoingPolicy}).
+      </label>
+      <div className="flex flex-wrap gap-3">
+        <button className="primary" disabled={!agree}
+          onClick={() => send({action: 'promote', consent: true, policy: ongoingPolicy})}>
+          Accept ongoing hosting
+        </button>
+        <button onClick={() => send({action: 'decline-promotion'})}>Keep my trial</button>
+      </div>
+    </section>
+  );
+}
+
 export function Consent({ host, send }: { host: PilotSession; send: Send }) {
   const [device, setDevice] = useState('');
   const [agree, setAgree] = useState(false);
   return (
     <div className="grid gap-5">
       <div>
-        <h2>Host one New Delhi probe?</h2>
+        <h2>{host.ongoing ? 'Host a background probe?' : 'Host one New Delhi probe?'}</h2>
         <p className="mt-2">
-          This invite expires at {localTime(host.expires)}. New checks stop by{' '}
-          <strong>{localTime(host.stop)}</strong>.
+          This invite expires at {localTime(host.expires)}.
+          {!host.ongoing && <> New checks stop by <strong>{localTime(host.stop)}</strong>.</>}
         </p>
       </div>
-      <ul className="grid gap-3 pl-5 list-disc">
-        <li>
-          <strong>Network.</strong>{' '}
-          {host.guided && 'During pairing the PC checks in every five seconds for up to five minutes. '}Once
-          connected it asks for work over HTTPS about once a minute. It checks only{' '}
-          <code>https://pninefive.xyz/health</code>, at most once every five minutes, with an eight-second
-          timeout. Up to 288 checks per 24 hours. No inbound ports.
-        </li>
-        <li>
-          <strong>Cost.</strong> One foreground process, mostly idle. The trial budget defaults to 128 MiB and
-          charges 64 KiB per request including polls. Actual network usage varies. Agree on a limit first.
-          Metered charges may apply.
-        </li>
-        <li>
-          <strong>Privacy.</strong> The team receives a public device key, job IDs, city, policy, schedule,
-          timestamps, HTTP status, timing, error category, data limit and reserved bytes. No host metrics or
-          response bodies. Providers see your IP. No public attribution.
-        </li>
-        <li>
-          <strong>Retention.</strong> Delete here or let the team clear records within 48 hours after the
-          trial. Provider logs and backups follow separate schedules. Confirm those with the coordinator
-          before agreeing.
-        </li>
-        <li>
-          <strong>Leaving.</strong> Stop the program with Ctrl+C by the agreed time. If offline, it may keep
-          asking for work for up to 24 hours. Revoke access and delete your data here, then run{' '}
-          <code>.\pninefive-probe-windows-amd64.exe remove</code> on the PC. Contact the coordinator if you
-          lose this browser.
-        </li>
-      </ul>
+      {host.ongoing && <OngoingTerms />}
+      <p>
+        Your PC checks <code>https://pninefive.xyz/health</code> only, at most once every five minutes.
+        The default budget is 128 MiB {host.ongoing ? 'per day' : 'for this trial'}. Metered charges may apply.
+      </p>
+      <p>
+        We receive check results and pairing details, never host metrics or response bodies. Providers see your IP.
+        {' '}{host.ongoing ? 'Cleanup removes readings older than 48 hours. Your pairing stays until withdrawal.' :
+          'You can stop with Ctrl+C. Records clear within 48 hours after the trial.'}
+      </p>
+      <details>
+        <summary>Traffic, data and withdrawal</summary>
+        <ul className="grid gap-3 mt-3 pl-5 list-disc">
+          <li>
+            {host.guided && 'During pairing the PC checks in every five seconds for up to five minutes. '}
+            It asks for work over HTTPS about once a minute. Up to 288 checks per day, eight-second timeout.
+            No inbound ports. Requests reserve 64 KiB each, including polls. Actual usage varies.
+          </li>
+          <li>
+            We receive a public device key, job IDs, city, policy, schedule, timestamps, HTTP status,
+            timing, error category, data limit and reserved bytes. No public attribution.
+            Confirm separate provider log and backup schedules with the coordinator.
+          </li>
+          <li>
+            Revoke access or delete your data in this browser. Ask the coordinator for help if you lose access.
+            {host.ongoing ? ' Browser controls expire 48 hours after invitation. Either side can end hosting.' :
+              <> Stop locally by the agreed time. An offline probe may retry for up to 24 hours.
+                Run <code>.\pninefive-probe-windows-amd64.exe remove</code> to remove its identity.</>}
+          </li>
+        </ul>
+      </details>
       {!host.guided && (
         <>
           <p>
@@ -176,8 +213,9 @@ export function Consent({ host, send }: { host: PilotSession; send: Send }) {
           disabled={!host.guided && !validID(device)}
           onChange={(e) => setAgree(e.target.checked)}
         />
-        I have permission to use this PC and network. I agree to these checks and data terms ({policy}) until
-        the stop time.
+        I have permission to use this PC and network. I agree to {host.ongoing
+          ? 'ongoing hosting and these data terms (' + ongoingPolicy + ').'
+          : 'these checks and data terms (' + policy + ') until the stop time.'}
       </label>
       <div className="flex flex-wrap gap-3">
         <button
@@ -187,7 +225,7 @@ export function Consent({ host, send }: { host: PilotSession; send: Send }) {
             setAgree(false);
             send(
               host.guided
-                ? { action: 'accept', consent: true }
+                ? { action: 'accept', consent: true, policy: host.ongoing ? ongoingPolicy : undefined }
                 : { action: 'approve', device, consent: true },
             );
           }}
