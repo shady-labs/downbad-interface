@@ -284,7 +284,7 @@ Expand **Docker** or **Private checks** to inspect the latest report. The demo s
 | `src/ui/workspace` | The dashboard shell (`Workspace.tsx`) and one folder per feature: `monitors`, `infrastructure`, `alerts`, `status-pages`, `integrations`, `account`, `connect`, `demo` (the isolated simulated workspace), `diagnostics` |
 | `src/ui/admin` | Platform administration and audited workspace visits |
 | `src/ui/shared` | `contracts.ts`, `http.ts`, cancellable polling in `useResource.ts`, primitives, charts, `theme.ts` and preferences |
-| `src/ui/styles` and `src/ui/assets` | Theme tokens, page styles, brand and font source |
+| `src/ui/styles` and `src/ui/assets` | Theme tokens, page styles, brand and font source. `tailwind.css` maps the Light and Graphite tokens to Tailwind utilities (`text-muted`, `bg-surface`, `font-mono`); the build emits only the utilities the UI uses, loaded last on every page |
 | `scripts` | `build.ts` (esbuild), `smoke.ts` (post-release check) and the Windows installer check used by CI |
 | `tests` | Node test runner suites by area, all strict TypeScript |
 | `deploy/pilot/config.json` | Stable pilot hostname routing rules |

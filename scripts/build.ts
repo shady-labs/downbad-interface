@@ -1,10 +1,26 @@
 // Builds browser assets into public/assets and the server renderer (src/ui/entries/render.tsx) into dist/render.mjs.
 import { copyFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { build, type BuildOptions } from 'esbuild';
+import { readFile } from 'node:fs/promises';
+import { compile } from '@tailwindcss/node';
+import { Scanner } from '@tailwindcss/oxide';
+import { build, type BuildOptions, type Plugin } from 'esbuild';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const shared: BuildOptions = { absWorkingDir: root, bundle: true, logLevel: 'info' };
+
+// Compiles tailwind.css into the utilities that the UI source actually uses.
+const tailwind: Plugin = {
+  name: 'tailwind',
+  setup(build) {
+    build.onLoad({ filter: /[\\/]tailwind\.css$/ }, async ({ path }) => {
+      const base = fileURLToPath(new URL('../src/ui/styles/', import.meta.url));
+      const compiler = await compile(await readFile(path, 'utf8'), { base, from: path, onDependency: () => {} });
+      const scanner = new Scanner({ sources: compiler.sources });
+      return { contents: compiler.build(scanner.scan()), loader: 'css' };
+    });
+  },
+};
 
 await Promise.all([
   // The pre-paint theme script must run synchronously without module imports.
@@ -20,6 +36,7 @@ await Promise.all([
       home: 'src/ui/styles/home.css',
       status: 'src/ui/styles/status.css',
       workspace: 'src/ui/styles/workspace.css',
+      tailwind: 'src/ui/styles/tailwind.css',
       'geist-mono-LICENSE': 'src/ui/assets/geist-mono-LICENSE.txt',
       'down-bad': 'src/ui/assets/down-bad.svg',
     },
@@ -28,6 +45,7 @@ await Promise.all([
     format: 'esm',
     minify: true,
     external: ['/assets/down-bad.svg'],
+    plugins: [tailwind],
     loader: { '.png': 'file', '.woff2': 'file', '.svg': 'copy', '.txt': 'copy' },
     assetNames: '[name]-[hash]',
     chunkNames: 'chunks/[name]-[hash]',

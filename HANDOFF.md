@@ -51,7 +51,9 @@ On `refactor/typescript-tailwind`, in reviewable chunks. Goals: TypeScript only,
 
 **Part 3, types and dead CSS.** `noUncheckedIndexedAccess` is on, and the 214 lookups it flagged are fixed with guards, `for…of` loops or typed helpers. Two `!` assertions remain where loop bounds guarantee the index (`ErrorRain.tsx` shuffle, `tetris.ts` `widthAt`). There is no `any`, `@ts-ignore` or `as unknown as` anywhere. 99 rules for 31 classes no component uses were removed after checking that none are built dynamically. Visual harness: no change.
 
-**Next: Tailwind.** Plan: Tailwind v4 utilities emitted unlayered (`tailwindcss/utilities.css`) from a project-only `@theme` (no default palette or preflight) that maps the Light/Graphite tokens, linked last on every page. Simple single-class rules move to utilities in JSX; contextual, theme, SVG and animation rules stay in CSS.
+**Part 4, Tailwind pipeline (done).** `scripts/build.ts` compiles `src/ui/styles/tailwind.css` with `@tailwindcss/node` and the oxide scanner over `src/ui/**/*.{ts,tsx}`. It is served as `/assets/tailwind.css` after the page styles. The first attempt blanked every border radius because the theme key `--radius-panel` matched the token's name. A test in `tests/architecture.test.ts` now rejects `:root`, `@property` and `@layer` in the output. The home sections' `block` class collided with Tailwind's `block` and became a padding utility. Visual harness: no change.
+
+**Next: migrate CSS to utilities.** Plan: Tailwind v4 utilities emitted unlayered (`tailwindcss/utilities.css`) from a project-only `@theme` (no default palette or preflight) that maps the Light/Graphite tokens, linked last on every page. Simple single-class rules move to utilities in JSX; contextual, theme, SVG and animation rules stay in CSS.
 
 ## Sign-in Tetris rework · 27 Dec 2026
 

@@ -1,0 +1,39 @@
+/*
+  Tailwind utilities used in JSX, loaded last on every page.
+
+  - No preflight and no default theme: base styles live in theme.css and app.css,
+    and only the names below exist, so utilities always speak the design tokens.
+  - Utilities are unlayered (utilities.css, not index.css) so they cascade like
+    the hand-written rules they replaced.
+  - `inline` makes utilities read the token on the element itself, which keeps
+    the nested `.status-review[data-theme]` previews correct.
+  - Never give a theme key the same name as a token (for example --radius-panel):
+    Tailwind would emit `--x: var(--x)` at :root and blank the token. Use
+    `rounded-(--radius-panel)` for tokens without a theme key.
+*/
+@import 'tailwindcss/utilities.css';
+@source '../**/*.{ts,tsx}';
+/* Plain words in the source that would otherwise become utilities (and register --tw-* properties). */
+@source not inline('{transform,filter,resize,overline,container,visible}');
+
+@theme inline {
+  --*: initial;
+  --spacing: .25rem;
+
+  --font-mono: var(--mono);
+
+  --color-background: var(--background);
+  --color-panel: var(--panel);
+  --color-surface: var(--surface);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-focus: var(--focus);
+  --color-action: var(--action-fill);
+  --color-action-ink: var(--action-ink);
+  --color-green: var(--green);
+  --color-amber: var(--amber);
+  --color-red: var(--red);
+}

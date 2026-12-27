@@ -31,7 +31,7 @@ export default function Home({ radar }: { radar?: string }) {
 <Radar feed={feed} />
 <div className="wrap"><a className="release" href="/changelog"><i/>What’s new in down bad ↗</a></div>
 <AgentSetup />
-<section className={"wrap block"} id={"product"}>
+<section className={"wrap py-[clamp(3.5rem,6vw,6rem)]"} id={"product"}>
 <span className={"kicker"}>{"Features"}</span>
 <h2>{"From probe to public update"}<span>{"."}</span></h2>
 <div className={"features"}>
@@ -49,7 +49,7 @@ export default function Home({ radar }: { radar?: string }) {
 <pre><code><em>{"$"}</em>{" curl -qfsS …/install.sh | \\\n  OVERLINE_URL='…' \\\n  OVERLINE_CODE='••••••••' sh\n\n"}<em>{"✓"}</em>{" Agent started\n"}<em>{"✓"}</em>{" Reporting to down bad"}</code></pre>
 <a href={"/app#infrastructure"}>{"Set up a server ↗"}</a></div>
 </section>
-<section className={"wrap block questions"} id={"faq"}><div><span className={"kicker"}>{"FAQ"}</span><h2>{"Good to know"}<span>{"."}</span></h2></div>
+<section className={"wrap questions py-[clamp(3.5rem,6vw,6rem)]"} id={"faq"}><div><span className={"kicker"}>{"FAQ"}</span><h2>{"Good to know"}<span>{"."}</span></h2></div>
 <div>
 <details><summary>{"Can I try it without an account?"}</summary><p>{"Yes. The "}<a href={"/demo"}>{"simulated demo"}</a>{" runs in your browser with simulated checks, servers and deliveries. Changes disappear on reload. Use a passkey to create a real workspace."}</p></details>
 <details><summary>{"Do I need a domain or a health endpoint?"}</summary><p>{"No. A TCP check can test a public IP and port directly. For HTTP checks, choose a URL that returns a successful response. Use the agent for private IPs and localhost."}</p></details>

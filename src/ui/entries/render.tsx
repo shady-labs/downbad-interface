@@ -29,6 +29,7 @@ function documentPage(title: string, body: ReactNode, options: {
         {options.status && <noscript><meta httpEquiv="refresh" content="60" /></noscript>}
         <link rel="stylesheet" href="/assets/theme.css" />
         {(options.styles ?? []).map(style => <link key={style} rel="stylesheet" href={'/assets/' + style + '.css'} />)}
+        <link rel="stylesheet" href="/assets/tailwind.css" />
         {!options.status && <script src="/assets/theme-init.js" />}
         {options.status && <script type="module" src="/assets/status-history.js" />}
         {options.guide && <script type="module" src="/assets/guide.js" />}

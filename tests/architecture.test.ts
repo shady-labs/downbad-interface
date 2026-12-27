@@ -38,3 +38,11 @@ test('interactive product charts share the same inspection controls', () => {
     assert.doesNotMatch(source, /<title>|onPointerMove=/);
   }
 });
+
+test('Tailwind output only adds utilities, never tokens or global resets', () => {
+  const css = readFileSync('public/assets/tailwind.css', 'utf8');
+  // A theme key named like a token emits `--x: var(--x)` at :root and blanks the token.
+  assert.doesNotMatch(css, /:root/);
+  // Stray words such as "transform" register --tw-* properties and a universal reset.
+  assert.doesNotMatch(css, /@property|@layer/);
+});
