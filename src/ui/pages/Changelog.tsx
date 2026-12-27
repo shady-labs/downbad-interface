@@ -3,7 +3,7 @@ export function Changelog() {
 <p>{"What’s new in pninefive"}</p>
 <section>
 <h2>Sign in directly on pninefive.xyz</h2>
-<p>Open Can’t use your passkey? and choose Use my old passkey, then Save passkey. If the save prompt closes, you can retry without signing out.</p>
+<p>Once you save a pninefive.xyz passkey, signing in with your old key skips setup on every device. You can still add another key under Workspace &amp; account → Passkeys.</p>
 </section>
 <section>
 <h2>New sign-ins open pninefive.xyz</h2>

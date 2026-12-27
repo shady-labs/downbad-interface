@@ -5,8 +5,10 @@ Use [pninefive.xyz](https://pninefive.xyz), its [API](https://pninefive.xyz/open
 ## Moving a passkey
 
 1. Open [sign-in](https://pninefive.xyz/app?login) and choose **Can’t use your passkey? → Use my old passkey**. Confirm in the original window on overline-pilot.vercel.app. If pop-ups are blocked, try the old key on this page in a browser that supports related origins. After a failed attempt, **Open original sign-in page** also allows separate sign-in.
-2. You are already signed in on pninefive.xyz after the window succeeds. Choose **Save passkey** to add a key for pninefive.xyz, or **Not now** to keep working. Only **Passkey saved** confirms a new key. If the device prompt closes, choose **Try again**. For an expired request, choose **Verify old passkey**, then **Save passkey**. This uses the signed-in backup flow. It never retries a submitted credential automatically.
+2. You are already signed in on pninefive.xyz after the window succeeds. If you already saved a pninefive.xyz key on any device, you go straight to your workspace. Otherwise, choose **Save passkey** to add one, or **Not now** to keep working. Only **Passkey saved** confirms a new key. If the device prompt closes, choose **Try again**. For an expired request, choose **Verify old passkey**, then **Save passkey**. This uses the signed-in backup flow. It never retries a submitted credential automatically.
 3. Next time choose **Sign in with a passkey** on pninefive.xyz. Test in a second browser session before changing devices. Keep the original key.
+
+To add a key on another device, open **Workspace & account → Passkeys → Add backup passkey**. If needed, choose **Verify with my old passkey in a separate window**.
 
 A fingerprint prompt can succeed without the browser returning a new passkey. If you see **No new passkey received**, keep the original key and session. Retry with another password manager if offered, or use the old-key flow in a second browser. On a Mac you can try Safari with Apple Passwords. Wait for **Passkey saved** before testing direct sign-in.
 
