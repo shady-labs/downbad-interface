@@ -1,5 +1,5 @@
 import release from '../src/ui/shared/agent-release.json' with {type:'json'};
-import {machinePrompt} from '../src/ui/shared/machine.ts';
+import {computerPrompt, machinePrompt} from '../src/ui/shared/machine.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
@@ -72,6 +72,22 @@ test('agent index points to live guides derived from documentation', async t => 
   }
   assert.match(full,/bearer_token_env_var/);
   assert.doesNotMatch(full,/MCP support is planned|no hosted MCP|dbk_[\w-]{43}/);
+});
+
+test('PC setup hands enrollment to the user without granting browser control', async t => {
+  const base = await serve(t,createSite('http://localhost:1'));
+  const html = await (await fetch(base+'/', {headers:{accept:'text/html'}})).text();
+  assert.match(html,/>Monitor this PC<\/button>/);
+  assert.ok(computerPrompt.includes('/get-started.md#monitor-this-pc'));
+  assert.ok(computerPrompt.includes('/app#infrastructure'));
+  assert.ok(computerPrompt.includes('keep the enrollment command out of chat'));
+  const start = await (await fetch(base+'/get-started.md')).text();
+  const pc = start.split('## Monitor this PC\n')[1].split('## Install on the confirmed host')[0];
+  for (const phrase of ['open [Infrastructure]', 'administrator PowerShell', 'wait for explicit permission',
+      'first accepted report', 'last confirmed step', 'never reinstall or enroll a duplicate']) {
+    assert.ok(pc.includes(phrase), phrase);
+  }
+  assert.doesNotMatch(pc, /-ExecutionPolicy|dbk_[\w-]{43}/);
 });
 
 test('MCP gateway forwards protocol negotiation and omits session cookies', async t => {

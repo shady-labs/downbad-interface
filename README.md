@@ -180,6 +180,8 @@ Browse the [proposed roadmap](IDEAS.md#proposed-roadmap) and [questions for the 
 
 ### Monitor this machine
 
+For a user-led setup, choose **Monitor this PC** in Set up with AI. Open Infrastructure yourself, select the intended workspace and choose Add server. Run its one-time command privately on this computer; Windows uses administrator PowerShell. Keep the command out of chat. The assistant must explain and ask before browser control, verify the local service and first dashboard report separately, and report the last confirmed step if interrupted. This does not install anything from the landing-page example.
+
 Give your assistant on the target computer one prompt.
 
 > Set up monitoring for me using https://cockblock.vercel.app/get-started.md
