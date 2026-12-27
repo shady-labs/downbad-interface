@@ -18,6 +18,10 @@ Use a disposable workspace with two servers, two same-name checks on different p
 
 ## Repeatable checks
 
+After building, run `node scripts/check-coverage.mjs` to check the interval before and after switching workspaces. Run `node scripts/check-ux-workspace.mjs` to check card boundaries at 200% text. Inspect the server buttons, Disconnect, the Infrastructure link, monitor diagnostics and email controls. Page width alone can hide clipping inside a card. See the 320px [Light](clients-light-320.png) and [Graphite](clients-graphite-320.png) examples with simulated clients.
+
+For a physical check, open the demo on a phone with enlarged text, focus the recipient field with the keyboard open and dismiss it. Check that focus returns after cancelling Disconnect. With VoiceOver or TalkBack, confirm each action announces the correct target and that status changes are understandable without color. Record device, OS and results separately from browser emulation.
+
 Run `npm test` and `npm run build` on Node 24. For the local browser checks, install Playwright separately, make Chrome available, then run `node scripts/check-NAME.mjs` using the names below. The browser checks use disposable data. Do not aim the enrollment journeys at a live tenant. The database journeys require the isolated API fixture described in the [test guide](../../README.md). Collect separate evidence for hosted checks and actual deployments.
 
 | IDs | Acceptance criteria | Checks |

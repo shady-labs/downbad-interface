@@ -73,6 +73,10 @@
   .data-table .pill { max-width: 100%; white-space: normal; }
 }
 
+@container (max-width: 16rem) {
+  .data-table tbody tr { grid-template-columns: minmax(0, 1fr); padding-inline: .5rem; }
+}
+
 @media (max-width: 48rem) {
   .auth-layout { grid-template-columns: 1fr; }
   .auth-brand { min-height: 17rem; padding: 1.5rem; }

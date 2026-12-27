@@ -82,3 +82,11 @@ form { display: grid; gap: 1rem; }
 }
 
 .skip-link:focus { transform: none; }
+
+/* A card may be narrower than a single action at larger text sizes. */
+.card :is(.actions, .action-col .cell-value) > .button {
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

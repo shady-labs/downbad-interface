@@ -74,6 +74,31 @@ try {
       assert.ok(gap>=4);
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
+    if(width<500){
+      // The document can fit while a card silently clips its controls.
+      for(const [route,selector,summary] of [
+        ['infrastructure?uptime=1','main .card .actions button'],
+        ['developers?connections','.data-table .cell-value button'],
+        ['developers?mcp','.dev-tools a[href="#infrastructure"]'],
+        ['monitors?monitor=demo-3','.history-panel details button','.history-panel details summary'],
+        ['alerts','.email-list form :is(input,button)','.email-list summary'],
+      ]){
+        await p.goto(origin+'/demo#'+route);
+        await p.evaluate(()=>document.documentElement.style.fontSize='200%');
+        if(summary)await p.locator(summary).first().press('Enter');
+        const controls=p.locator(selector);
+        await controls.first().waitFor();
+        await p.evaluate(()=>document.fonts.ready);
+        for(const control of await controls.all()){
+          assert.ok(await control.evaluate(el=>{
+            const card=el.closest('td,.card').getBoundingClientRect();
+            const box=el.getBoundingClientRect();
+            return box.width>0&&box.left>=card.left-1&&box.right<=card.right+1&&(el.matches('input')||el.scrollWidth<=el.clientWidth+1);
+          }),route+' at 200% text, '+width+'px');
+        }
+        await p.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
+      }
+    }
     assert.deepEqual(errors,[]);
     await p.close();
     console.log('Workspace passed',theme,width);
