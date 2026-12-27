@@ -6,7 +6,18 @@ export const validID = (text: string) => /^[A-Za-z0-9_-]{43}$/.test(text);
 export const validHours = (start: number, end: number) =>
   Number.isInteger(start) && Number.isInteger(end) && start >= 0 && start < end && end <= 24;
 
-const known = ['invited', 'waiting', 'fresh', 'paused', 'stale', 'quarantined', 'revoked'];
+const known = [
+  'invited',
+  'setup',
+  'pairing',
+  'held',
+  'waiting',
+  'fresh',
+  'paused',
+  'stale',
+  'quarantined',
+  'revoked',
+];
 const seconds = (time: unknown): time is number =>
   typeof time === 'number' && Number.isSafeInteger(time) && time >= 0 && time < 1e11;
 function reading(r: PilotReading) {
@@ -37,7 +48,14 @@ export function parsePilot(data: unknown): PilotOutcome {
     !seconds(item.expires)
   )
     throw invalid;
+  if (item.guided !== undefined && typeof item.guided !== 'boolean') throw invalid;
+  if (item.state === 'setup' || item.state === 'pairing') {
+    if (!item.guided) throw invalid;
+    return item;
+  }
   if (item.state === 'invited') return item;
+  for (const n of [item.accepted, item.reservedKiB, item.limitMiB])
+    if (n !== undefined && !seconds(n)) throw invalid;
   if (
     !validHours(item.start, item.end) ||
     !seconds(item.lastSuccess) ||
@@ -54,6 +72,8 @@ type Change =
   | { action: 'status' }
   | { action: 'redeem'; invite: string }
   | { action: 'approve'; device: string; consent: true }
+  | { action: 'accept'; consent: true }
+  | { action: 'connect'; locator: string }
   | { action: 'schedule'; start: number; end: number }
   | { action: 'deny' | 'pause' | 'resume' | 'revoke' | 'delete' | 'logout' };
 export type Send = (change: Change) => void;
@@ -64,9 +84,13 @@ export async function updatePilot(change: Change, session: string | undefined, s
   if (action === 'approve' && (!change.consent || !validID(change.device)))
     throw new Error('Device ID required');
   if (action === 'schedule' && !validHours(change.start, change.end)) throw new Error('Invalid hours');
+  if (action === 'accept' && change.consent !== true) throw new Error('Consent required');
+  if (action === 'connect' && !validID(change.locator)) throw new Error('Invalid pairing link');
   const isPublic = action === 'status' || action === 'redeem';
   if (!isPublic && !session) throw new Error('No pilot session');
-  const payload = isPublic ? body : { ...body, session, ...(action === 'approve' ? { policy } : {}) };
+  const payload = isPublic
+    ? body
+    : { ...body, session, ...(action === 'approve' || action === 'accept' ? { policy } : {}) };
   const data = await request<unknown>(
     '/v1/community/browser/' + action,
     'POST',

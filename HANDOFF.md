@@ -1,5 +1,11 @@
 # pninefive web handoff
 
+## Guided Delhi setup · 27 Dec 2026
+
+[Community probes #132](https://github.com/shady-labs/downbad-interface/issues/132) adds an audited single slot in [God Mode](https://pninefive.xyz/admin#probes). Follow the [runbook](docs/delhi-pilot.md). Deploy API migration 030 and verify the separate signed Windows x64 probe-v0.2.0 before releasing the web pin. No regular agent changes.
+
+**Handoff** · Leave invitations closed until the coordinator confirms private permission, provider retention, budget and a cutoff. Review consumes the one-time link. Confirm the matching PC in the same browser profile. Wait for the first receipt before counting participation. Local fixtures exercise this flow, including withdrawal. Real Windows resource, removal and field evidence remain pending. Keep the optional baseline independent.
+
 ## Returning sign-in guidance · 27 Dec 2026
 
 [Returning sign-in #126](https://github.com/shady-labs/downbad-interface/issues/126). Docs and changelog now explain why old-key sign-in can go straight to the workspace. Use Workspace & account → Passkeys → Add backup passkey for another device. The server decides whether to offer setup.

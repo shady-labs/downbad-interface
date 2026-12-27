@@ -223,6 +223,24 @@ interface UserRow {
   id: string; handle: string; name: string; created: number; sessions: number; owner: boolean; admin: boolean; suspended: boolean;
   passkey_status?: 'migrated'|'pending'|'unknown'; native_saved?: boolean; legacy_login?: number|null;
 }
+export interface AdminPilot {
+  state: 'empty' | 'invited' | 'review' | 'setup' | 'pairing' | 'waiting' | 'fresh' | 'stale' | 'paused'
+    | 'held' | 'quarantined' | 'revoked' | 'expired';
+  revision: string;
+  ready: boolean;
+  expires: number;
+  stop: number;
+  lastAttempt: number;
+  lastSuccess: number;
+  next: number;
+  start: number;
+  end: number;
+  accepted: number;
+  issued: number;
+  failed: number;
+  recent: PilotReading[];
+  invite?: string;
+}
 export interface AdminOverview {
   handle: string; now: number; until: number; worker: boolean; canManageAdmins: boolean;
   settings: { passkey_tracking_since?:number; completed?:number; last_failure?:number; overdue?:number; oldest_due?:number; heartbeat: number; capacity: number };
@@ -377,7 +395,11 @@ export interface PilotReading {
   error: string;
 }
 export interface PilotSession {
-  state: 'invited' | 'waiting' | 'fresh' | 'paused' | 'stale' | 'quarantined' | 'revoked';
+  guided?: boolean;
+  accepted?: number;
+  reservedKiB?: number;
+  limitMiB?: number;
+  state: 'invited' | 'setup' | 'pairing' | 'held' | 'waiting' | 'fresh' | 'paused' | 'stale' | 'quarantined' | 'revoked';
   session: string;
   expires: number;
   stop: number;

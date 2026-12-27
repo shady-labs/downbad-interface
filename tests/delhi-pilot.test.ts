@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSite } from '../src/server/site.ts';
 import { listen } from './helpers.ts';
+import { parseLink, stage, windowsSupport } from '../src/ui/pages/delhi/flow.ts';
 import { parsePilot, updatePilot, validHours, validID } from '../src/ui/pages/delhi/pilot.ts';
 
 test('manual checks have no API access, pilot has no analytics, login or URL credentials', async (t) => {
@@ -70,7 +71,7 @@ test('pilot gateway isolates host cookies and worker calls from dashboard identi
   assert.deepEqual(response.headers.getSetCookie(), [
     '__Host-p95pilot=fixture; Secure; HttpOnly; Path=/; SameSite=Strict',
   ]);
-  for (const path of ['/v1/community/poll', '/v1/community/result']) {
+  for (const path of ['/v1/community/poll', '/v1/community/result', '/v1/community/pair']) {
     const res = await post(path);
     assert.deepEqual(seen.at(-1), {
       path,
@@ -80,6 +81,10 @@ test('pilot gateway isolates host cookies and worker calls from dashboard identi
       origin: base,
     });
     assert.deepEqual(res.headers.getSetCookie(), []);
+  }
+  for (const path of ['/v1/community/browser/accept', '/v1/community/browser/connect']) {
+    await post(path);
+    assert.deepEqual(seen.at(-1), { ...seen[0], path });
   }
   const app = await post('/app/api/me');
   assert.equal(seen.at(-1)?.cookie, 'overline-session=dashboard');
@@ -92,7 +97,7 @@ test('pilot gateway isolates host cookies and worker calls from dashboard identi
       .status,
     400,
   );
-  assert.equal(seen.length, 4);
+  assert.equal(seen.length, 7);
 });
 
 test('pilot consent and hours fail closed before any request', async () => {
@@ -125,7 +130,7 @@ test('pilot distinguishes waiting, failed attempts, gaps and withdrawn sessions'
     next: 0,
     recent: [],
   };
-  for (const state of ['waiting', 'paused', 'stale', 'quarantined', 'revoked', 'invited'])
+  for (const state of ['waiting', 'held', 'paused', 'stale', 'quarantined', 'revoked', 'invited'])
     assert.equal(parsePilot({ ...host, state }).state, state);
   const sample = { at: 1893000000, status: 0, firstMs: 0, totalMs: 8000, error: 'timeout' };
   assert.equal(
@@ -142,4 +147,75 @@ test('pilot distinguishes waiting, failed attempts, gaps and withdrawn sessions'
     { ...host, state: 'fresh', recent: [{ ...sample, error: 'untrusted error text' }] },
   ])
     assert.throws(() => parsePilot(item));
+});
+
+test('one-time pilot fragments require an exact action and never accept arbitrary URLs', () => {
+  const value = 'A'.repeat(43);
+  for (const kind of ['invite', 'pair'])
+    assert.deepEqual(parseLink('#' + kind + '=' + value), { kind, value });
+  for (const raw of [
+    '#invite=' + value + '&pair=' + value,
+    '#pair=' + value + '=',
+    '#pair=bad',
+    '#invite=https://example.test/',
+    '#other=' + value,
+  ]) {
+    assert.deepEqual(parseLink(raw), { kind: 'invalid' });
+  }
+  assert.deepEqual(parseLink(''), { kind: 'plain' });
+});
+
+test('guided status requires a guided session, pairing proof and affirmative acceptance', async () => {
+  const signal = new AbortController().signal;
+  const host = { session: 'fixture', expires: 1000, stop: 9000, guided: true };
+  for (const state of ['setup', 'pairing']) {
+    const screen = parsePilot({ ...host, state });
+    assert('session' in screen);
+    assert.equal(stage(screen, { kind: 'plain' }), state === 'setup' ? 3 : 4);
+    assert.equal(stage(screen, { kind: 'pair', value: 'A'.repeat(43) }), 4);
+    assert.throws(() => parsePilot({ ...host, guided: false, state }));
+  }
+  await assert.rejects(
+    updatePilot({ action: 'accept', consent: true }, undefined, signal),
+    /No pilot session/,
+  );
+  await assert.rejects(
+    updatePilot({ action: 'connect', locator: 'bad' }, 'fixture', signal),
+    /Invalid pairing/,
+  );
+  await assert.rejects(
+    updatePilot({ action: 'connect', locator: 'A'.repeat(43) }, undefined, signal),
+    /No pilot session/,
+  );
+  const waiting = { ...host, state: 'waiting', start: 0, end: 24, lastAttempt: 0, lastSuccess: 0, next: 300 };
+  assert.throws(() => parsePilot({ ...waiting, accepted: -1 }));
+  assert.throws(() => parsePilot({ ...waiting, reservedKiB: 'invalid' }));
+  assert.throws(() => parsePilot({ ...waiting, limitMiB: 0.1 }));
+});
+
+test('Windows architecture hints do not treat phones, ARM or unknown bitness as x64', async () => {
+  const detect = (architecture: string, bitness: string) =>
+    windowsSupport('Windows NT 10.0', {
+      platform: 'Windows',
+      getHighEntropyValues: async () => ({ architecture, bitness }),
+    });
+  assert.equal(await detect('x86', '64'), 'supported');
+  assert.equal(await detect('x86', '32'), 'unsupported');
+  assert.equal(await detect('arm', '64'), 'unsupported');
+  assert.equal(await windowsSupport('Mozilla/5.0 (iPhone)'), 'unsupported');
+  assert.equal(await windowsSupport('Windows NT 10.0'), 'unknown');
+  assert.equal(
+    await windowsSupport('Windows NT 10.0', {
+      getHighEntropyValues: async () => {
+        throw new Error();
+      },
+    }),
+    'unknown',
+  );
+});
+
+test('local Windows verification rejects changed and oversized files', async () => {
+  const {matchesRelease} = await import('../src/ui/pages/delhi/flow.ts');
+  assert.equal(await matchesRelease(new Blob(['different'])), false);
+  assert.equal(await matchesRelease(new Blob([new Uint8Array(13 * 1024 * 1024)])), false);
 });

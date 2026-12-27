@@ -3,6 +3,9 @@ import type { PilotSession } from '../../shared/contracts.ts';
 import { validHours, localTime, type Send } from './pilot.ts';
 
 const labels = {
+  setup: 'Download the probe',
+  pairing: 'Connecting your PC',
+  held: 'Paused by the coordinator',
   waiting: 'Waiting for first reading',
   fresh: 'Fresh reading',
   stale: 'Stale reading',
@@ -12,9 +15,11 @@ const labels = {
   invited: 'Awaiting approval',
 };
 const instructions = {
+  setup: '',
+  pairing: '',
+  held: 'The coordinator has paused checks. You can still revoke access or delete this device.',
   waiting: 'Waiting for a first accepted result.',
-  fresh:
-    'The server accepted a recent result. See the outcome below. A failed check can still produce a fresh reading.',
+  fresh: 'A failed check still contributes a measurement. Keep the program open to continue.',
   stale:
     'There’s a gap in coverage. Check the PC, its connection and its active hours. A gap doesn’t mean an outage.',
   paused: 'No new jobs will be assigned while paused. Stop the program locally to stop all traffic.',
@@ -77,18 +82,55 @@ export function Activity({ host, send }: { host: PilotSession; send: Send }) {
   const ended = stopped && host.state !== 'revoked' && host.state !== 'quarantined';
   return (
     <div className="grid gap-5">
-      <h2>{ended ? 'Trial ended' : labels[host.state]}</h2>
+      <h2>
+        {ended
+          ? 'Trial ended'
+          : host.guided && host.state === 'fresh'
+            ? 'You’re contributing'
+            : labels[host.state]}
+      </h2>
+      {host.state === 'fresh' && host.recent[0] && !ended && (
+        <strong className={host.recent[0].status === 200 ? 'text-green' : 'text-amber'}>
+          Latest check · {host.recent[0].error || 'HTTP ' + host.recent[0].status} · {host.recent[0].totalMs}{' '}
+          ms
+        </strong>
+      )}
       {host.state === 'waiting' && !ended ? (
-        <p>
-          Pairing is complete. Start <code>.\pninefive-probe-windows-amd64.exe run</code> on the invited PC.
-          Leave it open and refresh to check for the first accepted reading.
-        </p>
+        host.guided ? (
+          <p>
+            Connected. Leave the program open. This page updates automatically when your first result arrives.
+          </p>
+        ) : (
+          <p>
+            Pairing is complete. Run <code>.\pninefive-probe-windows-amd64.exe run</code> on the invited PC
+            and leave it open.
+          </p>
+        )
       ) : (
         <p>
           {ended
             ? 'The trial has ended. Stop the program and remove the local identity.'
             : instructions[host.state]}
         </p>
+      )}
+      {host.guided && (
+        <div className="grid gap-3 grid-cols-2 below-34rem:grid-cols-1">
+          <div className="bg-surface p-3">
+            <p>Checks contributed</p>
+            <strong className="text-[1.35rem]">{host.accepted ?? '—'}</strong>
+          </div>
+          <div className="bg-surface p-3">
+            <p>Data reserved</p>
+            <strong>
+              {host.limitMiB && host.reservedKiB !== undefined
+                ? host.reservedKiB + ' KiB of ' + host.limitMiB + ' MiB'
+                : 'Awaiting report'}
+            </strong>
+          </div>
+          <p className="col-span-full text-[0.84rem]">
+            The latest reservation counts 64 KiB per request. Actual traffic varies.
+          </p>
+        </div>
       )}
       <dl className="grid gap-3 grid-cols-2 below-34rem:grid-cols-1 m-0">
         {[
@@ -153,8 +195,8 @@ export function Activity({ host, send }: { host: PilotSession; send: Send }) {
         <h2>Leave the pilot</h2>
         <p>
           Stop with Ctrl+C. To leave permanently, revoke or delete here and run{' '}
-          <code>.\pninefive-probe-windows-amd64.exe remove</code> on the PC. A job already issued expires
-          within 45 seconds.
+          <code>.\pninefive-probe-windows-amd64.exe remove</code> in PowerShell from the download folder.
+          Delete the program afterward. A job already issued expires within 45 seconds.
         </p>
         {confirm ? (
           <div className="grid gap-3">

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Guide invited Windows hosts from a one-time link through local file verification, automatic pairing and the first reading. God Mode now shows trial status and controls.
+
 - Skip the setup prompt on old-key sign-in once the account has a pninefive.xyz passkey. You can still add a backup manually.
 
 - Add a separate [invitation and activity page](docs/delhi-pilot.md) for a private New Delhi trial. Invited hosts can review costs and privacy, approve a specific PC, set hours, pause, revoke or delete. The public guide still works without pairing.
