@@ -177,6 +177,7 @@
   .compact-rail > .rail { padding: 1rem .5rem; gap: 1rem; align-items: center; }
   .compact-rail .rail-header { flex-direction: column; gap: .75rem; }
   .compact-rail .rail .brand { font-size: 0; gap: 0; }
+  .compact-rail .rail .brand::before { content: 'db'; font-size: 1.05rem; }
   .compact-rail .workspace-control,
 .compact-rail .react-nav a span,
 .compact-rail .react-rail-actions > .button span { display: none; }

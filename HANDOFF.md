@@ -39,6 +39,12 @@ Build, typecheck, 77 tests, existing admin context and keyboard checks passed. T
 
 **Briefing verification** — Typecheck, 70 tests and the production web build passed locally. Check the docs PR for hosted results. Verify the Vercel production SHA after merge.
 
+## Landing page redesign · 27 Dec 2026 (local, uncommitted)
+
+On `ux/landing-revamp`, branched from master after #107. `Home.tsx` follows the sign-in window's style: yellow "Know" and purple "down bad." with offset shadows, scanlines, purple-ruled intro text, a spec strip (30s reports, 90d history, outbound HTTPS, passkeys), the live radar, the five assistant prompts, four feature tiles, the host-agent terminal and a closing call to action. The FAQ is removed. Header, footer and guide-page links are lowercase. The theme toggle is icon-only (it shares `.theme-icon` with sign-in). `Brand` drops the `down-bad.svg` mark and becomes the wordmark plus a cursor block; the collapsed rail shows `db`. The favicon still uses `down-bad.svg`.
+
+**Checks:** typecheck clean, 89/89 tests (the homepage copy assertion now expects "Try the demo"), build passes. Checked in the browser in Graphite and Light at desktop and 375px, with keyboard focus in the header and the expanded and collapsed demo rail.
+
 ## Codebase overhaul · 27 Dec 2026 (in progress)
 
 On `refactor/typescript-tailwind`, in reviewable chunks. Goals: TypeScript only, no `any`, fewer scripts, a feature-grouped UI layout and Tailwind in place of most hand-written CSS, with no visual change.

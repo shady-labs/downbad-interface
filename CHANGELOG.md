@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Landing page redesign in the sign-in window's style: heavy mono heading with offset shadows, a purple rule beside the intro, scanlines, a short spec strip and tighter feature tiles. The FAQ is gone, header and footer links are lowercase, and the theme toggle is an icon. The logo mark is removed everywhere; the wordmark ends in a small cursor block, and the collapsed dashboard rail shows `db`.
+
 - Codebase overhaul, part 1: the Express server, build and release check are now TypeScript under `src/server` and `scripts`. Node 24 runs them directly. The 21 unit test files are merged into 6 strict TypeScript files (87 tests). The unused Playwright rehearsal scripts and email-art exporter are removed. No visible change.
 - Codebase overhaul, part 2: UI files are grouped by feature (`src/ui/entries`, `pages/home`, `pages/radar`, and `workspace/{monitors,infrastructure,alerts,status-pages,integrations,account,connect,demo,diagnostics}`), with consistent file names and explicit import extensions. No visible change.
 - Codebase overhaul, part 3: stricter types (`noUncheckedIndexedAccess`, so list and map lookups are checked) and 99 CSS rules for 31 unused classes removed. No visible change.

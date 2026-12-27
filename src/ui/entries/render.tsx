@@ -57,7 +57,7 @@ export function appHtml(page: Exclude<PageKind, 'home'>, appOrigin?: string) {
 export function helpHtml(page: 'docs' | 'changelog') {
   const title = page === 'docs' ? 'Documentation' : 'Changelog';
   return documentPage(title + ' · ' + brandName, <>
-    <header><Brand /><nav><a href="/docs">Documentation</a><a href="/changelog">Changelog</a></nav>
+    <header><Brand /><nav><a href="/docs">docs</a><a href="/changelog">changelog</a></nav>
       <a className="button primary" href="/app">Open app ↗</a></header>
     <main><h1 className="page-heading">{title}</h1>{page === 'docs' ? <>
       <nav className="start-guide" aria-label="Quick start">
