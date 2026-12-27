@@ -1,5 +1,11 @@
 # pninefive web handoff
 
+## Technical rebrand · status and radar · 27 Dec 2026
+
+[Web #125](https://github.com/shady-labs/downbad-interface/issues/125) · [Status #126](https://github.com/shady-labs/downbad-interface/issues/126) · [Integration #127](https://github.com/shady-labs/downbad-interface/issues/127). API #170 owns the guarded radar switch. The web release owner should confirm the deployment and upstream health before binding status.pninefive.xyz. Verify the status alias independently of /status/pilot. See [acceptance evidence, outage fallback and retention decisions](docs/technical-rebrand). Roll back the upstream separately and preserve both sign-in domains. No retirements.
+
+Local typecheck, tests and build passed with the Delhi work integrated. Disposable Chrome checks covered first and returning accounts, both old sign-in paths and no repeated save offer. Both themes passed keyboard, phone, 200% text and stale or unavailable data tests. Physical-device coverage is separate. Check the PR for final deployed results and outstanding provider evidence.
+
 ## Guided Delhi setup · 27 Dec 2026
 
 [Community probes #132](https://github.com/shady-labs/downbad-interface/issues/132) adds an audited single slot in [God Mode](https://pninefive.xyz/admin#probes). Follow the [runbook](docs/delhi-pilot.md). Deploy API migration 030 and verify the separate signed Windows x64 probe-v0.2.0 before releasing the web pin. No regular agent changes.

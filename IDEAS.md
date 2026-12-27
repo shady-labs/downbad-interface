@@ -4,11 +4,11 @@ Start with the problem a visitor or operator has. This is a working list, not a 
 
 ## P1 · Technical rebrand and domain migration
 
-[Web epic #125](https://github.com/shady-labs/downbad-interface/issues/125) is the high-priority follow-up to [the public rebrand](https://github.com/shady-labs/downbad-interface/issues/116). The team has not picked a sprint or cutover date. The service names below are proposals.
+[Web epic #125](https://github.com/shady-labs/downbad-interface/issues/125) is the high-priority follow-up to [the public rebrand](https://github.com/shady-labs/downbad-interface/issues/116). [Rollout and fallback](docs/technical-rebrand) track verified routes and retained clients. Keep unverified provider steps open on the live board.
 
-**Start with [radar accuracy](https://github.com/shady-labs/downbad-infra/issues/155).** The pninefive gateway, API and status labels still describe checks of the old pilot host. Measure the apex, `/health` and `/status/pilot` directly. Compare in parallel, mark the change in coverage and preserve the original readings. Prove that an apex failure shows up while the legacy host remains healthy.
+**[radar accuracy](https://github.com/shady-labs/downbad-infra/issues/155)** · [API #170](https://github.com/shady-labs/downbad-infra/pull/170) isolates the apex homepage, health and pilot status series. Verify two readings per path before the switch. Retain pilot history separately. Check the measured link in each detail.
 
-| Work that can start in parallel | What to verify |
+| Release checklist | What to verify |
 | --- | --- |
 | [Backend and scheduler](https://github.com/shady-labs/downbad-infra/issues/156) | Validate `api.pninefive.xyz`, trace the scheduler end to end and keep exactly one job. Retain same-origin dashboard, API and MCP routes. |
 | [Regional probes](https://github.com/shady-labs/downbad-infra/issues/157) | Verify `bom1.probe.pninefive.xyz` and `sin1.probe.pninefive.xyz` one at a time. Keep signed requests and distinguish a coverage gap from a failed check. |

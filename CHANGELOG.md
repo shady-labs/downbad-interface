@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show the measured address on first-party radar details. Isolate the public status hostname from dashboard sessions, customer routes and analytics.
+
 - Guide invited Windows hosts from a one-time link through local file verification, automatic pairing and the first reading. God Mode now shows trial status and controls.
 
 - Skip the setup prompt on old-key sign-in once the account has a pninefive.xyz passkey. You can still add a backup manually.

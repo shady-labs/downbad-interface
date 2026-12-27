@@ -1,5 +1,7 @@
 # pninefive compatibility
 
+See the [service inventory and rollback decisions](technical-rebrand) before changing any hostname or publisher.
+
 Use [pninefive.xyz](https://pninefive.xyz), its [API](https://pninefive.xyz/openapi.json), [MCP endpoint](https://pninefive.xyz/mcp) and [public status page](https://pninefive.xyz/status/pilot). One domain keeps navigation and browser approvals together. Keep the original passkey domain and its related-origin document online.
 
 ## Moving a passkey

@@ -138,9 +138,13 @@ function Detail({item, now, days, setDays}: {item: RadarItem; now: number} & Sel
   const latest = samples.at(-1);
   const selected=days||1;
   const current=item.windows?.find(w=>w.days===selected);
+  const measured = item.slug === 'down-bad' ? '/' : item.slug === 'api' ? '/health' : item.slug === 'status' ? '/status/pilot' : undefined;
   return <>
     <a className="radar-back inline-flex items-center gap-[.65rem] mb-[.6rem] font-[650]" href={radarHref(days)}>← all monitors</a>
     <h1 className={radarTitle}>{item.name}<span /></h1>
+    {measured && <p className="text-sm break-all">{measured === item.measuredPath
+      ? <a href={'https://pninefive.xyz'+measured}>pninefive.xyz{measured} ↗</a>
+      : 'Original pilot host · separate from pninefive.xyz'}</p>}
     <div className="radar-detail">
       <div className="radar-bar"><strong>{stateOf(item,now)} · Latest {ms(latest?.latency)}</strong>
         <small>{timing(item,now)}</small></div>

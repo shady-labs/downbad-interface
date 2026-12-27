@@ -203,6 +203,7 @@ export interface RadarBucket {
 }
 
 export interface RadarItem {
+  measuredPath?: '/' | '/health' | '/status/pilot';
   nextDue?: number;
   slug: string;
   name: string;

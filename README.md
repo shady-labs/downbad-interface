@@ -1,5 +1,7 @@
 # pninefive web
 
+**Service status** · [Public pilot](https://pninefive.xyz/status/pilot) and [radar](https://pninefive.xyz/radar/pninefive) answer different questions. The pilot shows published components. A radar detail shows which customer path the probe reached. See [service addresses and outage fallback](docs/technical-rebrand).
+
 **[God Mode → Community probes](https://pninefive.xyz/admin#probes)** · After agreeing on a stop time, an admin can send one private link. The volunteer has 15 minutes to review, accept and pair a verified Windows x64 program in their default browser. See the [coordinator and host guide](docs/delhi-pilot.md). The quick test is optional.
 
 **[New Delhi field guide](https://pninefive.xyz/delhi)** · Share this public link for three manual checks of our health endpoint. Choose Windows, macOS or Linux, copy the command and paste only the three `http=` lines into **Check your results**. The browser shows each request and the median total time when all three return HTTP 200. **Try example** uses sample data locally. Only running the command contacts the health endpoint. **Print / PDF** includes both command variants.

@@ -7,6 +7,7 @@ import { appHtml, delhiHtml, delhiPilotHtml, helpHtml, homeHtml, statusHtml, typ
 import { apiOrigin, gateway, type Forward } from './gateway.ts';
 import { publicOrigin, passkeyOrigin } from '../ui/shared/brand.ts';
 import release from '../ui/shared/agent-release.json' with { type: 'json' };
+import { statusHost } from './statusHost.ts';
 import { guides } from './guides.ts';
 
 const assets = fileURLToPath(new URL('../../public/assets/', import.meta.url));
@@ -46,6 +47,8 @@ export function createSite(api = process.env.OVERLINE_API_ORIGIN, app: Express =
     });
     next();
   });
+
+  app.use(statusHost(forward === noPreviewApi ? null : apiOrigin(api)));
 
   // The original passkey domain also forwards here. Only the fixed production
   // site may request its credentials. Preview and self-hosted sites never opt in.
