@@ -1,28 +1,28 @@
-import {requestID, validID} from './connection';
-import {SetupContext} from './FirstSteps';
-import {Passkeys} from './Passkeys';
-import {AccessState, announceChange, useAccess, useAccessChanges} from '../shared/access';
-import { Input } from '../shared/controls';
+import {requestID, validID} from './integrations/connection.ts';
+import {SetupContext} from './monitors/FirstSteps.tsx';
+import {Passkeys} from './account/Passkeys.tsx';
+import {AccessState, announceChange, useAccess, useAccessChanges} from '../shared/access.tsx';
+import { Input } from '../shared/controls.tsx';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActionForm, Brand, Loading, Modal, field } from '../shared/components';
-import type { Account, Session } from '../shared/contracts';
-import { HttpError, errorMessage, makeRequest } from '../shared/http';
-import type { Request } from '../shared/http';
-import { ThemeButton, usePreferences } from '../shared/preferences';
-import type { createDemo } from './demo-model';
-import Auth from './Auth';
-import {ActivityFeed, ApprovalLink} from './ActivityFeed';
-import type { FeatureCommand } from './resources';
+import { ActionForm, Brand, Loading, Modal, field } from '../shared/components.tsx';
+import type { Account, Session } from '../shared/contracts.ts';
+import { HttpError, errorMessage, makeRequest } from '../shared/http.ts';
+import type { Request } from '../shared/http.ts';
+import { ThemeButton, usePreferences } from '../shared/preferences.tsx';
+import type { createDemo } from './demo/demoModel.ts';
+import Auth from './account/Auth.tsx';
+import {ActivityFeed, ApprovalLink} from './integrations/ActivityFeed.tsx';
+import type { FeatureCommand } from './resources.ts';
 
-const AddMonitoring = lazy(()=>import('./AddMonitoring'));
-const Connect = lazy(() => import('./Connect'));
+const AddMonitoring = lazy(()=>import('./infrastructure/AddMonitoring.tsx'));
+const Connect = lazy(() => import('./connect/Connect.tsx'));
 
 const sections = {
-  monitors: { label: 'Monitors', icon: 'M1 8h3V5h3V2h2v9h3V7h3', Page: lazy(() => import('./Monitors')) },
-  infrastructure: { label: 'Infrastructure', icon: 'M2 2h12v5H2zM2 9h12v5H2zM4 4.5h2M4 11.5h2', Page: lazy(() => import('./Infrastructure')) },
-  alerts: { label: 'Alerts', icon: 'M8 1v2M5 3h6v2h1v5h2v2H2v-2h2V5h1zM7 14h2', Page: lazy(() => import('./Alerts')) },
-  status: { label: 'Status Pages', icon: 'M2 2h12v12H2zM3 6h10M5 9h6M5 11h4', Page: lazy(() => import('./StatusPages')) },
-  developers: { label: 'Integrations', icon: 'M5 4L1 8l4 4M11 4l4 4-4 4M10 1L6 15', Page: lazy(() => import('./Developers')) },
+  monitors: { label: 'Monitors', icon: 'M1 8h3V5h3V2h2v9h3V7h3', Page: lazy(() => import('./monitors/Monitors.tsx')) },
+  infrastructure: { label: 'Infrastructure', icon: 'M2 2h12v5H2zM2 9h12v5H2zM4 4.5h2M4 11.5h2', Page: lazy(() => import('./infrastructure/Infrastructure.tsx')) },
+  alerts: { label: 'Alerts', icon: 'M8 1v2M5 3h6v2h1v5h2v2H2v-2h2V5h1zM7 14h2', Page: lazy(() => import('./alerts/Alerts.tsx')) },
+  status: { label: 'Status Pages', icon: 'M2 2h12v12H2zM3 6h10M5 9h6M5 11h4', Page: lazy(() => import('./status-pages/StatusPages.tsx')) },
+  developers: { label: 'Integrations', icon: 'M5 4L1 8l4 4M11 4l4 4-4 4M10 1L6 15', Page: lazy(() => import('./integrations/Developers.tsx')) },
 };
 type Section = keyof typeof sections;
 type Task = {section:Section; label:string; detail:string; aliases:string; action?:FeatureCommand; hash?:string; step?:'cloud'|'ai'};

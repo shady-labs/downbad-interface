@@ -1,12 +1,12 @@
-import Reports from './Reports';
-import type { AdminOverview } from '../shared/contracts';
-import { Input } from '../shared/controls';
+import Reports from './Reports.tsx';
+import type { AdminOverview } from '../shared/contracts.ts';
+import { Input } from '../shared/controls.tsx';
 import { useCallback, useEffect, useState, type ComponentProps } from 'react';
-import { ActionForm, Brand, Heading, Loading, Modal, Pill, Table, field, time } from '../shared/components';
-import { errorMessage } from '../shared/http';
-import { AccessState, useAccess } from '../shared/access';
-import { ThemeButton } from '../shared/preferences';
-import { useResource } from '../shared/useResource';
+import { ActionForm, Brand, Heading, Loading, Modal, Pill, Table, field, time } from '../shared/components.tsx';
+import { errorMessage } from '../shared/http.ts';
+import { AccessState, useAccess } from '../shared/access.tsx';
+import { ThemeButton } from '../shared/preferences.tsx';
+import { useResource } from '../shared/useResource.ts';
 
 const tabs = { overview: 'Overview', workspaces: 'Workspaces', users: 'Users', fleet: 'Infrastructure', monitoring: 'Monitoring', audit: 'Audit log', reports: 'Reports' };
 type Tab = keyof typeof tabs;

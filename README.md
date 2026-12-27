@@ -8,7 +8,7 @@ Open [Reports](https://cockblock.vercel.app/admin#reports) from the platform adm
 
 The archive loads only on its tab. The reader displays structured text, HTTPS links and separately authorized images. It does not run scripts from source reports. A report read appears in the admin audit log. Keep original files and imports outside the repository. See the [private import procedure](https://github.com/shady-labs/downbad-infra/blob/master/README.md#admin-reports).
 
-For local verification after a build, run `node scripts/check-reports.mjs` with Playwright and Chrome available. The fixture uses loopback and sample data only. [Light mobile](docs/reports/light320.png) · [Graphite desktop](docs/reports/graphite1366.png)
+[Light mobile](docs/reports/light320.png) · [Graphite desktop](docs/reports/graphite1366.png)
 
 ## Add a check to the intended server
 
@@ -35,8 +35,6 @@ Choose **Create monitor** to link a new private check named after the server. Re
 
 [API 132](https://github.com/shady-labs/downbad-infra/pull/132) adds a session-only hint after a recent report. The production gateway signs the platform observation with the shared sensitive variable `DOWNBAD_REPORT_RELAY_KEY`. Configure it on web and API only. Keep it out of bundles, previews and logs. Missing signatures disable relay hints without interrupting reports. API suggestions expire in 90 seconds and the worker clears stale values. No agent upgrade or IP lookup service is involved.
 
-Run `node scripts/check-links.mjs` after a build with Chrome and Playwright installed to check host selection, protocol defaults, typed and pasted endpoints, switching, existing links and both themes.
-
 Use **Monitors → New monitor** for a standalone check. Edit settings on the detail page. Replacing a target can discard history and links. Choose **Create separate monitor** to retain them. Scheduled jobs show their last heartbeat and next deadline.
 
 **Review alerts** opens the rules for that source. Verify email ownership before creating a rule. Review recipients before sending a test. Replacing a rule saves its successor before disabling the original, so both can briefly send. Check both rules if the second step fails.
@@ -45,7 +43,7 @@ Use **Monitors → New monitor** for a standalone check. Edit settings on the de
 
 Open a monitor name to bookmark its details at `#monitors?monitor=<id>`. The latest individual check stays visible above grouped history. Expand **Monitor settings** for editing, alerts or deletion. **Status Pages → Post status** shows the audience and a live preview. Choose **Post update** on the timeline for an existing incident. Automatic incidents have read-only history.
 
-[Monitor screenshots](docs/detail-pages/monitor-light-1366.png) · [Phone composer](docs/detail-pages/post-graphite-390.png) · [All sample screens](docs/detail-pages). Run `node scripts/check-detail-pages.mjs` after building with Playwright and Chrome installed. The script uses a local synthetic demo. Set `SCREEN_DIR` to save screenshots.
+[Monitor screenshots](docs/detail-pages/monitor-light-1366.png) · [Phone composer](docs/detail-pages/post-graphite-390.png) · [All sample screens](docs/detail-pages).
 
 Choose **Check from** on a public website monitor. US East is the default. Verified Mumbai and Singapore checks require at least 300 seconds between checks and a timeout of up to eight seconds. Details and Copy for AI use the last observation’s location, status, duration and slow threshold. A coverage gap leaves the previous observation visible.
 
@@ -65,7 +63,7 @@ Select **Review alerts** on a reporting server or open **Alerts → Create alert
 
 [Empty workspace](docs/email/empty-graphite-1366.png) · [Channel picker](docs/email/choose-light-390.png) · [Setup and limits](https://cockblock.vercel.app/docs#alerts) · [Simulated alerts](https://cockblock.vercel.app/demo#alerts) · [Mobile setup](docs/email/email-light-390.png) · [Delivery history](docs/email/delivery-graphite-1366.png)
 
-The API operator configures Brevo. Keep provider credentials off the web project. The React dashboard owns rule setup in `workspace/EmailAlerts.tsx`, the one-time opt-in page in `pages/VerifyEmail.tsx` and typed requests in `shared/http.ts`. Use `node scripts/check-email.mjs` after building for an isolated browser check.
+The API operator configures Brevo. Keep provider credentials off the web project. The React dashboard owns rule setup in `workspace/alerts/EmailAlerts.tsx`, the one-time opt-in page in `pages/VerifyEmail.tsx` and typed requests in `shared/http.ts`.
 
 Agent [v1.5.1](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.1) can send your confirmed public URL or TCP endpoint for review with the hostname and OS. Check all three in the browser before approving. A new Windows Administrator session can lose the suggested endpoint. Choose **Server + public check** and enter it there if needed. Keep reporting machines installed and use **Add uptime check** instead.
 
@@ -74,8 +72,6 @@ Agent [v1.5.1](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.1) 
 For server health plus uptime, choose **Server + public check** on the enrollment page. Enter a public URL or TCP host:port you control if the installer hasn't supplied it. Review the hostname, workspace and endpoint, then press **Connect & monitor** once. The browser can close after approval. Keep the installer running. Once the server reports, down bad links a matching active private monitor or creates and links a new one. Check the timestamp of the uptime result separately.
 
 For an existing server, follow [the server setup steps](#add-a-check-to-the-intended-server). If the endpoint already exists, review the exact match before linking it. Resolve paused, public, ambiguous matches or quota problems in Monitors. Setup adds no public listing, assistant access or notification rules. Existing workspace alerts may apply.
-
-Test both confirmation paths with the [browser fixture](scripts/check-coverage.mjs) and check assistant refresh and recovery using [the assistant test](scripts/check-assistants.mjs).
 
 [Approval and result screens](docs/connect-monitor) · [Setup guide](https://cockblock.vercel.app/get-started.md)
 
@@ -281,14 +277,16 @@ Expand **Docker** or **Private checks** to inspect the latest report. The demo s
 
 | Path | Responsibility |
 | --- | --- |
-| `src/lib/guides.mjs` | Markdown generated from the React documentation and agent onboarding |
-| `src/ui/workspace` | Developers, diagnostics, deployment markers, Passkey entry, workspace layout, feature screens, and isolated strict TypeScript demo in `demo-model.ts` |
+| `src/index.ts` | Express entry for `npm start` and Vercel |
+| `src/server` | Routes (`site.ts`), same-origin API forwarding (`gateway.ts`), Markdown guides for people and assistants (`guides.ts`) and the machine `installers/` |
+| `src/ui/entries` | Bundle entry points: browser routing and hydration (`main.tsx`), server rendering (`render.tsx`), the pre-paint theme script, docs search and status history |
+| `src/ui/pages` | Public pages: `home/`, `radar/`, `Docs`, `Changelog`, `Status`, `VerifyEmail` |
+| `src/ui/workspace` | The dashboard shell (`Workspace.tsx`) and one folder per feature: `monitors`, `infrastructure`, `alerts`, `status-pages`, `integrations`, `account`, `connect`, `demo` (the isolated simulated workspace), `diagnostics` |
 | `src/ui/admin` | Platform administration and audited workspace visits |
-| `src/ui/pages` | Homepage, radar, docs, changelog and public status React pages |
-| `src/ui/shared` | `contracts.ts`, `http.ts`, cancellable polling in `useResource.ts`, primitives, `theme.ts` and preferences |
-| `src/ui/styles` and `src/ui/assets` | Ordered `app.css` imports, workspace CSS, theme tokens, brand, and font source |
-| `src/ui/main.tsx` and `src/ui/render.tsx` | Browser route entry and React server rendering |
-| `src/site.mjs` and `src/lib/gateway.mjs` | Express routes and same-origin API forwarding |
+| `src/ui/shared` | `contracts.ts`, `http.ts`, cancellable polling in `useResource.ts`, primitives, charts, `theme.ts` and preferences |
+| `src/ui/styles` and `src/ui/assets` | Theme tokens, page styles, brand and font source |
+| `scripts` | `build.ts` (esbuild), `smoke.ts` (post-release check) and the Windows installer check used by CI |
+| `tests` | Node test runner suites by area, all strict TypeScript |
 | `deploy/pilot/config.json` | Stable pilot hostname routing rules |
 
 Read [SKILLS.md](SKILLS.md) for rendering, state, build, and verification conventions. The build generates browser assets in `public/assets` and the server renderer in `dist`.
@@ -318,7 +316,6 @@ Deleting a manual component removes it from the page and keeps past incident upd
 - Enable **Show on the public status page** on a monitor to add it alongside manual components. Its state follows the checks, and its automatic incidents follow the worker’s outage and recovery transitions.
 
 Published monitor charts default to 90 days. Choose 24h, 7d, 30d or 90d to inspect rolling hourly, six-hour or daily intervals in UTC. The overall percentage counts passing checks across the selected window. Shorter stacks show interruptions. Hover, tap or use the arrow keys for exact values. Manual components have no synthetic history. Visible pages refresh every 30 seconds and flag a stale snapshot on refresh failure.
-
 
 ## Pull request workflow
 

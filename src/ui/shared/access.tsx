@@ -1,7 +1,7 @@
 import {useCallback, useEffect, useMemo, useState} from 'react';
-import {Loading} from './components';
-import {guardRequest, makeRequest} from './http';
-import type {DemoSource} from './contracts';
+import {Loading} from './components.tsx';
+import {guardRequest, makeRequest} from './http.ts';
+import type {DemoSource} from './contracts.ts';
 
 const channelName = 'downbad-access';
 type Change = 'session' | 'keys' | 'proposals';

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { AssistantPlan, ConnectionRequest } from '../src/ui/shared/contracts.ts';
 import { guardRequest, inspectDeveloperApi, machineProof, makeRequest, verifyEmail } from '../src/ui/shared/http.ts';
-import { checkEnrollment, checkGrant, enrollmentID, pendingPlans, requestID, validEndpoint } from '../src/ui/workspace/connection.ts';
+import { checkEnrollment, checkGrant, enrollmentID, pendingPlans, requestID, validEndpoint } from '../src/ui/workspace/integrations/connection.ts';
 import { fixture } from './helpers.ts';
 
 /** Changes that are deliberately outside `ConnectionRequest` to prove runtime validation rejects them. */

@@ -1,5 +1,5 @@
-import type { Method } from './contracts';
-import type { DemoSource } from './contracts';
+import type { Method } from './contracts.ts';
+import type { DemoSource } from './contracts.ts';
 
 export class HttpError extends Error {
   readonly status: number;

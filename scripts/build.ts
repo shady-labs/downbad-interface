@@ -1,4 +1,4 @@
-// Builds browser assets into public/assets and the server renderer into dist/render.mjs.
+// Builds browser assets into public/assets and the server renderer (src/ui/entries/render.tsx) into dist/render.mjs.
 import { copyFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { build, type BuildOptions } from 'esbuild';
@@ -8,13 +8,13 @@ const shared: BuildOptions = { absWorkingDir: root, bundle: true, logLevel: 'inf
 
 await Promise.all([
   // The pre-paint theme script must run synchronously without module imports.
-  build({ ...shared, entryPoints: ['src/ui/shared/theme-init.ts'], outfile: 'public/assets/theme-init.js', format: 'iife', minify: true }),
+  build({ ...shared, entryPoints: ['src/ui/entries/theme-init.ts'], outfile: 'public/assets/theme-init.js', format: 'iife', minify: true }),
   build({
     ...shared,
     entryPoints: {
-      main: 'src/ui/main.tsx',
-      guide: 'src/ui/pages/guide.ts',
-      'status-history': 'src/ui/pages/status-history.tsx',
+      main: 'src/ui/entries/main.tsx',
+      guide: 'src/ui/entries/guide.ts',
+      'status-history': 'src/ui/entries/status-history.tsx',
       theme: 'src/ui/styles/theme.css',
       app: 'src/ui/styles/app.css',
       home: 'src/ui/styles/home.css',
@@ -33,7 +33,7 @@ await Promise.all([
     chunkNames: 'chunks/[name]-[hash]',
     define: { 'process.env.NODE_ENV': '"production"' },
   }),
-  build({ ...shared, entryPoints: ['src/ui/render.tsx'], outfile: 'dist/render.mjs', platform: 'node', format: 'esm', packages: 'external' }),
+  build({ ...shared, entryPoints: ['src/ui/entries/render.tsx'], outfile: 'dist/render.mjs', platform: 'node', format: 'esm', packages: 'external' }),
 ]);
 
 // Mail clients need stable public paths even after the next web build.

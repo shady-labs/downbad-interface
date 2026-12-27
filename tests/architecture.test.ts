@@ -32,7 +32,7 @@ test('the theme initializer can run as a classic script before hydration', () =>
 });
 
 test('interactive product charts share the same inspection controls', () => {
-  for (const file of ['pages/RadarChart','pages/Status','workspace/MonitorAnalytics','workspace/ServerMetrics']) {
+  for (const file of ['pages/radar/RadarChart','pages/Status','workspace/monitors/MonitorAnalytics','workspace/infrastructure/ServerMetrics']) {
     const source = readFileSync('src/ui/'+file+'.tsx','utf8');
     assert.ok(source.includes('shared/charts/Chart'),file);
     assert.doesNotMatch(source, /<title>|onPointerMove=/);

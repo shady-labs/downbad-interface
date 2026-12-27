@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { AdminReport, ReportEntry, ReportImage, ReportSummary } from '../shared/contracts';
-import { Heading, Loading, Modal } from '../shared/components';
-import { Input } from '../shared/controls';
-import type { Request } from '../shared/http';
-import { useResource } from '../shared/useResource';
+import type { AdminReport, ReportEntry, ReportImage, ReportSummary } from '../shared/contracts.ts';
+import { Heading, Loading, Modal } from '../shared/components.tsx';
+import { Input } from '../shared/controls.tsx';
+import type { Request } from '../shared/http.ts';
+import { useResource } from '../shared/useResource.ts';
 
 const root = '/admin/reports';
 const identifier = /^[a-z0-9-]{1,64}$/;

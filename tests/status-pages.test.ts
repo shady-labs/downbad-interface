@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { appHtml, homeHtml, statusHtml } from '#render';
 import type { Incident, IncidentUpdate, RadarBucket, RadarItem, Service, StatusSnapshot } from '../src/ui/shared/contracts.ts';
-import { affectedService } from '../src/ui/shared/status-summary.ts';
-import { historyPoints, percent, validBuckets } from '../src/ui/pages/radarHistory.ts';
-import { stateOf, timing } from '../src/ui/pages/radarTime.ts';
+import { affectedService } from '../src/ui/shared/statusSummary.ts';
+import { historyPoints, percent, validBuckets } from '../src/ui/pages/radar/radarHistory.ts';
+import { stateOf, timing } from '../src/ui/pages/radar/radarTime.ts';
 import { fixture } from './helpers.ts';
 
 const service = (fields: Partial<Service>) => fixture<Service>(fields);

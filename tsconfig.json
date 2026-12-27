@@ -13,9 +13,6 @@
     "noUnusedParameters": true,
     "skipLibCheck": true,
     "verbatimModuleSyntax": true,
-    "types": [
-      "node"
-    ],
     "lib": [
       "ES2023",
       "DOM",
@@ -23,7 +20,7 @@
     ],
     "paths": {
       "#render": [
-        "./src/ui/render.tsx"
+        "./src/ui/entries/render.tsx"
       ]
     },
     "erasableSyntaxOnly": true

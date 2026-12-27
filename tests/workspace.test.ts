@@ -8,16 +8,16 @@ import type {
   IssuedKey, List, Method, Monitor, Server, ServerSample, Services, Webhook,
 } from '../src/ui/shared/contracts.ts';
 import type { Point as ChartPoint } from '../src/ui/shared/charts/Chart.tsx';
-import { providers, parseInventory, type Provider } from '../src/ui/workspace/cloud.ts';
-import { createDemo } from '../src/ui/workspace/demo-model.ts';
+import { providers, parseInventory, type Provider } from '../src/ui/workspace/infrastructure/cloud.ts';
+import { createDemo } from '../src/ui/workspace/demo/demoModel.ts';
 import {
   compareLatency, deploymentSlots, incidentReport, markDeployments, monitorReport, probeEvidence, serverReport,
-} from '../src/ui/workspace/diagnostics.ts';
-import { emailRule, emailSummary } from '../src/ui/workspace/email-rule.ts';
-import { nearbyReading, unchanged } from '../src/ui/workspace/links.ts';
-import { ageLabel, checkState, retryLabel, safeTarget, targetIdentity } from '../src/ui/workspace/monitorState.ts';
-import { describeChange } from '../src/ui/workspace/proposal.ts';
-import { clearRows, completeRows, labelCell, plan, route, shapes, widthOf, type Frame, type Point } from '../src/ui/workspace/tetris.ts';
+} from '../src/ui/workspace/diagnostics/diagnostics.ts';
+import { emailRule, emailSummary } from '../src/ui/workspace/alerts/emailRule.ts';
+import { nearbyReading, unchanged } from '../src/ui/workspace/monitors/links.ts';
+import { ageLabel, checkState, retryLabel, safeTarget, targetIdentity } from '../src/ui/workspace/monitors/monitorState.ts';
+import { describeChange } from '../src/ui/workspace/integrations/proposal.ts';
+import { clearRows, completeRows, labelCell, plan, route, shapes, widthOf, type Frame, type Point } from '../src/ui/workspace/account/tetris.ts';
 import { fixture, importBundle } from './helpers.ts';
 
 type Demo = ReturnType<typeof createDemo>;
@@ -364,13 +364,13 @@ test('demo email and tests stay inside the current simulated session', () => {
 
 // ── Alert editor (TSX modules, bundled for Node) ──────────────────────────────
 
-type AlertModules = typeof import('../src/ui/workspace/AlertEditor.tsx')
-  & typeof import('../src/ui/workspace/EmailAlerts.tsx')
-  & typeof import('../src/ui/workspace/alert-identity.ts');
+type AlertModules = typeof import('../src/ui/workspace/alerts/AlertEditor.tsx')
+  & typeof import('../src/ui/workspace/alerts/EmailAlerts.tsx')
+  & typeof import('../src/ui/workspace/alerts/alertIdentity.ts');
 const {alertOrigin,sameTarget,sourceName,testOutcome} = await importBundle<AlertModules>(`
-  export * from './src/ui/workspace/AlertEditor.tsx';
-  export * from './src/ui/workspace/EmailAlerts.tsx';
-  export * from './src/ui/workspace/alert-identity.ts';
+  export * from './src/ui/workspace/alerts/AlertEditor.tsx';
+  export * from './src/ui/workspace/alerts/EmailAlerts.tsx';
+  export * from './src/ui/workspace/alerts/alertIdentity.ts';
 `);
 
 test('alert review keeps an exact source and rejects missing or retargeted selections', () => {
@@ -418,8 +418,8 @@ test('email tests follow only the requested delivery IDs even with out-of-order 
 // ── Server telemetry ──────────────────────────────────────────────────────────
 
 test('telemetry defaults to 24 ten-block stacks with the final sample highlighted once', async () => {
-  const {ServerMetrics} = await importBundle<typeof import('../src/ui/workspace/ServerMetrics.tsx')>(
-    `export * from './src/ui/workspace/ServerMetrics.tsx';`, {external: true});
+  const {ServerMetrics} = await importBundle<typeof import('../src/ui/workspace/infrastructure/ServerMetrics.tsx')>(
+    `export * from './src/ui/workspace/infrastructure/ServerMetrics.tsx';`, {external: true});
   const count = (html: string, pattern: RegExp) => html.match(pattern)?.length;
   const sample = fixture<ServerSample>({time: 400000, cpu: 37, memory: 100, memoryUsed: 0, disk: 100, diskUsed: 100, rx: 1000, tx: 0, uptime: 120});
   const history = Array.from({ length: 30 }, (_, i) => ({ ...sample, time: sample.time - (29 - i) * 30000 }));

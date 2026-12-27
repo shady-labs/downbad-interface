@@ -45,7 +45,9 @@ On `refactor/typescript-tailwind`, in reviewable chunks. Goals: TypeScript only,
 
 **Part 1, server and tests.** `src/index.ts` is the Express and Vercel entry. `src/server/` holds `site.ts`, `gateway.ts`, `guides.ts` and the `installers/` scripts. The server imports the esbuild renderer as `#render`: package.json `imports` points at `dist/render.mjs`, and tsconfig `paths` points at `src/ui/render.tsx` for types. Tests are `tests/{server,installers,status-pages,workspace,connections,architecture}.test.ts` plus `helpers.ts`. The architecture test now fails on any JavaScript file. The browser rehearsal scripts were deleted: they needed an uninstalled Playwright and disposable fixtures, and CI never ran them. Historical notes below may still mention them.
 
-**Evidence.** On Node 24: typecheck clean, 87/87 tests, build passed. A scratch visual harness, not committed, records screenshots and full computed styles for 20 routes and dialogs × Light/Graphite × 1366/820/390 px. Its output matched the master baseline except for known run-to-run noise. **Check before merge:** that the Vercel preview builds the TypeScript `src/index.ts` entry.
+**Evidence.** On Node 24: typecheck clean, 87/87 tests, build passed. A scratch visual harness, not committed, records screenshots and full computed styles for 20 routes and dialogs × Light/Graphite × 1366/820/390 px. Its output matched the master baseline except for known run-to-run noise. **Vercel:** the first preview failed because Vercel transpiles `src/index.ts` with the project tsconfig, and the explicit `"types": ["node"]` could not be resolved there. That entry was removed; installed `@types` still load automatically. A local `vercel build` then succeeded, and the packaged function served /, /app, /demo, /docs, /enroll.sh, /llms.txt and assets.
+
+**Part 2, layout.** UI files are grouped by feature. See the README component map. A script moved 59 files and rewrote every relative import with an explicit `.ts`/`.tsx` extension. Visual harness: identical to the master baseline apart from simulated demo values (latency, one metric width).
 
 ## Sign-in Tetris rework · 27 Dec 2026
 

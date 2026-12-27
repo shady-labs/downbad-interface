@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
-import { savedTheme } from './theme';
+import { savedTheme } from './theme.ts';
 
-import type { Theme } from './contracts';
+import type { Theme } from './contracts.ts';
 
 function readPreference(key: string) {
   try { return globalThis.localStorage?.getItem(key); }

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BlockGraph, type GraphTone } from '../BlockGraph';
+import { BlockGraph, type GraphTone } from '../BlockGraph.tsx';
 
 export type Point = {
   key?: string | number;

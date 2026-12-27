@@ -1,0 +1,76 @@
+import {useEffect,useRef,useState} from 'react';
+import {CopyValue,Modal} from '../../shared/components.tsx';
+import {Textarea} from '../../shared/controls.tsx';
+
+import {parseInventory,providers,type Provider} from './cloud.ts';
+
+type Start=(command:'new-monitor'|'add-server'|'add-cloud'|'add-docker'|'ai-local'|'ai-remote',target?:string,both?:boolean)=>void;
+
+function CloudVM({start,demo}:{start:Start;demo:boolean}){
+  const [provider,choose]=useState<Provider>('AWS');
+  const [targets,show]=useState<string[]>([]);
+  const [failure,fail]=useState('');
+  const [selected,select]=useState('');
+  const picker=useRef<HTMLSelectElement>(null);
+  useEffect(()=>{if(targets.length)picker.current?.focus();},[targets]);
+  const item=providers[provider];
+  function load(raw:string){
+    fail(''); select(''); show([]);
+    try{ show(parseInventory(provider,raw)); }
+    catch(e){ fail((e as Error).message); }
+  }
+  return <>
+    <div className="actions">{(Object.keys(providers) as Provider[]).map(p=>
+      <button key={p} className="button secondary compact" aria-pressed={provider===p}
+        onClick={()=>{choose(p);show([]);fail('');select('');}}>{providers[p].label}</button>)}</div>
+    <p>Use your existing remote session on the VM. Check the account and hostname before installing. No cloud keys needed.</p>
+    {!targets.length&&<details key={provider}>
+      <summary>Find a VM with {item.label}</summary>
+      {demo?<button className="button secondary" onClick={()=>load(item.sample)}>Load sample inventory</button>:<>
+        <p>Check your {item.scope}. In its signed-in shell, run this <a href={item.docs} target="_blank" rel="noreferrer">read-only command ↗</a>. It lists VM identifiers and locations{provider==='Azure'?' with resource groups':''}.</p>
+        <CopyValue label="Inventory command" value={item.command}/>
+        <p className="hint">Paste only its JSON output. This list stays in the browser until you close setup. Never paste credentials.</p>
+        <label>VM inventory<Textarea rows={3} autoComplete="off" spellCheck={false} maxLength={250000}
+          onChange={e=>{const raw=e.target.value;e.target.value='';load(raw);}} placeholder="Paste JSON here"/></label>
+      </>}
+      {failure && <p role="alert">{failure}</p>}
+    </details>}
+    <div className="cloud-choice">
+      {targets.length>0 && <label>{selected?'Change VM':'Choose a VM'}<select ref={picker} value={selected} onChange={e=>select(e.target.value)}>
+        <option value="">Select an instance</option>{targets.map(row=><option key={row}>{row}</option>)}</select></label>}
+      {selected && <p role="status"><strong>{selected}</strong></p>}
+      <button className="button primary" disabled={!!failure||!!targets.length&&!selected}
+        onClick={()=>start('add-cloud',selected||item.label)}>Continue to server setup</button>
+      {(!!failure||!!targets.length)&&<button className="button quiet" onClick={()=>{show([]);fail('');select('');}}>Clear list</button>}
+    </div>
+  </>;
+}
+
+export default function AddMonitoring({start,close,demo,initialStep}:{start:Start;close():void;demo:boolean;initialStep?:'cloud'|'ai'}){
+  const ai=initialStep==='ai'&&!demo;
+  const [step,set]=useState<'pick'|'server'|'cloud'>(initialStep==='cloud'?'cloud':'pick');
+  const [both,include]=useState(false);
+  function choose(wantBoth:boolean){include(wantBoth);set('server')}
+  return <Modal title={ai?"Set up with AI":"Add monitoring"} close={close}>
+    {step==='pick'?<>
+      <p>{ai?'Choose what to monitor on your machine.':'What do you need?'}</p>
+      <div className="target-list">
+        {!ai&&<button onClick={()=>start('new-monitor')}>New monitor<small>Public URL, TCP port or scheduled job. No agent required.</small></button>}
+        <button onClick={()=>choose(false)}>Server only<small>Device uptime, CPU, memory and disk.</small></button>
+        <button onClick={()=>choose(true)}>Server + public check<small>Server monitoring plus one public URL or TCP port.</small></button>
+      </div>
+      <p className="hint">Already connected? <a href="#infrastructure" onClick={close}>Choose your server</a> and select Add uptime check.</p>
+    </>:<>
+      <button className="button quiet compact" onClick={()=>set(step==='cloud'?'server':'pick')}>← Back</button>
+      <h3>{both?'Server + public check':'Server only'}</h3>
+      {both&&<p>Browser setup can connect both in one approval. With a manual install, add the uptime check after the first report.</p>}
+      {step==='cloud'? <CloudVM start={(action,target)=>start(ai?'ai-remote':action,target,both)} demo={demo}/> :
+      <div className="target-list">
+        <button onClick={()=>start(ai?'ai-local':'add-server',undefined,both)}>This computer<small>Use an assistant or install manually.</small></button>
+        <button onClick={()=>start(ai?'ai-remote':'add-cloud','Remote server',both)}>Remote server or VPS<small>Use a trusted session on the target machine.</small></button>
+        <button onClick={()=>set('cloud')}>Cloud VM<small>Find an instance with AWS, Google Cloud or Azure.</small></button>
+        {!ai&&<button onClick={()=>start('add-docker',undefined,both)}>Docker host<small>Manual setup with container metrics.</small></button>}
+      </div>}
+    </>}
+  </Modal>;
+}

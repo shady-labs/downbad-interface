@@ -7,8 +7,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import release from '../src/ui/shared/agent-release.json' with { type: 'json' };
-import { installCommand, installOptions, suggestedSystem, updateCommand } from '../src/ui/workspace/installation.ts';
-import { updatePolicy } from '../src/ui/workspace/update-policy.ts';
+import { installCommand, installOptions, suggestedSystem, updateCommand } from '../src/ui/workspace/infrastructure/installation.ts';
+import { updatePolicy } from '../src/ui/workspace/infrastructure/updatePolicy.ts';
 
 const shellInstaller = 'src/server/installers/machine.sh';
 const powershellInstaller = 'src/server/installers/machine.ps1';

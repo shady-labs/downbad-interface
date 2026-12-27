@@ -1,0 +1,96 @@
+import {PostStatus, type StatusData} from './PostStatus.tsx';
+import {StatusReview,type StatusAction} from './StatusReview.tsx';
+import { useCallback, useEffect, useState } from 'react';
+import { ActionForm, Heading, Loading, Modal, Pill, Table, time } from '../../shared/components.tsx';
+import type { Incident, List, Page, Service, Services } from '../../shared/contracts.ts';
+import { useResource } from '../../shared/useResource.ts';
+import type { FeatureProps } from '../resources.ts';
+
+type Mode=StatusAction|{kind:'remove';item:Service};
+
+export default function StatusPages({ api, revision, demo, command, consumeCommand, incidentDrafts }: FeatureProps) {
+  const [drafts]=useState(()=>incidentDrafts??new Map<string,unknown>());
+  const [notice,setNotice]=useState('');
+  const [hash,setHash] = useState(location.hash);
+  const [focus,setFocus] = useState('');
+  useEffect(()=>{
+    const navigate=()=>{setHash(location.hash);setMode(undefined);};
+    window.addEventListener('hashchange',navigate);
+    return ()=>window.removeEventListener('hashchange',navigate);
+  },[]);
+  const query=new URLSearchParams(hash.split('?')[1]);
+  const post=query.get('post');
+  const load = useCallback(async (signal: AbortSignal):Promise<StatusData> => {
+    const [page, services, incidents] = await Promise.all([
+      api<Page>('/status-page', 'GET', undefined, signal),
+      api<Services>('/status-page/components', 'GET', undefined, signal),
+      api<List<Incident>>('/incidents?published=true', 'GET', undefined, signal),
+    ]);
+    return { page, services, incidents: incidents.items };
+  }, [api]);
+  const { data, error, refresh } = useResource(load, revision, 20000, true);
+  const [mode, setMode] = useState<Mode>();
+  useEffect(() => {
+    if (!data || !command) return;
+    if (command === 'new-component') setMode({ kind: 'component' });
+    else if (command === 'post-incident') location.hash='status?post=new';
+    else if (command === 'page-settings') setMode({ kind: 'settings' });
+    else return;
+    consumeCommand?.();
+  }, [data, command, consumeCommand]);
+  useEffect(()=>{
+    if(post || !focus || !data) return;
+    const row=document.getElementById('timeline-'+focus);
+    if(row){row.focus();row.scrollIntoView({block:'center'});setFocus('');}
+  },[post,focus,data]);
+  useEffect(()=>{ if(mode)window.scrollTo(0,0); },[mode]);
+  const close = () => setMode(undefined);
+  const done = () => { close(); refresh(); };
+  if (!data) return error ? <p role="alert">{error} <button onClick={refresh}>Retry</button></p> : <Loading inline label="Loading status page…" />;
+  const { page, services, incidents } = data;
+  const empty = !services.items.length && !services.monitors.length;
+  const audience = demo ? 'Simulated updates only. No public posts.' : page.enabled
+    ? 'Public · Anyone with the link can read this update immediately.'
+    : 'Draft · Visitors will see this update when you publish the page.';
+  if(mode&&mode.kind!=='remove')return <StatusReview key={mode.kind} data={data} api={api} mode={mode} demo={demo} load={load}
+    close={close} done={done} refresh={refresh} review={()=>setMode({kind:'preview'})} unpublish={()=>setMode({kind:'unpublish'})}/>;
+  if(post==='new' || post==='update') return <PostStatus key={hash} api={api} data={data} load={load}
+    update={post==='update'} id={query.get('incident')} audience={audience} error={error} refresh={refresh}
+    drafts={drafts} done={(id,warning)=>{setNotice(warning??'');setFocus(id);refresh();location.hash='status';}}/>;
+  return <>
+    <Heading title="Status Pages" description={demo?'Simulated · Only you can see this preview.':page.enabled?'Anyone with the link can view updates.':'Only your workspace can see this draft.'}>
+      <button className={page.enabled && !empty ? 'button primary':'button secondary'} onClick={() => location.hash='status?post=new'}>Post status</button>
+    </Heading>
+    {notice&&<p role="alert">{notice}</p>}
+    {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
+    <section className="publishing-strip" aria-label="Public status page">
+      <div className="publishing-identity"><h2>{page.title}</h2><span className="metric">{page.path}</span></div>
+      <div className="publishing-actions"><Pill state={page.enabled ? 'operational' : 'paused'}>
+        {page.enabled ? (demo ? 'Preview' : 'Published') : 'Draft'}</Pill>
+        {demo || !page.enabled ? <button className={empty || page.enabled ? 'button quiet compact':'button primary compact'} onClick={() => setMode({ kind: 'preview' })}>Preview status page</button>
+          : page.enabled && <a className="button quiet compact" href={page.path}>Open status page</a>}
+        <button className="button secondary compact" onClick={() => setMode({ kind: 'settings' })}>Page settings</button>
+      </div>
+    </section>
+    <div className="actions"><button className={empty?'button primary':'button secondary'} onClick={() => setMode({ kind: 'component' })}>Add service</button></div>
+    <div className="status-layout">
+      <Table title="Services" columns={['Service', 'Status', 'Source', 'Actions']} rows={[
+        ...services.items.map(item => ({ id: item.id, cells: [item.name, <Pill state={item.freshness==='stale'&&item.state!=='down'?'stale':item.state} />, 'Manual',
+          <div className="actions"><button className="button secondary compact" onClick={() => setMode({ kind: 'component', item })}>Edit</button>
+            <button className="button quiet compact" onClick={() => setMode({ kind: 'remove', item })}>Remove</button></div>] })),
+        ...services.monitors.map(item => ({ id: item.id, cells: [item.name, <Pill state={item.freshness==='stale'&&item.state!=='down'?'stale':item.state} />, 'Monitor', <a href={'#monitors?monitor='+encodeURIComponent(item.id)}>View monitor</a>] })),
+      ]} />
+      <section className="card"><div className="table-header"><h2 className="card-title">Timeline</h2></div>
+        {incidents.length ? <ul className="incident-feed">{incidents.map(item => <li className="incident-entry" id={'timeline-'+item.id} tabIndex={-1} key={item.id}>
+          <div className="incident-entry-header"><Pill state={item.state} /><h3>{item.title}</h3></div>
+          <div className="incident-entry-meta">{time(item.opened)} <button className="button quiet compact" onClick={() => location.hash='status?post=update&incident='+encodeURIComponent(item.id)}>{item.automatic?'View timeline':'Post update'}</button></div>
+        </li>)}</ul> : <p className="card-body hint">No incidents posted yet.</p>}
+      </section>
+    </div>
+    {mode?.kind === 'remove' && mode.item && <Modal title="Remove component?" close={close}>
+      <ActionForm label="Remove component" close={close} submit={async () => { await api('/status-page/components/' + mode.item?.id, 'DELETE'); done(); }}>
+        <p>Remove <strong>{mode.item.name}</strong>? Posted incidents stay in the history.</p>
+      </ActionForm>
+    </Modal>}
+  </>;
+}
