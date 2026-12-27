@@ -1,13 +1,14 @@
 .react-dashboard {
   display: grid;
   grid-template-columns: 14rem minmax(0, 1fr);
-  min-height: 100vh;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .react-dashboard > .rail {
-  position: sticky;
-  top: 0;
-  height: 100vh;
+  min-height: 0;
+  height: 100%;
   overflow: auto;
   display: flex;
   flex-direction: column;
@@ -16,7 +17,7 @@
   border-inline-end: 1px solid var(--line);
   background: var(--panel);
 }
-.react-dashboard > main { min-width: 0; width: min(100%, 92rem); margin-inline: auto; padding: clamp(1rem, 3vw, 2.5rem); }
+.react-dashboard > main { min-height:0; height:100%; overflow-y:auto; overscroll-behavior:contain; min-width: 0; width: min(100%, 92rem); margin-inline: auto; padding: clamp(1rem, 3vw, 2.5rem); }
 .react-dashboard .workspace-control select { width: 100%; }
 .react-nav, .react-rail-actions { display: grid; gap: .35rem; }
 .react-nav a, .react-rail-actions > a:not(.button) { padding: .55rem .65rem; border-radius: .4rem; }
@@ -29,7 +30,7 @@
 .react-dashboard .report-time { margin-block: .75rem; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 60rem) {
-  .react-dashboard, .react-dashboard.compact-rail { display: block; }
+  .react-dashboard, .react-dashboard.compact-rail { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
   .react-dashboard > .rail { position: static; height: auto; border-inline-end: 0; border-bottom: 1px solid var(--line); }
   .react-nav, .react-rail-actions { display: flex; flex-wrap: wrap; align-items: center; }
   .react-dashboard .fleet, .react-dashboard .status-layout { grid-template-columns: minmax(0, 1fr); }
@@ -39,8 +40,7 @@
 .react-dashboard .table-wrap { max-width: 100%; }
 .react-dashboard .resource strong { font-variant-numeric: tabular-nums; }
 
-.auth-card > p, .auth-card form { margin-block: 1rem; }
-.auth-card form { display: grid; gap: 1rem; }
+
 
 .react-dashboard { grid-template-columns: 14.75rem minmax(0, 1fr); }
 .react-dashboard > .rail { gap: 1.15rem; padding: 1.4rem 1rem 1rem; }
@@ -299,7 +299,7 @@
 }
 @media(max-width:60rem){
   .react-dashboard > .rail {
-    display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:.45rem;padding:.65rem .8rem;align-items:center;overflow:visible;
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:.45rem;padding:.65rem .8rem;align-items:center;overflow-y:auto;max-height:60dvh;
   }
   .rail .mobile-menu {display:grid;place-items:center;grid-column:4;grid-row:1;min-height:2.6rem;min-width:2.6rem;padding:.5rem}
   .rail .workspace-control {min-width:0;grid-column:2;grid-row:1}
@@ -309,8 +309,6 @@
   .open-nav :is(.react-nav,.react-rail-actions) {display:grid;grid-column:1 / -1;grid-template-columns:1fr 1fr;gap:.45rem}
   .open-nav .react-nav a,.open-nav .react-rail-actions .button {min-height:2.75rem;white-space:normal}
   .open-nav .react-rail-actions .account-menu {text-align:center}
-  .auth-brand {min-height:0; padding:1rem}
-  .auth-brand :is(.auth-copy,.auth-signal) {display:none}
   .react-dashboard .intent-tabs {display:grid;grid-template-columns:1fr 1fr}
   .react-dashboard .demo-tools {gap:.25rem;font-size:.7rem;padding:.4rem}
   .react-dashboard .demo-tools .button {font-size:.7rem;padding:.45rem}

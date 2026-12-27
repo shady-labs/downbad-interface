@@ -1,12 +1,5 @@
 /* Light workspace */
 
-[data-theme="light"] [data-theme="light"] .auth-brand::before { display: none; }
-[data-theme="light"] .auth-brand { background: var(--surface); }
-[data-theme="light"] .auth-signal {
-  border-color: var(--action-fill);
-  background: radial-gradient(ellipse at 47% 0%, #ffdc3566, transparent 65%);
-  box-shadow: 0 -1rem 4rem #ffd43425;
-}
 [data-theme="light"] .stats { background: var(--surface); }
 [data-theme="light"] .stat[data-tone="attention"] strong { color: var(--amber); }
 [data-theme="light"] .stat[data-tone="good"] strong { color: var(--green); }
@@ -78,11 +71,6 @@
 }
 
 @media (max-width: 48rem) {
-  .auth-layout { grid-template-columns: 1fr; }
-  .auth-brand { min-height: 17rem; padding: 1.5rem; }
-  .auth-copy { margin: 2.5rem 0 .5rem; }
-  .auth-copy p { margin-top: .875rem; font-size: .9375rem; }
-  .auth-content { padding: 1.75rem 1.25rem 2.75rem; }
   .table-header .button.compact, .action-col .button.compact, .publishing-actions .button.compact,
   .incident-entry-meta .button.compact { min-height: 2.75rem; }
   .stat { padding: .75rem; }

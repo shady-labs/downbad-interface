@@ -195,13 +195,13 @@ function WorkspaceLayout({ account, request, demo, visit }: {
         <a className="account-menu" href="/docs">Help &amp; docs ↗</a>
       </div>
     </aside>
-    <main ref={main} id="main-content" tabIndex={-1}>
+    <main ref={main} id="main-content" tabIndex={0} aria-label="Workspace content">
       {visit && <section className="admin-visit"><strong>God Mode · {account.workspace.name}</strong>
         <span>Changes are live and logged</span><button className="button secondary compact" onClick={() => void exitVisit()}>Exit workspace</button></section>}
       {demo && <section className="demo-tools" aria-label="Demo controls">
         <strong>Simulated data</strong>
         <small>Changes reset on reload.</small>
-        <a className="button secondary compact" href="/app">Create a workspace</a>
+        <a className="button secondary compact" href="/app?signup">Create a workspace</a>
         <button className="button secondary compact" onClick={() => {
           const failed = demo.toggle();
           setNotice(failed ? 'API down. Check Alerts and Status Pages.' : 'API restored. The incident is resolved.');
@@ -232,7 +232,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
     {dialog==='demo' && demo && <Modal title="Interactive demo" close={()=>setDialog(undefined)}>
       <p>All data is simulated. Your changes reset on reload.</p>
       <div className="actions"><a href="/demo" className="button secondary">Reset demo</a>
-        <a href="/app" className="button primary">Create account</a></div>
+        <a href="/app?signup" className="button primary">Create account</a></div>
     </Modal>}
     {(dialog==='passkeys'||dialog==='backup') && !demo && !visit && <Modal title="Passkeys" close={()=>setDialog(undefined)}>
       <Passkeys request={request} backup={dialog==='backup'}/>
@@ -313,7 +313,7 @@ export default function Workspace({ demo, visit, connect }: { demo?: Demo; visit
   if (admin) return <Auth request={request} complete={reload} initialLogin admin />;
   if (!state.session) return <Loading />;
   if (!state.session.user && visit) return <AccessState message="This visit is no longer available. Check your administrator access." admin/>;
-  if (!state.session.user) return <Auth request={request} complete={reload} connect={connect} initialLogin={query.has('login') || location.hash.startsWith('#developers?request=') || Boolean(state.login)} admin={false} error={state.error} />;
+  if (!state.session.user) return <Auth request={request} complete={reload} connect={connect} initialLogin={!query.has('signup') || query.has('login') || location.hash.startsWith('#developers?request=') || Boolean(state.login)} admin={false} error={state.error} />;
   if (connect) return <Connect account={state.session} request={request} />;
   return <WorkspaceLayout key={state.session.workspace.slug} account={state.session} request={request} demo={demo} visit={visit} />;
 }
