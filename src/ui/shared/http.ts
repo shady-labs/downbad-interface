@@ -18,7 +18,7 @@ export function makeRequest(demo?: DemoSource, workspace?: string): Request {
   return async function request<T>(path: string, method: Method = 'GET', payload?: object, signal?: AbortSignal): Promise<T> {
     if (demo) return structuredClone(demo.request(path, method, payload)) as T;
     const response = await fetch(path, {
-      method, redirect: path.startsWith('/app/api/developers/requests/') || path.startsWith('/v1/community/') ? 'error' : 'follow', credentials: 'same-origin', cache: 'no-store', signal,
+      method, redirect: path.startsWith('/app/api/developers/requests/') || path.startsWith('/v1/community/') || path === '/admin/community' ? 'error' : 'follow', credentials: 'same-origin', cache: 'no-store', signal,
       headers: {
         ...(payload === undefined ? {} : { 'Content-Type': 'application/json' }),
         ...(workspace && (path.startsWith('/app/api/') || /^\/admin\/workspace\/[^/]+\/api\/email-alerts(?:\/|$)/.test(path)) ? { 'X-Downbad-Workspace': workspace } : {}),

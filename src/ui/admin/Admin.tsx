@@ -1,4 +1,5 @@
 import {migrationSummary, passkeyLabel} from './passkeyMigration.ts';
+import CommunityProbes from './CommunityProbes.tsx';
 import Reports from './Reports.tsx';
 import type { AdminOverview } from '../shared/contracts.ts';
 import { Input } from '../shared/controls.tsx';
@@ -9,7 +10,7 @@ import { AccessState, useAccess } from '../shared/access.tsx';
 import { ThemeButton } from '../shared/preferences.tsx';
 import { useResource } from '../shared/useResource.ts';
 
-const tabs = { overview: 'Overview', workspaces: 'Workspaces', users: 'Users', fleet: 'Infrastructure', monitoring: 'Monitoring', audit: 'Audit log', reports: 'Reports' };
+const tabs = { overview: 'Overview', workspaces: 'Workspaces', users: 'Users', fleet: 'Infrastructure', monitoring: 'Monitoring', probes: 'Community probes', audit: 'Audit log', reports: 'Reports' };
 type Tab = keyof typeof tabs;
 type Action = 'policy' | 'capacity' | 'suspend' | 'restore' | 'revoke' | 'grant-admin' | 'revoke-admin';
 const labels: Record<Action, string> = {
@@ -168,6 +169,7 @@ function AdminView({request, retire}: ReturnType<typeof useAccess>) {
   const spaces=data?.workspaces.filter(r=>match(r.name,r.slug,r.handle?'@'+r.handle:'Unlinked',r.monitors+' / '+r.monitor_limit,r.servers+' / '+r.server_limit,
     r.hooks+' / '+r.hook_limit,r.incidents) && (filter!=='incidents'||r.incidents>0))??[];
   const userState=(row:AdminOverview['users'][number])=>row.owner?'Owner':row.admin?'Admin':row.suspended?'Suspended':'Active';
+  const customPanel = tab === 'reports' || tab === 'probes';
   const age=data?Math.max(0,Math.round((Date.now()-data.now)/1000)):0;
   return <>
     <header><Brand href="/app" /><strong>God Mode</strong><span id="actor" className="metric">{data && '@' + data.handle}</span>
@@ -175,16 +177,17 @@ function AdminView({request, retire}: ReturnType<typeof useAccess>) {
     <main>
       <nav id="tabs" aria-label="Administration">{(Object.keys(tabs) as Tab[]).map(key =>
         <a key={key} href={'#' + key} aria-current={key === tab ? 'page' : undefined}>{tabs[key]}</a>)}</nav>
-      {tab !== 'reports' && <Heading title={tabs[tab]} description={data ? (error?'Last known · '+age+'s ago · ':'Updated ') + time(data.now) + ' · Access until ' + time(data.until) : 'Verifying access…'}>
+      {!customPanel && <Heading title={tabs[tab]} description={data ? (error?'Last known · '+age+'s ago · ':'Updated ') + time(data.now) + ' · Access until ' + time(data.until) : 'Verifying access…'}>
         <button className="button secondary" onClick={refresh}>Refresh</button>
       </Heading>}
       {receipt && <p role="status">{receipt}</p>}
       {(error || failure) && <p role="alert">{failure || error}{error && data && ' · Refresh failed. Showing the previous snapshot.'}</p>}
       {!data && !error && <Loading inline label="Loading admin dashboard…" />}
-      {tab !== 'overview' && tab !== 'reports' && <div className="actions"><label>Filter results<Input id="search" type="search" value={query} maxLength={120} onChange={event => setQuery(event.target.value)} /></label>
+      {tab !== 'overview' && !customPanel && <div className="actions"><label>Filter results<Input id="search" type="search" value={query} maxLength={120} onChange={event => setQuery(event.target.value)} /></label>
         {query && <button className="button compact" onClick={()=>{setQuery('');document.getElementById('search')?.focus();}}>Clear filter</button>}</div>}
-      {tab === 'reports' && error && <button className="button" onClick={refresh}>Retry access check</button>}
+      {customPanel && error && <button className="button" onClick={refresh}>Retry access check</button>}
       {data && <section id="results">
+        {tab === 'probes' && !error && <CommunityProbes key={data.handle} request={request}/>}
         {tab === 'reports' && !error && <Reports key={report} slug={report} request={request}/>}
         {tab === 'overview' && <>
           <section className="card card-body">

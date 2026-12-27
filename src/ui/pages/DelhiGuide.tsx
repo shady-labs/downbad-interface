@@ -98,13 +98,14 @@ export function DelhiGuide() {
                 <div>
                   <div className="eyebrow">
                     <Icon name="pin" />
-                    New Delhi / India <i /> field test
+                    New Delhi / India <i /> 01 · Optional test
                   </div>
                   <h1>
                     delhi probe
                     <b>.</b>
                   </h1>
-                  <p>Run three quick checks from your Delhi PC to see how fast pninefive responds.</p>
+                  <p>Try three quick checks from Delhi. Hosting a probe? Open your private link on the invited PC to skip the test.</p>
+                  <a className="pilot-link" href="/delhi/pilot">Open pilot setup →</a>
                   <div className="facts">
                     <span>
                       <Icon name="clock" />
@@ -125,7 +126,7 @@ export function DelhiGuide() {
             <div className="wrap work">
               <section className="step">
                 <h2>
-                  <small>01</small>Run the test
+                  <small>A</small>Run the test
                 </h2>
                 <p>
                   On the Delhi PC, paste this in <strong id="shell">PowerShell</strong>.
@@ -187,7 +188,7 @@ export function DelhiGuide() {
               </section>
               <section className="step">
                 <h2>
-                  <small>02</small>Check your results
+                  <small>B</small>Check your results
                 </h2>
                 <p>
                   Copy the three lines starting with <code>http=</code> from your terminal.
@@ -274,14 +275,14 @@ export function DelhiGuide() {
                   From a test to a probe<b>.</b>
                 </h2>
                 <p>
-                  The quick test is complete. Only a volunteer with a private invitation can host a probe.
+                  The quick test is optional. Only a volunteer with a private invitation can host a probe.
                   Running the command above never signs you up.
                 </p>
                 <p>
                   The pilot uses a separate program. No monitoring agent, dashboard account or MCP connection
                   is needed. Public applications remain closed.
                 </p>
-                <a className="pilot-link" href="/delhi/pilot">Have an invite? Open the pilot →</a>
+                <a className="pilot-link" href="/delhi/pilot">Open pilot controls →</a>
               </div>
               <ol>
                 {[
@@ -290,20 +291,20 @@ export function DelhiGuide() {
                     'Review the destination, network cost, privacy and stop time with the team. Keep the invitation private. You can decline.',
                   ],
                   [
-                    'Pair the computer',
-                    'After the team verifies the signed pilot release, share only the public device ID privately. Use the single-use invite in your browser. No admin access needed.',
+                    'Download on Windows x64',
+                    'Once you accept, download and verify the signed program here. Open it as a regular user on the invited PC.',
                   ],
                   [
-                    'Confirm the first reading',
-                    'Start the probe after approval. Look for a fresh reading in pilot activity. Pairing alone doesn’t confirm a check.',
+                    'Connect your PC',
+                    'The program opens your browser. Check that both codes match, then confirm that PC. Keep the program open.',
                   ],
                   [
-                    'Pause or leave',
-                    'Stop the program on your PC at any time. A sleeping PC leaves a gap in coverage and never counts as an outage.',
+                    'Check your contribution',
+                    'Wait for the first reading, then manage hours, pause or leave. A sleeping PC leaves a gap in coverage.',
                   ],
                 ].map(([name, text], i) => (
                   <li key={name}>
-                    <small>0{i + 1}</small>
+                    <small>0{i + 2}</small>
                     <div>
                       <h3>{name}</h3>
                       <p>{text}</p>
@@ -358,8 +359,8 @@ export function DelhiGuide() {
                 commands.
               </p>
               <p>
-                Share only a pseudonymous device ID, job ID, coarse location, time, status, timings and an
-                error category. Exclude response bodies and host telemetry. Explain IP visibility, deletion
+                Share a pseudonymous device ID, job ID, city, time, status, timings, an error category,
+                the data limit and reserved budget. Exclude response bodies and host telemetry. Explain IP visibility, deletion
                 and retention before enrollment. Publish aggregates only with enough independent hosts.
               </p>
               <p>

@@ -926,3 +926,15 @@ footer .brand {
     padding: 15px 0;
   }
 }
+
+.intro .pilot-link {
+  display: inline-block;
+  font-weight: 700;
+  color: var(--violet);
+  margin-top: 1rem;
+  text-decoration: underline;
+  text-underline-offset: .2rem;
+}
+@media print {
+  .intro .pilot-link { display: none; }
+}

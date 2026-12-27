@@ -1,14 +1,31 @@
-import { createRoot } from 'react-dom/client';
+import { createRoot, type Root } from 'react-dom/client';
 import { DelhiPilot } from '../pages/delhi/DelhiPilot.tsx';
+import { parseLink, type Link } from '../pages/delhi/flow.ts';
 
-// The inviter supplies a code privately. Never read a secret from a URL.
+// Consume fragment links once, before the first request. Never restore a
+// credential on back/forward, even if the document was cached by the browser.
+let root: Root | undefined;
 function mount() {
+  let link: Link = parseLink(location.hash);
   history.replaceState(null, '', '/delhi/pilot');
-  const root = createRoot(document.getElementById('pilot-root')!);
-  root.render(<DelhiPilot />);
-  window.addEventListener('pagehide', () => root.unmount(), { once: true });
+  root?.unmount();
+  root = createRoot(document.getElementById('pilot-root')!);
+  root.render(
+    <DelhiPilot
+      takeLink={() => {
+        const value = link;
+        link = { kind: 'plain' };
+        return value;
+      }}
+    />,
+  );
 }
 mount();
+window.addEventListener('hashchange', mount);
+window.addEventListener('pagehide', () => {
+  root?.unmount();
+  root = undefined;
+});
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) mount();
 });
