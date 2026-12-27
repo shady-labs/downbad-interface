@@ -76,3 +76,47 @@ export function plan(board:Point[],width:number,maxRows:number,random:()=>number
   const choices=pool.filter(m=>m.score>=best-(danger?1:8));
   return choices[Math.min(choices.length-1,Math.floor(random()*choices.length))];
 }
+
+export const widthOf=(cells:Point[])=>Math.max(...cells.map(p=>p.x))+1;
+export const heightOf=(cells:Point[])=>Math.max(...cells.map(p=>p.y))+1;
+export const rotationOf=(kind:number,cells:Point[])=>shapes[kind].findIndex(v=>JSON.stringify(v)===JSON.stringify(normalize(cells)));
+/** One rendered step of the active piece: grid position, orientation and whether it is hard-dropping. */
+export type Frame={rotation:number;x:number;y:number;fast:boolean};
+
+/**
+ * Grid-true path from above the scene to the planned resting place. Each frame
+ * moves down one row and applies at most one rotation or one column shift, all
+ * finished above the stack, so the piece never overlaps settled cells.
+ */
+export function route(move:Move,width:number,rows:number,limit:number,random:()=>number=Math.random):Frame[]{
+  const variants=shapes[move.kind],count=variants.length,goal=rotationOf(move.kind,move.cells);
+  const clampX=(x:number,rotation:number)=>Math.max(0,Math.min(width-widthOf(variants[rotation]),x));
+  const room=Math.max(0,rows-limit-1);
+  let turns=count>1?1+Math.floor(random()*Math.min(2,count-1)):0;
+  let rotation=(goal-turns+count)%count;
+  let x=clampX(move.x+Math.round((random()*2-1)*3),rotation);
+  // Rotating keeps the piece centred, which can move its origin by a column.
+  const simulate=()=>{let r=rotation,px=x;for(let i=0;i<turns;i++){const next=(r+1)%count;px=clampX(px+Math.round((widthOf(variants[r])-widthOf(variants[next]))/2),next);r=next;}return Math.abs(move.x-px);};
+  if(turns+simulate()>room){turns=0;rotation=goal;x=move.x;}
+  const actions:('turn'|'left'|'right')[]=Array(turns).fill('turn');
+  const frames:Frame[]=[];
+  let y=rows,shifted=false;
+  const fastDrop=random()<.35;
+  while(y>move.y){
+    y--;
+    let action=actions.shift();
+    if(action==='turn'){
+      const next=(rotation+1)%count;
+      x=clampX(x+Math.round((widthOf(variants[rotation])-widthOf(variants[next]))/2),next);rotation=next;
+    } else if(!action&&!shifted&&x!==move.x&&y<rows-1){x+=Math.sign(move.x-x);action=move.x>x?'right':'left';}
+    if(!actions.length&&x===move.x)shifted=true;
+    frames.push({rotation,x,y,fast:fastDrop&&shifted&&rotation===goal&&y<rows-3});
+  }
+  return frames;
+}
+
+/** The label sits in the cell nearest the piece's centre; ties prefer lower, then left. */
+export function labelCell(cells:Point[]):Point{
+  const cx=cells.reduce((s,p)=>s+p.x,0)/cells.length,cy=cells.reduce((s,p)=>s+p.y,0)/cells.length;
+  return [...cells].sort((a,b)=>Math.hypot(a.x-cx,a.y-cy)-Math.hypot(b.x-cx,b.y-cy)||a.y-b.y||a.x-b.x)[0];
+}

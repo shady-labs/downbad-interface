@@ -39,6 +39,12 @@ Build, typecheck, 77 tests, existing admin context and keyboard checks passed. T
 
 **Briefing verification** — Typecheck, 70 tests and the production web build passed locally. Check the docs PR for hosted results. Verify the Vercel production SHA after merge.
 
+## Sign-in Tetris rework · 27 Dec 2026
+
+On `ux/tetris-grid-motion`. The old animation translated a whole-piece box with CSS, spun it off-grid, and floated the code as a badge above it that jumped into a cell on landing. Now `tetris.ts` `route()` precomputes grid frames (one row per tick, at most one rotation or shift, all moves above the stack). `labelCell()` puts the code in the block nearest the piece's centre. `ErrorRain.tsx` renders the board, falling piece and ghost in one pixel-true SVG. Colours are fixed per code, and pieces fade behind the headline. Interface only. No API, data or credential changes.
+
+Node 24 typecheck, build and the full suite including the new `tests/tetris.test.mjs` passed. In the local browser: Graphite and Light at desktop, the 375px phone layout (panel hidden), pause/play, and a 45-second autoplay run with no overlap or stall. `check-auth-window.mjs` was updated for the new selectors but not run, because it needs the disposable API/PostgreSQL fixture. Reduced motion uses the same static board path but was not emulated in the browser. Local only, awaiting approval to push.
+
 ## Login window iteration · 27 Dec 2026
 
 Local design iteration on `ux/login-window`, independent of PC setup PR #104. Account entry defaults to Sign in, with `/app?signup` for explicit creation links. Preserve the existing passkey requests, errors and approval return paths. The generic mark is removed from account entry, the theme switch is icon-only, recovery help follows the primary action, and Google/GitHub are disabled future options. A 60/40 console-grid/form split, bounded synthetic falling error tiles, pause/reduced-motion behavior and native pixel scrollbars provide the requested visual direction. App surfaces contain scrolling inside their panels; public pages retain document scrolling.

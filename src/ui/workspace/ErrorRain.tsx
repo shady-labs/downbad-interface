@@ -1,138 +1,136 @@
 import {useEffect,useId,useMemo,useRef,useState} from 'react';
-import {clearRows,completeRows,plan,type Block,type Move,type Point,type Tone} from './tetris';
+import {clearRows,completeRows,labelCell,plan,route,shapes,type Block,type Frame,type Move,type Point,type Tone} from './tetris';
 
 const warnings=[400,401,408,409,422,429];
 const failures=[403,404,500,502,503,504];
-const toneOf=(code:number):Tone=>code===200?'green':code===403||code===404||code>=500?'red':Math.random()<.5?'yellow':'purple';
+/** Fixed colour per status: 200 green, 403/404/5xx red, 400/408/429 yellow, 401/409/422 purple. */
+export const toneOf=(code:number):Tone=>code===200?'green':code===403||code===404||code>=500?'red':code===400||code===408||code===429?'yellow':'purple';
 const choose=(values:number[])=>values[Math.floor(Math.random()*values.length)];
 function shuffle(values:number[]){
   const result=[...values];
   for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}
   return result;
 }
-type Falling={id:number;move:Move;code:number;tone:Tone;turns:number};
-function labelCells(cells:Point[]){
-  const selected:Point[]=[];
-  for(const cell of [...cells].sort((a,b)=>a.y-b.y||a.x-b.x)){
-    if(selected.every(p=>Math.abs(p.x-cell.x)+Math.abs(p.y-cell.y)>1))selected.push(cell);
-    if(selected.length===2)break;
-  }
-  return selected;
-}
+type Active={id:number;move:Move;code:number;tone:Tone;frames:Frame[];step:number};
+const GRAVITY=230,FAST=38,SPAWN=520,LOCK=260,CLEAR=480;
 
-/** Decorative autoplay with real cell collision, rotations and horizontal line clears. */
+/** Decorative autoplay: every frame sits on the grid, and each piece carries its own status code. */
 export function ErrorRain(){
   const gridId=useId(),host=useRef<HTMLDivElement>(null),sequence=useRef(0);
   const pieceBag=useRef<number[]>([]),codeBag=useRef<number[]>([]);
-  const [size,setSize]=useState({width:0,height:0,columns:0,rows:0,limit:0});
+  const [size,setSize]=useState({width:0,height:0,columns:0,rows:0,limit:0,copyTop:0,copyBottom:0,copyRight:0});
   const [board,setBoard]=useState<Block[]>([]);
-  const [falling,setFalling]=useState<Falling>();
+  const [active,setActive]=useState<Active>();
+  const [landed,setLanded]=useState<number>();
   const [lines,setLines]=useState<number[]>([]);
   const [paused,setPaused]=useState(false),[reduced,setReduced]=useState(false),[hidden,setHidden]=useState(document.hidden);
   useEffect(()=>{
     const media=matchMedia('(prefers-reduced-motion: reduce)');
     const motion=()=>setReduced(media.matches),visibility=()=>setHidden(document.hidden);
     motion();media.addEventListener('change',motion);document.addEventListener('visibilitychange',visibility);
-    const scene=host.current?.parentElement,heading=scene?.querySelector('.auth-copy h1');
+    const scene=host.current?.parentElement,heading=scene?.querySelector('.auth-copy');
     const measure=()=>{
       if(!scene)return;
       const bounds=scene.getBoundingClientRect(),width=scene.clientWidth,height=scene.clientHeight;
       const rows=Math.max(1,Math.round(height/40)),cellHeight=height/rows;
-      const headingBottom=(heading?.getBoundingClientRect().bottom??bounds.top)-bounds.top;
-      setSize({width,height,columns:Math.round(width/40),rows,
-        limit:cellHeight?Math.max(0,Math.min(6,Math.floor((height-headingBottom-24)/cellHeight))):0});
+      const box=heading?.getBoundingClientRect(),copyBottom=(box?.bottom??bounds.top)-bounds.top,copyTop=(box?.top??bounds.top)-bounds.top;
+      // Grid rows (counted from the bottom) that the headline and intro cover.
+      setSize({width,height,columns:Math.round(width/40),rows,copyTop:Math.floor((height-copyBottom)/cellHeight),copyBottom:Math.ceil((height-copyTop)/cellHeight),copyRight:Math.ceil(((box?.right??bounds.left)-bounds.left)/(width/Math.max(1,Math.round(width/40)))),
+        limit:cellHeight?Math.max(0,Math.min(6,Math.floor((height-copyBottom-24)/cellHeight))):0});
     };
     const observer=new ResizeObserver(measure);
     if(scene)observer.observe(scene);if(heading)observer.observe(heading);measure();
     return()=>{observer.disconnect();media.removeEventListener('change',motion);document.removeEventListener('visibilitychange',visibility);};
   },[]);
-  useEffect(()=>{setBoard([]);setFalling(undefined);setLines([]);},[size.width,size.height,size.limit]);
+  useEffect(()=>{setBoard([]);setActive(undefined);setLines([]);setLanded(undefined);},[size.width,size.height,size.limit]);
+  const running=!paused&&!reduced&&!hidden&&size.columns>=4&&size.limit>=3;
+
+  // Spawn the next piece once the board is settled.
   useEffect(()=>{
-    if(paused||reduced||hidden||falling||lines.length||size.columns<4||size.limit<3)return;
+    if(!running||active||lines.length)return;
     const timer=setTimeout(()=>{
       if(!pieceBag.current.length)pieceBag.current=shuffle([0,1,2,3,4,5,6]);
       const move=plan(board,size.columns,size.limit,Math.random,pieceBag.current.pop());
-      if(!move)return;
+      if(!move){setBoard([]);return;}
       // One failure in each four-code bag keeps red from dominating the scene.
       if(!codeBag.current.length)codeBag.current=shuffle([choose(warnings),choose(warnings),choose(warnings),choose(failures)]);
       const code=move.rows.length?200:codeBag.current.pop()!;
-      const width=Math.max(...move.cells.map(p=>p.x))+1,height=Math.max(...move.cells.map(p=>p.y))+1;
-      const margin=Math.max(0,(height-width)/2);
-      const canTurn=move.kind!==6&&move.x>=margin&&move.x+width+margin<=size.columns;
-      setFalling({id:sequence.current++,move,code,tone:toneOf(code),turns:canTurn?(Math.random()<.65?1:2):0});
-    },850);
+      setActive({id:sequence.current++,move,code,tone:toneOf(code),frames:route(move,size.columns,size.rows,size.limit),step:-1});
+    },SPAWN);
     return()=>clearTimeout(timer);
-  },[board,falling,lines,paused,reduced,hidden,size]);
+  },[running,active,lines,board,size]);
+
+  // Gravity: one grid row per tick, faster once a hard drop starts, then lock.
+  useEffect(()=>{
+    if(!running||!active)return;
+    const next=active.frames[active.step+1];
+    const timer=setTimeout(()=>{
+      if(next){setActive({...active,step:active.step+1});return;}
+      const {move,id,code,tone}=active;
+      const locked=[...board,...move.cells.map(p=>({x:p.x+move.x,y:p.y+move.y,piece:id,code,tone}))];
+      setBoard(locked);setActive(undefined);setLanded(id);setLines(completeRows(locked,size.columns));
+    },next?.fast?FAST:GRAVITY);
+    return()=>clearTimeout(timer);
+  },[running,active,board,size.columns]);
+
+  useEffect(()=>{
+    if(landed===undefined)return;
+    const timer=setTimeout(()=>setLanded(undefined),LOCK);
+    return()=>clearTimeout(timer);
+  },[landed]);
   useEffect(()=>{
     if(!lines.length||paused||hidden)return;
-    const timer=setTimeout(()=>{setBoard(current=>clearRows(current,lines));setLines([]);},400);
+    const timer=setTimeout(()=>{setBoard(current=>clearRows(current,lines));setLines([]);},CLEAR);
     return()=>clearTimeout(timer);
   },[lines,paused,hidden]);
-  function lock(piece:Falling){
-    const {move,id,code,tone}=piece;
-    const locked=[...board,...move.cells.map(p=>({x:p.x+move.x,y:p.y+move.y,piece:id,code,tone}))];
-    setBoard(locked);setFalling(undefined);setLines(completeRows(locked,size.columns));
-  }
+
   const staticBoard=useMemo(()=>{
     if(size.columns<4||size.limit<3)return [];
     let cells:Block[]=[];
-    for(let i=0;i<4;i++){
-      const move=plan(cells,size.columns,size.limit,()=>.37);if(!move)break;
-      const code=move.rows.length?200:warnings[i%warnings.length];
+    for(let i=0;i<5;i++){
+      const move=plan(cells,size.columns,size.limit,()=>.37,[1,4,0,6,3][i]);if(!move)break;
+      const code=move.rows.length?200:[429,503,401,404,422][i];
       cells=clearRows([...cells,...move.cells.map(p=>({x:p.x+move.x,y:p.y+move.y,piece:i,code,tone:toneOf(code)}))],move.rows);
     }
     return cells;
   },[size.columns,size.limit]);
-  const cells=reduced?staticBoard:board,cellWidth=size.width/Math.max(1,size.columns),cellHeight=size.height/Math.max(1,size.rows);
-  const labels=[...new Set(cells.map(c=>c.piece))].flatMap(id=>{
-    const group=cells.filter(c=>c.piece===id);
-    return labelCells(group).map(point=>({...point,code:group[0].code,tone:group[0].tone,piece:id}));
-  });
-  const playState=paused||hidden?'paused':'running';
-  function block(x:number,y:number){return <>
-    <rect x={x+1} y={y+1} width="38" height="38" className="error-cell"/>
-    <path d={`M${x+3} ${y+37}V${y+3}H${x+37}`} className="error-cell-shine"/>
-    <path d={`M${x+3} ${y+37}H${x+37}V${y+3}`} className="error-cell-shadow"/>
-  </>;}
-  function label(point:Point,rows:number,code:number){
-    const x=point.x*40,y=(rows-1-point.y)*40;
-    return <>
-      <rect x={x+4} y={y+10} width="32" height="20" rx="2" className="settled-code-bed"/>
-      <text x={x+20} y={y+20} textAnchor="middle" dominantBaseline="central">{code}</text>
-    </>;
+
+  const cells=reduced?staticBoard:board;
+  const cw=size.width/Math.max(1,size.columns),ch=size.height/Math.max(1,size.rows);
+  const top=(y:number)=>(size.rows-1-y)*ch;
+  const font=Math.max(9,Math.min(cw,ch)*.3);
+  const labels=new Map<number,Point>();
+  for(const id of new Set(cells.map(c=>c.piece)))labels.set(id,labelCell(cells.filter(c=>c.piece===id)));
+  const frame=active&&active.step>=0?active.frames[active.step]:undefined;
+  const falling=active&&frame?shapes[active.move.kind][frame.rotation].map(p=>({x:p.x+frame.x,y:p.y+frame.y})):[];
+  const fallingLabel=falling.length?labelCell(falling):undefined;
+  const ghost=active&&frame&&frame.y>active.move.y+1?active.move.cells.map(p=>({x:p.x+active.move.x,y:p.y+active.move.y})):[];
+
+  // Pieces fade while they pass behind the headline so the copy stays readable.
+  const behindCopy=falling.some(p=>p.y>=size.copyTop&&p.y<size.copyBottom&&p.x<size.copyRight);
+  function block(p:Point,key:string,className:string,code?:number){
+    const x=p.x*cw,y=top(p.y);
+    return <g key={key} className={className} data-x={p.x} data-row={p.y}>
+      <rect x={x+1.5} y={y+1.5} width={cw-3} height={ch-3} className={code===undefined?'error-cell':'error-cell error-core'}/>
+      <path d={`M${x+3.5} ${y+ch-3.5}V${y+3.5}H${x+cw-3.5}`} className="error-cell-shine"/>
+      <path d={`M${x+3.5} ${y+ch-3.5}H${x+cw-3.5}V${y+3.5}`} className="error-cell-shadow"/>
+      {code!==undefined&&<text x={x+cw/2} y={y+ch/2} textAnchor="middle" dominantBaseline="central" style={{fontSize:font}}>{code}</text>}
+    </g>;
   }
-  function active(piece:Falling){
-    const {move}=piece,width=Math.max(...move.cells.map(p=>p.x))+1,height=Math.max(...move.cells.map(p=>p.y))+1;
-    const left=move.x*cellWidth,bottom=move.y*cellHeight;
-    return <span className={'error-tile falling '+piece.tone} data-code={piece.code}
-      style={{left,bottom,width:width*cellWidth,height:height*cellHeight,animationPlayState:playState,
-        '--fall-distance':`${size.height-bottom}px`,
-        '--fall-steps':Math.max(1,size.rows-move.y),
-        '--label-offset':`${Math.max(0,(Math.max(width,height)-height)*cellHeight/2)+28}px`} as React.CSSProperties}
-      onAnimationEnd={event=>{if(event.target===event.currentTarget)lock(piece);}}>
-      <svg className="tetris-turn" viewBox={`0 0 ${width*40} ${height*40}`} width="100%" height="100%" aria-hidden="true"
-        style={{animationPlayState:playState,'--turn-start':`${-90*piece.turns}deg`,'--turn-mid':`${piece.turns===2?-90:0}deg`} as React.CSSProperties}>
-        {move.cells.map(p=><g key={p.x+','+p.y}>{block(p.x*40,(height-1-p.y)*40)}</g>)}
-      </svg>
-      <span className="fall-code">{piece.code}</span>
-    </span>;
-  }
+  const same=(a:Point,b?:Point)=>!!b&&a.x===b.x&&a.y===b.y;
   return <>
     <svg className="auth-console-grid" viewBox={`0 0 ${Math.max(1,size.columns)*40} ${Math.max(1,size.rows)*40}`} preserveAspectRatio="none" aria-hidden="true">
       <defs><pattern id={gridId} width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40"/></pattern></defs>
       <rect width="100%" height="100%" fill={`url(#${gridId})`}/>
     </svg>
     <div className="error-rain" ref={host} aria-hidden="true">
-      {size.limit>0&&<svg className="tetris-stack" viewBox={`0 0 ${size.columns*40} ${size.limit*40}`} preserveAspectRatio="none" style={{height:size.limit*cellHeight}}>
-        {cells.map(c=><g key={c.x+','+c.y} data-x={c.x} data-row={c.y} data-piece={c.piece}
-          className={'tetris-cell '+c.tone+(!reduced&&lines.includes(c.y)?' line-complete':'')} style={{animationPlayState:playState}}>
-          {block(c.x*40,(size.limit-1-c.y)*40)}
-        </g>)}
-        {labels.map(c=><g key={c.piece+':'+c.x+':'+c.y} className={'tetris-label '+c.tone+(!reduced&&lines.includes(c.y)?' line-complete':'')} style={{animationPlayState:playState}}>
-          {label(c,size.limit,c.code)}
-        </g>)}
+      {size.width>0&&<svg className="tetris-board" viewBox={`0 0 ${size.width} ${size.height}`} width={size.width} height={size.height}>
+        {ghost.map(p=><rect key={'g'+p.x+','+p.y} x={p.x*cw+3} y={top(p.y)+3} width={cw-6} height={ch-6} className={'tetris-ghost '+active!.tone}/>)}
+        {cells.map(c=>block(c,c.x+','+c.y,'tetris-cell '+c.tone
+          +(!reduced&&lines.includes(c.y)?' line-complete':'')+(c.piece===landed?' just-landed':''),
+          same(c,labels.get(c.piece))?c.code:undefined))}
+        {active&&falling.map(p=>block(p,'f'+p.x+','+p.y,'tetris-piece falling '+active.tone+(behindCopy?' behind-copy':''),same(p,fallingLabel)?active.code:undefined))}
       </svg>}
-      {!reduced&&falling&&active(falling)}
     </div>
     {!reduced&&<button type="button" className="error-rain-toggle" aria-label={paused?'Play falling error tiles':'Pause falling error tiles'}
       title={paused?'Play animation':'Pause animation'} onClick={()=>setPaused(!paused)}>

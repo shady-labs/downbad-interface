@@ -10,7 +10,7 @@
   border-inline-end:1px solid color-mix(in srgb,var(--console-purple) 28%,var(--line));
 }
 .auth-brand::after {content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:repeating-linear-gradient(transparent 0 3px,#0000000b 3px 4px);}
-.auth-copy {position:relative; z-index:1; margin:0;}
+.auth-copy {position:relative; z-index:1; margin:0; width:fit-content; max-width:100%;}
 .auth-copy h1 {font-size:clamp(2.8rem,5.3vw,5.5rem); font-weight:750; letter-spacing:-.065em;line-height:1.12;max-width:12ch;text-shadow:3px 3px 0 var(--background);}
 .auth-yellow {color:var(--action-fill);text-shadow:3px 3px 0 color-mix(in srgb,var(--action-fill) 25%,var(--background));}
 .auth-purple {color:var(--console-purple);text-shadow:3px 3px 0 color-mix(in srgb,var(--console-purple) 25%,var(--background));}
@@ -66,36 +66,37 @@
   .auth-card .auth-demo {margin-top:1.25rem;}
 }
 
-/* Decorative Tetris board: collision, rotations and completed-row clears. */
-.error-rain {position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+/* Decorative Tetris board. Every piece moves cell by cell on the console grid and carries its status code in one block. */
+.error-rain {position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
 .auth-console-grid {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 .auth-console-grid path {fill:none;stroke:color-mix(in srgb,var(--console-purple) 23%,transparent);stroke-width:1;}
-.error-tile {position:absolute;display:block;color:var(--text);opacity:.9;}
-.error-cell {fill:currentColor;fill-opacity:.25;stroke:currentColor;stroke-width:1.5;}
-.error-cell-shine {fill:none;stroke:currentColor;stroke-opacity:.5;stroke-width:2;}
-.error-cell-shadow {fill:none;stroke:#0009;stroke-width:2;}
-.tetris-stack text {fill:currentColor;font:650 13px var(--mono);letter-spacing:0;}
-.settled-code-bed {fill:var(--background);fill-opacity:.88;}
-.fall-code {position:absolute;left:50%;top:calc(-1 * var(--label-offset));transform:translateX(-50%);z-index:1;white-space:nowrap;padding:.18rem .45rem;border:1px solid currentColor;background:var(--background);font:650 .8rem/1.2 var(--mono);letter-spacing:0;}
-.error-tile.green,.tetris-cell.green,.tetris-label.green {color:var(--signal-up);}
-.error-tile.yellow,.tetris-cell.yellow,.tetris-label.yellow {color:var(--action-fill);}
-[data-theme="light"] :is(.error-tile,.tetris-cell,.tetris-label).yellow {color:#896400;}
-.error-tile.purple,.tetris-cell.purple,.tetris-label.purple {color:var(--console-purple);}
-.error-tile.red,.tetris-cell.red,.tetris-label.red {color:var(--signal-down);}
-.error-tile.falling {animation:error-fall 4.2s steps(var(--fall-steps),end) both;}
-@keyframes error-fall {from {transform:translateY(calc(-1 * var(--fall-distance)));}to {transform:translateY(0);}}
-.tetris-turn {overflow:visible;transform-origin:50% 50%;transform-box:fill-box;animation:tetris-turn 4.2s steps(1,end) both;}
-@keyframes tetris-turn {
-  0%,16% {transform:rotate(var(--turn-start));}
-  34%,42% {transform:rotate(var(--turn-mid));}
-  58%,100% {transform:rotate(0);}
-}
-.tetris-stack {position:absolute;bottom:0;left:0;width:100%;opacity:.9;overflow:hidden;}
-.line-complete {animation:tetris-line .35s steps(4,end) forwards;}
-@keyframes tetris-line {0%,40% {opacity:1;} 20%,100% {opacity:0;}}
+.tetris-board {position:absolute;left:0;bottom:0;overflow:hidden;}
+.tetris-cell,.tetris-piece {color:var(--text);}
+.error-cell {fill:currentColor;fill-opacity:.22;stroke:currentColor;stroke-width:1.5;}
+.error-core {fill-opacity:.9;}
+.error-cell-shine {fill:none;stroke:currentColor;stroke-opacity:.55;stroke-width:2;}
+.error-cell-shadow {fill:none;stroke:#0000008c;stroke-width:2;}
+.error-core + .error-cell-shine {stroke:var(--background);stroke-opacity:.35;}
+.tetris-board text {fill:var(--background);font-family:var(--mono);font-weight:750;letter-spacing:-.02em;}
+.tetris-ghost {fill:none;stroke:currentColor;stroke-width:1;stroke-dasharray:3 3;opacity:.45;color:var(--text);}
+:is(.tetris-cell,.tetris-piece,.tetris-ghost).green {color:var(--signal-up);}
+:is(.tetris-cell,.tetris-piece,.tetris-ghost).yellow {color:var(--action-fill);}
+[data-theme="light"] :is(.tetris-cell,.tetris-piece,.tetris-ghost).yellow {color:#896400;}
+[data-theme="light"] :is(.tetris-cell,.tetris-piece,.tetris-ghost).green {color:#3f7a1f;}
+:is(.tetris-cell,.tetris-piece,.tetris-ghost).purple {color:var(--console-purple);}
+:is(.tetris-cell,.tetris-piece,.tetris-ghost).red {color:var(--signal-down);}
+[data-theme="light"] :is(.tetris-cell,.tetris-piece,.tetris-ghost).red {color:#c2412f;}
+.tetris-piece {opacity:.95;transition:opacity .2s steps(2,end);}
+.tetris-piece.behind-copy {opacity:.3;}
+.tetris-cell {opacity:.82;}
+.just-landed .error-cell {animation:tetris-land .26s steps(2,end);}
+@keyframes tetris-land {from {fill-opacity:.75;} to {fill-opacity:.22;}}
+.just-landed .error-core {animation:none;}
+.line-complete {animation:tetris-line .48s steps(6,end) forwards;}
+.line-complete .error-cell {fill-opacity:.9;}
+@keyframes tetris-line {0%,33%,67% {opacity:1;} 17%,50%,84%,100% {opacity:0;}}
 .error-rain-toggle {position:absolute;right:1.5rem;top:1.5rem;z-index:2;display:grid;place-items:center;width:2rem;height:2rem;padding:.45rem;color:var(--muted);background:var(--background);border:1px solid var(--line);border-radius:2px;}
 .error-rain-toggle:hover {color:var(--text);border-color:var(--console-purple);}
+.error-rain-toggle:focus-visible {outline:2px solid var(--focus);outline-offset:2px;}
 .error-rain-toggle svg {height:.85rem;width:.85rem;}
-@media(prefers-reduced-motion:reduce) {.error-tile.falling,.tetris-turn {animation:none;}}
-
-@media(prefers-reduced-motion:reduce) {.line-complete {animation:none;}}
+@media(prefers-reduced-motion:reduce) {.just-landed .error-cell,.line-complete {animation:none;}}

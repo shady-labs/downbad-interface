@@ -19,12 +19,14 @@ try {
   assert.ok(await button('Google sign-in, coming soon').isDisabled());
   assert.ok(await button('GitHub sign-in, coming soon').isDisabled());
   await fits();
-  await page.locator('.error-tile.falling').waitFor();
+  await page.locator('.tetris-piece.falling').first().waitFor();
   await button('Pause falling error tiles').click();
-  assert.equal(await page.locator('.error-tile.falling').evaluate(el=>getComputedStyle(el).animationPlayState),'paused');
+  const rowOf=()=>page.locator('.tetris-piece.falling').first().getAttribute('data-row');
+  const before=await rowOf();await page.waitForTimeout(1000);
+  assert.equal(await rowOf(),before,'paused piece must not move');
   await button('Play falling error tiles').click();
-  await page.locator('.error-tile.falling').evaluate(el=>el.getAnimations()[0]?.finish());
-  await page.locator('.tetris-cell').first().waitFor();
+  await page.locator('.tetris-cell').first().waitFor({timeout:20000});
+  assert.equal(await page.locator('.tetris-cell text').count()>0,true,'settled pieces keep their status code');
   if(process.env.SCREEN_DIR)await page.screenshot({path:process.env.SCREEN_DIR+'/login-graphite-desktop.png'});
   await button('Create account').click();
   assert.ok(await page.locator('.auth-scroll').evaluate(el=>el.scrollHeight<=el.clientHeight+1),'fitting signup form must not have a scrollbar');
