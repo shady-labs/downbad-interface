@@ -1,5 +1,7 @@
 # pninefive web
 
+**Returning users** · Sign in on [pninefive.xyz](https://pninefive.xyz/app?login). If the browser declines the prompt, choose **Open passkey window** and confirm with your saved passkey on overline-pilot.vercel.app. The original tab signs you in. For blocked windows, expand **Can’t use your passkey?**.
+
 [Agent v1.5.2](https://pninefive.xyz/source/agent/releases/tag/v1.5.2) and CLI v1.1.4 start new approvals on [pninefive.xyz](https://pninefive.xyz). Existing installations keep their names, history and credentials. See the [compatibility plan](docs/compatibility.md).
 
 For a release, refresh both signed files in `tests/releases/` together. The Node suite verifies the signature and the Windows enrollment fixture uses the same manifest.
@@ -9,6 +11,12 @@ The product name is **pninefive**. The full arcade wordmark appears in the heade
 Use [pninefive.xyz](https://pninefive.xyz) for pages, setup prompts, guides, REST, MCP and the two fixed CLI installer paths. Keep the pilot router online for related-origin sign-in and earlier clients. Share [gateway history](https://pninefive.xyz/radar/pninefive) and use the pninefive favicon. Old bookmarks and the original radar feed ID still work.
 
 [Current priorities and pending decisions](HANDOFF.md#current-priorities-and-pending-decisions) · [Live delivery board](https://github.com/orgs/shady-labs/projects/1/views/2) · [Roadmap](https://github.com/shady-labs/downbad-interface/blob/master/IDEAS.md)
+
+## Public page analytics
+
+Vercel Web Analytics counts page views on the production [homepage](https://pninefive.xyz), radar, docs and changelog. The browser entry in `src/ui/entries/analytics.ts` strips query strings and fragments from page URLs and groups radar detail pages under `/radar`. It sends no custom events. Workspaces, sign-in, enrollment, admin, demo, customer status pages, previews and legacy domains are excluded.
+
+To verify a release, visit a public page in a regular browser and check its page views in [Vercel Analytics](https://vercel.com/team-shady/cockblock/analytics). A successful script download alone does not confirm ingestion. Local tests use the built browser entry without sending traffic to Vercel.
 
 ## Investigate a slow or missing reading
 

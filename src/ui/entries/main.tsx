@@ -4,6 +4,9 @@ import { ErrorBoundary } from '../shared/ErrorBoundary.tsx';
 import { Loading } from '../shared/components.tsx';
 import { useDocumentTheme } from '../shared/preferences.tsx';
 
+import {passkeyOrigin} from '../shared/brand.ts';
+import {promptPath} from '../workspace/account/passkeyWindow.ts';
+const PasskeyPrompt = lazy(() => import('../workspace/account/PasskeyPrompt.tsx'));
 const VerifyEmail = lazy(() => import('../pages/VerifyEmail.tsx'));
 const Workspace = lazy(() => import('../workspace/Workspace.tsx'));
 const Demo = lazy(() => import('../workspace/demo/Demo.tsx'));
@@ -12,6 +15,8 @@ const Admin = lazy(() => import('../admin/Admin.tsx'));
 function BrowserPage({ page }: { page: string }) {
   useDocumentTheme();
   const visit = page === 'visit' ? location.pathname.replace(/\/$/, '') : undefined;
+  if (page === 'workspace' && location.origin === passkeyOrigin &&
+      location.pathname + location.search === promptPath && !location.hash) return <PasskeyPrompt />;
   if (page === 'demo') return <Demo />;
   if (page === 'admin') return <Admin />;
   if (page === 'connect') return <Workspace connect />;

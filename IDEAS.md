@@ -4,6 +4,8 @@ Start with the problem a visitor or operator has. This is a working list, not a 
 
 ## Current priority · UX · 27 Dec 2026
 
+The [#116](https://github.com/shady-labs/downbad-interface/issues/116) follow-up keeps direct passkey login first and offers an original-domain prompt on browser refusal. Release [API #152](https://github.com/shady-labs/downbad-infra/pull/152) first. Keep the original passkey domain online.
+
 Finish validation of the existing monitoring experience. The monitoring quality candidate covers the [PC handoff #63](https://github.com/shady-labs/downbad-interface/issues/63), mobile and keyboard access, [missing reports #44](https://github.com/shady-labs/downbad-interface/issues/44), HTTP timing details, a private outage and recovery drill and [chart performance #45](https://github.com/shady-labs/downbad-interface/issues/45). Next, verify the full customer-led Windows journey, repeat the [load benchmarks](docs/observability/route-budgets.md) on an idle host, and keep traffic neutral pending agent capacity data. Recheck the [handoff](HANDOFF.md#current-priorities-and-pending-decisions) for deployment evidence.
 
 Security Pulse, security onboarding and the broader security roadmap remain deferred proposals. Existing authorization, privacy and release safeguards still apply. Sprint numbers below preserve the proposed grouping; they do not override this priority decision. Subscriptions, custom domains and other larger UX features follow demonstrated needs in the current product.
