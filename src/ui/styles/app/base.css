@@ -59,8 +59,6 @@ p { line-height: 1.55; }
   flex: 0 0 auto;
   background: url(/assets/down-bad.svg) center/contain no-repeat;
 }
-.symbols { position: absolute; }
-.glyph { width: 1.125rem; height: 1.125rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
 .loading {
   min-height: 100vh;

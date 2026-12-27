@@ -8,8 +8,6 @@
 .target-list button:hover,.target-list button:focus-visible {border-color:var(--text);box-shadow:inset 3px 0 #ffd733}
 .target-list small {grid-column:1; color:var(--muted); font-weight:450}
 .auth-card .account-entry {display:grid;gap:.6rem}
-.machine-connect .setup-next {padding-block:1rem;border-top:1px solid var(--line);margin-top:1rem}
-.machine-connect .setup-next p {margin:.4rem 0 .8rem}
 .react-rail-actions .button.add-monitoring {min-width:0; white-space:normal; overflow-wrap:anywhere}
 
 .auth-content {grid-template-columns:minmax(0,1fr)}

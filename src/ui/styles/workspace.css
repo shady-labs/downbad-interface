@@ -27,7 +27,6 @@
 .react-dashboard .status-layout, .react-dashboard .publishing-strip, .react-dashboard .card { margin-block: .75rem; }
 .react-dashboard .resource { padding: .75rem; }
 .react-dashboard .data-table small { display: block; }
-.react-dashboard .report-time { margin-block: .75rem; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 60rem) {
   .react-dashboard, .react-dashboard.compact-rail { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
@@ -88,8 +87,8 @@
   .react-rail-actions .button { font-size: .7rem; }
 }
 
-.rail-menu summary, .service-stack summary { cursor: pointer; padding: .55rem .65rem; color: var(--text); }
-.rail-menu summary:hover, .service-stack summary:hover { background: var(--console-purple-panel); }
+.service-stack summary { cursor: pointer; padding: .55rem .65rem; color: var(--text); }
+.service-stack summary:hover { background: var(--console-purple-panel); }
 .rail-menu-body { display: grid; gap: .35rem; padding-block: .35rem; }
 .rail-menu-body > a:not(.button) { font-size: .75rem; padding: .45rem; color: var(--muted); }
 .server-tabs {
@@ -166,7 +165,6 @@
 .react-dashboard :is(.table-header, .publishing-strip, .admin-visit) {
   background: color-mix(in srgb, var(--console-purple-panel) 45%, var(--panel));
 }
-.react-dashboard .rail-menu[open] summary { border-inline-start: 2px solid var(--console-purple); background: var(--console-purple-panel); }
 .react-dashboard .page-title .page-heading::after {
   content: "";
   display: inline-block;
@@ -235,8 +233,9 @@
   .compact-rail > .rail { padding: 1rem .5rem; gap: 1rem; align-items: center; }
   .compact-rail .rail-header { flex-direction: column; gap: .75rem; }
   .compact-rail .rail .brand { font-size: 0; gap: 0; }
-  .compact-rail .workspace-control, .compact-rail .rail-menu,
-  .compact-rail .react-nav a span, .compact-rail .react-rail-actions > .button span { display: none; }
+  .compact-rail .workspace-control,
+.compact-rail .react-nav a span,
+.compact-rail .react-rail-actions > .button span { display: none; }
   .compact-rail .rail-shortcut, .compact-rail .react-rail-actions > .button .console-icon { display: grid; }
   .compact-rail .react-nav a, .compact-rail .react-rail-actions > .button,
   .compact-rail .rail-shortcut, .compact-rail .rail-toggle {
@@ -326,13 +325,6 @@
 .skill-disclosure summary {cursor:pointer;font-weight:650}
 .skill-disclosure p {margin:.75rem 0}
 @media(max-width:40rem){.automation {grid-template-columns:minmax(0,1fr)}}
-
-.react-dashboard .alert-channels {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%, 15rem),1fr));
-  gap:.75rem;
-  margin-top:1rem;
-}
 
 .rail .workspace-picker { display:flex; justify-content:space-between; width:100%; min-width:0; gap:.4rem }
 .rail .workspace-picker span { overflow:hidden;white-space:nowrap;text-overflow:ellipsis }
