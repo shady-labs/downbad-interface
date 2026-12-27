@@ -26,6 +26,7 @@ test('AI setup prompt is readable before the controls become interactive',()=>{
   const section=homeHtml().split('id="ai"')[1].split('</section>')[0];
   assert.ok(section.includes('Set up monitoring for me using'));
   const controls=section.match(/<button[^>]*>/g);
-  assert.equal(controls.length,6);
+  assert.ok(section.includes('Monitor this PC'));
+  assert.equal(controls.length,7);
   assert.ok(controls.every(button=>button.includes('disabled')));
 });

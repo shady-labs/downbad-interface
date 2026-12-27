@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add an explicit Monitor this PC task with a user-led Infrastructure handoff, private Windows enrollment and separate service/first-report verification. Prioritize existing-product UX ahead of security expansion in the roadmap.
+
 - Keep server selection, email forms, diagnostic actions and connected client controls inside narrow cards at 200% text. Explain how often a new uptime check runs when switching workspaces.
 
 - Keep setup on the intended host, preserve explicit ports and paths, show one duplicate review and distinguish retries, outage decisions and reporting gaps.

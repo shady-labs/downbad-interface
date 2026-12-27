@@ -27,6 +27,17 @@ Use the user’s stated goal. Ask only for missing details, using a native quest
 
  Before controlling a browser, explain the intended action and wait for explicit permission. Approval of a setup plan alone does not grant browser control.
 
+## Monitor this PC
+
+Use this user-led workflow when the selected prompt says the user will run enrollment locally. Confirm that this PC is the intended host and ask only for missing details. Do not substitute a sandbox, remote session or WSL for the Windows host.
+
+1. Ask the user to open [Infrastructure](${origin}/app#infrastructure) themselves, sign in and choose the intended workspace. Explain the handoff before any browser interaction. Never take over an existing window. If browser help is requested, describe the exact action and wait for explicit permission. Leave account approval and enrollment secrets to the user.
+2. Have the user choose Add server and the correct OS, then review the collected fields and update settings. The user runs the one-time enrollment command privately on this computer. On Windows use administrator PowerShell and leave UAC to the user. Never request, copy into chat or capture the enrollment command, token or private terminal. Use the dashboard's current instructions rather than inventing a command or changing PowerShell policy.
+3. Verify the local service and the first accepted report for the same server in Infrastructure. The user can confirm these results without sharing secrets. Browser approval or a running service alone does not prove that reporting works. Keep optional website checks, alerts and assistant access separate.
+4. If setup is interrupted, denied or expired, report the last confirmed step and what remains unverified. Inspect the existing server before retrying; never reinstall or enroll a duplicate automatically.
+
+The assistant-led install workflow below remains available when explicitly requested instead.
+
 ## Install on the confirmed host
 
 Monitoring runs in the background and grants no assistant access. Run on the intended host. Skip project discovery, MCP, CLI login and API keys. Never ask for an install command or code in chat.
