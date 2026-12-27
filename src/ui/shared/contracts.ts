@@ -31,6 +31,13 @@ export interface Check {
   httpStatus?: number;
   durationMs?: number;
   slowMs?: number;
+  phases?: {
+    dnsMs?: number;
+    connectMs?: number;
+    tlsMs?: number;
+    /** Cumulative elapsed time since the probe began. */
+    firstByteMs?: number;
+  };
   time: number;
   state: string;
   detail?: string;

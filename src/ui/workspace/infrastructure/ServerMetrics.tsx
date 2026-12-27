@@ -1,5 +1,7 @@
+import {coverageLabel,reportHealth,reportHelp} from './reportHealth.ts';
 import { usageTone } from '../../shared/BlockGraph.tsx';
-import { Chart, Ranges, stamp, type Point } from '../../shared/charts/Chart.tsx';
+import { Chart, Ranges, type Point } from '../../shared/charts/Chart.tsx';
+import { chartTime } from '../../shared/charts/time.ts';
 import { usePreferences } from '../../shared/preferences.tsx';
 import { useResource } from '../../shared/useResource.ts';
 import { systems } from './installation.ts';
@@ -8,18 +10,12 @@ import type { ServerSample, MetricHistory } from '../../shared/contracts.ts';
 import type { Request } from '../../shared/http.ts';
 import { Loading, Pill, Table, time } from '../../shared/components.tsx';
 
-const ratio = (used:number,total:number) => total>0 ? 100*used/total : 0;
-const bytes=(n:number)=>new Intl.NumberFormat(undefined,{style:'unit',unit:'gigabyte',maximumFractionDigits:1}).format(n/1e9);
-const values=(s:ServerSample)=>[s.cpu,ratio(s.memoryUsed,s.memory),ratio(s.diskUsed,s.disk),s.rx/1000,s.tx/1000];
+const ratio = (used:number,total:number) => total>0 && Number.isFinite(used) ? 100*used/total : NaN;
+const bytes=(n:number)=>!Number.isFinite(n)?'Unknown':new Intl.NumberFormat(undefined,{style:'unit',unit:'gigabyte',maximumFractionDigits:1}).format(n/1e9);
+const rate=(n:number)=>Number.isFinite(n) && n>=0?n/1000:NaN;
+const values=(s:ServerSample)=>[s.cpu,ratio(s.memoryUsed,s.memory),ratio(s.diskUsed,s.disk),rate(s.rx),rate(s.tx)];
 const periods:Record<string,[number,number]>={'1m':[30,2],'5m':[30,10],'10m':[30,20],'15m':[30,30],'1h':[120,30],'6h':[600,36],'24h':[3600,24],'7d':[21600,28],'30d':[86400,30],'90d':[86400,90]};
 const options=['Live',...Object.keys(periods)].map(s=>[s,s] as const);
-
-function coverageLabel(state:string,count:number,unit:string) {
-  if(state==='Complete')return count+' '+unit+(count===1?'':'s');
-  const label=state==='permission'?'Access denied':state==='Unknown coverage'?'Coverage unknown':
-    state==='Stale'?'Data stale':state==='Limited'?'Data limited':'Data incomplete';
-  return label+' · View details';
-}
 
 function localHistory(history:ServerSample[],span:string):MetricHistory {
   const period=periods[span];
@@ -57,20 +53,16 @@ export function ServerMetrics({ sample,history,live,api,server }: {
   const grouped=span==='Live'?null:api?(data?.server===server && data?.span===span?data.result:null):localHistory(history,span);
   const items=span==='Live'?history.slice(-24).map(s=>({time:s.time,count:1,sums:values(s),peaks:values(s)})):grouped?.items??[];
   const slots=grouped?Array.from({length:grouped.slots},(_,i)=>grouped.until-(grouped.slots-i)*grouped.width):items.map(i=>i.time);
+  const {stamp} = chartTime(undefined, undefined, !grouped || grouped.width < 60000 ? 'second' : 'minute');
   const current=values(sample);
   const services=sample.services;
-  const docker = !live || services?.docker==='stale'||services?.dockerIssue==='stale'||(services?.dockerObservedAt && Date.now()-services.dockerObservedAt>150000)?'Stale':
-    services?.docker==='limited'?'Limited':services?.dockerComplete==null?'Unknown coverage':
-    services.dockerComplete?'Complete':services.dockerIssue && services.dockerIssue!=='none'?services.dockerIssue:'Incomplete';
-  const checks = !live || services?.checksIssue==='stale'||(services?.checksObservedAt && Date.now()-services.checksObservedAt>150000)?'Stale':
-    services?.checksComplete==null?'Unknown coverage':
-    services.checksComplete?'Complete':services.checksIssue && services.checksIssue!=='none'?services.checksIssue:'Incomplete';
+  const docker = services ? reportHealth(services,'docker',live) : 'unknown';
+  const checks = services ? reportHealth(services,'checks',live) : 'unknown';
   const showDocker=services && (services.docker!=='off'||services.containers.length>0);
-  const showChecks=services && (services.checks.length>0||services.checksComplete===false||services.config==='invalid');
+  const showChecks=services && (services.checks.length>0||services.checksComplete===false||services.config==='invalid'||(services.checksIssue && services.checksIssue!=='none'));
   const failed = services?.checks.filter(c=>!c.up) ?? [];
   const uptime=Math.floor(sample.uptime/3600);
   const details=['Processor utilization',bytes(sample.memoryUsed)+' of '+bytes(sample.memory),bytes(sample.diskUsed)+' of '+bytes(sample.disk),'Received per second','Sent per second'];
-  const count=items.reduce((a,b)=>a+b.count,0);
   const waiting=api && span!=='Live' && !grouped;
   return <>
     <div className="flex flex-wrap justify-between gap-[.7rem] mt-5 [&_h3]:text-[1rem]">
@@ -83,7 +75,7 @@ export function ServerMetrics({ sample,history,live,api,server }: {
     </div>
     <details><summary>Graph colors</summary><p>These visual thresholds are independent of the alert rules you configure.</p><div className="metric-key" aria-label="Graph colors">
       <span data-tone="healthy">Normal &lt;70%</span><span data-tone="degraded">Warning 70–89.9%</span>
-      <span data-tone="down">Critical ≥90%</span><span data-tone="neutral">Network rate</span>
+      <span data-tone="down">Critical ≥90%</span><span data-tone="neutral">Traffic only · capacity unknown</span>
     </div></details>
     <div className="telemetry-window flex items-center flex-wrap gap-[.5rem_.85rem] mt-3 mb-4"><Ranges options={options} value={span} onChange={setSpan}/>
       <small className="hint">{live?'Latest on the right':'Stale · last report shown'} · {span==='Live'?'Last 24 reports':'Averages colored by peak usage'}</small>
@@ -93,44 +85,47 @@ export function ServerMetrics({ sample,history,live,api,server }: {
       {['CPU','Memory','Disk','Network in','Network out'].map((title,k)=>{
         const format=(n:number)=>k<3?Math.round(n*10)/10+'%':Math.round(n*10)/10+' kB/s';
         const tone=(n:number)=>k<3?usageTone(n):'neutral';
-        // Every reading array holds the same five metrics, in the order of the titles above.
-        const metric=(list:number[])=>list[k]??0;
-        const max=k<3?100:Math.max(1,...items.map(i=>metric(i.sums)/i.count));
+        // Keep gaps for missing measurements. An actual zero is a valid reading.
+        const metric=(list:number[])=>list[k]??NaN;
+        const readings=items.filter(row=>row.count>0 && Number.isFinite(metric(row.sums)) && Number.isFinite(metric(row.peaks)));
+        const count=readings.reduce((a,b)=>a+b.count,0);
+        const latest=metric(current);
+        const max=k<3?100:Math.max(1,...readings.map(i=>metric(i.sums)/i.count));
         const points=slots.map((t):Point=>{
-          const row=items.find(i=>i.time===t);
+          const row=readings.find(i=>i.time===t);
           const value=row?metric(row.sums)/row.count:0;
           return {key:t,stamp:stamp(t,grouped?t+grouped.width:undefined),tone:row?tone(metric(row.peaks)):'neutral',
             level:row?value/max*10:null,rows:!row?[[title,'No samples']]:grouped?
               [['Average',format(value)],['Peak',format(metric(row.peaks))],['Reports',row.count]]:[[title,format(value)]]};
         });
-        const average=items.reduce((n,row)=>n+metric(row.sums),0)/count;
+        const average=readings.reduce((n,row)=>n+metric(row.sums),0)/count;
         return <section className="card metric-tile" key={title}>
-          <header><h3>{title}</h3><strong data-tone={tone(metric(current))}>{span!=='Live' && <small>Latest </small>}{format(metric(current))}</strong></header>
+          <header><h3>{title}</h3><strong data-tone={Number.isFinite(latest)?tone(latest):'neutral'}>{span!=='Live' && <small>Latest </small>}{Number.isFinite(latest)?format(latest):'Unavailable'}</strong></header>
           <p className="hint">{details[k]}</p>
           <Chart key={span} points={points} label={title+' · '+span} className="metric-plot" animate={live && !grouped} line={mode==='line'}/>
-          <footer><span>{count} {count===1?'sample':'samples'}</span><span>{count?'Avg '+format(average)+' · Peak '+format(Math.max(...items.map(i=>metric(i.peaks)))):'No reports'}</span></footer>
+          <footer><span>{count} {count===1?'sample':'samples'}</span><span>{count?'Avg '+format(average)+' · Peak '+format(Math.max(...readings.map(i=>metric(i.peaks)))):'No reports'}</span></footer>
         </section>;
       })}
     </div>}
     {services && (showDocker||showChecks) ? <div className="service-stack" key={server}>
       {showDocker && <details>
         <summary><strong>Docker</strong><span>{coverageLabel(docker,services.containers.length,'container')}</span></summary>
-        {docker!=='Complete' && <p>{docker} · Missing container results don’t confirm recovery.</p>}
+        {docker!=='complete' && <p>{reportHelp(docker,'docker',sample,live)} Missing container results don’t confirm recovery. <a className="link-inline" href="/docs#private">Docker setup</a></p>}
         {!!services.dockerLimit && <p>Container limit · {services.dockerLimit}</p>}
-        <p>{services.dockerObservedAt?'Observed '+time(services.dockerObservedAt):'Observation time unknown'} · {services.docker}</p>
-        {services.containers.length===0 && docker==='Complete' ? <p>No containers found.</p> : <Table title={docker==='Complete'?'Docker containers':'Last reported containers'} columns={['Container', 'State', 'Health']} rows={services.containers.map(item => ({
+        <p>{services.dockerObservedAt?'Observed '+time(services.dockerObservedAt):'Observation time unknown'}</p>
+        {services.containers.length===0 && docker==='complete' ? <p>No containers found.</p> : <Table title={docker==='complete'?'Docker containers':'Last reported containers'} columns={['Container', 'State', 'Health']} rows={services.containers.map(item => ({
           id: item.name, cells: [item.name, item.state, item.health],
         }))} />}
       </details>}
       {showChecks && <details>
         <summary><strong>Private checks</strong><span>{coverageLabel(checks,services.checks.length,'check')}</span>
-          {failed.length>0 && <span className="p-4 [border-inline-start:3px_solid_var(--console-purple)] bg-(--console-purple-panel) [overflow-wrap:anywhere]">{checks==='Complete'?'Failing':'Last reported failures'} · {failed.map(c=>c.name).join(', ')}</span>}
+          {failed.length>0 && <span className="p-4 [border-inline-start:3px_solid_var(--console-purple)] bg-(--console-purple-panel) [overflow-wrap:anywhere]">{checks==='complete'?'Failing':'Last reported failures'} · {failed.map(c=>c.name).join(', ')}</span>}
         </summary>
-        {checks!=='Complete' && <p>{checks} · Missing check results don’t confirm recovery.</p>}
+        {(checks!=='complete'||failed.length>0) && <p>{reportHelp(checks,'checks',sample,live)}{checks!=='complete' && ' Missing check results don’t confirm recovery.'}</p>}
         <p>The agent tests these endpoints from its own network. A passing local check does not confirm public uptime. <a className="link-inline" href="/docs#private">Setup help</a></p>
-        <p>{services.checksObservedAt?'Observed '+time(services.checksObservedAt):'Observation time unknown'} · Configuration {services.config}</p>
-        <Table title={checks==='Complete'?'Private checks':'Last reported checks'} columns={['Check', 'Protocol', 'Result', 'Latency']} rows={services.checks.map(item => ({
-          id: item.name, cells: [item.name, item.type.toUpperCase(), <Pill state={checks==='Complete' ? (item.up ? 'operational' : 'down') : 'stale'} />, item.latency + ' ms'],
+        <p>{services.checksObservedAt?'Observed '+time(services.checksObservedAt):'Observation time unknown'}</p>
+        <Table title={checks==='complete'?'Private checks':'Last reported checks'} columns={['Check', 'Protocol', 'Result', 'Latency']} rows={services.checks.map(item => ({
+          id: item.name, cells: [item.name, item.type.toUpperCase(), <Pill state={checks==='complete' ? (item.up ? 'operational' : 'down') : 'stale'} />, item.latency + ' ms'],
         }))} />
       </details>}
     </div> : <p><a className="link-inline" href="/docs#private">Agent setup for Docker and private checks</a></p>}

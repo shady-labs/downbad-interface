@@ -10,10 +10,6 @@ export type Point = {
   stamp: string;
   rows: [string, string | number][];
 };
-export function stamp(time: number, end?: number) {
-  const format = (t: number) => new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
-  return format(time) + (end ? ' – ' + format(end) : '');
-}
 export function Ranges<T extends string|number>({options,value,onChange}: {
   options: readonly (readonly [T,string])[]; value:T; onChange:(t:T)=>void;
 }) {

@@ -2,6 +2,16 @@
 
 [Current priorities and pending decisions](HANDOFF.md#current-priorities-and-pending-decisions) · [Live delivery board](https://github.com/orgs/shady-labs/projects/1/views/2) · [Roadmap](https://github.com/shady-labs/downbad-interface/blob/master/IDEAS.md)
 
+## Investigate a slow or missing reading
+
+- In **Monitors**, open the check and expand **HTTP timings** when available. DNS, TCP and TLS are separate durations. First byte is cumulative from check start. A missing phase is unavailable. Under **Response history → Details**, copy the latest checks for AI without the monitor name or URL. Compare the check location and threshold before drawing conclusions about a slow HTTP 200.
+- In **Infrastructure**, look for the agent version and last report. After a minute without a report, check the agent. If the host is offline, check the service or container and outbound HTTPS. Retry a failed dashboard refresh first. A public check can still succeed when the agent stops reporting. Missing readings leave gaps and traffic alone cannot establish saturation.
+- On small screens, open the menu above the workspace. Focus a chart and use the arrow keys to inspect readings, Home or End to jump, and Escape to dismiss. Infrastructure shows seconds on short intervals. Deployment times use UTC alongside monitor checks.
+
+Synthetic examples show [HTTP timings on desktop](docs/observability/timings-graphite-1366.png) and [mobile](docs/observability/timings-light-390.png), plus [offline guidance on desktop](docs/observability/offline-graphite-1366.png) and [mobile](docs/observability/offline-light-390.png).
+
+Follow the [route lab setup](docs/observability/route-budgets.md) for optional local Playwright and Chrome checks. Run `node scripts/check-monitoring.ts` after the build for both themes, phone widths, keyboard and 200% text. The lab uses a simulated session, stops before creating a server and needs no credentials. See [chart measurements](docs/observability/chart-benchmarks.md).
+
 ## Admin reports
 
 Open [Reports](https://cockblock.vercel.app/admin#reports) from the platform admin dashboard after a fresh passkey sign-in. Search by title, summary, date or category. Open a report, select a section and expand a row. Longer sections support search and a priority filter where available. Select a screenshot to fetch it, click again to zoom, and press Escape to close it. A copied report link still requires platform administrator access.
@@ -176,7 +186,7 @@ Browse the [proposed roadmap](IDEAS.md#proposed-roadmap) and [questions for the 
 
 ### Monitor this machine
 
-For a user-led setup, choose **Monitor this PC** in Set up with AI. Open Infrastructure yourself, select the intended workspace and choose Add server. Run its one-time command privately on this computer; Windows uses administrator PowerShell. Keep the command out of chat. The assistant must explain and ask before browser control, verify the local service and first dashboard report separately, and report the last confirmed step if interrupted. This does not install anything from the landing-page example.
+For a user-led setup, choose **Monitor this PC** in Set up with AI. Open Infrastructure yourself, select the intended workspace and check for an existing server. For a new one, choose **Add server → Install manually**, confirm the OS, enter a server name and choose **Get install command**. Run it privately on this computer. Windows uses administrator PowerShell. Keep the command out of chat. The assistant must explain and ask before browser control, verify the local service and first dashboard report separately, and report the last confirmed step if interrupted. This does not install anything from the landing-page example.
 
 Give your assistant on the target computer one prompt.
 

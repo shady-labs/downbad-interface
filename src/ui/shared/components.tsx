@@ -29,7 +29,7 @@ export function Pill({ state, children }: { state: string; children?: ReactNode 
 }
 
 export function Heading({ title, description, children }: { title: string; description: string; children?: ReactNode }) {
-  return <header className="page-title"><div><h1 className="page-heading">{title}</h1><p>{description}</p></div>{children}</header>;
+  return <header className="page-title"><div className="min-w-0 [overflow-wrap:anywhere]"><h1 className="page-heading">{title}</h1><p>{description}</p></div>{children}</header>;
 }
 
 export function Table({ title, columns, rows }: {

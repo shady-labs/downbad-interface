@@ -409,7 +409,7 @@ test('PC setup hands enrollment to the user without granting browser control', a
   const start = await (await fetch(base+'/get-started.md')).text();
   const pc = start.split('## Monitor this PC\n')[1]?.split('## Install on the confirmed host')[0];
   assert.ok(pc);
-  for (const phrase of ['open [Infrastructure]', 'administrator PowerShell', 'wait for explicit permission',
+  for (const phrase of ['open [Infrastructure]', 'Add server → Install manually', 'Get install command', 'administrator PowerShell', 'wait for explicit permission',
       'first accepted report', 'last confirmed step', 'never reinstall or enroll a duplicate']) {
     assert.ok(pc.includes(phrase), phrase);
   }
