@@ -1,5 +1,11 @@
 # pninefive web handoff
 
+## Passkey save feedback · 27 Dec 2026
+
+[Sign-in follow-up #126](https://github.com/shady-labs/downbad-interface/issues/126). A browser can return no credential after biometric approval. The UI no longer guesses why. Keep the signed-in session and old key. See [recovery](docs/compatibility.md#moving-a-passkey).
+
+Node 24 typecheck, 117 tests and the production build passed. Local Chrome with a virtual authenticator covered the retry and direct login. At handoff, CI and deployment are pending. Release owner should verify API first, then web. A physical Apple Passwords save and subsequent direct login are still needed to confirm the reported Mac case. Keep both domains available.
+
 ## Passkey save recovery · 27 Dec 2026
 
 [Returning sign-in #126](https://github.com/shady-labs/downbad-interface/issues/126) follow-up. A successful original-domain sign-in creates a session. Saving a key on pninefive.xyz still needs device confirmation. Help now groups the old-key choices without disabled providers. A cancelled save can retry in place. Stale requests require fresh old-key proof through the existing backup flow. Never replay a submitted registration or mark a duplicate as migrated. [Recovery guide](docs/compatibility.md#moving-a-passkey).

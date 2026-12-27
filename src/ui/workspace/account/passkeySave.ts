@@ -5,7 +5,7 @@ export const messages = {
   ready:'Save a passkey to sign in directly on pninefive.xyz.',
   saving:'Confirm on your device.',
   saved:'Passkey saved. Use it on pninefive.xyz next time.',
-  retry:'Save cancelled or blocked. Your old key still works.',
+  retry:'No new passkey received. Your old key still works.',
   duplicate:'This device already has a passkey for this account.',
   unavailable:'This browser couldn’t create a passkey. Try another device.',
   renew:'Verify your old key to start a fresh save.',

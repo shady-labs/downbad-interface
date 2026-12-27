@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {HttpError, type Request} from '../src/ui/shared/http.ts';
-import {saveUpgrade} from '../src/ui/workspace/account/passkeySave.ts';
+import {messages, saveUpgrade} from '../src/ui/workspace/account/passkeySave.ts';
 
 const signal=new AbortController().signal;
 const credential={} as RegistrationResponseJSON;
 
 test('browser failure never submits a credential or claims a save',async()=>{
+  // A provider can fail even after the user confirms a biometric prompt.
+  assert.match(messages.retry,/No new passkey received/);
+  assert.doesNotMatch(messages.retry,/cancel|blocked/i);
   let submissions=0;
   const request:Request=async()=>{submissions++;throw new Error('unexpected verification');};
   for (const [name,expected] of [

@@ -21,7 +21,7 @@ export function friendlyPasskeyError(error: unknown) {
   if (error instanceof DOMException && error.name==='SecurityError')
     return new Error('This browser may need the original sign-in page. Expand the help below.');
   if (error instanceof DOMException && error.name==='NotAllowedError')
-    return new Error('Passkey prompt cancelled or unavailable. Try again or choose another device.');
+    return new Error('No passkey received. Try again or choose another device.');
   if (error instanceof DOMException && error.name==='InvalidStateError')
     return new Error('That passkey may already be registered. Choose a different device or security key.');
   return error;
