@@ -3,12 +3,17 @@ import type { ReactNode } from 'react';
 import { brandName, brandTagline, publicOrigin, passkeyOrigin } from '../shared/brand.ts';
 import { Brand, Loading } from '../shared/components.tsx';
 import type { StatusSnapshot, Theme } from '../shared/contracts.ts';
+import { DelhiGuide } from '../pages/DelhiGuide.tsx';
 import Home from '../pages/home/Home.tsx';
 import { Documentation } from '../pages/Docs.tsx';
 import { Changelog } from '../pages/Changelog.tsx';
 import { Status } from '../pages/Status.tsx';
 
 export type { StatusSnapshot };
+
+export function delhiHtml() {
+  return '<!doctype html>' + renderToStaticMarkup(<DelhiGuide />);
+}
 
 type PageKind = 'home' | 'connect' | 'workspace' | 'demo' | 'admin' | 'visit';
 
