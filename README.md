@@ -1,6 +1,6 @@
 # pninefive web
 
-**[New Delhi field guide](https://pninefive.xyz/delhi)** · Share this public link for three manual checks of our health endpoint. Windows, macOS and Linux commands are copyable. Results are processed in the browser. The permanent probe and community sections describe a proposal.
+**[New Delhi field guide](https://pninefive.xyz/delhi)** · Share this public link for three manual checks of our health endpoint. Windows, macOS and Linux commands are copyable. Results are processed in the browser. The [community probes plan](https://github.com/shady-labs/downbad-interface/issues/132) starts with one consenting New Delhi host. Permanent enrollment and open applications remain proposed.
 
 **Domain migration** · Use [pninefive.xyz](https://pninefive.xyz) for current links and setup. [Web epic #125](https://github.com/shady-labs/downbad-interface/issues/125) tracks proposed service domains, radar corrections and retirement checks. Wait for verified cutovers before changing client defaults or removing compatibility routes.
 
