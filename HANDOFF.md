@@ -1,5 +1,13 @@
 # pninefive web handoff
 
+## New Delhi field guide · 27 Dec 2026
+
+The unlisted [guide](https://pninefive.xyz/delhi) uses the shared Light and Graphite themes, pixel bot and a responsive India Gate illustration. `DelhiGuide.tsx` renders the two steps, `entries/delhi.ts` selects the command and updates the three readings, and `delhiResults.ts` validates paste input. The example cannot be copied as a real summary. Results stay in this tab, clear on exit and stay out of print. Keep login, analytics and automatic requests off this route.
+
+The [pilot coordinator](https://github.com/shady-labs/downbad-interface/issues/133) still needs consent before collecting a private baseline. The [community probe plan](https://github.com/shady-labs/downbad-interface/issues/132) remains proposed. No installer, enrollment, API, scheduler or cloud probe changes.
+
+Web release only. The build and all 118 tests passed locally. Chrome checks passed for keyboard, both themes at nine widths, command copies, synthetic results, clipboard fallback and three-page print. Native Windows shell execution was not tested. The release owner should check CI, the production SHA, /delhi assets and health after merge. See the release PR for live evidence. Roll back just the web deployment if needed.
+
 ## Passkey save feedback · 27 Dec 2026
 
 [Sign-in follow-up #126](https://github.com/shady-labs/downbad-interface/issues/126). A browser can return no credential after biometric approval. The UI no longer guesses why. Keep the signed-in session and old key. See [recovery](docs/compatibility.md#moving-a-passkey).
@@ -11,12 +19,6 @@ Node 24 typecheck, 117 tests and the production build passed. Local Chrome with 
 [Returning sign-in #126](https://github.com/shady-labs/downbad-interface/issues/126) follow-up. A successful original-domain sign-in creates a session. Saving a key on pninefive.xyz still needs device confirmation. Help now groups the old-key choices without disabled providers. A cancelled save can retry in place. Stale requests require fresh old-key proof through the existing backup flow. Never replay a submitted registration or mark a duplicate as migrated. [Recovery guide](docs/compatibility.md#moving-a-passkey).
 
 Web only. Reconciled the separate #130 field guide. Local typecheck, web tests, production build and Chrome with disposable credentials passed for cancellation, retry, duplicate, expired request renewal, old and native sign-in, both themes, mobile and keyboard. Release owner verifies CI, deployed assets, smoke and worker after merge. Keep both origins active. Roll back just the web build if necessary. Broader status and domain work is still open.
-
-## New Delhi field guide · 27 Dec 2026
-
-`/delhi` is a public, unlisted guide with a share preview and three printable sheets. It has no login, analytics, automatic probes or enrollment. Results stay in the tab and clear on exit. Keep personal details out of the page. Permanent contributor hosting is a proposal separate from [cloud probe migration](https://github.com/shady-labs/downbad-infra/issues/157).
-
-Local checks covered the production build, 114 tests, keyboard navigation, both themes at four widths, exact command copies, local summary, reset and print. No Windows shell run. After CI the web maintainer should verify the live SHA, unauthenticated page, preview image, clipboard fallback and health. Roll back the web change alone if needed.
 
 ## God Mode passkey migration · 27 Dec 2026
 
