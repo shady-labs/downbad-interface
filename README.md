@@ -1,5 +1,7 @@
 # pninefive web
 
+**Returning users** · Sign in on [pninefive.xyz](https://pninefive.xyz/app?login). If the browser declines the prompt, choose **Open passkey window** and confirm with your saved passkey on overline-pilot.vercel.app. The original tab signs you in. For blocked windows, expand **Can’t use your passkey?**.
+
 [Agent v1.5.2](https://pninefive.xyz/source/agent/releases/tag/v1.5.2) and CLI v1.1.4 start new approvals on [pninefive.xyz](https://pninefive.xyz). Existing installations keep their names, history and credentials. See the [compatibility plan](docs/compatibility.md).
 
 For a release, refresh both signed files in `tests/releases/` together. The Node suite verifies the signature and the Windows enrollment fixture uses the same manifest.
