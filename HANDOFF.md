@@ -2,9 +2,9 @@
 
 ## Technical rebrand · status and radar · 27 Dec 2026
 
-[Web #125](https://github.com/shady-labs/downbad-interface/issues/125) · [Status #126](https://github.com/shady-labs/downbad-interface/issues/126) · [Integration #127](https://github.com/shady-labs/downbad-interface/issues/127). API #170 owns the guarded radar switch. The web release owner should confirm the deployment and upstream health before binding status.pninefive.xyz. Verify the status alias independently of /status/pilot. See [acceptance evidence, outage fallback and retention decisions](docs/technical-rebrand). Roll back the upstream separately and preserve both sign-in domains. No retirements.
+[Web #125](https://github.com/shady-labs/downbad-interface/issues/125) · [Status #126](https://github.com/shady-labs/downbad-interface/issues/126) · [Integration #127](https://github.com/shady-labs/downbad-interface/issues/127). [Web #142](https://github.com/shady-labs/downbad-interface/pull/142) and [API #170](https://github.com/shady-labs/downbad-infra/pull/170) shipped. The web gateway uses api.pninefive.xyz. The [status host](https://status.pninefive.xyz/) passed the public-only route matrix on both addresses. Verify the status alias independently of /status/pilot. See [acceptance evidence, outage fallback and retention decisions](docs/technical-rebrand). Roll back the upstream separately and preserve both sign-in domains. No retirements.
 
-Local typecheck, tests and build passed with the Delhi work integrated. Disposable Chrome checks covered first and returning accounts, both old sign-in paths and no repeated save offer. Both themes passed keyboard, phone, 200% text and stale or unavailable data tests. Physical-device coverage is separate. Check the PR for final deployed results and outstanding provider evidence.
+Local typecheck, tests and build passed with the Delhi work integrated. Disposable Chrome checks covered first and returning accounts, both old sign-in paths and no repeated save offer. Both themes passed keyboard, phone, 200% text and stale or unavailable data tests. Physical-device coverage is separate. The release owner should review the [agent matrix](https://github.com/shady-labs/downbad-agent/issues/49) and aggregate legacy traffic before sign-off. Next review on 27 January 2027.
 
 ## Guided Delhi setup · 27 Dec 2026
 
@@ -70,7 +70,7 @@ Tested using an isolated Chrome virtual passkey and disposable PostgreSQL. Immed
 
 ## Distribution · 27 Dec 2026
 
-[Agent v1.5.2](https://pninefive.xyz/source/agent/releases/tag/v1.5.2) and CLI v1.1.4 start new approvals on [pninefive.xyz](https://pninefive.xyz). Existing installations keep their names, history and credentials. See the [compatibility plan](docs/compatibility.md).
+[Agent v1.5.2](https://pninefive.xyz/source/agent/releases/tag/v1.5.2) and [CLI v1.1.5](https://github.com/shady-labs/downbad-infra/releases/tag/cli-v1.1.5) start new approvals on [pninefive.xyz](https://pninefive.xyz). Existing installations keep their names, history and credentials. See the [compatibility plan](docs/compatibility.md).
 
 The signed v1.3.2 → v1.5.1 → v1.5.2 upgrade passed on hosted Linux, Windows and macOS in [agent CI](https://github.com/shady-labs/downbad-agent/actions/runs/52134437514). The Windows enrollment fixture now reads the independently verified manifest. Keep denial, checksum mismatch and first-report tests enabled.
 
@@ -94,7 +94,7 @@ Node 24 typecheck, build and 90 tests passed. Local branch matching covered prod
 
 **Community probes · 27 Dec 2026.** [Web #132](https://github.com/shady-labs/downbad-interface/issues/132) is P2. The coordinator should obtain permission for [three manual checks](https://github.com/shady-labs/downbad-interface/issues/133), then a separate agreement for one foreground trial. Keep host details and raw output private. Review the [roadmap](IDEAS.md#community-probes--new-delhi-first), live project and [trial evidence](https://github.com/shady-labs/downbad-infra/issues/164) before deciding whether to expand.
 
-**P1 · Domain migration · 27 Dec 2026.** [Web #125](https://github.com/shady-labs/downbad-interface/issues/125) tracks nine linked issues across four repos. Start with [API #155](https://github.com/shady-labs/downbad-infra/issues/155). The API owner should baseline the three legacy radar targets and rehearse an apex-only failure before changing publication. [Web #126](https://github.com/shady-labs/downbad-interface/issues/126) covers status hosting and returning users. Native passkey builds were live at API `3782f83` and web `1cb6edc` when checked. Keep both sign-in origins.
+**P1 · Domain migration · 27 Dec 2026.** See the [current evidence](docs/technical-rebrand) and [integration checklist](https://github.com/shady-labs/downbad-interface/issues/127). Keep both sign-in origins and all earlier monitor history.
 
 Verified the project cards, native parent links and 11 blockers. This roadmap change schedules no sprint and changes no runtime settings. Service destinations, sender verification and retirement decisions are pending. See [the plan](IDEAS.md#p1--technical-rebrand-and-domain-migration) and [final review](https://github.com/shady-labs/downbad-interface/issues/127) before any cutover. Revert the documentation patch to undo this roadmap edit.
 
