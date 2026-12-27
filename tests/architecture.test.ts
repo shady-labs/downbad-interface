@@ -45,3 +45,8 @@ test('Tailwind output never redefines design tokens', () => {
   const css = readFileSync('public/assets/tailwind.css', 'utf8');
   assert.doesNotMatch(css, /:root/);
 });
+
+test('Vercel deploys master and opted-in preview branches', () => {
+  const config = JSON.parse(readFileSync('vercel.json', 'utf8'));
+  assert.deepEqual(config.git.deploymentEnabled, {'**': false, master: true, 'preview/*': true});
+});

@@ -45,7 +45,7 @@ The [documentation reminder](.github/workflows/docs.yml) warns on missing additi
 4. Run each repository's checks and a shared end-to-end scenario using disposable data. Refresh README, HANDOFF and Unreleased before pushing. A sprint request does not override release permissions, current checks, existing protections or publication rules. Ship compatible API changes before dependent clients. Verify each rollout before proceeding and stop dependent releases on regressions.
 5. Move active cards to In Progress. After authorized delivery, record evidence on each completed issue, close it and verify Done on the board. Keep partial work open with an owner and next step. Close the epic only when all children and the integrated outcome are verified. Report PRs, deployed revisions and outstanding work across repositories.
 
-Check both themes, keyboard and phone layouts for changed screens. Verify scoped reads after workspace changes and use synthetic demo data. Confirm the preview SHA before merging and smoke-test the affected routes after an authorized deployment.
+Check both themes, keyboard and phone layouts for changed screens. Verify scoped reads after workspace changes and use synthetic demo data. For opted-in previews, confirm the preview SHA before merging and smoke-test the affected routes after an authorized deployment.
 
 ## CI policy
 
@@ -83,5 +83,5 @@ For UI changes run `npm start`, test desktop, mobile and keyboard navigation, an
 2. Keep the existing stack and component boundaries. Use **down bad** in product copy and docs. Preserve deployed URLs, passkey origins, cookies, configuration keys, agent identifiers and webhook headers. For a shared contract change, link the PRs, keep the old client working and deploy the compatible API first.
 3. Add regression coverage for behavior changes. Run the local checks below. Report what ran, what skipped and any failures. Vercel previews do not run the full suite. Keep live credentials and customer data out of tests, previews, commits and logs.
 4. Follow [Keep parallel work visible](#keep-parallel-work-visible) on each push.
-5. Include test evidence and release considerations in the PR. Check the Vercel preview for the current head commit. Merge only when authorized and checks pass. Confirm GitHub removed the merged source branch. Leave unrelated branches alone.
+5. Include test evidence and release considerations in the PR. Use ordinary branches by default. Choose `preview/<name>` for a hosted review, with one path segment after the prefix. Check the Vercel preview at the current head only for those branches. Every PR runs GitHub CI. Merge only when authorized and checks pass. Confirm GitHub removed the merged source branch. Leave unrelated branches alone.
 6. Merging into `master` triggers production on Vercel, including docs-only merges. After release, verify the deployed SHA, affected pilot routes and [health](https://overline-pilot.vercel.app/health). Follow [RELEASING.md](RELEASING.md) for deployment and rollback. A ready preview alone does not confirm production.

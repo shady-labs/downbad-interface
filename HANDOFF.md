@@ -1,5 +1,11 @@
 # down bad web handoff
 
+## Opt-in Vercel previews · 27 Dec 2026
+
+Every pull request runs GitHub CI. Choose a branch such as `preview/login` for a hosted review. Routine branches save deployment capacity. Merging to `master` triggers production. See [release steps](RELEASING.md).
+
+Node 24 typecheck, build and 90 tests passed. Local branch matching covered production, opt-in, routine and nested names. Release owner to check the ordinary PR, then verify the production SHA and health after merge. Record quota delays and final results on the paired PRs.
+
 ## Current priorities and pending decisions
 
 **UX first · 27 Dec 2026.** Prioritize setup clarity, accessible existing journeys, status explanations and measured responsiveness. Security expansion is deferred; see [current roadmap priority](IDEAS.md#current-priority--ux--27-dec-2026). For [#63](https://github.com/shady-labs/downbad-interface/issues/63), add a Monitor this PC task with a direct Infrastructure handoff and user-run enrollment. Keep generic, project and assistant-led machine setup available. User-only approval, private enrollment commands and first-report verification remain required.
