@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Publish [pilot status](https://status.pninefive.xyz/) and record the radar, regional probe, API and email cutovers. Keep existing status links available.
+
 - Show the measured address on first-party radar details. Isolate the public status hostname from dashboard sessions, customer routes and analytics.
 
 - Guide invited Windows hosts from a one-time link through local file verification, automatic pairing and the first reading. God Mode now shows trial status and controls.

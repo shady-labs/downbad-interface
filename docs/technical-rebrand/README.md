@@ -22,6 +22,15 @@ The status alias accepts the root, the pilot page, its read-only data endpoints 
 
 Review on **27 January 2027** with the release owners. Inspect aggregate requests by route class only, scheduler and receipt freshness, DNS TTLs and TLS renewal, signed update adoption and God Mode passkey counts. Observe at least 30 days and two DNS TTLs. Account for offline devices, old clients and gaps in tracking. No automatic sunset. Require separate evidence and approval before retiring any route. Keep the private inventory with operators. Do not attach cookies, codes, raw requests or addresses to GitHub.
 
+## Production checks · 27 December 2026 UTC
+
+- Radar switched at 21:01:20 after two consecutive healthy observations per path. A slow sample held the switch without changing the 500 ms limit. All three apex series advanced. Existing pilot components and earlier check history stayed on the original series.
+- The gateway uses api.pninefive.xyz. Ten successful runs in five minutes came from one scheduler. Both regional aliases returned signed results. Singapore used a private health check that was removed after one sample.
+- [Public status](https://status.pninefive.xyz/) passed the HTTPS route checks on both published addresses after certificate propagation. The page, snapshots and assets returned 200. Private routes and unrelated slugs returned 404. No cookies or redirects were issued.
+- The test inbox received verification, test, simulated outage and recovery once each. The recipient confirmed authentication checks passed. The opt-out remained in place after cleanup.
+- [CLI v1.1.5](https://github.com/shady-labs/downbad-infra/releases/tag/cli-v1.1.5) loads the saved issuer before the first authenticated request. All six binaries passed verification. Signed installation, upgrade, reinstall and rollback passed on Windows, Intel macOS and Linux. See [installer deployment evidence](https://github.com/shady-labs/downbad-infra/pull/171).
+- The signed agent stays on v1.5.2. Windows x64, Intel macOS and Linux x64 checks passed. ARM compilation alone does not verify an installed service. Track outstanding coverage in [agent #49](https://github.com/shady-labs/downbad-agent/issues/49).
+
 ## Rehearsal evidence
 
 Synthetic Chrome checks cover normal, unavailable, stale and recovering data, keyboard controls, 320px, narrow viewport zoom emulation, 200% text, Light and Graphite. Check the release PR for deployment evidence. These images contain synthetic data.
