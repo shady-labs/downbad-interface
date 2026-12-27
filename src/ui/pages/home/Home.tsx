@@ -93,14 +93,14 @@ export default function Home({ radar }: { radar?: string }) {
                     href="/changelog"
                   >
                     <i className="bg-(--graph)" />
-                    what’s new in down bad ↗
+                    what’s new in pninefive ↗
                   </a>
                   <h1 className="m-0 text-[length:clamp(2.8rem,5.1vw,4.9rem)] font-[750] tracking-[-.065em] leading-[1.1] [text-shadow:3px_3px_0_var(--background)] below-58rem:text-[length:clamp(2.8rem,10vw,4.6rem)] below-40rem:text-[12.5vw]">
                     <em className={`not-italic ${yellow}`}>Know</em> when
                     <br />
                     things go
                     <br />
-                    <em className={`not-italic whitespace-nowrap ${purple}`}>down bad.</em>
+                    <em className={`not-italic whitespace-nowrap ${purple}`}>down.</em>
                   </h1>
                   <p className={`max-w-[38ch] mt-8 text-[.88rem]/[1.8] text-muted ${rule} below-40rem:text-[.8rem]`}>
                     Uptime checks, server health, alerts and status pages. One

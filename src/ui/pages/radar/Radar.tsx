@@ -114,7 +114,7 @@ export function RadarHero({feed}: {feed: Feed}) {
         <a href={radarHref(days)}>radar ↗</a>
       </div>
       <div className="flex items-center justify-between gap-[.6rem] pt-[1.22rem] px-[1.35rem] pb-2 text-[.88rem] below-40rem:px-[.8rem] below-40rem:text-[.69rem]">
-        <div>down bad gateway {item && <small className={readoutNote + ' data-[state=down]:text-red'} data-state={state}>{state}</small>}</div>
+        <div>pninefive gateway {item && <small className={readoutNote + ' data-[state=down]:text-red'} data-state={state}>{state}</small>}</div>
         <strong id="latency" className="text-[1.3rem] tracking-[-.05em] whitespace-nowrap below-40rem:text-[1rem]">{days > 0 && <small className={readoutNote}>Latest </small>}{ms(samples.at(-1)?.latency)}</strong></div>
       <div className="graph grid place-items-center [grid-template:minmax(0,1fr)/minmax(0,1fr)] h-28 mx-[1.35rem] my-0 text-muted below-40rem:h-20 below-40rem:mx-[.8rem]">{item ? <History key={days} item={item} days={days}/> : label === 'Connecting' ? <Loading inline label="Loading live checks…" /> : <span>Gateway data unavailable</span>}</div>
       <div className="flex flex-wrap items-center justify-between gap-[.3rem] mt-[.42rem] mx-[1.35rem] mb-4 text-[.68rem] text-muted below-40rem:mx-[.8rem] below-40rem:text-[.65rem]"><span>{resolution(days)}{item && intervalCoverage(item,days)}</span><span>{item && timing(item,now)}</span></div>
@@ -192,12 +192,12 @@ export function Radar({path,feed}: {path?:string; feed: Feed}) {
   const rows = path ? items : items?.slice(0,4);
   const healthy = items?.filter(i => stateOf(i,now)==='operational').length;
   const latest = Math.max(0,...(items ?? []).map(i => i.checked ?? 0));
-  return <section className={'wrap radar py-[clamp(2rem,5vw,4.5rem)] px-0 [border-bottom:1px_solid_var(--line)] tabular-nums '+(path?'radar-page min-h-svh':'radar-mini')} aria-label="down bad radar">
+  return <section className={'wrap radar py-[clamp(2rem,5vw,4.5rem)] px-0 [border-bottom:1px_solid_var(--line)] tabular-nums '+(path?'radar-page min-h-svh':'radar-mini')} aria-label="pninefive radar">
     {!slug && <div className={'flex items-center justify-between gap-4 mb-[1.8rem] ' + (path
       ? '[background:radial-gradient(var(--line)_1px,transparent_1px)_right/14px_14px] [border-bottom:1px_solid_var(--line)] pb-[2.3rem] below-44rem:relative below-44rem:mb-0 below-44rem:pb-[1.2rem]'
       : 'below-44rem:flex-col below-44rem:items-start')}>
-      <div><div className="inline-flex items-center gap-[.65rem] mb-[.6rem] font-[650]" data-live={!!live}><i className="bg-action [box-shadow:0_0_0_1px_var(--line-strong)]" /> down bad radar {live && '· Live'}</div>
-      {path ? <h1 className={radarTitle}>who’s down bad<br/>right now?<span /></h1> : <h2>live checks<span>.</span></h2>}
+      <div><div className="inline-flex items-center gap-[.65rem] mb-[.6rem] font-[650]" data-live={!!live}><i className="bg-action [box-shadow:0_0_0_1px_var(--line-strong)]" /> pninefive radar {live && '· Live'}</div>
+      {path ? <h1 className={radarTitle}>what’s down<br/>right now?<span /></h1> : <h2>live checks<span>.</span></h2>}
       {items?.length ? <p>{healthy} of {items.length} operational · {latest ? 'Last check ' + new Date(latest).toLocaleTimeString() : 'Pending'}</p> : null}</div>
       {path ? <Scope items={items ?? []} now={now}/> : <a className="button secondary" href={radarHref(days)}>View public radar ↗</a>}
     </div>}

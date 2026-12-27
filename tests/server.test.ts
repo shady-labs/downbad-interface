@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import release from '../src/ui/shared/agent-release.json' with { type: 'json' };
+import { shareOrigin } from '../src/ui/shared/brand.ts';
 import { cliCommands } from '../src/ui/shared/cli.ts';
 import type { Incident, StatusSnapshot } from '../src/ui/shared/contracts.ts';
 import { computerPrompt, machinePrompt } from '../src/ui/shared/machine.ts';
@@ -33,10 +34,15 @@ test('public UI and demo work without an API or secrets', async t => {
   const home = await fetch(base, {headers:{accept:'text/html'}});
   assert.match(header(home,'vary'), /Accept/);
   const html = await home.text();
+  assert.doesNotMatch(html, /down bad/i);
+  assert.match(html, /<a href="\/" class="brand" aria-label="pninefive">/);
+  for (const variant of ['full', 'short']) {
+    assert.ok(html.includes(`<svg class="brand-${variant}"`));
+  }
   assert.ok(html.includes('Live gateway monitor'));
   assert.ok(html.includes('/demo?outage=1'));
   assert.doesNotMatch(html, /orbit-labs|Last 60 checks/);
-  assert.match(html, /<title>down bad · Uptime monitoring/);
+  assert.match(html, /<title>pninefive · Uptime monitoring/);
   for (const text of ['Try the demo','Simulate outage','/docs#mcp']) assert.ok(html.includes(text));
   assert.match(await (await fetch(base + '/app')).text(), /data-page="workspace"/);
   const docs = await (await fetch(base + '/docs')).text();
@@ -58,6 +64,20 @@ test('public UI and demo work without an API or secrets', async t => {
     assert.equal((await fetch(base + path)).status, 200, path);
   for (const path of ['/.env','/src/site.mjs','/src/server/site.ts','/internal/tick','/app/admin.html','/dist/render.mjs','/assets/../src/ui/main.tsx'])
     assert.equal((await fetch(base + path)).status, 404, path);
+});
+
+test('public pages and assistant guides use the same product name', async t => {
+  const base = await listen(t, createSite(offline));
+  for (const path of ['/app','/connect','/demo','/docs','/changelog','/get-started.md','/llms.txt']) {
+    const response = await fetch(base + path);
+    assert.equal(response.status, 200, path);
+    const body = await response.text();
+    assert.match(body, /pninefive/, path);
+    if (path === '/changelog') {
+      assert.match(body, /down bad is now pninefive/);
+      assert.match(body, /Explore down bad without signing up/);
+    } else assert.doesNotMatch(body, /down bad/i, path);
+  }
 });
 
 test('only the no-store connect page allows loopback installer requests', async t => {
@@ -107,8 +127,8 @@ test('radar pages render without credentials and read through the public gateway
   for (const path of ['/radar','/radar/github']) {
     const html = await (await fetch(site + path)).text();
     assert.ok(html.includes('data-radar="' + path + '"'));
-    assert.ok(html.includes('down bad radar'));
-    assert.doesNotMatch(html, /Down Bad|Overline/);
+    assert.ok(html.includes('pninefive radar'));
+    assert.doesNotMatch(html, /down bad|Overline/);
   }
   assert.equal((await fetch(site + '/radar/github/private')).status, 404);
   assert.deepEqual(await json(await fetch(site + '/v1/radar')), {items:[]});
@@ -207,11 +227,11 @@ test('dashboard, REST and MCP preserve optional workspace scope and legacy reque
   }
 });
 
-test('installer availability is HEAD-only, anonymous and restricted to two fixed paths', async t => {
+test('installer scripts support anonymous GET and HEAD on two fixed paths only', async t => {
   const seen: (string | undefined)[][] = [];
   const upstream = await listen(t,(req,res)=>{
     seen.push([req.method,req.url,req.headers.authorization,req.headers.cookie]);
-    res.writeHead(req.url?.endsWith('sh')?200:503,{'Set-Cookie':'bad=1'}).end();
+    res.writeHead(req.url?.endsWith('sh')?200:503,{'Set-Cookie':'bad=1'}).end('signed release installer');
   });
   const base = await listen(t,createSite(upstream));
   for (const [path,status] of [['install.sh',200],['install.ps1',503],['install.sh?x',404],['other',404]] as const) {
@@ -219,8 +239,12 @@ test('installer availability is HEAD-only, anonymous and restricted to two fixed
     assert.equal(response.status,status);
     assert.equal(response.headers.get('set-cookie'),null);
   }
-  assert.equal((await fetch(base+'/cli/install.sh')).status,404);
-  assert.deepEqual(seen,['/cli/install.sh','/cli/install.ps1'].map(url=>['HEAD',url,undefined,undefined]));
+  const script = await fetch(base+'/cli/install.sh',{headers:{cookie:'overline-session=private',authorization:'Bearer secret'}});
+  assert.equal(script.headers.get('set-cookie'),null);
+  assert.equal(await script.text(),'signed release installer');
+  assert.equal((await fetch(base+'/cli/install.sh',{method:'POST'})).status,404);
+  assert.equal((await fetch(base+'/cli/install.sh?x')).status,404);
+  assert.deepEqual(seen,[['HEAD','/cli/install.sh'],['HEAD','/cli/install.ps1'],['GET','/cli/install.sh']].map(pair=>[...pair,undefined,undefined]));
 });
 
 test('bearer routes drop ambient cookies and preserve the API correlation ID', async t => {
@@ -377,7 +401,7 @@ test('agent index points to live guides derived from documentation', async t => 
   assert.match(machine,/Before downloading.*Approve installation and Decline/);
   assert.match(machine,/grants no assistant access/);
   assert.match(machine,/Never read the code into chat/);
-  for (const text of ['default browser once','headless host','Connect machine on https://overline-pilot.vercel.app/connect','Use a code','C to copy','Never control the approval page','Skip optional MCP','Only the user selects']) assert.ok(machine.includes(text),text);
+  for (const text of ['default browser once','headless host','Connect machine on https://pninefive.xyz/connect','Use a code','C to copy','Never control the approval page','Skip optional MCP','Only the user selects']) assert.ok(machine.includes(text),text);
   assert.match(machine,/Windows/);
   assert.match(machine,/macOS/);
   assert.match(machine,/Linux needs local Docker/);
@@ -414,4 +438,38 @@ test('PC setup hands enrollment to the user without granting browser control', a
     assert.ok(pc.includes(phrase), phrase);
   }
   assert.doesNotMatch(pc, /-ExecutionPolicy|dbk_[\w-]{43}/);
+});
+
+
+test('shared links only move the historical hosted site', () => {
+  assert.equal(shareOrigin('https://overline-pilot.vercel.app'),'https://pninefive.xyz');
+  for (const other of ['https://self.example','http://localhost:3000','https://overline-pilot.vercel.app.invalid'])
+    assert.equal(shareOrigin(other),other);
+});
+
+test('only the established production RP advertises the new passkey origin', async t => {
+  const pilot = 'https://overline-pilot.vercel.app';
+  for (const [env, origin] of [['preview',pilot],['production','https://independent.example'],['production',pilot]] as const) {
+    setEnv(t,'VERCEL_ENV',env);
+    const base = await listen(t,createSite(offline,undefined,origin));
+    const response = await fetch(base+'/.well-known/webauthn');
+    if (env==='production' && origin===pilot) {
+      assert.equal(response.status,200);
+      assert.deepEqual(await response.json(),{origins:['https://pninefive.xyz']});
+    } else assert.equal(response.status,404);
+  }
+});
+
+test('public onboarding uses the new host and fixed source destinations', async t => {
+  const base = await listen(t,createSite(offline));
+  for (const path of ['/docs','/get-started.md','/llms.txt','/llms-full.txt','/enroll.sh','/enroll.ps1']) {
+    const response = await fetch(base+path);
+    assert.equal(response.status,200);
+    const text = await response.text();
+    assert.ok(text.includes('https://pninefive.xyz'),path);
+    assert.doesNotMatch(text,/https?:\/\/(?:cockblock(?:-api)?|overline-pilot)\.vercel\.app/i,path);
+  }
+  const src = await fetch(base+'/source/skills?next=https://invalid.example',{redirect:'manual'});
+  assert.equal(src.headers.get('location'),'https://github.com/shady-labs/downbad-skills');
+  assert.equal((await fetch(base+'/source/unknown')).status,404);
 });

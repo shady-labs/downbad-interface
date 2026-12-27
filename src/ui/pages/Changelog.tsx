@@ -1,6 +1,10 @@
 export function Changelog() {
   return <>
-<p>{"What’s new in down bad"}</p>
+<p>{"What’s new in pninefive"}</p>
+<section>
+<h2>down bad is now pninefive</h2>
+<p>Our new home is <a href="/">pninefive.xyz</a>. Your monitors, alerts and installed agents keep working. You can still use your existing passkey on the original sign-in page.</p>
+</section>
 <section>
 <h2>Check the right service</h2>
 <p>New checks use your server name. You can rename one later in Monitors. Review a matching endpoint before linking, keep your custom port when switching protocols and see retry progress separately from downtime.</p>

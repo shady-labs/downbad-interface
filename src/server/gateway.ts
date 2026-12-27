@@ -1,3 +1,4 @@
+import { publicOrigin, passkeyOrigin } from '../ui/shared/brand.ts';
 import { createHmac } from 'node:crypto';
 import { isIP } from 'node:net';
 import { Readable } from 'node:stream';
@@ -35,10 +36,12 @@ export function gateway(origin: string, appOrigin: string | null): Forward {
   return async function forward(req, res, render) {
     const path = req.originalUrl;
     const target = new URL(origin + path);
-    const installer = req.method === 'HEAD' && /^\/cli\/install\.(?:ps1|sh)$/.test(path);
+    const installer = (req.method === 'HEAD' || req.method === 'GET') && /^\/cli\/install\.(?:ps1|sh)$/.test(path);
     if (installer) {
-      const result = await fetch(target, {method:'HEAD',redirect:'error',signal:AbortSignal.timeout(5000)});
-      res.status(result.status === 200 ? 200 : 503).end();
+      const result = await fetch(target, {method:req.method,redirect:'error',signal:AbortSignal.timeout(5000)});
+      if (result.status !== 200) { res.status(503).end(); return; }
+      if (req.method === 'GET') res.type('text/plain').send(await result.text());
+      else res.end();
       return;
     }
     if (target.origin !== origin || target.pathname !== path.split('?')[0] ||
@@ -46,10 +49,16 @@ export function gateway(origin: string, appOrigin: string | null): Forward {
       res.sendStatus(404);
       return;
     }
+    const primary = appOrigin === passkeyOrigin && req.headers.host === new URL(publicOrigin).host && process.env.VERCEL_ENV === 'production';
     const headers = new Headers();
     for (const key of ['accept', 'origin', 'content-type', 'authorization','mcp-protocol-version']) {
       const value = header(req, key);
       if (value) headers.set(key, value);
+    }
+    // Same-origin browser GETs omit Origin. Report the correct environment
+    // on grant review screens without ever synthesizing an origin for writes.
+    if (primary && req.method === 'GET' && target.pathname.startsWith('/app/') && !headers.has('origin')) {
+      headers.set('origin', publicOrigin);
     }
     if (target.pathname === '/v1/agent/report' && req.method === 'POST') {
       const agent = header(req, 'downbad-agent');
@@ -105,7 +114,7 @@ export function gateway(origin: string, appOrigin: string | null): Forward {
       if (value !== null) res.set(key, value);
     }
     if (appOrigin && response.status === 302 && response.headers.get('location') === '/app?admin-login') {
-      res.set('Location', appOrigin + '/app?admin-login');
+      res.set('Location', (primary ? publicOrigin : appOrigin) + '/app?admin-login');
     }
     for (const cookie of response.headers.getSetCookie()) res.append('Set-Cookie', cookie);
     if (!response.body) { res.end(); return; }

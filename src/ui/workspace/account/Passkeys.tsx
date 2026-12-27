@@ -5,17 +5,19 @@ import {type Request} from '../../shared/http.ts';
 import {useResource} from '../../shared/useResource.ts';
 
 export function PasskeyHelp() {
-  return <p className="hint">Your device or password manager saves a passkey for <strong>{location.hostname}</strong>. Sync depends on your provider. Use this address to sign in. Without a working passkey, there is no password or email reset.</p>;
+  return <p className="hint">Your device or password manager saves your passkey. The original sign-in domain may appear in the passkey prompt. Sync depends on your provider. Use this address to sign in. Without a working passkey, there is no password or email reset.</p>;
 }
 
 export function requirePasskeys(){
   const key=window.PublicKeyCredential;
   if (!key?.parseCreationOptionsFromJSON || !key.parseRequestOptionsFromJSON || !navigator.credentials)
-    throw new Error('Open down bad in a current browser that supports passkeys.');
+    throw new Error('Open pninefive in a current browser that supports passkeys.');
   return key;
 }
 
 export function friendlyPasskeyError(error: unknown) {
+  if (error instanceof DOMException && error.name==='SecurityError')
+    return new Error('This browser may need the original sign-in page. Expand the help below.');
   if (error instanceof DOMException && error.name==='NotAllowedError')
     return new Error('Passkey prompt cancelled or unavailable. Try again or choose another device.');
   if (error instanceof DOMException && error.name==='InvalidStateError')

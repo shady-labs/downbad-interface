@@ -71,7 +71,7 @@ function Settings({server,api,demo,refresh,close,policy}:{policy:UpdatePolicy}&P
       <p className="hint">Verify the running version and last report. Check the saved pin and local updater before retrying. <a href="/docs#servers" target="_blank" rel="noreferrer">Troubleshooting ↗</a></p>}
     <div className="actions">
       <button type="button" className="button secondary compact" disabled={checking || pending || agent.state==='checking' || agent.state==='updating'} onClick={()=>void checkNow()}>Check for updates</button>
-      <a href="https://github.com/shady-labs/downbad-agent/releases" target="_blank" rel="noreferrer">Changelog ↗</a>
+      <a href="/source/agent/releases" target="_blank" rel="noreferrer">Changelog ↗</a>
     </div>
     {failure && <p role="alert">{failure}</p>}
     <h3>Update schedule</h3>

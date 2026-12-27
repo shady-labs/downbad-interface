@@ -1,3 +1,4 @@
+import {shareOrigin} from '../../shared/brand.ts';
 import {AgentReport} from './AgentReport.tsx';
 import {query,describeMonitor,monitorRoute,serverRoute} from '../monitors/monitorFlow.ts';
 import {unchanged} from '../monitors/links.ts';
@@ -109,7 +110,7 @@ export default function Infrastructure({ api, both, cloudTarget, workspace, demo
       <div className="actions">{servers.map(s=><button type="button" key={s.id} className="button secondary" onClick={()=>selectServer(s.id,true)}>{s.name} · {s.id.slice(-8)}</button>)}</div></section>}
     {data && !selected && !choosing && selection!==null && <p role="alert">That server is unavailable in this workspace. Check your workspace before installing again.
       <button type="button" className="button secondary compact" onClick={()=>{location.hash='infrastructure';}}>View current servers</button></p>}
-    {data && !selected && !choosing && selection===null && <p className="hint">Install the down bad agent to track CPU, memory, disk and network traffic.</p>}
+    {data && !selected && !choosing && selection===null && <p className="hint">Install the pninefive agent to track CPU, memory, disk and network traffic.</p>}
     {selected && <section className="server-console" aria-label="Server telemetry">
       <div className="hidden below-1000px:grid below-1000px:gap-2">
         {servers.length > 4 && <Input aria-label="Find server" placeholder="Find server" value={search} onChange={e => find(e.target.value)}/>}
@@ -180,7 +181,7 @@ export default function Infrastructure({ api, both, cloudTarget, workspace, demo
         selectServer(result.id);
         setOrigin(null);
         if (demo) setDialog(undefined);
-        else setDialog({ name: result.name, system, command: installCommand(system, location.origin, result.code, options) });
+        else setDialog({ name: result.name, system, command: installCommand(system, shareOrigin(location.origin), result.code, options) });
         if(pairing){
           try{
             await api('/links','POST',{serverId:result.id,monitorId:pairing.id,target:pairing.target??'',linked:true});
@@ -209,7 +210,7 @@ export default function Infrastructure({ api, both, cloudTarget, workspace, demo
     </Modal>}
     {typeof dialog === 'object' && <Modal title={'Connect ' + dialog.name} close={close}>
       <p>Run in <strong>{systems[dialog.system].shell}</strong> on the target {systems[dialog.system].label} machine. This private command works once and expires in 15 minutes.</p>
-      {dialog.system === 'windows' && <p>Installs <strong>down bad Agent</strong> in Windows Services. It starts at boot and sends host metrics in the background, including after you sign out.</p>}
+      {dialog.system === 'windows' && <p>Installs <strong>DownBadAgent</strong> in Windows Services. It starts at boot and sends host metrics in the background, including after you sign out.</p>}
       <CopyValue label="Install command" value={dialog.command} />
       <p className="hint">Keep this command out of chat and logs. <a href="/docs#servers" target="_blank" rel="noreferrer">Setup and removal guide ↗</a></p>
     </Modal>}

@@ -3,7 +3,7 @@
 set +x
 set -eu
 umask 077
-origin=https://cockblock.vercel.app
+origin=https://pninefive.xyz
 stop() { echo "$1" >&2; exit 1; }
 command -v curl >/dev/null || stop 'Install curl first.'
 case "$(uname -s)" in

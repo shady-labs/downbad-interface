@@ -1,4 +1,4 @@
-# Contributing to down bad web
+# Contributing to pninefive web
 
 Use a short-lived branch such as `fix/login` for routine work. For a hosted Vercel preview, start from `master` with `git switch -c preview/login` and push that branch. Use a single name after `preview/`. Each push to that branch requests a new build and shares the team deployment quota. Use a fork if you lack write access. For larger changes, discuss the user problem in an issue first. Report vulnerabilities [privately](SECURITY.md).
 

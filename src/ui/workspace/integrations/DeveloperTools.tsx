@@ -1,3 +1,4 @@
+import {shareOrigin} from '../../shared/brand.ts';
 import {CLI} from './CLI.tsx';
 import type {DeveloperKey} from '../../shared/contracts.ts';
 import {LastTool} from './Connections.tsx';
@@ -62,7 +63,7 @@ export function Explorer({api, demo}: {api: Request; demo: boolean}) {
     </Dropdown></label>
     <p className="hint">{path === '/v1/workspace' ? 'Any developer key' :
       'Requires '+({'status-page':'status',webhooks:'alerts',deliveries:'alerts'}[resource] ?? resource)+':read'}</p>
-    <Snippet key={'curl'+path} code={'curl -fsS -H "Authorization: Bearer $DOWNBAD_TOKEN" '+location.origin+path}/>
+    <Snippet key={'curl'+path} code={'curl -fsS -H "Authorization: Bearer $DOWNBAD_TOKEN" '+shareOrigin(location.origin)+path}/>
     <ReadTest key={path} api={api} demo={demo} path={path}/>
   </section>;
 }
@@ -71,7 +72,7 @@ export function MCP({api,demo,keys,refresh,client,expanded,setClient,setExpanded
   api:Request;demo:boolean;keys:DeveloperKey[];refresh():void;client:string;expanded:boolean;setClient(value:string):void;setExpanded(value:boolean):void;
 }) {
   const [hosted,setHosted]=useState(false);
-  const url = location.origin+'/mcp';
+  const url = shareOrigin(location.origin)+'/mcp';
   const calls=keys.filter(k=>!k.revoked && k.expires>Date.now() && k.lastTool && k.lastToolAt &&
     (hosted ? !k.client || k.client==='key' : k.client==='mcp'))
     .sort((a,b)=>Number(b.lastToolAt)-Number(a.lastToolAt));
@@ -112,7 +113,7 @@ export function MCP({api,demo,keys,refresh,client,expanded,setClient,setExpanded
     </section>
     {expanded && <section className="card card-body dev-tools"><h2>Verify in {client}</h2>
       <p>Ask your assistant to run this check. Match its time and tool name to your credential below.</p>
-      <blockquote>Use down bad MCP to call get_workspace_health. If MCP is unavailable, say so. Do not use the browser.</blockquote>
+      <blockquote>Use pninefive MCP to call get_workspace_health. If MCP is unavailable, say so. Do not use the browser.</blockquote>
       {demo ? <p>Demo · No client connected.</p> : <>
         <button type="button" className="button secondary compact" onClick={refresh}>Refresh tool use</button>
         {calls.length ? calls.map(k=><div key={k.id}><bdi>{k.name}</bdi> · #{k.id.slice(0,8)}<LastTool item={k}/></div>) :
@@ -131,7 +132,7 @@ const guides = () => ({
     ['Set up with AI', 'Copy this prompt into your assistant. Review the proposed changes before granting access.',
       machinePrompt, 'skills'],
     ['Monitor a project', 'Review the proposed checks before applying them.',
-      'Monitor this project using https://cockblock.vercel.app/get-started.md. Show the plan first.', 'skills'],
+      'Monitor this project using https://pninefive.xyz/get-started.md. Show the plan first.', 'skills'],
   ],
   'Monitoring as code': [
     ['downbad.yaml', 'Start with this example. Replace the URL and keep credentials outside version control.',

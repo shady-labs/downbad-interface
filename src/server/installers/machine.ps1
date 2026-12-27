@@ -1,7 +1,7 @@
 # Run in an interactive Administrator PowerShell window on the target PC.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$origin = 'https://cockblock.vercel.app'
+$origin = 'https://pninefive.xyz'
 function Request-Enrollment($action, $payload) {
     try {
         Invoke-RestMethod -UseBasicParsing -Method Post -ContentType 'application/json' -TimeoutSec 15 -MaximumRedirection 0 -Uri "$origin/v1/authorization/$action" -Body ($payload | ConvertTo-Json -Compress)

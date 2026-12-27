@@ -1,4 +1,8 @@
-# down-bad-interface
+# pninefive web
+
+The product name is **pninefive**. The full arcade wordmark appears in the header. Narrow headers and the collapsed dashboard sidebar use `p[95]` with the same accessible name. Existing bookmarks, sign-in links and installation commands still use their original addresses. See [Epic #116](https://github.com/shady-labs/downbad-interface/issues/116) for rollout details.
+
+Use [pninefive.xyz](https://pninefive.xyz) for pages, setup prompts, guides, REST, MCP and the two fixed CLI installer paths. Keep the pilot router online for related-origin sign-in and earlier clients.
 
 [Current priorities and pending decisions](HANDOFF.md#current-priorities-and-pending-decisions) · [Live delivery board](https://github.com/orgs/shady-labs/projects/1/views/2) · [Roadmap](https://github.com/shady-labs/downbad-interface/blob/master/IDEAS.md)
 
@@ -14,7 +18,7 @@ Follow the [route lab setup](docs/observability/route-budgets.md) for optional l
 
 ## Admin reports
 
-Open [Reports](https://cockblock.vercel.app/admin#reports) from the platform admin dashboard after a fresh passkey sign-in. Search by title, summary, date or category. Open a report, select a section and expand a row. Longer sections support search and a priority filter where available. Select a screenshot to fetch it, click again to zoom, and press Escape to close it. A copied report link still requires platform administrator access.
+Open [Reports](https://pninefive.xyz/admin#reports) from the platform admin dashboard after a fresh passkey sign-in. Search by title, summary, date or category. Open a report, select a section and expand a row. Longer sections support search and a priority filter where available. Select a screenshot to fetch it, click again to zoom, and press Escape to close it. A copied report link still requires platform administrator access.
 
 The archive loads only on its tab. The reader displays structured text, HTTPS links and separately authorized images. It does not run scripts from source reports. A report read appears in the admin audit log. Keep original files and imports outside the repository. See the [private import procedure](https://github.com/shady-labs/downbad-infra/blob/master/README.md#admin-reports).
 
@@ -71,7 +75,7 @@ Select **Review alerts** on a reporting server or open **Alerts → Create alert
 
 **Create alert** also offers **Webhook**. An empty workspace shows both choices directly. During a God Mode visit, check the workspace banner first. Changes are live and logged. Only the recipient can confirm an email address.
 
-[Empty workspace](docs/email/empty-graphite-1366.png) · [Channel picker](docs/email/choose-light-390.png) · [Setup and limits](https://cockblock.vercel.app/docs#alerts) · [Simulated alerts](https://cockblock.vercel.app/demo#alerts) · [Mobile setup](docs/email/email-light-390.png) · [Delivery history](docs/email/delivery-graphite-1366.png)
+[Empty workspace](docs/email/empty-graphite-1366.png) · [Channel picker](docs/email/choose-light-390.png) · [Setup and limits](https://pninefive.xyz/docs#alerts) · [Simulated alerts](https://pninefive.xyz/demo#alerts) · [Mobile setup](docs/email/email-light-390.png) · [Delivery history](docs/email/delivery-graphite-1366.png)
 
 The API operator configures Brevo. Keep provider credentials off the web project. The React dashboard owns rule setup in `workspace/alerts/EmailAlerts.tsx`, the one-time opt-in page in `pages/VerifyEmail.tsx` and typed requests in `shared/http.ts`.
 
@@ -79,11 +83,11 @@ Agent [v1.5.1](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.1) 
 
 ## Sprint 4.9 · Connect & monitor
 
-For server health plus uptime, choose **Server + public check** on the enrollment page. Enter a public URL or TCP host:port you control if the installer hasn't supplied it. Review the hostname, workspace and endpoint, then press **Connect & monitor** once. The browser can close after approval. Keep the installer running. Once the server reports, down bad links a matching active private monitor or creates and links a new one. Check the timestamp of the uptime result separately.
+For server health plus uptime, choose **Server + public check** on the enrollment page. Enter a public URL or TCP host:port you control if the installer hasn't supplied it. Review the hostname, workspace and endpoint, then press **Connect & monitor** once. The browser can close after approval. Keep the installer running. Once the server reports, pninefive links a matching active private monitor or creates and links a new one. Check the timestamp of the uptime result separately.
 
 For an existing server, follow [the server setup steps](#add-a-check-to-the-intended-server). If the endpoint already exists, review the exact match before linking it. Resolve paused, public, ambiguous matches or quota problems in Monitors. Setup adds no public listing, assistant access or notification rules. Existing workspace alerts may apply.
 
-[Approval and result screens](docs/connect-monitor) · [Setup guide](https://cockblock.vercel.app/get-started.md)
+[Approval and result screens](docs/connect-monitor) · [Setup guide](https://pninefive.xyz/get-started.md)
 
 ## What are you monitoring?
 
@@ -91,11 +95,11 @@ Choose **Add monitoring** in the sidebar. A monitor checks a URL, port or heartb
 
 For a cloud VM, use a trusted session on that instance. You can identify it yourself or load a filtered list from the AWS, Google Cloud or Azure CLI. The picker works in memory. It never connects to your cloud account. Verify the account, region, hostname and OS yourself. Server enrollment asks for a new account or a returning passkey, then resumes your request. No MCP connection is needed.
 
-See [setup help](https://cockblock.vercel.app/docs#servers) and [screen examples](docs/unified). The server panel shows latency and status. The monitor panel shows the latest reported CPU and RAM. Where recent history permits, compare a failed check or incident with a host reading within 60 seconds. Timing alone cannot establish cause.
+See [setup help](https://pninefive.xyz/docs#servers) and [screen examples](docs/unified). The server panel shows latency and status. The monitor panel shows the latest reported CPU and RAM. Where recent history permits, compare a failed check or incident with a host reading within 60 seconds. Timing alone cannot establish cause.
 
 ## Sprint 4.7 · Start with one task
 
-[Delivery board](https://github.com/orgs/shady-labs/projects/1/views/9) · [Roadmap](IDEAS.md#sprint-47--product-quality-and-reliability) · [Explore the demo](https://cockblock.vercel.app/demo)
+[Delivery board](https://github.com/orgs/shady-labs/projects/1/views/9) · [Roadmap](IDEAS.md#sprint-47--product-quality-and-reliability) · [Explore the demo](https://pninefive.xyz/demo)
 
 Choose a website, a machine or a status page when you create a workspace. You can skip setup. Each path works independently.
 
@@ -112,7 +116,7 @@ Choose a website, a machine or a status page when you create a workspace. You ca
 
 Open **Infrastructure → select a machine → Agent updates**. New installations from v1.4.0 schedule signed stable updates by default. Older installations keep reporting until you choose to upgrade. Run the **Enable updates** command once on the existing host as Windows Administrator, the signed-in macOS user or the Linux Docker owner. Keep the agent running. There is no new server, token or enrollment code.
 
-Check the version, last check and update result. Choose **Check for updates** to queue a check for the local helper. Pin a stable version or set a daily UTC window of at least five minutes. To install on demand, turn off automatic updates and save. Scheduled checks continue. Reopen the panel and run the manual command on the host. This applies the saved target immediately. [Setup and troubleshooting](https://cockblock.vercel.app/docs#servers)
+Check the version, last check and update result. Choose **Check for updates** to queue a check for the local helper. Pin a stable version or set a daily UTC window of at least five minutes. To install on demand, turn off automatic updates and save. Scheduled checks continue. Reopen the panel and run the manual command on the host. This applies the saved target immediately. [Setup and troubleshooting](https://pninefive.xyz/docs#servers)
 
 To skip scheduling at installation set `DOWNBAD_AUTO_UPDATE=0` for the installer, on the receiving shell for piped Linux setup. On Windows, the updater runs as SYSTEM and the reporter runs as Local Service. Linux Docker shell setup needs OpenSSL 3 to verify the updater. Use the original Docker operator, an owner-controlled home and a user systemd session or active cron. For native Linux only use the root-owned `/opt/downbad-agent/overline-agent` in mode `0755` managed by `downbad-agent.service`.
 
@@ -138,7 +142,7 @@ Assistants should offer native Approve and Decline choices when supported and as
 
 ## Workspace sidebar
 
-On desktop, use the button next to the down bad logo to collapse the sidebar. Hover over an icon for its label. Select the workspace initial to switch workspaces, the lightning bolt for quick actions or the sliders for workspace tools. The yellow number opens pending approvals. Use the button below the logo to expand the sidebar again.
+On desktop, use the button next to the pninefive logo to collapse the sidebar. Hover over an icon for its label. Select the workspace initial to switch workspaces, the lightning bolt for quick actions or the sliders for workspace tools. The yellow number opens pending approvals. Use the button below the logo to expand the sidebar again.
 
 The dashboard remembers your preference in this browser. At 760 pixels wide or less, navigation labels stay visible.
 
@@ -148,11 +152,11 @@ The dashboard remembers your preference in this browser. At 760 pixels wide or l
 
 The last successful MCP call belongs to the selected credential. Two clients using the same credential can share that observation. Review workspace identity, permissions and grant duration before connecting. A tool may have run successfully even if its requested change was rejected. Check the approval decision for the outcome.
 
-1. Open [Integrations](https://cockblock.vercel.app/app#developers) → API & CLI → CLI. Select macOS / Linux or Windows. The dashboard checks for the signed release and offers a manual Go build if unavailable. Verify with `downbad version`. See the [installation guide](https://cockblock.vercel.app/docs#cli).
+1. Open [Integrations](https://pninefive.xyz/app#developers) → API & CLI → CLI. Select macOS / Linux or Windows. The dashboard checks for the signed release and offers a manual Go build if unavailable. Verify with `downbad version`. See the [installation guide](https://pninefive.xyz/docs#cli).
 2. Run `downbad login` for CLI reads or `downbad login --mcp` for a separate local assistant connection. Choose a workspace and review the environment, permissions and expiry before entering the code from your own terminal. Never use a code supplied by someone else. Run `downbad status --json` for CLI access or configure a local MCP client to launch `downbad mcp`.
 3. Check **Connections** for one-hour grants. Revoke there to invalidate a grant. Check **Activity** for recent MCP calls and outcomes. If an operator enables approvals, a client with proposal access can request a change. Only the granting user can review and approve that exact proposal before expiry.
 
-The **Approvals** shortcut appears in the sidebar when you have proposals waiting in this workspace. Its yellow count updates every 30 seconds while the dashboard is visible. Open it to jump to [pending reviews](https://overline-pilot.vercel.app/app#developers?approvals). Check the current and proposed values, then choose **Cancel proposal** or **Approve and apply**. Opening the shortcut never changes a resource.
+The **Approvals** shortcut appears in the sidebar when you have proposals waiting in this workspace. Its yellow count updates every 30 seconds while the dashboard is visible. Open it to jump to [pending reviews](https://pninefive.xyz/app#developers?approvals). Check the current and proposed values, then choose **Cancel proposal** or **Approve and apply**. Opening the shortcut never changes a resource.
 
 [Light sidebar](docs/developers/approvals-light.png) · [Graphite sidebar](docs/developers/approvals-graphite.png)
 
@@ -172,7 +176,7 @@ Ask your agent for the sprint goal and epic summaries. Ask for a breakdown of an
 
 Choose an epic for a coordinated release or pick an unblocked child issue to contribute independently. Follow the [sprint delivery procedure](AGENTS.md#sprint-delivery) and link your PR to the relevant issues across repositories.
 
-See [our product comparison and naming discussion](IDEAS.md#product-name-and-differentiation) before proposing a domain or AI directory listing.
+See [our naming decision and transition plan](IDEAS.md#product-name-and-differentiation) before proposing an AI directory listing.
 
 ## Continuous integration
 
@@ -182,7 +186,7 @@ Browse the [proposed roadmap](IDEAS.md#proposed-roadmap) and [questions for the 
 
 ## Sprint 4 · Developers
 
-[Try the interactive example](https://cockblock.vercel.app/#ai) · [Open Integrations in the demo](https://cockblock.vercel.app/demo#developers) · [Setup guide](https://cockblock.vercel.app/get-started.md)
+[Try the interactive example](https://pninefive.xyz/#ai) · [Open Integrations in the demo](https://pninefive.xyz/demo#developers) · [Setup guide](https://pninefive.xyz/get-started.md)
 
 ### Monitor this machine
 
@@ -190,7 +194,7 @@ For a user-led setup, choose **Monitor this PC** in Set up with AI. Open Infrast
 
 Give your assistant on the target computer one prompt.
 
-> Set up monitoring for me using https://cockblock.vercel.app/get-started.md
+> Set up monitoring for me using https://pninefive.xyz/get-started.md
 
 The native download links and hashes come from the same [signed release](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.1). The compatibility helper at `/enroll.sh` also checks that release’s Linux installer before requesting access. When rotating versions, update the two enrollment scripts and the signed manifest fixtures alongside the native pins. The manual Linux setup command continues to use the API’s reviewed installer. Pre-v1.4.0 installations need the one-time enable command.
 
@@ -202,7 +206,7 @@ The prompt stays readable while the buttons load. The assistant should confirm t
 
 The project signs the checksum manifest. The executables do not carry Microsoft or Apple certificates. Respect local application policies.
 
-Sign in at https://overline-pilot.vercel.app/connect and choose **Connect machine** within five minutes. A background launch can complete without terminal interaction. If you need a code or private link and have no console, cancel, check Infrastructure and rerun in a private terminal. On Windows press C to copy the fallback code. Never paste it into chat. Use Add server for custom checks or Docker discovery.
+Use the verified installer’s approval link and choose **Connect machine** within five minutes. A background launch can complete without terminal interaction. If you need a code or private link and have no console, cancel, check Infrastructure and rerun in a private terminal. On Windows press C to copy the fallback code. Never paste it into chat. Use Add server for custom checks or Docker discovery.
 
 [Light preview](docs/developers/machine-light.png) · [Graphite preview](docs/developers/machine-graphite.png)
 
@@ -210,7 +214,7 @@ Sign in at https://overline-pilot.vercel.app/connect and choose **Connect machin
 
 Create a named, expiring key in Integrations → API & CLI → API keys. Start with just the read scope you need. Copy the client configuration for Codex, Claude Code or Cursor, supply `DOWNBAD_TOKEN` privately and test discovery. Review activity, revoke keys and explore REST reads in the same section. The demo uses simulated data and never contacts a workspace.
 
-- [Markdown docs](https://cockblock.vercel.app/docs.md), [index](https://cockblock.vercel.app/llms.txt), [full bundle](https://cockblock.vercel.app/llms-full.txt), [OpenAPI](https://cockblock.vercel.app/openapi.json), [CLI](https://github.com/shady-labs/cockblock-api/blob/master/docs/cli.md) and [agent skills](https://github.com/shady-labs/downbad-skills).
+- [Markdown docs](https://pninefive.xyz/docs.md), [index](https://pninefive.xyz/llms.txt), [full bundle](https://pninefive.xyz/llms-full.txt), [OpenAPI](https://pninefive.xyz/openapi.json), [CLI](https://github.com/shady-labs/downbad-infra/blob/master/docs/cli.md) and [agent skills](https://github.com/shady-labs/downbad-skills).
 - Copy for AI exports selected observations from monitors, incidents and servers. Review before sharing. Recorded deployment markers help compare latency around workspace releases. Missing data stays missing.
 - Preview [Light](docs/developers/light.png), [Graphite](docs/developers/graphite.png) and the [onboarding example](docs/developers/setup-graphite.png).
 
@@ -222,7 +226,7 @@ The [pixel bot](src/ui/styles/app/loader.css) appears after 300 ms. It uses a st
 
 See [AGENTS.md](AGENTS.md) for React component placement, typed requests, theme conventions and the API boundary, local checks and the shared PR workflow.
 
-[Open down bad radar](https://overline-pilot.vercel.app/radar) to compare real endpoint observations. The homepage shows four monitors, /radar shows the full selection and /radar/github opens one history. The hero uses the real down bad gateway. Live starts with the latest 24 individual checks and 24h uptime. The hero and homepage list share a timeframe. Radar and each service page also default to Live. The landing page follows the sign-in window's style: hero, spec strip, live radar, assistant prompts, feature tiles, host agent and a closing call to action. It has no FAQ. The wordmark has no logo mark; emails keep their versioned logo PNGs.
+[Open pninefive radar](https://pninefive.xyz/radar) to compare real endpoint observations. The homepage shows four monitors, /radar shows the full selection and /radar/github opens one history. The hero uses the real pninefive gateway. Live starts with the latest 24 individual checks and 24h uptime. The hero and homepage list share a timeframe. Radar and each service page also default to Live. The landing page follows the sign-in window's style: hero, spec strip, live radar, assistant prompts, feature tiles, host agent and a closing call to action. It has no FAQ. The wordmark has no logo mark; emails keep their versioned logo PNGs.
 
 | Range | Columns | Each column |
 | --- | ---: | --- |
@@ -242,9 +246,9 @@ Monitors show where a check is visible. Only selected pilot checks can appear on
 
 For machine reports, the same-origin gateway forwards the optional `Downbad-Agent` build header only on `POST /v1/agent/report`. The API verifies the host token separately. Existing installations can keep sending reports without the header.
 
-The web application for down bad monitoring, incidents, private infrastructure and public status pages. This public repository owns the UI, browser clients, public status rendering and same-origin gateway. The [API and monitoring agent](https://github.com/shady-labs/cockblock-api) run separately.
+The web application for pninefive monitoring, incidents, private infrastructure and public status pages. This public repository owns the UI, browser clients, public status rendering and same-origin gateway. The [API and monitoring agent](https://github.com/shady-labs/downbad-infra) run separately.
 
-[Hosted pilot](https://overline-pilot.vercel.app/) · [Try the demo](https://overline-pilot.vercel.app/demo) · [User guide](https://overline-pilot.vercel.app/docs)
+[Hosted pilot](https://pninefive.xyz/) · [Try the demo](https://pninefive.xyz/demo) · [User guide](https://pninefive.xyz/docs)
 
 ## Run locally
 
@@ -265,7 +269,7 @@ For real sessions start the API with PostgreSQL on port 4388. Open [the dashboar
 
 ## Infrastructure console
 
-In **Infrastructure → Add server**, choose Install manually and select the target OS. On Windows, run PowerShell as Administrator to install the **down bad Agent** service. It starts at boot and continues after sign-out. On macOS, use Terminal to install the per-user agent, which starts at sign-in. Both desktop commands verify their [release assets](https://github.com/shady-labs/downbad-agent/releases). Linux uses a shell with curl and Docker. Keep each one-time command private. The in-app **Infrastructure** docs explain data collection, Windows Services, Event Viewer and removal.
+In **Infrastructure → Add server**, choose Install manually and select the target OS. On Windows, run PowerShell as Administrator to install the `DownBadAgent` service. It starts at boot and continues after sign-out. On macOS, use Terminal to install the per-user agent, which starts at sign-in. Both desktop commands verify their [release assets](https://github.com/shady-labs/downbad-agent/releases). Linux uses a shell with curl and Docker. Keep each one-time command private. The in-app **Infrastructure** docs explain data collection, Windows Services, Event Viewer and removal.
 
 [Light setup preview](docs/agent/light.png) · [Graphite setup preview](docs/agent/graphite.png)
 
@@ -303,7 +307,7 @@ Read [SKILLS.md](SKILLS.md) for rendering, state, build, and verification conven
 
 The server checks the API before sending admin or workspace visit HTML. Only the API grants access. Browser requests use relative paths so passkeys and cookies remain on the web origin. Public HTML uses the API’s published status snapshot. The compact JSON feed remains at `/status/{slug}/data`.
 
-## Use down bad
+## Use pninefive
 
 ### Publish a standalone status page
 
@@ -320,7 +324,7 @@ Deleting a manual component removes it from the page and keeps past incident upd
 
 ### Add monitoring or connect it to a page
 
-- For an **HTTP** monitor, enter the URL to check. down bad sends a GET and expects a 2xx response. For **TCP**, enter `host:port`.
+- For an **HTTP** monitor, enter the URL to check. pninefive sends a GET and expects a 2xx response. For **TCP**, enter `host:port`.
 - For a **heartbeat** monitor, save its private URL when you create it. Send a POST to that URL after every successful scheduled job. The interval and grace period determine when a heartbeat is missed.
 - Add a webhook in **Alerts** for outage, recovery, or both. Test it from the dashboard and inspect **Recent deliveries**. Webhook receivers can deduplicate using the `X-Overline-Delivery` header.
 - Enable **Show on the public status page** on a monitor to add it alongside manual components. Its state follows the checks, and its automatic incidents follow the worker’s outage and recovery transitions.

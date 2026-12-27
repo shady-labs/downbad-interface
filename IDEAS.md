@@ -36,7 +36,7 @@ The [follow-up review](docs/workspace-review) covers 75 checkpoints across four 
 
 ## Product direction
 
-**down bad brings observability, security and incident management together for developers and their AI agents.** A service can answer every check while its security posture changes. Show availability, security findings and monitoring coverage separately.
+**pninefive brings observability, security and incident management together for developers and their AI agents.** A service can answer every check while its security posture changes. Show availability, security findings and monitoring coverage separately.
 
 > Know what’s running. Know what’s breaking. Know what’s at risk.
 
@@ -46,14 +46,14 @@ Describe what each shipped check observes, its limits and when it last ran. Neve
 
 ## Product name and differentiation
 
-**Open question for launch.** [DownBad](https://downbad.app/) already offers monitoring under a name that sounds identical to ours. Both products offer uptime checks, heartbeats, alerts, incident updates, status pages and AI integrations. Someone searching for “down bad monitoring” or asking an assistant to install “downbad” could easily pick the other service.
+**Decision · [Epic #116](https://github.com/shady-labs/downbad-interface/issues/116).** Use lowercase **pninefive**. The selected domain is `pninefive.xyz`. Our previous name overlaps with [DownBad](https://downbad.app/), a separate monitoring product. Preserve the distinction when helping customers find the right software.
 
 ### Which integration belongs to which product?
 
-| | Our down bad | DownBad at downbad.app |
+| | pninefive | DownBad at downbad.app |
 | --- | --- | --- |
 | Publisher | [shady-labs](https://github.com/shady-labs) | [downbadapp](https://github.com/downbadapp) |
-| AI integration | [Seven skills](https://github.com/shady-labs/downbad-skills) and [read-only MCP tools](https://cockblock.vercel.app/docs#mcp) | [Plugin with four skills](https://github.com/downbadapp/downbad-plugin) and [MCP tools](https://downbad.app/docs/how-to/mcp-server/) that include writes |
+| AI integration | [Seven skills](https://github.com/shady-labs/downbad-skills) and [read-only MCP tools](https://pninefive.xyz/docs#mcp) | [Plugin with four skills](https://github.com/downbadapp/downbad-plugin) and [MCP tools](https://downbad.app/docs/how-to/mcp-server/) that include writes |
 | Starting point | Enroll a host, add a monitor or publish a standalone status page | Enter a domain to discover website, certificate, DNS and registration checks |
 
 The [MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers?search=app.downbad) named `app.downbad/mcp` points to the other publisher. Use our own docs for connection details. Check the publisher and endpoint before providing a workspace credential.
@@ -66,15 +66,11 @@ Their [product page](https://downbad.app/) and [changelog](https://downbad.app/c
 
 This comparison uses public documentation. We did not test their paid dashboard or find public documentation for a comparable host agent. The overlap alone says nothing about copying.
 
-### Questions before choosing a domain
+### Transition
 
-- Can a developer find the right project, plugin and MCP endpoint from the spoken name alone? Ask a few people to try without giving them a link or using credentials.
-- Should we keep the name or shortlist distinct alternatives? Check search results, domains, GitHub, skills.sh and the MCP Registry for each candidate.
-- Which first demo best explains our value to a small team managing its own servers?
+Use [pninefive.xyz](https://pninefive.xyz) in customer examples and keep the previous hosts operational. Arcade 03 is the full wordmark. Compact layouts use arcade 04. Preserve the current passkey origin and installed software through the transition. Coordinate repository names, signed downloads, updates and automation before moving any of them. Confirm the publisher and working links before [directory distribution](https://github.com/shady-labs/downbad-skills/issues/14).
 
-Record the decision here before changing names. Any rename needs a compatibility plan for existing URLs, passkey origins, installers, agent identities, CLI commands and integrations.
-
-## down bad Security
+## pninefive Security
 
 Build a lightweight security workspace for developers, startups and small infrastructure teams. Start with one host or authorized integration. Help the operator identify a meaningful change, review the evidence and verify a fix. Make monitoring useful without requiring an AI connection or permission to change infrastructure.
 
@@ -102,7 +98,7 @@ Developers should be able to use the dashboard, REST API, CLI, MCP or agent skil
 
 **Prompt to try in a future demo**
 
-> I just deployed my app. Show me what down bad can monitor, what access it needs and what I should fix first. Ask before changing anything.
+> I just deployed my app. Show me what pninefive can monitor, what access it needs and what I should fix first. Ask before changing anything.
 
 ### How to use this document
 
@@ -134,7 +130,7 @@ The sprint numbers describe a proposed sequence. Only [Shipped](#shipped) record
 
 ## Sprint 4.4 · Internal security hardening
 
-Protect down bad before expanding what connected assistants can do. Keep the existing PR-only workflow. Record the tested revision, local checks, migration rehearsal where applicable and recovery steps in each release PR.
+Protect pninefive before expanding what connected assistants can do. Keep the existing PR-only workflow. Record the tested revision, local checks, migration rehearsal where applicable and recovery steps in each release PR.
 
 - **Release safeguards.** Verify secret scanning, push protection, dependency updates and a monitored private reporting channel. Test with synthetic data.
 - **Access boundaries.** Verify that migration privileges stay separate from the serving application. Exercise workspace isolation, credential rotation and revocation across the API, dashboard, agent and CLI.
@@ -160,7 +156,7 @@ A developer should be able to ask an assistant to set up monitoring for a reposi
 7. **GitHub and Vercel deployment tracking.** Import successful deployments automatically. Verify webhook signatures, deduplicate retries and distinguish environments. Keep manual and CI recording available.
 8. **Infrastructure as code.** Extend `downbad.yaml` to manage server bindings, Docker monitoring and agent-run private checks. Keep secrets outside the file and support validation, dry runs and repeatable applies.
 
-### Protect down bad itself
+### Protect pninefive itself
 
 - Test workspace isolation and least privilege across the dashboard, API, agents and MCP. Keep platform administration separate from assistant access. Support credential rotation and prompt revocation.
 - Require explicit opt-in for security telemetry. Document collected fields, access, retention, deletion and how to disable collection. Exclude secret values and raw payloads from audit records and AI exports.
@@ -303,12 +299,12 @@ An observation records one source’s evidence. A finding describes something an
 
 ### AI Guard · Which tools can act on our behalf?
 
-Start with down bad’s own assistant connections. Expand to authorized providers that expose permissions or activity. Keep the monitoring agent on a server distinct from an AI client that can request actions.
+Start with pninefive’s own assistant connections. Expand to authorized providers that expose permissions or activity. Keep the monitoring agent on a server distinct from an AI client that can request actions.
 
 - **Inventory.** Show each client, tool server, owner, workspace, environment, authentication method, permitted tools, credential expiry and last observed use. Label declared, observed and unknown permissions distinctly.
 - **Permission review.** Compare grants with the team’s environment policy. Flag unused privileges and unexpected changes for an owner to review. Do not infer inactivity when an integration lacks usage history.
 - **Activity and approvals.** Show recent tool calls, requesting identity, policy decision, approver, outcome and correlation ID. Keep raw prompts, secrets and sensitive arguments out of the timeline.
-- **Response.** Let an authorized owner revoke a down bad connection, review affected workflows and confirm that access ended. Link to the provider for actions outside our control. Offer an emergency pause for supported connections.
+- **Response.** Let an authorized owner revoke a pninefive connection, review affected workflows and confirm that access ended. Link to the provider for actions outside our control. Offer an emergency pause for supported connections.
 - **Dashboard.** Show connected agents, registered MCP servers, pending approvals, permission reviews and expiring credentials. Link each count to its underlying records.
 
 **Release check.** Compare two simulated clients with different grants. Verify that a reviewer can distinguish a denied request from a completed change, revoke one client without affecting the other and see where provider coverage ends.
@@ -324,7 +320,7 @@ Start with down bad’s own assistant connections. Expand to authorized provider
 
 ## Sprint 8.5 · Explore preventive controls and an MCP Gateway
 
-Make the gateway optional. An operator explicitly connects selected clients to approved MCP servers through down bad. Display which connections are covered. Direct connections outside the gateway remain outside its enforcement.
+Make the gateway optional. An operator explicitly connects selected clients to approved MCP servers through pninefive. Display which connections are covered. Direct connections outside the gateway remain outside its enforcement.
 
 1. Authenticate the user and client. Resolve the workspace, destination, environment and permitted tools.
 2. Evaluate the requested action against a versioned policy. Start in observation mode and preview what would be allowed, blocked or sent for approval.
@@ -380,7 +376,7 @@ Start with one reversible, explicitly authorized operation on a test workload. A
 
 ### What to build and what to integrate
 
-| Own in down bad | Integrate or evaluate |
+| Own in pninefive | Integrate or evaluate |
 | --- | --- |
 | Shared asset identity, ownership, environments and coverage | Agent reports, cloud inventories and Kubernetes metadata |
 | Findings, prioritization, exceptions and verified closure | Advisory feeds, GitHub security alerts and Trivy |
@@ -514,23 +510,23 @@ Start with a specific target and coverage. Return users to their original approv
 
 The cloud picker accepts local CLI snapshots. Continuous inventory sync, provider roles and cloud posture checks remain separate work. Before building them, validate demand for ongoing discovery, review the minimum permissions and design revocation and retention controls.
 
-- Sprint 4 · [Developer console and AI onboarding](https://github.com/shady-labs/cockblock/pull/19), [scoped REST, read-only MCP, CLI and manual or CI deployment events](https://github.com/shady-labs/cockblock-api/pull/16), diagnostic exports, YAML for public HTTP and TCP monitors, page settings and webhooks, and [seven agent skills](https://github.com/shady-labs/downbad-skills).
+- Sprint 4 · [Developer console and AI onboarding](https://github.com/shady-labs/downbad-interface/pull/19), [scoped REST, read-only MCP, CLI and manual or CI deployment events](https://github.com/shady-labs/downbad-infra/pull/16), diagnostic exports, YAML for public HTTP and TCP monitors, page settings and webhooks, and [seven agent skills](https://github.com/shady-labs/downbad-skills).
 
-- [Pixel bot loader](https://github.com/shady-labs/cockblock/pulls?q=is%3Apr+head%3Afeat%2Fpixel-loader) for slow requests in both themes with a still pose for reduced motion.
+- [Pixel bot loader](https://github.com/shady-labs/downbad-interface/pulls?q=is%3Apr+head%3Afeat%2Fpixel-loader) for slow requests in both themes with a still pose for reduced motion.
 
-- Sprint 3.5 brings shared chart inspection, monitor analytics, infrastructure trends and refreshing public uptime windows. [API PR #15](https://github.com/shady-labs/cockblock-api/pull/15).
+- Sprint 3.5 brings shared chart inspection, monitor analytics, infrastructure trends and refreshing public uptime windows. [API PR #15](https://github.com/shady-labs/downbad-infra/pull/15).
 
-- Compare radar response times across Live, 24h, 7d, 30d and 90d. [History API](https://github.com/shady-labs/cockblock-api/pull/14).
+- Compare radar response times across Live, 24h, 7d, 30d and 90d. [History API](https://github.com/shady-labs/downbad-infra/pull/14).
 
-- Live gateway hero and ten-second radar refresh with per-monitor ages and due times. [Timing API](https://github.com/shady-labs/cockblock-api/pull/13).
+- Live gateway hero and ten-second radar refresh with per-monitor ages and due times. [Timing API](https://github.com/shady-labs/downbad-infra/pull/13).
 
-- Show the actual audience of each monitor, including checks listed on both public surfaces. [Visibility API](https://github.com/shady-labs/cockblock-api/pull/12).
+- Show the actual audience of each monitor, including checks listed on both public surfaces. [Visibility API](https://github.com/shady-labs/downbad-infra/pull/12).
 
-- [down bad radar](https://overline-pilot.vercel.app/radar) and a live homepage sample. [Feed PR](https://github.com/shady-labs/cockblock-api/pull/10).
+- [pninefive radar](https://pninefive.xyz/radar) and a live homepage sample. [Feed PR](https://github.com/shady-labs/downbad-infra/pull/10).
 
 - Health colors for each sample, a threshold key and a simulated CPU spike in the demo.
 
 - Shared the original 24-sample Infrastructure block style across the site. See the [console guide](README.md#infrastructure-console).
 
 - Public incident anchors, newest-first active timelines, resolved disclosures and UTC snapshot time. See the [status page guide](README.md#publish-a-standalone-status-page).
-- [Steady telemetry charts and five-second polling](https://github.com/shady-labs/cockblock/pull/6).
+- [Steady telemetry charts and five-second polling](https://github.com/shady-labs/downbad-interface/pull/6).

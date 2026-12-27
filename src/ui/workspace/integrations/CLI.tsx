@@ -36,7 +36,7 @@ export function CLI({demo,assistant}:{demo:boolean;assistant?:string}) {
     <section className="card card-body dev-tools"><h2>1 · Install the CLI</h2>{install}</section>
     <section className="card card-body dev-tools">
       <h2>2 · Verify and connect</h2>
-      <p>Add <code>$HOME/.local/bin</code> to PATH, or your Go bin directory for manual builds. Expect the published release version from the signed installer or dev for a local build. Check the <a href="https://github.com/shady-labs/downbad-infra/releases">release</a>.</p>
+      <p>Add <code>$HOME/.local/bin</code> to PATH, or your Go bin directory for manual builds. Expect the published release version from the signed installer or dev for a local build. Check the <a href="/source/cli/releases">release</a>.</p>
       <Snippet code={cliCommands.verify}/>
       <p>Open the login link from your terminal. Select one workspace, check the permissions and enter your terminal code. Review access under Connections.</p>
       <a href="/docs#cli">CLI guide ↗</a>

@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an improvement to down bad
+about: Suggest an improvement to pninefive
 ---
 
 ## What are you trying to do?
