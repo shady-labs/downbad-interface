@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Find old passkeys under **Can’t use your passkey?**. The primary action always signs in here. God Mode → Users shows verified migration progress and the last old-key sign-in.
+
 - Save a pninefive.xyz passkey after signing in with your old one. Keep both credentials and finish later from your account settings.
 
 - Count visits to public product pages with Vercel Web Analytics. Exclude private flows and customer status pages, and remove query strings and fragments from page URLs.

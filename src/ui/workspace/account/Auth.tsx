@@ -19,15 +19,13 @@ export default function Auth({ request, announceSession, complete, initialLogin,
 }) {
   const [login, setLogin] = useState(initialLogin || admin);
   const [choosing,choose]=useState(Boolean(connect && !admin));
-  const [useWindow, setWindow] = useState(false);
+  const help = useRef<HTMLDetailsElement>(null);
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), [login]);
   const [draft, setDraft] = useState({name:'', handle:''});
   const [upgrade,setUpgrade]=useState<PublicKeyCredentialCreationOptionsJSON>();
   const [working,setWorking]=useState(false);
   const [failure,setFailure]=useState('');
-  const mode = !login ? 'register' : useWindow ? 'window' : 'login';
-  const labels = {register:'Create account with a passkey',window:'Open passkey window',login:'Sign in with a passkey'};
   const originalPage = location.origin===passkeyOrigin && !connect && !location.hash && !admin;
   const title = admin ? 'Confirm admin access' : login ? 'Sign in' : 'Create account';
 
@@ -57,7 +55,11 @@ export default function Auth({ request, announceSession, complete, initialLogin,
         response = credential.toJSON();
       } catch (err) {
         if (method==='login' && canRetryInWindow(err,location.origin)) {
-          setWindow(true);
+          setFailure('No passkey received. Try again or use your old passkey below.');
+          if (help.current) {
+            help.current.open=true;
+            help.current.querySelector('summary')?.focus();
+          }
           return;
         }
         throw err;
@@ -113,20 +115,19 @@ export default function Auth({ request, announceSession, complete, initialLogin,
       <p className="m-[.75rem_0_1.65rem] text-[.8rem] leading-[1.7] text-muted">{connect ? 'Keep the installer open. You’ll review the server after this step.' : login ? 'Welcome back. Continue with your saved passkey.' : 'Start with a workspace and save a passkey.'}</p>
       {error && <p className="error-message m-[.8rem_0] text-[.78rem]" role="alert">{error}</p>}
       {originalPage && !login ? <a className="button primary" href={publicOrigin+'/app?signup'}>Create account on pninefive.xyz</a> : login ? <>
-        {useWindow && <p role="status" className="mb-4 text-[.8rem]">No passkey received. If you joined before the move, use your original passkey.</p>}
-        {failure && <p className="error-message" role="alert">{failure}</p>}
-        <form onSubmit={e=>{e.preventDefault();void signIn(useWindow?'window':'login');}}>
-          <button className="button primary" disabled={working}>{working?'Working…':labels[mode]}</button>
+        {failure && <p className="error-message mb-4" role="alert">{failure}</p>}
+        <form onSubmit={e=>{e.preventDefault();void signIn('login');}}>
+          <button className="button primary" disabled={working}>{working?'Working…':'Sign in with a passkey'}</button>
           {originalPage && <a className="button secondary" href={publicOrigin+'/app?login'}>Sign in on pninefive.xyz</a>}
-          {location.origin===publicOrigin && <button className="button secondary" type="button" disabled={working}
-            onClick={()=>signIn(useWindow?'login':'window')}>{useWindow?'Retry on this page':'Use my old passkey'}</button>}
         </form>
-      </> : <ActionForm label={labels.register} submit={async data=>{try { await authenticate('register',data); } catch (err) {throw friendlyPasskeyError(err);}}}>
+      </> : <ActionForm label="Create account with a passkey" submit={async data=>{try { await authenticate('register',data); } catch (err) {throw friendlyPasskeyError(err);}}}>
           <label>Workspace name<Input name="name" value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})} maxLength={60} placeholder="Acme Engineering" required /></label>
           <label>Username<Input name="handle" value={draft.handle} onChange={e=>setDraft({...draft,handle:e.target.value})} maxLength={32} minLength={3} spellCheck={false} autoComplete="username webauthn" placeholder="acme-eng" required /></label>
       </ActionForm>}
-      <details className="m-[1.15rem_0_0] text-[.73rem] text-muted [&_p]:mt-3 [&_p]:text-[.75rem] [&_strong]:text-text"><summary className="w-fit leading-[1.7] cursor-pointer">{login?'Can’t use your passkey?':'About your passkey'}</summary>
+      <details ref={help} key={login?'login':'signup'} className="m-[1.15rem_0_0] text-[.73rem] text-muted [&_p]:mt-3 [&_p]:text-[.75rem] [&_strong]:text-text"><summary className="w-fit leading-[1.7] cursor-pointer">{login?'Can’t use your passkey?':'About your passkey'}</summary>
         {login && <p>Choose the device or password manager that holds your saved passkey.</p>}
+        {login && location.origin===publicOrigin && <button className="button secondary compact mt-3" type="button" disabled={working}
+          onClick={()=>signIn('window')}>Use my old passkey</button>}
         {login && location.origin===publicOrigin && <p>Pop-ups blocked? <button type="button" className="underline" disabled={working} onClick={()=>signIn('original')}>Try my old passkey on this page</button></p>}
         <PasskeyHelp/>
         {location.origin===publicOrigin && <p><a href={passkeyOrigin+(connect?'/connect':'/app')+location.search+location.hash}>Use the original sign-in page</a> if your browser cannot use your passkey here.</p>}
