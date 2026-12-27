@@ -59,7 +59,7 @@ export default function Home({ radar }: { radar?: string }) {
 <details><summary>{"What can visitors see?"}</summary><p>{"Your public page shows published components and public incidents. Server metrics, container names and private checks stay in your workspace unless you share them."}</p></details>
 </div>
 </section>
-<section className={"wrap closing"}><h2>{"Ready to run your first check?"}</h2><div className={"cta"}><a className={"button primary"} href={"/app"}>{"Create workspace ↗"}</a><a className={"button secondary"} href={"/demo"}>{"Try demo · No account needed"}</a></div></section>
+<section className={"wrap closing"}><h2>{"Ready to run your first check?"}</h2><div className={"cta"}><a className={"button primary"} href={"/app?signup"}>{"Create workspace ↗"}</a><a className={"button secondary"} href={"/demo"}>{"Try demo · No account needed"}</a></div></section>
 </>}</main>
 <footer className={"wrap"}><Brand /><a href="/#product">Features</a><a href="/#faq">FAQ</a><a href="/radar">radar</a><a href={"/docs"}>{"Documentation"}</a><a href={"/docs#mcp"}>{"MCP & API"}</a><a href={"/changelog"}>{"Changelog"}</a><a href={"/app?login"}>{"Sign in"}</a></footer>
 

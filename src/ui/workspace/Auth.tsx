@@ -1,11 +1,11 @@
 import {PasskeyHelp, friendlyPasskeyError, requirePasskeys} from './Passkeys';
 import {announceChange} from '../shared/access';
-import { BlockGraph } from '../shared/BlockGraph';
 import { Input } from '../shared/controls';
 import { useState } from 'react';
-import { ActionForm, Brand } from '../shared/components';
+import { ActionForm } from '../shared/components';
 import { ThemeButton } from '../shared/preferences';
 import type { Request } from '../shared/http';
+import {ErrorRain} from './ErrorRain';
 
 export default function Auth({ request, complete, initialLogin, admin, connect, error }: {
   request: Request; complete(): void; initialLogin: boolean; admin: boolean; connect?: boolean; error?: string;
@@ -13,7 +13,7 @@ export default function Auth({ request, complete, initialLogin, admin, connect, 
   const [login, setLogin] = useState(initialLogin || admin);
   const [choosing,choose]=useState(Boolean(connect && !admin));
   const [draft, setDraft] = useState({name:'', handle:''});
-  const title = admin ? 'Confirm admin access' : login ? 'Sign in to down bad' : 'Create your workspace';
+  const title = admin ? 'Confirm admin access' : login ? 'Sign in' : 'Create account';
 
   async function authenticate(form: FormData) {
     const key = requirePasskeys();
@@ -34,16 +34,14 @@ export default function Auth({ request, complete, initialLogin, admin, connect, 
 
   return <main className="auth-layout">
     <section className="auth-brand">
-      <div className="auth-heading"><Brand /><ThemeButton /></div>
-      <div className="auth-copy"><h1>{connect?'Connect a server.':'Know when things go down bad.'}</h1>
-        <p>{connect?'Choose your account, review the server and wait for its first report.':'Monitor endpoints and get alerts, or keep people informed with a standalone status page.'}</p></div>
-      <div className="auth-signal" aria-hidden="true">
-        <BlockGraph columns={[6,7,6,7,8,6,6,7,8,7,4,2,1,2,3,6,8,7,6,7,7,8,7,7].map(level => ({
-          level, tone: level < 3 ? 'down' : level < 5 ? 'degraded' : 'healthy',
-        }))} />
+      <div className="auth-copy"><h1>{connect ? <>Connect<br/><span className="auth-purple">your server.</span></> : <><span className="auth-yellow">Know</span> when<br/>things go<br/><span className="auth-purple">down bad.</span></>}</h1>
+        <p>{connect?'Choose your workspace. Review the server. Verify its first report.':'Your endpoints, servers and status pages. One place to keep an eye on them.'}</p>
       </div>
+      <ErrorRain/>
     </section>
-    <section className="auth-content"><div className="auth-card">
+    <section className="auth-content" aria-label="Account access">
+      <div className="auth-tools"><ThemeButton iconOnly /></div>
+      <div className="auth-scroll" tabIndex={0} aria-label="Sign-in panel"><div className="auth-card">
       {choosing ? <div className="account-entry">
         <h2>Let’s connect your server.</h2>
         <p>New to down bad? Create a workspace with a passkey. You’ll return here to review the installation.</p>
@@ -53,15 +51,11 @@ export default function Auth({ request, complete, initialLogin, admin, connect, 
       </div> : <>
       {connect && !admin && <button type="button" className="button quiet compact" onClick={()=>setLogin(!login)}>{login?"Need a workspace? Create account":"Already registered? Sign in"}</button>}
       {!admin && !connect && <div className="switcher" aria-label="Account access">
-        <button type="button" className={!login ? 'active' : ''} aria-pressed={!login} onClick={() => setLogin(false)}>Create account</button>
         <button type="button" className={login ? 'active' : ''} aria-pressed={login} onClick={() => setLogin(true)}>Sign in</button>
+        <button type="button" className={!login ? 'active' : ''} aria-pressed={!login} onClick={() => setLogin(false)}>Create account</button>
       </div>}
       <h2>{title}</h2>
-      <p>{connect ? 'Keep the installer open. After this step, check the server name and workspace before connecting.' : 'Use a passkey from your device or password manager.'}</p>
-      {login ? <details><summary>Can’t use your passkey?</summary>
-        <p>Retry a cancelled prompt or choose another device in your browser. Open the same address you used to register.</p>
-        <PasskeyHelp/>
-      </details> : <><PasskeyHelp/><p>After signup, open your workspace menu → Passkeys to add a backup.</p></>}
+      <p className="auth-intro">{connect ? 'Keep the installer open. You’ll review the server after this step.' : login ? 'Welcome back. Continue with your saved passkey.' : 'Start with a workspace and save a passkey.'}</p>
       {error && <p className="error-message" role="alert">{error}</p>}
       <ActionForm key={String(login)} label={login ? 'Sign in with a passkey' : 'Create account with a passkey'} submit={async data=>{try { await authenticate(data); } catch (err) {throw friendlyPasskeyError(err);}}}>
         {!login && <>
@@ -69,8 +63,18 @@ export default function Auth({ request, complete, initialLogin, admin, connect, 
           <label>Username<Input name="handle" value={draft.handle} onChange={e=>setDraft({...draft,handle:e.target.value})} maxLength={32} minLength={3} spellCheck={false} autoComplete="username webauthn" placeholder="acme-eng" required /></label>
         </>}
       </ActionForm>
-      {!connect && <p><a className="link-inline" href="/demo">Try the interactive demo</a></p>}
+      <details className="auth-help"><summary>{login?'Can’t use your passkey?':'About your passkey'}</summary>
+        {login && <p>Retry a cancelled prompt or choose another device in your browser. Open the same address you used to register.</p>}
+        <PasskeyHelp/>
+        {!login && <p>After signup, add a backup under Workspace &amp; account → Passkeys.</p>}
+      </details>
+      {!admin && <div className="auth-upcoming" aria-label="Upcoming sign-in options">
+        <div className="auth-divider"><span>More ways to sign in</span><small>Coming soon</small></div>
+        <div className="auth-providers"><button type="button" disabled aria-label="Google sign-in, coming soon"><span aria-hidden="true">G</span>Google</button>
+          <button type="button" disabled aria-label="GitHub sign-in, coming soon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.82.09-.65.35-1.08.64-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.86v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</button></div>
+      </div>}
+      {!connect && !admin && <a className="auth-demo" href="/demo">Just looking? Try the demo</a>}
       </>}
-    </div></section>
+    </div></div></section>
   </main>;
 }

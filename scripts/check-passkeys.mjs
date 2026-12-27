@@ -15,7 +15,7 @@ try {
   const first=await add();
   const button=name=>page.getByRole('button',{name,exact:true});
   const handle='backup-'+Date.now().toString(36);
-  await page.goto(origin+'/app');
+  await page.goto(origin+'/app?signup');
   assert.equal(new URL(page.url()).origin,origin);
   await page.getByLabel('Workspace name').fill('Backup rehearsal');
   await page.getByLabel('Username').fill(handle);

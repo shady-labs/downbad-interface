@@ -42,7 +42,7 @@ try{
     await button(/Already have an account/).press('Enter');
     await button('Sign in with a passkey').waitFor();
     await shot('sign-in');
-    await page.goto(origin+'/app');
+    await page.goto(origin+'/app?signup');
     const name=page.getByLabel('Workspace name'), username=page.getByLabel('Username');
     await name.fill('Orbit sample');
     await username.fill('te');

@@ -1,86 +1,101 @@
-/* Passkey entry */
-
-.auth-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
-
+/* Window-sized account entry; only the form panel may scroll. */
 .auth-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(24rem, 1fr);
-  min-height: 100vh;
-  min-height: 100svh;
-  background: var(--background);
+  display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr);
+  height:100%; min-height:0; overflow:hidden; background:var(--background);
 }
-
 .auth-brand {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(2rem, 5vw, 5rem);
-  overflow: hidden;
-  background: var(--background);
+  position:relative; display:flex; flex-direction:column; justify-content:center;
+  min-width:0; min-height:0; overflow:hidden; padding:clamp(2rem,6vw,6rem);
+  background:var(--background);
+  border-inline-end:1px solid color-mix(in srgb,var(--console-purple) 28%,var(--line));
+}
+.auth-brand::after {content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:repeating-linear-gradient(transparent 0 3px,#0000000b 3px 4px);}
+.auth-copy {position:relative; z-index:1; margin:0;}
+.auth-copy h1 {font-size:clamp(2.8rem,5.3vw,5.5rem); font-weight:750; letter-spacing:-.065em;line-height:1.12;max-width:12ch;text-shadow:3px 3px 0 var(--background);}
+.auth-yellow {color:var(--action-fill);text-shadow:3px 3px 0 color-mix(in srgb,var(--action-fill) 25%,var(--background));}
+.auth-purple {color:var(--console-purple);text-shadow:3px 3px 0 color-mix(in srgb,var(--console-purple) 25%,var(--background));}
+[data-theme="light"] .auth-yellow {color:#896400;}
+.auth-copy p {max-width:34ch;margin-top:1.8rem;padding-inline-start:1rem;border-inline-start:2px solid var(--console-purple);color:var(--muted);font-size:.85rem;line-height:1.8;}
+.auth-content {min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--background);}
+.auth-tools {display:flex;justify-content:flex-end;padding:1.25rem 1.5rem .5rem;flex:none;}
+.auth-tools .theme-icon {display:grid;place-items:center;width:2.6rem;height:2.6rem;min-height:2.6rem;padding:.65rem;border-color:transparent;background:transparent;}
+.auth-tools .theme-icon:hover {border-color:var(--line);background:var(--panel);}
+.theme-icon svg {width:1.15rem;height:1.15rem;}
+.auth-scroll {flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;padding:1.5rem clamp(1.25rem,4vw,4rem) 3.5rem;overscroll-behavior:contain;}
+.auth-scroll:focus-visible {outline:2px solid var(--focus);outline-offset:-3px;}
+.auth-card {width:min(100%,23rem);min-width:0;margin-block:auto;align-self:center;flex:none;}
+.auth-card .switcher {display:flex;gap:1.75rem;margin:0 0 2rem;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;}
+.auth-card .switcher button {min-height:2.75rem;padding:.65rem 0;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:0;background:none;color:var(--muted);font-size:.8rem;}
+.auth-card .switcher .active {color:var(--text);border-color:var(--console-purple);box-shadow:none;}
+.auth-card h2 {font-size:1.8rem;line-height:1.2;letter-spacing:-.06em;font-weight:650;}
+.auth-card .auth-intro {margin:.75rem 0 1.65rem;color:var(--muted);font-size:.8rem;line-height:1.7;}
+.auth-card form {display:grid;gap:.95rem;margin:0;}
+.auth-card form label {font-size:.78rem;}
+.auth-card form .actions {margin:0;display:block;}
+.auth-card form .button {width:100%;min-height:2.9rem;justify-content:center;font-size:.82rem;}
+.auth-card form .button.primary {box-shadow:4px 4px 0 color-mix(in srgb,var(--action-fill) 25%,var(--background));}
+.auth-card form .button.primary:active {transform:translate(2px,2px);box-shadow:2px 2px 0 color-mix(in srgb,var(--action-fill) 25%,var(--background));}
+.auth-card .auth-help {margin:1.15rem 0 0;font-size:.73rem;color:var(--muted);}
+.auth-help summary {cursor:pointer;width:fit-content;line-height:1.7;}
+.auth-help p {margin-top:.75rem;font-size:.75rem;}
+.auth-help strong {color:var(--text);}
+.auth-upcoming {margin-top:2rem;}
+.auth-divider {display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--muted);font-size:.7rem;}
+.auth-divider small {font-size:.65rem;white-space:nowrap;}
+.auth-providers {display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-top:.8rem;}
+.auth-providers button {display:flex;align-items:center;justify-content:center;gap:.65rem;min-height:2.75rem;border:1px solid var(--line);border-radius:2px;background:transparent;color:var(--muted);font-size:.76rem;}
+.auth-providers button:disabled {opacity:.8;cursor:default;}
+.auth-providers svg {height:1rem;width:1rem;}
+.auth-providers span {font-size:1.1rem;font-weight:650;}
+.auth-card .auth-demo {display:block;width:fit-content;margin:1.8rem auto 0;font-size:.7rem;color:var(--muted);text-decoration:none;}
+.auth-demo:hover {color:var(--text);text-decoration:underline;}
+.auth-card .error-message {font-size:.78rem;margin:.8rem 0;}
+.account-entry {display:grid;gap:1rem;}
+.account-entry p,.account-entry small {font-size:.8rem;color:var(--muted);}
+@media(max-width:60rem) {
+  .auth-layout {grid-template-columns:1fr;}
+  .auth-brand {display:none;}
+  .auth-tools {padding:.75rem 1rem 0;}
+  .auth-scroll {padding:1.5rem 1.5rem 2rem;}
+  .auth-card {width:min(100%,24rem);}
+}
+@media(max-height:620px) {
+  .auth-scroll {padding-block:1rem 1.5rem;}
+  .auth-card .switcher {margin-bottom:1.25rem;}
+  .auth-upcoming {margin-top:1.25rem;}
+  .auth-card .auth-demo {margin-top:1.25rem;}
 }
 
-.auth-brand::before {
-  position: absolute;
-  inset: 28% -12% -28% -18%;
-  z-index: -1;
-  content: "";
-  background:
-    radial-gradient(ellipse at 59% 70%, #ffffff20, transparent 65%),
-    radial-gradient(ellipse at 88% 25%, #ffffff14, transparent 51%);
-  filter: blur(3rem);
+/* Decorative Tetris board: collision, rotations and completed-row clears. */
+.error-rain {position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.auth-console-grid {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.auth-console-grid path {fill:none;stroke:color-mix(in srgb,var(--console-purple) 23%,transparent);stroke-width:1;}
+.error-tile {position:absolute;display:block;color:var(--text);opacity:.9;}
+.error-cell {fill:currentColor;fill-opacity:.25;stroke:currentColor;stroke-width:1.5;}
+.error-cell-shine {fill:none;stroke:currentColor;stroke-opacity:.5;stroke-width:2;}
+.error-cell-shadow {fill:none;stroke:#0009;stroke-width:2;}
+.tetris-stack text {fill:currentColor;font:650 13px var(--mono);letter-spacing:0;}
+.settled-code-bed {fill:var(--background);fill-opacity:.88;}
+.fall-code {position:absolute;left:50%;top:calc(-1 * var(--label-offset));transform:translateX(-50%);z-index:1;white-space:nowrap;padding:.18rem .45rem;border:1px solid currentColor;background:var(--background);font:650 .8rem/1.2 var(--mono);letter-spacing:0;}
+.error-tile.green,.tetris-cell.green,.tetris-label.green {color:var(--signal-up);}
+.error-tile.yellow,.tetris-cell.yellow,.tetris-label.yellow {color:var(--action-fill);}
+[data-theme="light"] :is(.error-tile,.tetris-cell,.tetris-label).yellow {color:#896400;}
+.error-tile.purple,.tetris-cell.purple,.tetris-label.purple {color:var(--console-purple);}
+.error-tile.red,.tetris-cell.red,.tetris-label.red {color:var(--signal-down);}
+.error-tile.falling {animation:error-fall 4.2s steps(var(--fall-steps),end) both;}
+@keyframes error-fall {from {transform:translateY(calc(-1 * var(--fall-distance)));}to {transform:translateY(0);}}
+.tetris-turn {overflow:visible;transform-origin:50% 50%;transform-box:fill-box;animation:tetris-turn 4.2s steps(1,end) both;}
+@keyframes tetris-turn {
+  0%,16% {transform:rotate(var(--turn-start));}
+  34%,42% {transform:rotate(var(--turn-mid));}
+  58%,100% {transform:rotate(0);}
 }
+.tetris-stack {position:absolute;bottom:0;left:0;width:100%;opacity:.9;overflow:hidden;}
+.line-complete {animation:tetris-line .35s steps(4,end) forwards;}
+@keyframes tetris-line {0%,40% {opacity:1;} 20%,100% {opacity:0;}}
+.error-rain-toggle {position:absolute;right:1.5rem;top:1.5rem;z-index:2;display:grid;place-items:center;width:2rem;height:2rem;padding:.45rem;color:var(--muted);background:var(--background);border:1px solid var(--line);border-radius:2px;}
+.error-rain-toggle:hover {color:var(--text);border-color:var(--console-purple);}
+.error-rain-toggle svg {height:.85rem;width:.85rem;}
+@media(prefers-reduced-motion:reduce) {.error-tile.falling,.tetris-turn {animation:none;}}
 
-.auth-copy { margin-block: clamp(6rem, 18vh, 12rem) clamp(6rem, 16vh, 10rem); }
-
-.auth-copy h1 {
-  max-width: 14ch;
-  font-size: clamp(2.5rem, 5.8vw, 5.25rem);
-  font-weight: 695;
-  letter-spacing: -.045em;
-  line-height: 1.02;
-}
-
-.auth-copy p { margin-top: 1.25rem; max-width: 38ch; color: var(--muted); font-size: 1.0625rem; }
-
-.auth-signal {
-  position: absolute;
-  z-index: -1;
-  inset: auto -15% -18% 4%;
-  height: 38%;
-  border-radius: 52% 52% 0 0;
-  border-top: 1px solid #ffffff73;
-  background: radial-gradient(ellipse at 47% 0%, #ffffff24, transparent 62%);
-  box-shadow: 0 -1rem 4rem #ffffff18, inset 0 1rem 3rem #ffffff12;
-  transform: rotate(-12deg);
-}
-
-.auth-content { display: grid; place-items: center; padding: 2.75rem 1.75rem; }
-.auth-card { width: min(100%, 25.5rem); }
-
-.switcher {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: .25rem;
-  margin-bottom: 2rem;
-  padding: .25rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--glass);
-}
-
-.switcher button {
-  min-height: 2.75rem;
-  padding: .5rem;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  font-weight: 620;
-  transition: background-color var(--fast), color var(--fast);
-}
-
-.switcher .active { background: var(--hover); color: var(--text); box-shadow: inset 0 1px 0 #ffffff14; }
-.auth-card h2 { font-size: 2rem; line-height: 1.15; letter-spacing: -.045em; }
-.auth-card form > p { color: var(--muted); }
+@media(prefers-reduced-motion:reduce) {.line-complete {animation:none;}}
