@@ -2,21 +2,13 @@
 
 Start with the problem a visitor or operator has. This is a working list, not a release schedule. When a change ships, move it to Shipped with a PR link. Add any open follow-up as a separate item.
 
-## P1 · Technical rebrand and domain migration
+## P1 · Technical rebrand follow-up
 
-[Web epic #125](https://github.com/shady-labs/downbad-interface/issues/125) is the high-priority follow-up to [the public rebrand](https://github.com/shady-labs/downbad-interface/issues/116). [Rollout and fallback](docs/technical-rebrand) track verified routes and retained clients. Keep unverified provider steps open on the live board.
+[Web #125](https://github.com/shady-labs/downbad-interface/issues/125) · [Integration review](https://github.com/shady-labs/downbad-interface/issues/127). The release owner should finish [agent compatibility evidence](https://github.com/shady-labs/downbad-agent/issues/49) and review legacy usage on 27 January 2027. Keep all existing origins, publishers, commands and credentials. Retirement requires a separate decision.
 
-**[radar accuracy](https://github.com/shady-labs/downbad-infra/issues/155)** · [API #170](https://github.com/shady-labs/downbad-infra/pull/170) isolates the apex homepage, health and pilot status series. Verify two readings per path before the switch. Retain pilot history separately. Check the measured link in each detail.
+### Shipped · 27 Dec 2026
 
-| Release checklist | What to verify |
-| --- | --- |
-| [Backend and scheduler](https://github.com/shady-labs/downbad-infra/issues/156) | Validate `api.pninefive.xyz`, trace the scheduler end to end and keep exactly one job. Retain same-origin dashboard, API and MCP routes. |
-| [Regional probes](https://github.com/shady-labs/downbad-infra/issues/157) | Verify `bom1.probe.pninefive.xyz` and `sin1.probe.pninefive.xyz` one at a time. Keep signed requests and distinguish a coverage gap from a failed check. |
-| [Status and sign-in](https://github.com/shady-labs/downbad-interface/issues/126) | Test `status.pninefive.xyz`, legacy bookmarks and both sign-in paths. Document how to reach status during a website outage. |
-| [Email](https://github.com/shady-labs/downbad-infra/issues/158) | Authenticate `alerts@pninefive.xyz` and confirm alignment, inbox delivery, recovery and opt-outs using an approved test recipient. |
-| [CLI and MCP](https://github.com/shady-labs/downbad-infra/issues/159) and [installed agents](https://github.com/shady-labs/downbad-agent/issues/49) | Verify upgrades, signed releases, issuer boundaries, saved settings, reporting and rollback before considering new technical names. |
-
-[Validate all seven skills](https://github.com/shady-labs/downbad-skills/issues/37) against the confirmed web, CLI and agent contracts. [Final review](https://github.com/shady-labs/downbad-interface/issues/127) requires evidence from all eight workstreams. Keep each legacy route until its consumers have a verified migration path. Record the owner and next review for anything retained. Follow the [compatibility plan](docs/compatibility.md).
+[Web #142](https://github.com/shady-labs/downbad-interface/pull/142) and [API #170](https://github.com/shady-labs/downbad-infra/pull/170) moved radar to the measured apex paths. The public status address, API upstream, regional probes and verified sender are live. [Agent #53](https://github.com/shady-labs/downbad-agent/pull/53) and [skills #41](https://github.com/shady-labs/downbad-skills/pull/41) cover existing installations. See [evidence and fallback](docs/technical-rebrand) and [CLI installer promotion](https://github.com/shady-labs/downbad-infra/pull/171).
 
 ## Current priority · UX · 27 Dec 2026
 

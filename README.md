@@ -1,20 +1,20 @@
 # pninefive web
 
-**Service status** · [Public pilot](https://pninefive.xyz/status/pilot) and [radar](https://pninefive.xyz/radar/pninefive) answer different questions. The pilot shows published components. A radar detail shows which customer path the probe reached. See [service addresses and outage fallback](docs/technical-rebrand).
+**Service status** · [Public pilot](https://status.pninefive.xyz/) and [radar](https://pninefive.xyz/radar/pninefive) answer different questions. The pilot shows published components. A radar detail shows which customer path the probe reached. See [service addresses and outage fallback](docs/technical-rebrand).
 
-**[God Mode → Community probes](https://pninefive.xyz/admin#probes)** · Send a 24-hour trial by default. Select **Skip trial** for a trusted host, or **Offer ongoing hosting** during a guided trial. Both require the volunteer’s agreement and a separate Windows prompt for background installation. The volunteer has 15 minutes to review, accept and pair a verified Windows x64 program in their default browser. See the [coordinator and host guide](docs/delhi-pilot.md). The quick test is optional.
+**[God Mode → Community probes](https://pninefive.xyz/admin#probes)** · Send a 24-hour trial by default. Select **Skip trial** for a trusted host, or **Offer ongoing hosting** during a guided trial. Both require the volunteer’s agreement and a separate Windows prompt for background installation. The volunteer has 15 minutes to review, accept and pair a verified Windows x64 program in their default browser. See the [coordinator and host guide](docs/delhi-pilot.md). The quick test is optional. A volunteer who declines an offer keeps the original trial deadline.
 
 **[New Delhi field guide](https://pninefive.xyz/delhi)** · Share this public link for three manual checks of our health endpoint. Choose Windows, macOS or Linux, copy the command and paste only the three `http=` lines into **Check your results**. The browser shows each request and the median total time when all three return HTTP 200. **Try example** uses sample data locally. Only running the command contacts the health endpoint. **Print / PDF** includes both command variants.
 
 **[Invited host controls](https://pninefive.xyz/delhi/pilot)** · A separate, optional [New Delhi pilot](docs/delhi-pilot.md) lets one invited volunteer review consent, pair a verified Windows x64 probe, see recent checks and withdraw. Only our health endpoint is eligible. Trials run in the foreground. Ongoing hosts can install a Windows service that survives restarts and checks for signed updates. Public applications remain closed. A web deployment alone leaves the pilot closed.
 
-**Domain migration** · Use [pninefive.xyz](https://pninefive.xyz) for current links and setup. [Web epic #125](https://github.com/shady-labs/downbad-interface/issues/125) tracks proposed service domains, radar corrections and retirement checks. Wait for verified cutovers before changing client defaults or removing compatibility routes.
+**Domain migration** · Use [pninefive.xyz](https://pninefive.xyz) for current links and setup. [Web epic #125](https://github.com/shady-labs/downbad-interface/issues/125) tracks compatibility checks following the radar, API, regional probe and email cutovers. Keep existing sign-in and installation addresses available.
 
 **Returning users** · On [pninefive.xyz](https://pninefive.xyz/app?login), choose **Can’t use your passkey? → Use my old passkey**. If prompted, choose **Save passkey** and wait for **Passkey saved**. Once your account has a pninefive.xyz key, using the old key skips setup on every device. For another key, open **Workspace & account → Passkeys → Add backup passkey**. See [sign-in help](docs/compatibility.md#moving-a-passkey).
 
 **God Mode** · [Users](https://pninefive.xyz/admin#users) shows [passkey migration](docs/compatibility.md#passkey-migration-in-god-mode) and the latest old-key sign-in. Only successful sign-ins with a pninefive.xyz key recorded after API migration 028 count as migrated.
 
-[Agent v1.5.2](https://pninefive.xyz/source/agent/releases/tag/v1.5.2) and CLI v1.1.4 start new approvals on [pninefive.xyz](https://pninefive.xyz). Existing installations keep their names, history and credentials. See the [compatibility plan](docs/compatibility.md).
+[Agent v1.5.2](https://pninefive.xyz/source/agent/releases/tag/v1.5.2) and [CLI v1.1.5](https://github.com/shady-labs/downbad-infra/releases/tag/cli-v1.1.5) start new approvals on [pninefive.xyz](https://pninefive.xyz). Existing installations keep their names, history and credentials. See the [compatibility plan](docs/compatibility.md).
 
 For a release, refresh both signed files in `tests/releases/` together. The Node suite verifies the signature and the Windows enrollment fixture uses the same manifest.
 
