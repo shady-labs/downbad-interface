@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore the pninefive wordmark in the top-left corner of the sign-in and create-account screens. It links back to the homepage by click, tap or keyboard.
+
 - Skip documentation and test deployments before requesting a production build. Check production before manual retries and test deployment decisions on every PR.
 
 - Default New Delhi invites to a 24-hour trial. God Mode can skip the trial or offer ongoing hosting. With host consent, a Windows service runs after restarts and checks for signed updates.

@@ -518,3 +518,18 @@ test('the status code label sits inside the piece near its centre', () => {
   }
   assert.deepEqual(labelCell([{x:0,y:0},{x:1,y:0},{x:2,y:0},{x:1,y:1}]),{x:1,y:0});
 });
+
+test('sign-in and create-account screens link the wordmark back to the homepage', async t => {
+  // Auth reads the page URL and the sign-in animation reads page visibility while rendering.
+  const global = globalThis as { location?: unknown; document?: unknown };
+  global.location = new URL('http://localhost/app?login');
+  global.document = { hidden: true };
+  t.after(() => { delete global.location; delete global.document; });
+  const { default: Auth } = await importBundle<typeof import('../src/ui/workspace/account/Auth.tsx')>(
+    "export { default } from './src/ui/workspace/account/Auth.tsx'", {external: true});
+  const request = (() => Promise.reject(new Error('offline'))) as never;
+  for (const initialLogin of [true, false]) {
+    const html = renderToStaticMarkup(createElement(Auth, { announceSession: () => {}, request, complete: () => {}, connect: false, initialLogin, admin: false }));
+    assert.match(html, /<header[^>]*><a href="\/" class="brand" aria-label="pninefive">/);
+  }
+});

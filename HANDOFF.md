@@ -1,5 +1,9 @@
 # pninefive web handoff
 
+## Sign-in homepage link · 28 Dec 2026
+
+[Issue #123](https://github.com/shady-labs/downbad-interface/issues/123). `Auth.tsx` places the shared `Brand` wordmark in an absolute header over both columns. On desktop it lines up with the heading in the decorative column. On phones it sits opposite the theme toggle, and at 320px with 200% text it switches to `p[95]` without overlap or horizontal scroll. It's the first Tab stop, and Enter, click and tap all open `/`. A new test renders both screens and fails without the change. Node 24 typecheck, 134 tests and build passed. Checked in Graphite and Light at desktop, 375px and 320px. Next: review and merge. Not yet released.
+
 ## Deployment budget · 28 Dec 2026 UTC
 
 Keep related changes in one PR. Use `bash scripts/check-production.sh` on current master before a manual retry. It checks for a pending production deployment and compares the live tree with master. CI tests the filter on disposable history, including mixed changes, renames and a missing baseline. It would skip four of the last 30 web merges through 653fdb2. Node 24 typecheck, 133 tests and production build passed. A dedicated master-only hook is configured. The Production workflow replaces direct Git production builds. Preview branches stay native. Release owner to verify hosted checks, production revision and health. See the companion PR for final rollout status.
