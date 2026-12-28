@@ -2,7 +2,7 @@
 
 ## Deployment budget · 28 Dec 2026 UTC
 
-Keep related changes in one PR. Use `bash scripts/check-production.sh` on current master before a manual retry. It checks for a pending production deployment and compares the live tree with master. CI tests the filter on disposable history, including mixed changes, renames and a missing baseline. It would skip four of the last 30 web merges through 653fdb2. Node 24 typecheck, 133 tests and production build passed. Release owner to verify hosted checks, production revision and health. See the companion PR for final rollout status.
+Keep related changes in one PR. Use `bash scripts/check-production.sh` on current master before a manual retry. It checks for a pending production deployment and compares the live tree with master. CI tests the filter on disposable history, including mixed changes, renames and a missing baseline. It would skip four of the last 30 web merges through 653fdb2. Node 24 typecheck, 133 tests and production build passed. A dedicated master-only hook is configured. The Production workflow replaces direct Git production builds. Preview branches stay native. Release owner to verify hosted checks, production revision and health. See the companion PR for final rollout status.
 
 ## Ongoing Delhi hosting · 27 Dec 2026
 

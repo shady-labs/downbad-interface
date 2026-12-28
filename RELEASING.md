@@ -1,12 +1,20 @@
 # Releasing pninefive web
 
+## Production filter
+
+GitHub CI runs on every PR. Pushes to master compare the complete before and after trees with `bash .github/deployment.sh BASE HEAD`. Only top-level Markdown, Markdown under docs, files under tests qualify for skipping. Renames check both paths. Missing history, configuration, scripts, unknown paths, mixed changes and migrations request a build. Recheck exclusions if build inputs change.
+
+Direct Git production deployments are disabled to prevent duplicates. A separate job without checkout posts once to the project's master-only Vercel hook using the repository secret `VERCEL_MASTER_HOOK`. Keep the URL private. Rotate by creating a new master hook, replacing that single repo secret, verifying the next runtime deployment and deleting the old hook. To roll back, remove the Production workflow and restore the master flag and branch test together in one PR. Never run both triggers. Confirm the deployed revision before any manual recovery.
+
+## Branches
+
 Use a short-lived branch such as `fix/login` for routine work. For a hosted Vercel preview, start from `master` with `git switch -c preview/login` and push that branch. Use a single name after `preview/`. Each push to that branch requests a new build and shares the team deployment quota.
 
 Keep related changes together. Before any manual retry, run `bash scripts/check-production.sh` on current master with authenticated Vercel CLI and jq. This only reads production metadata. Stop if already live, busy, unchanged or uncertain. Coordinate one release owner and check GitHub CI and Vercel immediately before retrying. Never retry blindly after a timeout or quota rejection. A deliberate environment-only redeploy needs a separate decision.
 
-For a routine PR, wait for GitHub checks. For an opted-in preview, also verify the Vercel build matches the PR head. After merging, compare the live deployment commit with `master`. If the team reaches its deployment limit, check capacity and the latest commit before retrying production.
+For a routine PR, wait for GitHub checks. For an opted-in preview, also verify the Vercel build matches the PR head. After merging, check the Production workflow decision first. A skip leaves the previous release live. A hook acknowledgment only confirms queuing. Check Vercel for completion and compare the deployed commit with master. If the team reaches its deployment limit, check capacity and the latest commit before retrying production.
 
-Vercel builds merges into `master` for production in `team-shady/cockblock`. Only `preview/*` branches request preview URLs. GitHub CI runs on every PR. Run the [local checks](CONTRIBUTING.md) before merging. Vercel builds do not run the full test suite. Set the preview API origin to an isolated API before testing the gateway.
+The Production workflow requests a build of the latest `master` for runtime changes in `team-shady/cockblock`. Only `preview/*` branches request preview URLs. GitHub CI runs on every PR. Run the [local checks](CONTRIBUTING.md) before merging. Vercel builds do not run the full test suite. Set the preview API origin to an isolated API before testing the gateway.
 
 ## Live pilot routing
 
