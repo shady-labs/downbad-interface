@@ -1,5 +1,9 @@
 # pninefive web handoff
 
+## Deployment budget · 28 Dec 2026 UTC
+
+Keep related changes in one PR. Use `bash scripts/check-production.sh` on current master before a manual retry. It checks for a pending production deployment and compares the live tree with master. CI tests the filter on disposable history, including mixed changes, renames and a missing baseline. It would skip four of the last 30 web merges through 653fdb2. Node 24 typecheck, 133 tests and production build passed. Release owner to verify hosted checks, production revision and health. See the companion PR for final rollout status.
+
 ## Ongoing Delhi hosting · 27 Dec 2026
 
 [Community probes #132](https://github.com/shady-labs/downbad-interface/issues/132) · [Coordinator and host guide](docs/delhi-pilot.md). God Mode defaults to a 24-hour trial. Skip trial asks the host for ongoing consent immediately. Offer ongoing hosting leaves a paired trial untouched until accepted. The Windows service requires local approval. Keep the trial foreground, the invite single use and the quick test optional. No live invitation or field test during rollout.

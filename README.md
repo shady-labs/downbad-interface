@@ -364,6 +364,8 @@ GitHub protects `master` for everyone, including admins. Direct pushes, force pu
 3. Open a pull request into `master`. Include test results. For a hosted preview, use a branch like `preview/login` and review the build for the current commit. A contributor with merge access can merge their own PR without a second approval.
 4. Merge on GitHub and verify the [production release](RELEASING.md). GitHub automatically deletes eligible source branches in this repository after merge. Forks control their own cleanup.
 
+Batch related changes into one PR. Before a manual retry run `bash scripts/check-production.sh` from current master. See [release checks](RELEASING.md).
+
 Vercel automatically deploys `master` to production and creates previews only for `preview/*` branches. Ordinary branches use GitHub CI. Run the full test suite locally and include the results in your PR. Use `/demo` for preview checks without an API.
 
 ## Project guides
