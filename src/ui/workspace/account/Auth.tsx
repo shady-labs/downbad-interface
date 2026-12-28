@@ -4,6 +4,7 @@ import { Input } from '../../shared/controls.tsx';
 import { useEffect, useRef, useState } from 'react';
 import {canRetryInWindow, getWindowAssertion, nativeEnrollment} from './passkeyWindow.ts';
 import { ActionForm } from '../../shared/components.tsx';
+import { Brand } from '../../shared/Wordmark.tsx';
 import { ThemeButton } from '../../shared/preferences.tsx';
 import type {PasskeyLoginResult} from '../../shared/contracts.ts';
 import PasskeyUpgrade from './PasskeyUpgrade.tsx';
@@ -81,7 +82,10 @@ export default function Auth({ request, announceSession, complete, initialLogin,
     finally {setWorking(false);}
   }
 
-  return <main className="auth-layout grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] h-full min-h-0 overflow-hidden bg-background below-60rem:grid-cols-[1fr]">
+  return <main className="auth-layout relative grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] h-full min-h-0 overflow-hidden bg-background below-60rem:grid-cols-[1fr]">
+    {/* The wordmark returns to the homepage. It sits above both columns so it keeps the
+        top-left corner on phones, where the decorative column is hidden. */}
+    <header className="absolute top-[1.25rem] start-[clamp(2rem,6vw,6rem)] z-4 flex items-center h-[2.6rem] below-60rem:top-[.75rem] below-60rem:start-4"><Brand/></header>
     <section className={`relative flex flex-col justify-center min-w-0 min-h-0 overflow-hidden p-[clamp(2rem,6vw,6rem)] bg-background
       [border-inline-end:1px_solid_color-mix(in_srgb,var(--console-purple)_28%,var(--line))] below-60rem:hidden
       after:content-[''] after:absolute after:inset-0 after:pointer-events-none after:z-3 after:[background:repeating-linear-gradient(transparent_0_3px,#0000000b_3px_4px)]`}>
