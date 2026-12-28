@@ -48,5 +48,5 @@ test('Tailwind output never redefines design tokens', () => {
 
 test('Vercel deploys master and opted-in preview branches', () => {
   const config = JSON.parse(readFileSync('vercel.json', 'utf8'));
-  assert.deepEqual(config.git.deploymentEnabled, {'**': false, master: true, 'preview/*': true});
+  assert.deepEqual(config.git.deploymentEnabled, {'**': false, master: false, 'preview/*': true});
 });

@@ -13,6 +13,10 @@ Link the issue if there is one. Include steps to reproduce the old behavior.
 
 - [ ] Updated HANDOFF.md, README.md and Unreleased notes. Linked any shared roadmap change.
 
+## Deployment impact
+
+Which files affect production? Include related docs and tests here. Before any manual retry, run `bash scripts/check-production.sh` from current master and check for an existing deployment.
+
 ## How did you verify it?
 
 List the tests you ran. For UI changes, include Light and Graphite screenshots with sample data.

@@ -1,5 +1,7 @@
 # Contributing to pninefive web
 
+Group related code, tests and docs in one PR per repo. Keep unrelated releases separate. Run `bash .github/test-deployment.sh` after changing deployment rules.
+
 Use a short-lived branch such as `fix/login` for routine work. For a hosted Vercel preview, start from `master` with `git switch -c preview/login` and push that branch. Use a single name after `preview/`. Each push to that branch requests a new build and shares the team deployment quota. Use a fork if you lack write access. For larger changes, discuss the user problem in an issue first. Report vulnerabilities [privately](SECURITY.md).
 
 Use Node 24, run `npm ci --ignore-scripts` and `npm test`. Run `npm run build`. Exercise the local demo, check keyboard navigation and include Light and Graphite screenshots with sample data. Keep browser API calls behind the same-origin gateway. Follow [SKILLS.md](SKILLS.md) for feature structure, state, and types. Keep API credentials and database code out of the frontend.

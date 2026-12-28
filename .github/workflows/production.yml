@@ -1,0 +1,47 @@
+name: Production
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  scope:
+    if: github.repository == 'shady-labs/downbad-interface'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      decision: ${{ steps.diff.outputs.decision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          decision=$(bash .github/deployment.sh "$BEFORE" "$GITHUB_SHA")
+          echo "decision=$decision" >> "$GITHUB_OUTPUT"
+          echo "Production decision for $GITHUB_SHA: $decision" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: scope
+    if: needs.scope.outputs.decision == 'deploy'
+    concurrency:
+      group: production-master
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      # No checkout or third-party code in the job holding the hook.
+      - name: Request a build of current master
+        env:
+          HOOK: ${{ secrets.VERCEL_MASTER_HOOK }}
+        shell: bash
+        run: |
+          [[ "$HOOK" =~ ^https://api\.vercel\.com/v1/integrations/deploy/prj_[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+$ ]] || exit 1
+          curl --silent --fail --max-time 30 --request POST "$HOOK" |
+            jq -e '.job.id and (.job.state == "PENDING" or .job.state == "RUNNING" or .job.state == "READY")' >/dev/null
+          echo "Build requested. Verify production on Vercel before retrying." >> "$GITHUB_STEP_SUMMARY"
