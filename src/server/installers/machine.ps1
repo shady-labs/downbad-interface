@@ -18,13 +18,13 @@ $name = [Environment]::MachineName
 $arch = $env:PROCESSOR_ARCHITECTURE
 if ($env:PROCESSOR_ARCHITEW6432) { $arch = $env:PROCESSOR_ARCHITEW6432 }
 $hash = @{
-    AMD64 = '9714ed7f4ea91a6769cb4bdeeefe5547639d2fb235aa1a80d4b570025f2f7321'
-    ARM64 = '01f43048f5b1ae8ae20c5b37a46763569f6eb03a32d98dff0969afc7b6f7128a'
+    AMD64 = 'acdf7c08e3e73e4cea243bfa953aaabfd00f0efdb67e8fc707450c599cfc8703'
+    ARM64 = '57b9e317f9b952cb9b41cca6ab3e002ce95a63cf490c3c0e1c4b3b2a37cdd9c8'
 }[$arch]
 if (!$hash) { throw 'Requires x64 or ARM64 Windows.' }
 $file = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString() + '.exe')
 try {
-    $url = 'https://github.com/shady-labs/downbad-agent/releases/download/v1.5.2/downbad-agent-windows-' + $arch.ToLowerInvariant() + '.exe'
+    $url = 'https://github.com/shady-labs/downbad-agent/releases/download/v1.6.0/downbad-agent-windows-' + $arch.ToLowerInvariant() + '.exe'
     Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $file -TimeoutSec 120
     if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $hash) { throw 'Agent checksum mismatch.' }
     $request = Request-Enrollment start @{client='machine'; access='enroll'; name=$name; platform='windows'}

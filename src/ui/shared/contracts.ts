@@ -131,7 +131,16 @@ export interface StatusSnapshot {
   incidents: Incident[];
 }
 
+export interface InterfaceSample {
+  slot: number;
+  state: 'ok' | 'warming' | 'reset' | 'missing' | 'unavailable';
+  rxBps?: number;
+  txBps?: number;
+  capacityBps?: number;
+}
+
 export interface ServerSample {
+  interfaces?: InterfaceSample[];
   os?: 'linux' | 'darwin' | 'windows';
   time: number;
   cpu: number;

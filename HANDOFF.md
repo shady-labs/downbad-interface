@@ -1,5 +1,11 @@
 # pninefive web handoff
 
+## Monitoring polish · 29 Dec 2026 UTC
+
+[Scope and evidence](docs/observability/monitoring-polish.md) · [API receiver](https://github.com/shady-labs/downbad-infra/pull/177) · [agent](https://github.com/shady-labs/downbad-agent/pull/56) · [skills](https://github.com/shady-labs/downbad-skills/pull/43). The web gateway relays the interface capability on a successful report only. Keep aggregate charts and earlier release links. The owner completes Windows browser actions.
+
+The release owner checks the shared manifest, production SHA, guide, redirects and installers after the API and signed assets are ready. Record final results on the PR. A real Windows user still needs to exercise Codex Desktop, sign out and reboot. See the roadmap for the remaining Monitors request budget.
+
 ## Sign-in homepage link · 28 Dec 2026
 
 [Issue #123](https://github.com/shady-labs/downbad-interface/issues/123). `Auth.tsx` places the shared `Brand` wordmark in an absolute header over both columns. On desktop it lines up with the heading in the decorative column. On phones it sits opposite the theme toggle, and at 320px with 200% text it switches to `p[95]` without overlap or horizontal scroll. It's the first Tab stop, and Enter, click and tap all open `/`. A new test renders both screens and fails without the change. Node 24 typecheck, 134 tests and build passed. Checked in Graphite and Light at desktop, 375px and 320px. Next: review and merge. Not yet released.
@@ -106,13 +112,15 @@ Node 24 typecheck, build and 90 tests passed. Local branch matching covered prod
 
 ## Current priorities and pending decisions
 
+**Monitoring · 29 Dec 2026.** [Current status](#monitoring-polish--29-dec-2026-utc) supersedes the earlier monitoring candidate below. Check the [live board](https://github.com/orgs/shady-labs/projects/1/views/2) and linked PRs before a new rollout. Keep physical Windows validation separate from native CI.
+
 **Community probes · 27 Dec 2026.** [Web #132](https://github.com/shady-labs/downbad-interface/issues/132) is P2. The coordinator should obtain permission for [three manual checks](https://github.com/shady-labs/downbad-interface/issues/133), then a separate agreement for one foreground trial. Keep host details and raw output private. Review the [roadmap](IDEAS.md#community-probes--new-delhi-first), live project and [trial evidence](https://github.com/shady-labs/downbad-infra/issues/164) before deciding whether to expand.
 
 **P1 · Domain migration · 27 Dec 2026.** See the [current evidence](docs/technical-rebrand) and [integration checklist](https://github.com/shady-labs/downbad-interface/issues/127). Keep both sign-in origins and all earlier monitor history.
 
 Verified the project cards, native parent links and 11 blockers. This roadmap change schedules no sprint and changes no runtime settings. Service destinations, sender verification and retirement decisions are pending. See [the plan](IDEAS.md#p1--technical-rebrand-and-domain-migration) and [final review](https://github.com/shady-labs/downbad-interface/issues/127) before any cutover. Revert the documentation patch to undo this roadmap edit.
 
-**Monitoring quality · 27 Dec 2026.** Interface release candidate on `feat/monitoring-quality`. See the [live board](https://github.com/orgs/shady-labs/projects/1/views/2) and [roadmap](IDEAS.md#current-priority--ux--27-dec-2026). The release owner should verify CI, merge, match the deployed revision and smoke-test both web addresses. Record final deployment evidence on the PR. Roll back through a web revert if needed. No API, release pin, scheduler, database or Vercel setting changes.
+**Monitoring quality · 27 Dec 2026.** Interface release candidate on `feat/monitoring-quality`. See the [live board](https://github.com/orgs/shady-labs/projects/1/views/2) and [roadmap](IDEAS.md#current-priority--monitoring-polish--29-dec-2026). The release owner should verify CI, merge, match the deployed revision and smoke-test both web addresses. Record final deployment evidence on the PR. Roll back through a web revert if needed. No API, release pin, scheduler, database or Vercel setting changes.
 
 - [HTTP evidence](https://github.com/shady-labs/downbad-infra/issues/125) consumes optional fields from [API #141](https://github.com/shady-labs/downbad-infra/pull/141). Keep old readings valid and the first byte cumulative. Product and API owners still decide simultaneous checks and regional alert policy.
 - [PC setup](https://github.com/shady-labs/downbad-interface/issues/63) now calls out Install manually. Tested keyboard handoff through the Windows command button in a simulated workspace and separately verified clean-host install and first report on [hosted Windows, macOS and Linux](https://github.com/shady-labs/downbad-agent/actions/runs/52112381928). QA should still exercise Codex Desktop on a personal Windows PC. No physical phone or manual screen reader run.

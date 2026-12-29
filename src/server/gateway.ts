@@ -66,7 +66,8 @@ export function gateway(origin: string, appOrigin: string | null): Forward {
     if (primary && req.method === 'GET' && target.pathname.startsWith('/app/') && !headers.has('origin')) {
       headers.set('origin', publicOrigin);
     }
-    if (target.pathname === '/v1/agent/report' && req.method === 'POST') {
+    const agentReport = target.pathname === '/v1/agent/report' && req.method === 'POST';
+    if (agentReport) {
       const agent = header(req, 'downbad-agent');
       if (agent) headers.set('downbad-agent', agent);
       // The API sees this proxy's outbound connection. Forward only a single
@@ -130,6 +131,10 @@ export function gateway(origin: string, appOrigin: string | null): Forward {
     for (const key of ['content-type','location','www-authenticate','x-visit-ended','retry-after','x-downbad-correlation']) {
       const value = response.headers.get(key);
       if (value !== null) res.set(key, value);
+    }
+    // Only a successful API report can opt an agent into sending interface slots.
+    if (agentReport && response.status === 204 && response.headers.get('pninefive-interfaces') === '1') {
+      res.set('Pninefive-Interfaces', '1');
     }
     if (appOrigin && response.status === 302 && response.headers.get('location') === '/app?admin-login') {
       res.set('Location', (primary ? publicOrigin : appOrigin) + '/app?admin-login');

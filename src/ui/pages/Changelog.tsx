@@ -2,6 +2,11 @@ export function Changelog() {
   return <>
 <p>{"What’s new in pninefive"}</p>
 <section>
+<h2>See traffic by network interface</h2>
+<p>Choose up to eight adapters on your server. Open Network interfaces in Infrastructure to see traffic in each direction. Add a known link speed to see how much you’re using. Adapter names stay on your machine. <a href="/docs#network-interfaces">Set up an interface</a>.</p>
+</section>
+
+<section>
 <h2>See what radar checks</h2>
 <p>Open a pninefive monitor on <a href="/radar">radar</a> to see the address being checked. Each address has its own history.</p>
 </section>
