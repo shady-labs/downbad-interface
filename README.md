@@ -1,6 +1,6 @@
 # pninefive web
 
-**Setup progress** · In a GitHub import, the segmented bar follows pull request review, deployment, the first check and its result. Existing endpoints skip the PR steps. [Screens in both themes](docs/github-import/README.md).
+**Setup progress** · In a GitHub import, the segmented bar follows pull request review, deployment, the first check and its result. Existing endpoints skip the PR steps. For a generated Next.js route on Vercel, [enable production detection](docs/github-import/README.md#vercel-setup). Once the PR merges, the bar updates automatically as the reviewed URL starts serving the release. [Screens in both themes](docs/github-import/README.md).
 
 **GitHub import pilot** · [Add monitoring → Import from GitHub](https://pninefive.xyz/app#monitors?github) connects selected repositories for an enabled workspace. Pick a service, confirm its production HTTPS address and review the check or proposed change. [Walkthrough and screens](docs/github-import/README.md). Manual URL and server setup remain available.
 
