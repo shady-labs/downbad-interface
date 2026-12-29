@@ -1,0 +1,235 @@
+/* Window-sized account entry; only the form panel may scroll. */
+.auth-content {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--background);
+}
+:is(.auth-tools, .top) .theme-icon {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  min-height: 2.6rem;
+  padding: 0.65rem;
+  border-color: transparent;
+  background: transparent;
+}
+:is(.auth-tools, .top) .theme-icon:hover {
+  border-color: var(--line);
+  background: var(--panel);
+}
+.theme-icon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+/* Padding stays here: the max-height query below has no Tailwind variant. */
+.auth-scroll {
+  padding: 1.5rem clamp(1.25rem, 4vw, 4rem) 3.5rem;
+}
+.auth-card {
+  width: min(100%, 23rem);
+  min-width: 0;
+  margin-block: auto;
+  align-self: center;
+  flex: none;
+}
+.auth-card .switcher {
+  display: flex;
+  gap: 1.75rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+}
+.auth-card .switcher button {
+  min-height: 2.75rem;
+  padding: 0.65rem 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.auth-card .switcher .active {
+  color: var(--text);
+  border-color: var(--console-purple);
+  box-shadow: none;
+}
+.auth-card h2 {
+  font-size: 1.8rem;
+  line-height: 1.2;
+  letter-spacing: -0.06em;
+  font-weight: 650;
+}
+.auth-card form {
+  display: grid;
+  gap: 0.95rem;
+  margin: 0;
+}
+.auth-card form label {
+  font-size: 0.78rem;
+}
+.auth-card form .actions {
+  margin: 0;
+  display: block;
+}
+.auth-card form .button {
+  width: 100%;
+  min-height: 2.9rem;
+  justify-content: center;
+  font-size: 0.82rem;
+}
+.auth-card form .button.primary {
+  box-shadow: 4px 4px 0
+    color-mix(in srgb, var(--action-fill) 25%, var(--background));
+}
+.auth-card form .button.primary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0
+    color-mix(in srgb, var(--action-fill) 25%, var(--background));
+}
+@media (max-width: 60rem) {
+  .auth-scroll {
+    padding: 1.5rem 1.5rem 2rem;
+  }
+  .auth-card {
+    width: min(100%, 24rem);
+  }
+}
+@media (max-height: 620px) {
+  .auth-scroll {
+    padding-block: 1rem 1.5rem;
+  }
+  .auth-card .switcher {
+    margin-bottom: 1.25rem;
+  }
+  .auth-card .auth-demo {
+    margin-top: 1.25rem;
+  }
+}
+
+/* Decorative Tetris board. Every piece moves cell by cell on the console grid and carries its status code in one block. */
+.auth-console-grid path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--console-purple) 23%, transparent);
+  stroke-width: 1;
+}
+.tetris-cell,
+.tetris-piece {
+  color: var(--text);
+}
+.error-cell {
+  fill: currentColor;
+  fill-opacity: 0.22;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.error-core {
+  fill-opacity: 0.9;
+}
+.error-cell-shine {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.55;
+  stroke-width: 2;
+}
+.error-cell-shadow {
+  fill: none;
+  stroke: #0000008c;
+  stroke-width: 2;
+}
+.error-core + .error-cell-shine {
+  stroke: var(--background);
+  stroke-opacity: 0.35;
+}
+.tetris-board text {
+  fill: var(--background);
+  font-family: var(--mono);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.tetris-ghost {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.45;
+  color: var(--text);
+}
+:is(.tetris-cell, .tetris-piece, .tetris-ghost).green {
+  color: var(--signal-up);
+}
+:is(.tetris-cell, .tetris-piece, .tetris-ghost).yellow {
+  color: var(--action-fill);
+}
+[data-theme='light'] :is(.tetris-cell, .tetris-piece, .tetris-ghost).yellow {
+  color: #896400;
+}
+[data-theme='light'] :is(.tetris-cell, .tetris-piece, .tetris-ghost).green {
+  color: #3f7a1f;
+}
+:is(.tetris-cell, .tetris-piece, .tetris-ghost).purple {
+  color: var(--console-purple);
+}
+:is(.tetris-cell, .tetris-piece, .tetris-ghost).red {
+  color: var(--signal-down);
+}
+[data-theme='light'] :is(.tetris-cell, .tetris-piece, .tetris-ghost).red {
+  color: #c2412f;
+}
+.tetris-piece {
+  opacity: 0.95;
+  transition: opacity 0.2s steps(2, end);
+}
+.tetris-piece.behind-copy {
+  opacity: 0.3;
+}
+.tetris-cell {
+  opacity: 0.82;
+}
+.just-landed .error-cell {
+  animation: tetris-land 0.26s steps(2, end);
+}
+@keyframes tetris-land {
+  from {
+    fill-opacity: 0.75;
+  }
+  to {
+    fill-opacity: 0.22;
+  }
+}
+.just-landed .error-core {
+  animation: none;
+}
+.line-complete {
+  animation: tetris-line 0.48s steps(6, end) forwards;
+}
+.line-complete .error-cell {
+  fill-opacity: 0.9;
+}
+@keyframes tetris-line {
+  0%,
+  33%,
+  67% {
+    opacity: 1;
+  }
+  17%,
+  50%,
+  84%,
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .just-landed .error-cell,
+  .line-complete {
+    animation: none;
+  }
+}

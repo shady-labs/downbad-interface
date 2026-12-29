@@ -1,0 +1,140 @@
+/* Shareable guide and release notes */
+.guide header,
+.guide nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.875rem 1.25rem;
+}
+.guide header {
+  max-width: 65rem;
+  padding: 1.25rem;
+  margin: auto;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.guide header nav {
+  margin-left: auto;
+}
+.guide main {
+  max-width: 46rem;
+  margin: clamp(2rem, 6vw, 5rem) auto;
+  padding: 0 1.25rem;
+}
+.guide main nav {
+  padding: 1rem 0;
+  font-size: 0.875rem;
+}
+.guide section {
+  border-top: 1px solid var(--line);
+  padding: 1.75rem 0;
+  margin-top: 1rem;
+}
+.guide h2 {
+  font-size: 1.5rem;
+  letter-spacing: -0.035em;
+}
+.guide h3 {
+  margin-top: 1.5rem;
+  font-size: 1.125rem;
+}
+.guide p,
+.guide li {
+  margin-top: 0.875rem;
+  color: var(--muted);
+  line-height: 1.65;
+}
+.guide :is(ol, ul) {
+  padding-left: 1.375rem;
+}
+.guide main a,
+.guide strong {
+  color: var(--text);
+  font-weight: 620;
+}
+.guide main a,
+.guide nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.guide pre {
+  padding: 1.125rem;
+  white-space: pre-wrap;
+  background: var(--surface);
+  border-radius: var(--radius-control);
+}
+.guide code,
+.guide kbd {
+  color: var(--text);
+  font: 500 0.875rem/1.65 var(--mono);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 35rem) {
+  .guide header nav {
+    width: 100%;
+    order: 1;
+  }
+  .guide header .button {
+    margin-left: auto;
+  }
+}
+
+.demo-tools {
+  max-width: 80rem;
+  margin: auto;
+  padding: 0.85rem 1rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  font-size: 0.86rem;
+}
+.demo-tools div {
+  margin-right: auto;
+}
+.demo-tools small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--muted);
+}
+@media (max-width: 40rem) {
+  .demo-tools div {
+    width: 100%;
+  }
+  .demo-tools .button {
+    font-size: 0.75rem;
+    padding-inline: 0.48rem;
+  }
+}
+
+.guide .start-guide {
+  display: grid;
+  gap: 0.65rem;
+}
+.guide .start-guide a {
+  display: block;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  text-decoration: none;
+}
+.guide .start-guide a:hover {
+  border-color: var(--console-purple);
+}
+.guide details summary {
+  cursor: pointer;
+  padding: 0.75rem 0;
+  font-weight: 650;
+}
+
+@media (min-width: 34rem) {
+  .guide .start-guide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.guide .start-guide a {
+  padding: 0.7rem 0.85rem;
+}

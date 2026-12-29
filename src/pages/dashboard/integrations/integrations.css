@@ -1,0 +1,28 @@
+.dev-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-content: start;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.dev-tools p {
+  color: var(--muted);
+}
+.dev-tools a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+.dev-tools h2 {
+  font-size: 1.2rem;
+}
+.dev-tools blockquote {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border-left: 3px solid var(--console-purple);
+  background: var(--background);
+}
+.dev-tools small {
+  display: block;
+}

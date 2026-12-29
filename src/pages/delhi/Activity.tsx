@@ -1,0 +1,328 @@
+import { useState } from 'react';
+import type { PilotSession } from '../../shared/contracts.ts';
+import { Promotion } from './Consent.tsx';
+import { Download } from './Setup.tsx';
+import { validHours, localTime, type Send } from './pilot.ts';
+
+const labels = {
+  setup: 'Download the probe',
+  pairing: 'Connecting your PC',
+  held: 'Paused by the coordinator',
+  waiting: 'Waiting for first reading',
+  fresh: 'Fresh reading',
+  stale: 'Stale reading',
+  paused: 'Paused',
+  revoked: 'Revoked',
+  quarantined: 'Quarantined',
+  invited: 'Awaiting approval',
+};
+const instructions = {
+  setup: '',
+  pairing: '',
+  held: 'The coordinator has paused checks. You can still revoke access or delete this device.',
+  waiting: 'Waiting for a first accepted result.',
+  fresh:
+    'A failed check still contributes a measurement. Keep the program open to continue.',
+  stale:
+    'There’s a gap in coverage. Check the PC, its connection and its active hours. A gap doesn’t mean an outage.',
+  paused:
+    'No new jobs will be assigned while paused. Stop the program locally to stop all traffic.',
+  quarantined:
+    'The pilot team suspended this device. Stop the program and contact the coordinator.',
+  revoked:
+    'This identity cannot receive new jobs. Stop the program, remove it locally and delete remaining data below.',
+  invited: '',
+};
+const hour = (n: number) => String(n).padStart(2, '0') + ':00';
+function Hours({ host, send }: { host: PilotSession; send: Send }) {
+  const [start, setStart] = useState(host.start),
+    [end, setEnd] = useState(host.end);
+  return (
+    <details>
+      <summary>
+        Active hours · {hour(host.start)}–{hour(host.end)} IST
+      </summary>
+      <p>
+        Checks may start from the first hour until the end hour, Indian Standard
+        Time. Local quiet hours still apply.
+      </p>
+      <div className="grid gap-3 mt-3 grid-cols-2 below-28rem:grid-cols-1">
+        <label>
+          Start (IST)
+          <select
+            value={start}
+            onChange={(e) => setStart(Number(e.target.value))}
+          >
+            {Array.from({ length: 24 }, (_, n) => (
+              <option key={n} value={n}>
+                {hour(n)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          End (IST)
+          <select value={end} onChange={(e) => setEnd(Number(e.target.value))}>
+            {Array.from({ length: 24 }, (_, n) => (
+              <option key={n} value={n + 1}>
+                {hour(n + 1)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {!validHours(start, end) && (
+        <p role="alert">Choose an end later than the start on the same day.</p>
+      )}
+      <button
+        className="mt-3"
+        disabled={
+          !validHours(start, end) || (start === host.start && end === host.end)
+        }
+        onClick={() => send({ action: 'schedule', start, end })}
+      >
+        Save hours
+      </button>
+    </details>
+  );
+}
+
+export function Activity({ host, send }: { host: PilotSession; send: Send }) {
+  const [confirm, setConfirm] = useState<'delete' | 'revoke' | 'logout'>();
+  const stopped = !host.ongoing && Date.now() >= host.stop * 1000;
+  const available =
+    !stopped && ['waiting', 'fresh', 'paused', 'stale'].includes(host.state);
+  const ended =
+    stopped && host.state !== 'revoked' && host.state !== 'quarantined';
+  return (
+    <div className="grid gap-5">
+      {host.guided &&
+        !host.ongoing &&
+        host.promotionPending &&
+        (available || host.state === 'held') && (
+          <Promotion host={host} send={send} />
+        )}
+      <h2>
+        {ended
+          ? 'Trial ended'
+          : host.guided && host.state === 'fresh'
+            ? 'You’re contributing'
+            : labels[host.state]}
+      </h2>
+      {host.state === 'fresh' && host.recent[0] && !ended && (
+        <strong
+          className={
+            host.recent[0].status === 200 ? 'text-green' : 'text-amber'
+          }
+        >
+          Latest check ·{' '}
+          {host.recent[0].error || 'HTTP ' + host.recent[0].status} ·{' '}
+          {host.recent[0].totalMs} ms
+        </strong>
+      )}
+      {host.state === 'waiting' && !ended ? (
+        host.guided ? (
+          <p>
+            Connected. {!host.ongoing && 'Leave the program open. '}This page
+            updates automatically when your first result arrives.
+          </p>
+        ) : (
+          <p>
+            Pairing is complete. Run{' '}
+            <code>.\pninefive-probe-windows-amd64.exe run</code> on the invited
+            PC and leave it open.
+          </p>
+        )
+      ) : (
+        <p>
+          {ended
+            ? 'The trial has ended. Stop the program and remove the local identity.'
+            : host.ongoing && host.state === 'fresh'
+              ? 'Your latest reading was received.'
+              : instructions[host.state]}
+        </p>
+      )}
+      {host.ongoing && (available || host.state === 'held') && (
+        <div className="grid gap-2">
+          <p>
+            If the service isn’t installed, leave v0.3.0 open for up to five
+            minutes. Choose <strong>Yes</strong> at “Install background probe?”
+            and approve Windows with the same administrator account.
+          </p>
+          <details>
+            <summary>Still running the v0.2.0 trial?</summary>
+            <div className="grid gap-3 mt-3">
+              <Download ongoing upgrade />
+            </div>
+          </details>
+        </div>
+      )}
+      {host.guided && (
+        <div className="grid gap-3 grid-cols-2 below-34rem:grid-cols-1">
+          <div className="bg-surface p-3">
+            <p>Checks contributed · 48h</p>
+            <strong className="text-[1.35rem]">{host.accepted ?? '—'}</strong>
+          </div>
+          <div className="bg-surface p-3">
+            <p>Data reserved</p>
+            <strong>
+              {host.limitMiB && host.reservedKiB !== undefined
+                ? host.reservedKiB + ' KiB of ' + host.limitMiB + ' MiB'
+                : 'Awaiting report'}
+            </strong>
+          </div>
+          <p className="col-span-full text-[0.84rem]">
+            The latest reservation counts 64 KiB per request. Actual traffic
+            varies.
+          </p>
+        </div>
+      )}
+      <dl className="grid gap-3 grid-cols-2 below-34rem:grid-cols-1 m-0">
+        {[
+          ['Last accepted attempt', localTime(host.lastAttempt)],
+          ['Last successful check', localTime(host.lastSuccess)],
+          [
+            'Next allowed check',
+            available && host.next ? localTime(host.next) : 'None scheduled',
+          ],
+          host.ongoing
+            ? ['Hosting', 'Until disconnected']
+            : ['Trial ends', localTime(host.stop)],
+        ].map(([k, v]) => (
+          <div key={k}>
+            <dt className="text-muted">{k}</dt>
+            <dd className="m-0 font-semibold">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="flex flex-wrap gap-2">
+        <button className="primary" onClick={() => send({ action: 'status' })}>
+          Refresh
+        </button>
+        {available && (
+          <button
+            onClick={() =>
+              send({ action: host.state === 'paused' ? 'resume' : 'pause' })
+            }
+          >
+            {host.state === 'paused' ? 'Resume' : 'Pause'}
+          </button>
+        )}
+      </div>
+      {!!host.recent.length && (
+        <table>
+          <caption className="text-left font-semibold">
+            Recent checks · local time
+          </caption>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Result</th>
+              <th>First byte</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {host.recent.map((r, i) => (
+              <tr key={i}>
+                <td data-label="Time">{localTime(r.at)}</td>
+                <td data-label="Result">{r.error || 'HTTP ' + r.status}</td>
+                <td data-label="First byte">
+                  {r.firstMs || r.status ? r.firstMs + ' ms' : '—'}
+                </td>
+                <td data-label="Total">{r.totalMs} ms</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {available && (
+        <Hours key={host.start + '-' + host.end} host={host} send={send} />
+      )}
+      {available && (
+        <details>
+          <summary>Local controls on Windows</summary>
+          {host.ongoing ? (
+            <>
+              <p>
+                Reopen the verified program on the same PC to pause, resume or
+                uninstall with Windows approval. Browser controls expire 48
+                hours after invitation. Contact the coordinator to revoke or
+                delete after that.
+              </p>
+              <p>
+                For automatic updates, run{' '}
+                <code>.\pninefive-probe-windows-amd64.exe updates-off</code> in
+                PowerShell from the verified folder to disable them. Use{' '}
+                <code>updates-on</code> to enable again.
+              </p>
+            </>
+          ) : (
+            <p>
+              In PowerShell, from the verified download folder, use{' '}
+              <code>.\pninefive-probe-windows-amd64.exe status</code>. Use{' '}
+              <code>pause</code> to stop the foreground probe. Run{' '}
+              <code>resume</code> then <code>run</code> to restart it. Use{' '}
+              <code>quiet 23 7</code> for 11 pm to 7 am device time,{' '}
+              <code>quiet off</code> to clear, or <code>limit 32</code> for a 32
+              MiB budget.
+            </p>
+          )}
+        </details>
+      )}
+      <div className="grid gap-3">
+        <h2>Leave the pilot</h2>
+        <p>
+          {host.ongoing ? (
+            'Revoke access or delete data here, then reopen the verified program and confirm removal.'
+          ) : (
+            <>
+              Stop with Ctrl+C. To leave permanently, revoke or delete here and
+              run <code>.\pninefive-probe-windows-amd64.exe remove</code> in
+              PowerShell from the download folder.
+            </>
+          )}{' '}
+          Delete the program afterward. A job already issued expires within 45
+          seconds.
+        </p>
+        {confirm ? (
+          <div className="grid gap-3">
+            <p role="alert">
+              {confirm === 'delete'
+                ? 'Delete this device and its readings? This permanently stops the pilot for this device. Provider logs and backups expire separately.'
+                : confirm === 'revoke'
+                  ? 'Revoke this identity permanently? Existing readings remain until deletion.'
+                  : 'Sign out of this browser? This leaves the probe running. You will need help from the coordinator to manage or delete it.'}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button autoFocus onClick={() => setConfirm(undefined)}>
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  setConfirm(undefined);
+                  send({ action: confirm });
+                }}
+              >
+                Confirm{' '}
+                {confirm === 'logout'
+                  ? 'sign out'
+                  : confirm === 'delete'
+                    ? 'deletion'
+                    : 'revocation'}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {host.state !== 'revoked' && (
+              <button onClick={() => setConfirm('revoke')}>Revoke</button>
+            )}
+            <button onClick={() => setConfirm('delete')}>Delete data</button>
+            <button onClick={() => setConfirm('logout')}>Sign out</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

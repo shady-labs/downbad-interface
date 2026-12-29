@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+if [ -n "$(git status --porcelain --untracked-files=normal)" ]; then
+  echo 'Commit the reviewed changes before pushing; checks must match the pushed tree.' >&2
+  exit 1
+fi
+
+count=0
+base=
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$local_sha" in 0000000000000000000000000000000000000000) continue ;; esac
+  case "$remote_ref" in
+    refs/heads/master) echo 'Use a review branch, not a direct master push.' >&2; exit 1 ;;
+    refs/heads/*) ;;
+    *) echo 'Use the release process for non-branch publication.' >&2; exit 1 ;;
+  esac
+  count=$((count + 1))
+  if [ "$count" -gt 1 ] || [ "$local_sha" != "$(git rev-parse HEAD)" ]; then
+    echo 'Push one checked-out review branch at a time.' >&2
+    exit 1
+  fi
+  case "$remote_sha" in
+    0000000000000000000000000000000000000000) base=$(git merge-base origin/master "$local_sha") ;;
+    *) base=$remote_sha ;;
+  esac
+  git cat-file -e "$base^{commit}" || { echo 'Fetch the remote history before checking this push.' >&2; exit 1; }
+done
+
+if [ "$count" -eq 1 ]; then
+  PNINEFIVE_REVIEW_BASE="$base" npm run check
+fi

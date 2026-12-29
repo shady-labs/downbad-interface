@@ -2,232 +2,450 @@
 
 ## Unreleased
 
-- The homepage now has three setup cards. Open the dashboard even before the page finishes loading or switch to AI assistant to copy a prompt. The [manual PC guide](https://pninefive.xyz/docs#manual-setup) remains available.
+- Prepare a local logic overhaul with acyclic imports, shared data contracts,
+  one dashboard transition model, explicit resource snapshot states and
+  independent alert/CLI leaf components. Require a full
+  formatting/typecheck/build/architecture/test gate and purpose and reuse
+  justifications for added files and folders before future pushes. The current
+  work remains local and unpublished.
 
-- The Delhi guide keeps its illustrated skyline and timing tools. Invited hosts can skip the test and open their private invite directly on the Windows PC. Installer guidance now matches agent v1.6.1 and CLI v1.1.6.
+- Organize screens under landing, login, dashboard and guard-mode, with reusable
+  components and small UI controls separate from domain logic. Consolidate CSS,
+  monitoring helpers and related test files while retaining existing routes and
+  all regression cases. Require pinned Prettier formatting in CI and the local
+  pre-push hook, and run typecheck/build once per test invocation.
 
-- Choose the target before setup. See server reports and uptime checks separately, with clearer timing, location and visibility.
-- Edit existing alerts without re-enabling a paused rule. Review recipients and server scope before saving.
-- Find open incidents faster, see how much history a service has and distinguish examples from measured radar readings.
-- Return to GitHub setup with Back. Keep or discard a status draft explicitly. Review browser access and API keys separately.
+- Remove saved review screenshots and completed delivery archives. Keep three
+  current references under `ai/`, retain the compact source layout, and define
+  TypeScript, explicit state, functional code and Tailwind-first rules. Clear
+  stale generated build output and use a `.js` renderer bundle instead of
+  `.mjs`.
 
-- GitHub setup now animates the active step and shows the first reading automatically. Returning to the tab checks immediately. Reduced motion keeps the stripes still.
+- The homepage now has three setup cards. Open the dashboard even before the
+  page finishes loading or switch to AI assistant to copy a prompt. The
+  [manual PC guide](https://pninefive.xyz/docs#manual-setup) remains available.
 
-- GitHub import suggests the production URL and adds the health path. Edit the suggestion or choose between domains without connecting Vercel.
+- The Delhi guide keeps its illustrated skyline and timing tools. Invited hosts
+  can skip the test and open their private invite directly on the Windows PC.
+  Installer guidance now matches agent v1.6.1 and CLI v1.1.6.
 
-- Open GitHub import to signed-in workspace members. Verify the reviewed Next.js health route at the permanent URL without Vercel tokens, environment changes or deployment reporting.
+- Choose the target before setup. See server reports and uptime checks
+  separately, with clearer timing, location and visibility.
+- Edit existing alerts without re-enabling a paused rule. Review recipients and
+  server scope before saving.
+- Find open incidents faster, see how much history a service has and distinguish
+  examples from measured radar readings.
+- Return to GitHub setup with Back. Keep or discard a status draft explicitly.
+  Review browser access and API keys separately.
 
-- Keep GitHub setup progress live during Vercel deployment and late production events, including while manual verification is available.
+- GitHub setup now animates the active step and shows the first reading
+  automatically. Returning to the tab checks immediately. Reduced motion keeps
+  the stripes still.
 
-- Show actual GitHub setup milestones. Direct imports skip pull request stages. Pauses, failures and the first reading have separate labels.
+- GitHub import suggests the production URL and adds the health path. Edit the
+  suggestion or choose between domains without connecting Vercel.
 
-- Add the GitHub import pilot with repository search, per-service setup, PR review, resumable progress and the first production reading.
+- Open GitHub import to signed-in workspace members. Verify the reviewed Next.js
+  health route at the permanent URL without Vercel tokens, environment changes
+  or deployment reporting.
 
-- Show fresh traffic for configured network interfaces and separate unavailable readings from idle links. Clarify Windows browser ownership and reduce requests on radar, status and Monitors.
+- Keep GitHub setup progress live during Vercel deployment and late production
+  events, including while manual verification is available.
 
-- Restore the pninefive wordmark in the top-left corner of the sign-in and create-account screens. It links back to the homepage by click, tap or keyboard.
+- Show actual GitHub setup milestones. Direct imports skip pull request stages.
+  Pauses, failures and the first reading have separate labels.
 
-- Skip documentation and test deployments before requesting a production build. Check production before manual retries and test deployment decisions on every PR.
+- Add the GitHub import pilot with repository search, per-service setup, PR
+  review, resumable progress and the first production reading.
 
-- Default New Delhi invites to a 24-hour trial. God Mode can skip the trial or offer ongoing hosting. With host consent, a Windows service runs after restarts and checks for signed updates.
+- Show fresh traffic for configured network interfaces and separate unavailable
+  readings from idle links. Clarify Windows browser ownership and reduce
+  requests on radar, status and Monitors.
 
-- Publish [pilot status](https://status.pninefive.xyz/) and record the radar, regional probe, API and email cutovers. Keep existing status links available.
+- Restore the pninefive wordmark in the top-left corner of the sign-in and
+  create-account screens. It links back to the homepage by click, tap or
+  keyboard.
 
-- Show the measured address on first-party radar details. Isolate the public status hostname from dashboard sessions, customer routes and analytics.
+- Skip documentation and test deployments before requesting a production build.
+  Check production before manual retries and test deployment decisions on every
+  PR.
 
-- Guide invited Windows hosts from a one-time link through local file verification, automatic pairing and the first reading. God Mode now shows trial status and controls.
+- Default New Delhi invites to a 24-hour trial. God Mode can skip the trial or
+  offer ongoing hosting. With host consent, a Windows service runs after
+  restarts and checks for signed updates.
 
-- Skip the setup prompt on old-key sign-in once the account has a pninefive.xyz passkey. You can still add a backup manually.
+- Publish [pilot status](https://status.pninefive.xyz/) and record the radar,
+  regional probe, API and email cutovers. Keep existing status links available.
 
-- Add a separate [invitation and activity page](docs/delhi-pilot.md) for a private New Delhi trial. Invited hosts can review costs and privacy, approve a specific PC, set hours, pause, revoke or delete. The public guide still works without pairing.
+- Show the measured address on first-party radar details. Isolate the public
+  status hostname from dashboard sessions, customer routes and analytics.
 
-- Use the full-width [Delhi field guide](https://pninefive.xyz/delhi) on desktop or phone. Pick your OS, try sample data or paste three timings for a local block chart and a private summary. Printing includes both commands and leaves out your results.
+- Guide invited Windows hosts from a one-time link through local file
+  verification, automatic pairing and the first reading. God Mode now shows
+  trial status and controls.
 
-- Explain when the browser returns no new passkey, even after device approval. Keep the session open for retry.
+- Skip the setup prompt on old-key sign-in once the account has a pninefive.xyz
+  passkey. You can still add a backup manually.
 
-- Document the [New Delhi community probe pilot](https://github.com/shady-labs/downbad-interface/issues/132). The guide still runs only manual checks.
+- Add a separate
+  [invitation and activity page](https://github.com/shady-labs/downbad-interface/blob/3523336eccf44749a97f50af3851f5d59fc289d8/docs/delhi-pilot.md)
+  for a private New Delhi trial. Invited hosts can review costs and privacy,
+  approve a specific PC, set hours, pause, revoke or delete. The public guide
+  still works without pairing.
 
-- Shorten sign-in help and remove unavailable sign-in buttons. Retry a cancelled save without signing out, recognize an existing key and request fresh verification when needed. Keep the current session on cancellation.
+- Use the full-width [Delhi field guide](https://pninefive.xyz/delhi) on desktop
+  or phone. Pick your OS, try sample data or paste three timings for a local
+  block chart and a private summary. Printing includes both commands and leaves
+  out your results.
 
-- Find old passkeys under **Can’t use your passkey?**. The primary action always signs in here. God Mode → Users shows verified migration progress and the last old-key sign-in since tracking began.
+- Explain when the browser returns no new passkey, even after device approval.
+  Keep the session open for retry.
 
-- Document the [technical rebrand plan](https://github.com/shady-labs/downbad-interface/issues/125), starting with checks for the public pninefive domain. Existing URLs and installation commands remain unchanged.
+- Document the
+  [New Delhi community probe pilot](https://github.com/shady-labs/downbad-interface/issues/132).
+  The guide still runs only manual checks.
 
-- Save a pninefive.xyz passkey after signing in with your old one. Keep both credentials and finish later from your account settings.
+- Shorten sign-in help and remove unavailable sign-in buttons. Retry a cancelled
+  save without signing out, recognize an existing key and request fresh
+  verification when needed. Keep the current session on cancellation.
 
-- Count visits to public product pages with Vercel Web Analytics. Exclude private flows and customer status pages, and remove query strings and fragments from page URLs.
+- Find old passkeys under **Can’t use your passkey?**. The primary action always
+  signs in here. God Mode → Users shows verified migration progress and the last
+  old-key sign-in since tracking began.
 
-- Offer a passkey window when the browser declines the direct sign-in prompt. Keep the user on pninefive.xyz with the same account and workspace.
+- Document the
+  [technical rebrand plan](https://github.com/shady-labs/downbad-interface/issues/125),
+  starting with checks for the public pninefive domain. Existing URLs and
+  installation commands remain unchanged.
 
-- [Agent v1.5.2](https://pninefive.xyz/source/agent/releases/tag/v1.5.2) and CLI v1.1.4 start new approvals on [pninefive.xyz](https://pninefive.xyz). Existing installations keep their names, history and credentials. See the [compatibility plan](docs/compatibility.md).
+- Save a pninefive.xyz passkey after signing in with your old one. Keep both
+  credentials and finish later from your account settings.
 
-- Check Windows enrollment against the signed release manifest on every installer update.
+- Count visits to public product pages with Vercel Web Analytics. Exclude
+  private flows and customer status pages, and remove query strings and
+  fragments from page URLs.
 
-- Use [pninefive.xyz](https://pninefive.xyz) for pages, setup prompts, guides, REST, MCP and the two fixed CLI installer paths. Keep the pilot router online for related-origin sign-in and earlier clients. Share [gateway history](https://pninefive.xyz/radar/pninefive) and use the pninefive favicon. Old bookmarks and the original radar feed ID still work.
+- Offer a passkey window when the browser declines the direct sign-in prompt.
+  Keep the user on pninefive.xyz with the same account and workspace.
 
-- Use the three-colour arcade wordmark in both themes and replace the collapsed sidebar initials with `p[95]`.
+- [Agent v1.5.2](https://pninefive.xyz/source/agent/releases/tag/v1.5.2) and CLI
+  v1.1.4 start new approvals on [pninefive.xyz](https://pninefive.xyz). Existing
+  installations keep their names, history and credentials. See the
+  [compatibility plan](https://github.com/shady-labs/downbad-interface/blob/3523336eccf44749a97f50af3851f5d59fc289d8/docs/compatibility.md).
 
-- Use pninefive on the landing page, radar, sign-in screens, dashboard, public status pages and assistant guides. [Epic #116](https://github.com/shady-labs/downbad-interface/issues/116).
+- Check Windows enrollment against the signed release manifest on every
+  installer update.
 
-- See DNS, TCP, TLS and time to first byte under HTTP timings and in the latest checks copied for AI when the probe recorded them.
-- Infrastructure explains delayed reports and incomplete collectors. Missing network readings leave gaps. Short intervals show seconds and monitor deployment markers use UTC.
-- Monitor this PC guides you to Install manually. Phone dashboards reclaim the sidebar space, and controls and tooltips wrap at enlarged text sizes.
-- radar reserves room for results during loading. Range changes reuse localized date formats and unchanged charts skip repeat work during refresh.
+- Use [pninefive.xyz](https://pninefive.xyz) for pages, setup prompts, guides,
+  REST, MCP and the two fixed CLI installer paths. Keep the pilot router online
+  for related-origin sign-in and earlier clients. Share
+  [gateway history](https://pninefive.xyz/radar/pninefive) and use the pninefive
+  favicon. Old bookmarks and the original radar feed ID still work.
 
-- GitHub CI runs on every PR. Vercel automatically deploys `master` to production and limits branch previews to `preview/*`.
+- Use the three-colour arcade wordmark in both themes and replace the collapsed
+  sidebar initials with `p[95]`.
 
-- Landing page redesign in the sign-in window's style: heavy mono heading with offset shadows, a purple rule beside the intro, scanlines, a short spec strip and tighter feature tiles. The FAQ is gone, header and footer links are lowercase, and the theme toggle is an icon. The logo mark is removed everywhere; the wordmark ends in a small cursor block, and the collapsed dashboard rail shows `db`.
+- Use pninefive on the landing page, radar, sign-in screens, dashboard, public
+  status pages and assistant guides.
+  [Epic #116](https://github.com/shady-labs/downbad-interface/issues/116).
 
-- Codebase overhaul, part 1: the Express server, build and release check are now TypeScript under `src/server` and `scripts`. Node 24 runs them directly. The 21 unit test files are merged into 6 strict TypeScript files (87 tests). The unused Playwright rehearsal scripts and email-art exporter are removed. No visible change.
-- Codebase overhaul, part 2: UI files are grouped by feature (`src/ui/entries`, `pages/home`, `pages/radar`, and `workspace/{monitors,infrastructure,alerts,status-pages,integrations,account,connect,demo,diagnostics}`), with consistent file names and explicit import extensions. No visible change.
-- Codebase overhaul, part 3: stricter types (`noUncheckedIndexedAccess`, so list and map lookups are checked) and 99 CSS rules for 31 unused classes removed. No visible change.
-- Codebase overhaul, part 4: Tailwind v4 utilities are available in JSX, themed with the Light and Graphite tokens, with no preflight or default palette. No visible change.
-- Codebase overhaul, part 5: about 135 single-use classes across the home, radar, sign-in, connect, dashboard rail, monitors, infrastructure, alerts, status pages, developer tools and admin screens now use Tailwind utilities, leaving roughly 600 fewer lines of CSS. Shared primitives, tokens, SVG, animation and contextual rules stay in CSS. No visible change.
+- See DNS, TCP, TLS and time to first byte under HTTP timings and in the latest
+  checks copied for AI when the probe recorded them.
+- Infrastructure explains delayed reports and incomplete collectors. Missing
+  network readings leave gaps. Short intervals show seconds and monitor
+  deployment markers use UTC.
+- Monitor this PC guides you to Install manually. Phone dashboards reclaim the
+  sidebar space, and controls and tooltips wrap at enlarged text sizes.
+- radar reserves room for results during loading. Range changes reuse localized
+  date formats and unchanged charts skip repeat work during refresh.
 
-- Rebuild the sign-in Tetris so every piece moves and rotates cell by cell on the grid, carries its status code inside one block from spawn to landing, shows a landing ghost, fades behind the headline and uses fixed colours per code.
+- GitHub CI runs on every PR. Vercel automatically deploys `master` to
+  production and limits branch previews to `preview/*`.
 
-- Redesign account entry with sign-in first, icon-only theme switching, quieter recovery/demo links and reserved Google/GitHub options. Contain app scrolling inside panels and add a left-side console grid with pausable, decorative falling error codes.
+- Landing page redesign in the sign-in window's style: heavy mono heading with
+  offset shadows, a purple rule beside the intro, scanlines, a short spec strip
+  and tighter feature tiles. The FAQ is gone, header and footer links are
+  lowercase, and the theme toggle is an icon. The logo mark is removed
+  everywhere; the wordmark ends in a small cursor block, and the collapsed
+  dashboard rail shows `db`.
 
-- Add an explicit Monitor this PC task with a user-led Infrastructure handoff, private Windows enrollment and separate service/first-report verification. Prioritize existing-product UX ahead of security expansion in the roadmap.
+- Codebase overhaul, part 1: the Express server, build and release check are now
+  TypeScript under `src/server` and `scripts`. Node 24 runs them directly. The
+  21 unit test files are merged into 6 strict TypeScript files (87 tests). The
+  unused Playwright rehearsal scripts and email-art exporter are removed. No
+  visible change.
+- Codebase overhaul, part 2: UI files are grouped by feature (`src/ui/entries`,
+  `pages/home`, `pages/radar`, and
+  `workspace/{monitors,infrastructure,alerts,status-pages,integrations,account,connect,demo,diagnostics}`),
+  with consistent file names and explicit import extensions. No visible change.
+- Codebase overhaul, part 3: stricter types (`noUncheckedIndexedAccess`, so list
+  and map lookups are checked) and 99 CSS rules for 31 unused classes removed.
+  No visible change.
+- Codebase overhaul, part 4: Tailwind v4 utilities are available in JSX, themed
+  with the Light and Graphite tokens, with no preflight or default palette. No
+  visible change.
+- Codebase overhaul, part 5: about 135 single-use classes across the home,
+  radar, sign-in, connect, dashboard rail, monitors, infrastructure, alerts,
+  status pages, developer tools and admin screens now use Tailwind utilities,
+  leaving roughly 600 fewer lines of CSS. Shared primitives, tokens, SVG,
+  animation and contextual rules stay in CSS. No visible change.
 
-- Keep server selection, email forms, diagnostic actions and connected client controls inside narrow cards at 200% text. Explain how often a new uptime check runs when switching workspaces.
+- Rebuild the sign-in Tetris so every piece moves and rotates cell by cell on
+  the grid, carries its status code inside one block from spawn to landing,
+  shows a landing ghost, fades behind the headline and uses fixed colours per
+  code.
 
-- Keep setup on the intended host, preserve explicit ports and paths, show one duplicate review and distinguish retries, outage decisions and reporting gaps.
-- Focus the new alert receipt, verify workspace and recipient before email consent and support stopping alerts from one workspace. Preserve posting drafts and review current history before publishing.
-- Simplify onboarding, public history, quick actions and assistant setup. Clarify access duration, last successful calls, rejected proposals and stale admin data. Track [agent v1.5.1](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.1).
+- Redesign account entry with sign-in first, icon-only theme switching, quieter
+  recovery/demo links and reserved Google/GitHub options. Contain app scrolling
+  inside panels and add a left-side console grid with pausable, decorative
+  falling error codes.
 
-- New website and port checks created from Infrastructure inherit the server name. Linking an existing monitor keeps its name.
+- Add an explicit Monitor this PC task with a user-led Infrastructure handoff,
+  private Windows enrollment and separate service/first-report verification.
+  Prioritize existing-product UX ahead of security expansion in the roadmap.
 
-- Platform administrators can search reports, filter findings and open individual screenshots from the Reports tab. Each request checks access.
+- Keep server selection, email forms, diagnostic actions and connected client
+  controls inside narrow cards at 200% text. Explain how often a new uptime
+  check runs when switching workspaces.
 
-- Device uptime uses existing agent reports automatically. Choose Website uptime for a public URL or Port uptime for a TCP service. Only port checks suggest the outgoing IP. Existing monitors stay unchanged.
+- Keep setup on the intended host, preserve explicit ports and paths, show one
+  duplicate review and distinguish retries, outage decisions and reporting gaps.
+- Focus the new alert receipt, verify workspace and recipient before email
+  consent and support stopping alerts from one workspace. Preserve posting
+  drafts and review current history before publishing.
+- Simplify onboarding, public history, quick actions and assistant setup.
+  Clarify access duration, last successful calls, rejected proposals and stale
+  admin data. Track
+  [agent v1.5.1](https://github.com/shady-labs/downbad-agent/releases/tag/v1.5.1).
 
-- Choose server health, uptime or both before picking a machine. Track first report, link and check independently.
-- Add checks on a dedicated page or from a specific server. Review matching endpoints and existing connections, edit in place and preserve the selected resource through navigation.
-- Review scoped rules before creating alerts. Confirm test recipients, inspect delivery and replace a rule with explicit recovery guidance.
-- Preview public history before publishing. Keep incident drafts separate in the open workspace and distinguish measured uptime from incident impact.
-- Keep the assistant client through setup, review proposed changes by name, label passkeys and open the selected resource from admin. See the [44 audit checks](docs/ux-review).
+- New website and port checks created from Infrastructure inherit the server
+  name. Linking an existing monitor keeps its name.
 
-- Bookmark monitor details and compare recent checks with linked servers. Preview a new incident or update in **Post status**, then return to the timeline. Automatic incidents stay read-only.
+- Platform administrators can search reports, filter findings and open
+  individual screenshots from the Reports tab. Each request checks access.
 
-- Select one verified HTTP check location and explain slow responses in details and Copy for AI. See [HTTP locations](https://github.com/shady-labs/downbad-infra/issues/125).
+- Device uptime uses existing agent reports automatically. Choose Website uptime
+  for a public URL or Port uptime for a TCP service. Only port checks suggest
+  the outgoing IP. Existing monitors stay unchanged.
 
-- On opening, reopening or pushing to a PR, warn when the handoff, README or changelog lacks an update.
+- Choose server health, uptime or both before picking a machine. Track first
+  report, link and check independently.
+- Add checks on a dedicated page or from a specific server. Review matching
+  endpoints and existing connections, edit in place and preserve the selected
+  resource through navigation.
+- Review scoped rules before creating alerts. Confirm test recipients, inspect
+  delivery and replace a rule with explicit recovery guidance.
+- Preview public history before publishing. Keep incident drafts separate in the
+  open workspace and distinguish measured uptime from incident impact.
+- Keep the assistant client through setup, review proposed changes by name,
+  label passkeys and open the selected resource from admin. See the
+  [44 audit checks](https://github.com/shady-labs/downbad-interface/blob/3523336eccf44749a97f50af3851f5d59fc289d8/docs/ux-review).
 
-- Add a shared PR handoff for ongoing work, pending checks and decisions across repos.
+- Bookmark monitor details and compare recent checks with linked servers.
+  Preview a new incident or update in **Post status**, then return to the
+  timeline. Automatic incidents stay read-only.
 
-- Link the team briefing to the live delivery board and flag the pending India probe decision.
+- Select one verified HTTP check location and explain slow responses in details
+  and Copy for AI. See
+  [HTTP locations](https://github.com/shady-labs/downbad-infra/issues/125).
 
-- Provide stable logo and pixel bot artwork for transactional emails, independent of web bundle hashes.
+- On opening, reopening or pushing to a PR, warn when the handoff, README or
+  changelog lacks an update.
 
-- Use Create alert for email and webhooks, add first-alert shortcuts and support verified email in God Mode.
+- Add a shared PR handoff for ongoing work, pending checks and decisions across
+  repos.
 
-- Set up optional email alerts from the first report or Alerts. Verify recipients, choose individual or workspace-wide sources, tune thresholds, test a rule and review delivery attempts. Try the isolated demo without sending mail.
+- Link the team briefing to the live delivery board and flag the pending India
+  probe decision.
 
-- Use signed agent v1.5.0 downloads for all six desktop and server targets. Review a suggested public endpoint in the browser or enter it there if Windows elevation cleared the suggestion.
+- Provide stable logo and pixel bot artwork for transactional emails,
+  independent of web bundle hashes.
 
-- Cover assistant outage and retry by keyboard during the onboarding regression checks.
+- Use Create alert for email and webhooks, add first-alert shortcuts and support
+  verified email in God Mode.
 
-- Choose Both during enrollment to link a private uptime check automatically after the first server report. Reuse a compatible check without changing its schedule. The existing-server shortcut works without a reinstall.
+- Set up optional email alerts from the first report or Alerts. Verify
+  recipients, choose individual or workspace-wide sources, tune thresholds, test
+  a rule and review delivery attempts. Try the isolated demo without sending
+  mail.
 
-- Choose a website, server, cloud VM, Docker host or assistant from Add monitoring. Resume enrollment through sign-up or sign-in and verify the first host report.
-- Link existing monitors and servers privately. Compare uptime failures with nearby host readings and keep each resource independent.
+- Use signed agent v1.5.0 downloads for all six desktop and server targets.
+  Review a suggested public endpoint in the browser or enter it there if Windows
+  elevation cleared the suggestion.
 
-- Manage signed stable agent updates per machine. Enable existing installations with a verified command, inspect outcomes, schedule a daily UTC window, pin a release or switch to manual.
-- Preserve the optional agent version and installation type when forwarding machine reports. Existing reporters remain compatible.
+- Cover assistant outage and retry by keyboard during the onboarding regression
+  checks.
 
-- Pin verified agent v1.4.0 downloads for Windows, macOS and Linux. Check the legacy Linux enrollment helper against the signed installer from the same release.
-- Start with a website, machine or status page. Add a backup passkey and review assistant access separately.
-- Keep server removal tied to one machine and require confirmation before replacing a monitor target.
-- Show actual coverage, overdue checks, first reports, delivery outcomes and incomplete inventories. Separate incident impact from progress.
-- Simplify mobile navigation, setup, history, administration and integrations. Keep the dotted background and lowercase radar label.
+- Choose Both during enrollment to link a private uptime check automatically
+  after the first server report. Reuse a compatible check without changing its
+  schedule. The existing-server shortcut works without a reinstall.
+
+- Choose a website, server, cloud VM, Docker host or assistant from Add
+  monitoring. Resume enrollment through sign-up or sign-in and verify the first
+  host report.
+- Link existing monitors and servers privately. Compare uptime failures with
+  nearby host readings and keep each resource independent.
+
+- Manage signed stable agent updates per machine. Enable existing installations
+  with a verified command, inspect outcomes, schedule a daily UTC window, pin a
+  release or switch to manual.
+- Preserve the optional agent version and installation type when forwarding
+  machine reports. Existing reporters remain compatible.
+
+- Pin verified agent v1.4.0 downloads for Windows, macOS and Linux. Check the
+  legacy Linux enrollment helper against the signed installer from the same
+  release.
+- Start with a website, machine or status page. Add a backup passkey and review
+  assistant access separately.
+- Keep server removal tied to one machine and require confirmation before
+  replacing a monitor target.
+- Show actual coverage, overdue checks, first reports, delivery outcomes and
+  incomplete inventories. Separate incident impact from progress.
+- Simplify mobile navigation, setup, history, administration and integrations.
+  Keep the dotted background and lowercase radar label.
 - Cancel late gateway response bodies after browser navigation.
 
-- Use signed v1.3.0 agent downloads for browser verification. Keep SSH and Windows fallback codes private.
+- Use signed v1.3.0 agent downloads for browser verification. Keep SSH and
+  Windows fallback codes private.
 
-- Add /connect for machine approval and progress. AI & Integrations keeps optional MCP access separate.
+- Add /connect for machine approval and progress. AI & Integrations keeps
+  optional MCP access separate.
 
-- The native agent requests the default browser during enrollment. Keep the private terminal open for the code, progress and retry guidance.
+- The native agent requests the default browser during enrollment. Keep the
+  private terminal open for the code, progress and retry guidance.
 
-- Assistants should offer native Approve and Decline choices when supported and ask in chat otherwise. Users still handle OS and browser approvals.
+- Assistants should offer native Approve and Decline choices when supported and
+  ask in chat otherwise. Users still handle OS and browser approvals.
 
-- Use agent v1.2.0 for native browser enrollment on Windows, macOS and Linux. Windows no longer needs a downloaded PowerShell script. Linux retains Docker.
+- Use agent v1.2.0 for native browser enrollment on Windows, macOS and Linux.
+  Windows no longer needs a downloaded PowerShell script. Linux retains Docker.
 
 - Enable the setup buttons once they can respond to the first click.
 
-- Connect a Windows, macOS or Linux machine from a short prompt. Approve once in your browser and let the helper install and confirm the first report without MCP.
+- Connect a Windows, macOS or Linux machine from a short prompt. Approve once in
+  your browser and let the helper install and confirm the first report without
+  MCP.
 
-- Add **Monitor this PC** to Set up with AI. The Windows guide explains browser permission, private PowerShell enrollment and how to verify the first report.
+- Add **Monitor this PC** to Set up with AI. The Windows guide explains browser
+  permission, private PowerShell enrollment and how to verify the first report.
 
-- Fix clipped navigation labels and wrapped menus in the collapsed desktop sidebar. Use the new toggle by the logo to switch between icons and full labels.
+- Fix clipped navigation labels and wrapped menus in the collapsed desktop
+  sidebar. Use the new toggle by the logo to switch between icons and full
+  labels.
 
-- Show a yellow count for pending assistant proposals in the workspace sidebar. Choose Approvals to review them directly.
+- Show a yellow count for pending assistant proposals in the workspace sidebar.
+  Choose Approvals to review them directly.
 
-- Add workspace consent, connected clients and revocation for separate CLI and MCP sessions. Review assistant activity and individual proposals in Developers.
-- Check signed CLI availability, provide OS-specific commands and keep the HTML and Markdown setup guides aligned. Forward workspace assertions and correlation IDs for bearer clients without session cookies.
+- Add workspace consent, connected clients and revocation for separate CLI and
+  MCP sessions. Review assistant activity and individual proposals in
+  Developers.
+- Check signed CLI availability, provide OS-specific commands and keep the HTML
+  and Markdown setup guides aligned. Forward workspace assertions and
+  correlation IDs for bearer clients without session cookies.
 
-- Clear dashboard access and pending controls on workspace changes, revoked sessions and admin exit. Refresh developer tests when keys change across tabs.
+- Clear dashboard access and pending controls on workspace changes, revoked
+  sessions and admin exit. Refresh developer tests when keys change across tabs.
 
-- Summarize sprint progress by epic and expand individual tasks on request or when they need attention.
+- Summarize sprint progress by epic and expand individual tasks on request or
+  when they need attention.
 
-- Document [sprint delivery](AGENTS.md#sprint-delivery) with cross-repository epics, dependencies and verification before closing issues.
+- Document
+  [sprint delivery](https://github.com/shady-labs/downbad-interface/blob/3523336eccf44749a97f50af3851f5d59fc289d8/AGENTS.md#sprint-delivery)
+  with cross-repository epics, dependencies and verification before closing
+  issues.
 
-- Document the [naming overlap and product differences](IDEAS.md#product-name-and-differentiation) for launch planning.
+- Document the
+  [naming overlap and product differences](ai/roadmap.md#product-name-and-differentiation)
+  for launch planning.
 
 - Restore GitHub Actions checks on pull requests and master.
 
-- Publish the [proposed roadmap](IDEAS.md#proposed-roadmap) for Sprints 4.4–9.5 with release checks and [team discussion questions](IDEAS.md#questions-for-the-team).
+- Publish the [proposed roadmap](ai/roadmap.md#proposed-roadmap) for Sprints
+  4.4–9.5 with release checks and
+  [team discussion questions](ai/roadmap.md#questions-for-the-team).
 
-- Add Developers, CLI and MCP setup, Markdown guides, agent prompt examples, redacted diagnostics and deployment markers with before/after latency.
+- Add Developers, CLI and MCP setup, Markdown guides, agent prompt examples,
+  redacted diagnostics and deployment markers with before/after latency.
 
-- Show a pixel bot on slow page and panel loads in Light and Graphite. Reduced motion keeps it still.
+- Show a pixel bot on slow page and panel loads in Light and Graphite. Reduced
+  motion keeps it still.
 
-- Share lightweight stack inspection across charts. Add monitor percentiles, tiered infrastructure history, separate network directions, persistent Infrastructure style and public uptime windows with automatic refresh.
+- Share lightweight stack inspection across charts. Add monitor percentiles,
+  tiered infrastructure history, separate network directions, persistent
+  Infrastructure style and public uptime windows with automatic refresh.
 
-- Default to Live and show range-specific historical graphs with interval coverage and hover, touch and keyboard inspection.
+- Default to Live and show range-specific historical graphs with interval
+  coverage and hover, touch and keyboard inspection.
 
-- Drive the homepage hero with the live gateway. Show check ages and due times, animate new readings and cancel abandoned radar requests.
+- Drive the homepage hero with the live gateway. Show check ages and due times,
+  animate new readings and cancel abandoned radar requests.
 
-- Show whether a monitor is private, on the status page, on public radar or on both. Share theme loading and polling, split app styles and type-check the demo.
+- Show whether a monitor is private, on the status page, on public radar or on
+  both. Share theme loading and polling, split app styles and type-check the
+  demo.
 
-- Document React component placement, typed requests, theme conventions and the API boundary in AGENTS.md alongside the shared branch, verification and release workflow.
+- Document React component placement, typed requests, theme conventions and the
+  API boundary in AGENTS.md alongside the shared branch, verification and
+  release workflow.
 
-- Add live checks to the homepage, /radar and individual service histories with check counts, latency and observed uptime. Lowercase down bad throughout the UI and documentation.
+- Add live checks to the homepage, /radar and individual service histories with
+  check counts, latency and observed uptime. Lowercase down bad throughout the
+  UI and documentation.
 
-- Windows setup installs **down bad Agent** as a service that starts at boot and runs after sign-out. The setup and docs explain administrator consent, what the agent reports and where operators can inspect, stop or remove it. Linux keeps its Docker setup.
+- Windows setup installs **down bad Agent** as a service that starts at boot and
+  runs after sign-out. The setup and docs explain administrator consent, what
+  the agent reports and where operators can inspect, stop or remove it. Linux
+  keeps its Docker setup.
 
 ## Health colors
 
-- Yellow means normal, purple means warning and coral marks critical readings. The newest stack keeps its color in both themes. Critical readings have a subtle glow.
-- Blocks and Line share CPU, RAM and disk thresholds of 70% and 90%. Throughput is neutral. Monitor and public charts reflect check outcomes.
+- Yellow means normal, purple means warning and coral marks critical readings.
+  The newest stack keeps its color in both themes. Critical readings have a
+  subtle glow.
+- Blocks and Line share CPU, RAM and disk thresholds of 70% and 90%. Throughput
+  is neutral. Monitor and public charts reflect check outcomes.
 
 ## Shared block graphs · PR #9
 
-- Infrastructure defaults to 24 samples with a yellow newest stack, purple CPU and disk history and yellow memory and network history. Time filters remain below the graphs.
-- Monitor results, public uptime, homepage previews and sign-in artwork share the same block design. Warning colors distinguish failures.
+- Infrastructure defaults to 24 samples with a yellow newest stack, purple CPU
+  and disk history and yellow memory and network history. Time filters remain
+  below the graphs.
+- Monitor results, public uptime, homepage previews and sign-in artwork share
+  the same block design. Warning colors distinguish failures.
 
 ## Infrastructure graphs · PR #8
 
-- The default graph now packs ten-row stacks edge to edge, even with few reports. Neutral history and a yellow latest reading replace solid purple bars. Reduced motion disables the drop effect.
+- The default graph now packs ten-row stacks edge to edge, even with few
+  reports. Neutral history and a yellow latest reading replace solid purple
+  bars. Reduced motion disables the drop effect.
 
 ## Public status pages
 
-- See the current UTC snapshot, operational counts and active incidents before the service list. Paused monitors prevent an all-clear.
-- Select a title to share an incident. Read the newest update first and expand past timelines on demand.
+- See the current UTC snapshot, operational counts and active incidents before
+  the service list. Paused monitors prevent an all-clear.
+- Select a title to share an incident. Read the newest update first and expand
+  past timelines on demand.
 
 ## Infrastructure charts · PR #6
 
-- Infrastructure now shows one solid bar per report. Bars and lines stay still between reports. Choose a one-, five- or ten-minute window ending at the latest sample.
-- The visible console checks for reports every five seconds. The agent reporting interval stays at 30 seconds by default.
+- Infrastructure now shows one solid bar per report. Bars and lines stay still
+  between reports. Choose a one-, five- or ten-minute window ending at the
+  latest sample.
+- The visible console checks for reports every five seconds. The agent reporting
+  interval stays at 30 seconds by default.
 
 ## Earlier releases
 
 ### Infrastructure
 
-- Choose Windows, macOS or Linux in Add server for the matching install command. Server telemetry identifies the reporting OS.
-- Switch servers with keyboard-accessible tabs, inspect resource charts and expand Docker or private checks.
+- Choose Windows, macOS or Linux in Add server for the matching install command.
+  Server telemetry identifies the reporting OS.
+- Switch servers with keyboard-accessible tabs, inspect resource charts and
+  expand Docker or private checks.
 
 ### Workspace
 
-- Shared inputs, keyboard-accessible dropdowns and collapsible workspace tools simplify navigation.
-- Purple telemetry accents carry through cards, tables, section headings and incident panels in Light and Graphite.
+- Shared inputs, keyboard-accessible dropdowns and collapsible workspace tools
+  simplify navigation.
+- Purple telemetry accents carry through cards, tables, section headings and
+  incident panels in Light and Graphite.
