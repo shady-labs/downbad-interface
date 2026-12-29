@@ -4,6 +4,8 @@
 
 [GitHub import #122](https://github.com/shady-labs/downbad-interface/issues/122) · [Guide](docs/github-import/README.md) · [API #181](https://github.com/shady-labs/downbad-infra/pull/181) · [No-settings fixture](https://github.com/shady-labs/pninefive-import-fixture/pull/4)
 
+Track how often people accept, edit or replace the GitHub domain suggestion. Keep ambiguous domains unselected.
+
 Members can connect their own GitHub account, select repositories and review a service. New Next.js setup PRs work without Vercel settings. Track first external installs, empty pickers, time to first reading, quota usage and duplicate attempts. Evaluate Express and Go route templates separately.
 
 Start with the problem a visitor or operator has. This is a working list, not a release schedule. When a change ships, move it to Shipped with a PR link. Add any open follow-up as a separate item.

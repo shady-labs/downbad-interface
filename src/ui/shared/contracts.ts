@@ -451,7 +451,12 @@ export interface GitHubService {
   route?: string;
   kind: 'existing' | 'pr' | 'manual' | 'worker';
 }
+export interface GitHubSuggestion {
+  origin: string;
+  source: 'deployment' | 'homepage' | 'package';
+}
 export interface GitHubDiscovery {
+  suggestions?: Record<string, GitHubSuggestion[]>;
   repo: GitHubRepo;
   sha: string;
   services: GitHubService[];

@@ -1,6 +1,6 @@
 import {locations} from '../diagnostics/diagnostics.ts';
 import {HttpError} from '../../shared/http.ts';
-import type {GitHubRepo, GitHubJob} from '../../shared/contracts.ts';
+import type {GitHubDiscovery, GitHubRepo, GitHubJob, GitHubSuggestion} from '../../shared/contracts.ts';
 
 const errors = {
   expired: 'Your GitHub session expired. Reconnect to continue.',
@@ -47,6 +47,14 @@ export function findRepos(repos: GitHubRepo[], query: string) {
 export function temporaryVercel(value: string) {
   try { return /(-git-|-[a-z0-9]{9}-)[a-z0-9-]+\.vercel\.app\.?$/i.test(new URL(value).hostname); }
   catch { return false; }
+}
+
+export function domainChoices(project: GitHubDiscovery, root: string): GitHubSuggestion[] {
+  const hints = project.suggestions;
+  const choices = hints && Object.hasOwn(hints, root) ? hints[root] ?? [] :
+    !hints && project.production && project.services.length === 1
+      ? [{origin:project.production, source:'deployment' as const}] : [];
+  return choices.filter(({origin})=>safeTarget(origin) && new URL(origin).origin === origin);
 }
 
 // Expand only a bare origin. Never silently replace a path the user typed.

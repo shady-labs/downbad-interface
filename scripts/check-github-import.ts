@@ -60,7 +60,9 @@ try {
             case 'repos':
               if(mode==='rate') return reply({kind:'rate',error:'internal details'},422);
               return reply({repos:data.installation===1 ? [] : [{...repo,id:31,name:'orbit-labs/orders-api',language:'Go',write:false,jobs:[]},repo]});
-            case 'discover': assert.equal(data.repo,12);return reply({repo,sha:'abbacdef'.repeat(5),services:[
+            case 'discover': assert.equal(data.repo,12);return reply({repo,sha:'abbacdef'.repeat(5),
+              suggestions:{'apps/shop':commits===0 ? [{origin:new URL(target).origin,source:'package'}] :
+                [{origin:'https://other.example.com',source:'package'},{origin:new URL(target).origin,source:'package'}]},services:[
               {root:'apps/shop',framework:'Next.js',route:'/api/health',kind:'pr'},
               {root:'apps/api',framework:'Next.js',route:'/health',kind:'existing'}]});
             case 'plan':
@@ -142,13 +144,35 @@ try {
         await action('Monitor');
         await section.getByText('Select apps/api').waitFor();
         await widthCheck('services');
-        await action('Select apps/shop');
         const field=section.getByLabel('Public production URL');
-        await field.fill('https://shop-git-feature-orbit.vercel.app');
-        await section.getByText('Use your permanent production domain here.').waitFor();
-        await field.fill(i===0 ? target : new URL(target).origin);
+        if(i===0) {
+          await action('Select apps/api');
+          assert.equal(await field.inputValue(),'');
+          await field.fill('https://shop-git-feature-orbit.vercel.app');
+          await section.getByText('Use your permanent production domain here.').waitFor();
+          await action('← Back');
+          await action('Select apps/shop');
+          await section.getByText(target,{exact:true}).waitFor();
+          await widthCheck('target');
+          if(width===320) {
+            await action('Edit');
+            assert.equal(await field.inputValue(),new URL(target).origin);
+            await field.fill('https://edit.example.com');
+            await section.getByText('https://edit.example.com/api/health').waitFor();
+            await field.fill(target);
+          }
+        } else {
+          await action('Select apps/shop');
+          const domains=section.getByLabel('Production domain');
+          assert.equal(await domains.inputValue(),'');
+          assert.equal(await section.getByText('Review setup',{exact:true}).isDisabled(),true);
+          await widthCheck('choices');
+          if(width===390) {
+            await domains.selectOption('custom');
+            await field.fill(new URL(target).origin);
+          } else await domains.selectOption(new URL(target).origin);
+        }
         await section.getByText(target,{exact:true}).waitFor();
-        await widthCheck('target');
         await action('Review setup');
         await section.getByText('Open setup PR').waitFor();
         await widthCheck('review');

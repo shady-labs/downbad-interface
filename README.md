@@ -1,6 +1,6 @@
 # pninefive web
 
-**[Import from GitHub](https://pninefive.xyz/app#monitors?github)** · Connect GitHub and select repositories. Choose a service and paste its permanent HTTPS URL. Use an existing endpoint or review and merge a Next.js setup PR. pninefive watches for the reviewed route and shows the first scheduled result. No Vercel configuration or token needed. [Walkthrough and screenshots](docs/github-import/README.md).
+**[Import from GitHub](https://pninefive.xyz/app#monitors?github)** · Connect GitHub and select repositories. Choose a service and review its suggested production URL. If several domains appear, pick one. You can always enter your own. Use an existing endpoint or review and merge a Next.js setup PR. pninefive watches for the reviewed route and shows the first scheduled result. No Vercel configuration or token needed. [Walkthrough and screenshots](docs/github-import/README.md).
 
 **Network interfaces** · In [Infrastructure](https://pninefive.xyz/app#infrastructure), open the server and expand **Network interfaces** after configuring [optional slots](https://pninefive.xyz/docs#network-interfaces). Receive and send rates are separate. Configure a known capacity to see utilization. For Windows setup, the PC owner controls browser sign-in and approval. [Screens and checks](docs/observability/monitoring-polish.md).
 

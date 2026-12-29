@@ -4,13 +4,19 @@ Open **[Add monitoring → Import from GitHub](https://pninefive.xyz/app#monitor
 
 1. **Connect GitHub** with your own account. Choose **Install GitHub App**, select only the repositories you want, then return and refresh. An organization owner may need to approve. Use **Manage GitHub access** to change a grant.
 2. Select **Monitor** beside a repository. Choose one service. For background jobs, use heartbeats. For internal endpoints, use private checks.
-3. Paste your permanent production HTTPS URL. Review the resolved path, interval, check location and matching alerts. Use an existing monitor to preserve its history. An existing endpoint needs no code changes.
+3. Confirm the suggested production URL or choose **Edit**. If several domains appear, select one or choose **Enter another URL**. If none appear, enter your permanent HTTPS URL. Review the resolved path, interval, check location and matching alerts. Use an existing monitor to preserve its history. An existing endpoint needs no code changes.
 4. On supported Next.js App Router projects without a route, review the two files, select **Open setup PR** and merge in GitHub after checks. Your hosting provider deploys as usual. You can leave and choose **Resume setup** later.
 5. Wait for the first result. A failed first reading means the monitor is running and the request failed. A failed deployment needs a redeploy of the same revision and **Retry after redeploy**.
 
 ## Vercel setup
 
-Keep your current settings. For example, paste `https://shop.example.com` to review `https://shop.example.com/api/health`. Use a permanent domain you control. Preview and build links are unsuitable.
+Keep your current settings. For example, a suggestion of `https://shop.example.com` becomes `https://shop.example.com/api/health` for the generated route. Use a permanent domain you control. Preview and build links are unsuitable.
+
+## Where the URL comes from
+
+For one service, pninefive checks GitHub’s **About → Website** and a successful production deployment for the current commit. It also checks the service’s own `package.json` for `homepage` or `pninefive.productionUrl`. With several services, only service-specific hints apply. A repository website can point to a marketing site, so check the full URL before continuing. No Vercel access is needed.
+
+## After you merge
 
 The new route includes a public setup marker. pninefive compares it with the approved change on the live URL and checks commit and deployment details when available. With no provider metadata, the marker identifies the reviewed route only. If your proxy strips response headers, confirm the release yourself before choosing **Verify live endpoint**. A different marker or a failed deployment blocks activation. [Operator guide](https://github.com/shady-labs/downbad-infra/blob/master/docs/github-import.md#vercel-production-detection).
 
