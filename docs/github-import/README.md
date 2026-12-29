@@ -10,6 +10,10 @@ Open **Add monitoring → Import from GitHub** in a direct workspace session. Th
 
 The dashboard strips callback parameters before rendering. The callback is consumed once through the workspace-scoped API. Keep tokens, OAuth codes, private repository data, diffs and URLs out of logs, analytics, screenshots and Git. The web gateway has no GitHub credentials. Deploy the API first and keep the pilot limited to explicitly authorized workspaces.
 
+## Read setup progress
+
+Each yellow segment is a completed step. The striped segment and step label show the current stage. A stopped deployment waits for an explicit retry. For an existing endpoint, the bar shows only Check and Result. A completed check can still report downtime. Review the HTTP status or error before treating the service as healthy.
+
 ## Local verification
 
 Run Node 24 with `npm test` and `npm run build`. With Playwright and Chrome available run `node scripts/check-github-import.ts`. Set `PLAYWRIGHT_MODULE` to the installed module path if needed. Set `GITHUB_CAPTURES` to an output directory for synthetic screenshots. This loopback exercise mocks provider and API responses. Real GitHub consent, deployment matching and a measured first result need a separate disposable live fixture.

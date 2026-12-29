@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show actual GitHub setup milestones. Direct imports skip pull request stages. Pauses, failures and the first reading have separate labels.
+
 - Add the GitHub import pilot with repository search, per-service setup, PR review, resumable progress and the first production reading.
 
 - Show fresh traffic for configured network interfaces and separate unavailable readings from idle links. Clarify Windows browser ownership and reduce requests on radar, status and Monitors.

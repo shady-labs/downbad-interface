@@ -139,6 +139,9 @@ try {
         await widthCheck('review');
         await action('Open setup PR');
         await section.getByText('Waiting for review').waitFor({timeout:9000});
+        const bar=section.getByRole('progressbar',{name:'Setup milestones'});
+        assert.equal(await bar.getAttribute('aria-valuetext'),'Step 2 of 5 · Waiting for review');
+        assert.equal(await bar.getAttribute('aria-valuenow'),'1');
         await widthCheck('progress');
         await action('← Back');
         await action('Resume setup');
@@ -146,16 +149,20 @@ try {
           await action('Cancel setup');
           await action('Confirm cancellation');
           await section.getByText('Setup cancelled').waitFor();
+          assert.equal(await bar.count(),0);
           await action('Choose repository');
         }
       }
       await action('Refresh progress');
       await section.getByText('Setup stopped').waitFor();
+      assert.equal(await section.getByRole('progressbar').getAttribute('aria-valuetext'),'Step 3 of 5 · Setup stopped');
+      await widthCheck('stopped');
       await action('← Back');
       await action('View stopped setup');
       await action('Retry after redeploy');
       await action('Verify live endpoint');
       await section.getByText(/Failed · HTTP 503/).waitFor();
+      assert.equal(await section.getByRole('progressbar').getAttribute('aria-valuenow'),'5');
       await widthCheck('result');
       await action('← Back');
       await section.getByText(/View monitor · apps\/shop/).waitFor();
