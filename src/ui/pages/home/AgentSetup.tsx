@@ -1,73 +1,87 @@
-import {computerPrompt, machinePrompt} from '../../shared/machine.ts';
 import {useEffect, useState} from 'react';
+import {machinePrompt} from '../../shared/machine.ts';
+import {SetupIcon} from './SetupIcon.tsx';
 
 const tasks = [
   {
-    label:'Website', detail:'Check a public URL or port from outside your network.',
-    path:'/app#monitors?new=1', manual:'Open New monitor, enter the endpoint and review the check before saving.',
-    prompt:'Help me monitor a website using https://pninefive.xyz/get-started.md. Ask for the public endpoint and show the plan first.',
-    steps:['Confirm the website and the workspace.', 'Review the URL and check interval.', 'Wait for the first result.'],
+    icon: 'website', label: 'Website or API',
+    detail: 'Check uptime and response time for a public URL or port.',
+    path: '/app#monitors?new=1',
+    prompt: 'Monitor a website using https://pninefive.xyz/get-started.md. Ask for the endpoint first.',
   },
   {
-    label:'Computer or server', detail:'Check device uptime, CPU, memory and disk.',
-    path:'/app#infrastructure', manual:'Check for an existing server first. Choose Add server → This computer or a remote host → Install manually. Run the command privately on that host.',
-    prompt:machinePrompt+' Confirm the computer or remote server before installing.',
-    steps:['Confirm the host, workspace and coverage.', 'Approve the installation in your browser.', 'Check for a recent agent report. Verify any public check separately.'],
+    icon: 'server', label: 'Computer or server',
+    detail: 'Track CPU, memory, disk space and network usage.',
+    path: '/app#infrastructure',
+    prompt: machinePrompt + ' Ask which machine first.',
   },
   {
-    label:'Project', detail:'Monitor a service from a GitHub repository.',
-    path:'/app#monitors?github', manual:'Choose a repository, select a service and review its production URL.',
-    prompt:'Monitor this project using https://pninefive.xyz/get-started.md. Show the plan first.',
-    steps:['Review the proposed endpoints.', 'Approve only the checks you want.', 'Check the first reading for each endpoint.'],
+    icon: 'project', label: 'GitHub project',
+    detail: 'Pick a repository and monitor its deployed service.',
+    path: '/app#monitors?github',
+    prompt: 'Monitor this GitHub project using https://pninefive.xyz/get-started.md. Show the plan first.',
   },
 ] as const;
 
-function Prompt({text,steps}:{text:string;steps?:readonly string[]}) {
-  const [notice,announce]=useState('');
-  const [show,toggle]=useState(false);
-  return <div className="terminal min-w-0 p-[clamp(1rem,3vw,2rem)] border border-[#333940] rounded-(--radius-panel) bg-[#101316] text-[#f4f7fa]">
-    <small>Copy into your coding assistant</small>
-    <pre className="my-4 whitespace-pre-wrap [overflow-wrap:anywhere] [font:.875rem/1.75_var(--mono)]"><code>{text}</code></pre>
-    <div className="agent-tasks flex flex-wrap gap-2">
-      <button className="button primary" onClick={async()=>{
-        try {await navigator.clipboard.writeText(text);announce('Copied');}
-        catch {announce('Select the text to copy it.');}
-      }}>Copy prompt</button>
-      {steps&&<button className="button secondary" aria-expanded={show} onClick={()=>toggle(!show)}>{show?'Hide example':'Show example'}</button>}
-    </div>
-    <small className="block mt-2" role="status">{notice}</small>
-    {show && steps && <ol className="pl-6 list-decimal leading-[1.6]">{steps.map(line=><li key={line}>{line}</li>)}</ol>}
-  </div>;
-}
+const card = [
+  'grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center content-start gap-x-3',
+  'rounded-[3px] border border-line-strong bg-panel p-6 text-left text-text shadow-[var(--glass-shadow)]',
+  'cursor-pointer hover:border-(--console-purple) focus-visible:border-(--console-purple)',
+  'motion:transition-transform motion:hover:-translate-y-[2px] below-60rem:p-4',
+  'below-48rem:grid-cols-[48px_minmax(0,1fr)_auto] below-48rem:px-3.5 below-48rem:py-[18px]',
+].join(' ');
 
-export function AgentSetup(){
-  const [ready,setReady]=useState(false);
-  useEffect(()=>setReady(true),[]);
-  const [index,select]=useState<number>();
-  const [mode,setMode]=useState<'assisted'|'manual'>();
-  const task=index==null?undefined:tasks[index];
-  return <section className="wrap setup ai-setup grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[clamp(1rem,5vw,5rem)] items-start border-b border-line py-12 below-58rem:grid-cols-[minmax(0,1fr)] below-40rem:py-8" id="ai" aria-label="Set up monitoring">
-    <div><h2>What do you want to monitor<span>?</span></h2>
-      <div className="agent-tasks flex flex-wrap gap-2 mt-6">{tasks.map((item,i)=><button disabled={!ready} key={item.label} className={'button '+(i===index?'primary':'secondary')}
-        aria-pressed={i===index} onClick={()=>{select(i);setMode(undefined);}}>{item.label}</button>)}</div>
-      <p>Investigating a problem or creating a report? <a href="/app#developers?mcp">Open Integrations →</a></p>
-      <noscript><a href="/docs">Read setup instructions →</a></noscript>
+export function AgentSetup() {
+  const [ready, setReady] = useState(false);
+  const [mode, setMode] = useState<'Dashboard' | 'AI assistant'>('Dashboard');
+  const assistant = mode === 'AI assistant';
+  const [notice, setNotice] = useState('');
+  const [fallback, setFallback] = useState('');
+  useEffect(() => setReady(true), []);
+
+  async function copy(task: typeof tasks[number]) {
+    setNotice('');
+    setFallback('');
+    try {
+      await navigator.clipboard.writeText(task.prompt);
+      setNotice(task.label + ' prompt copied. Paste it into your assistant.');
+    } catch {
+      setNotice('Copy the prompt below and paste it into your assistant.');
+      setFallback(task.prompt);
+    }
+  }
+
+  return <section className="wrap ai-setup border-b border-line pt-12 pb-[54px] below-48rem:pt-8 below-48rem:pb-9"
+    id="ai" aria-labelledby="setup-heading">
+    <div className="flex flex-wrap items-center justify-between gap-4 mb-6 below-48rem:mb-[18px]">
+      <h2 id="setup-heading" className="text-[clamp(1.5625rem,3vw,2.375rem)] leading-[1.15] tracking-[-.07em] font-[770]">
+        Start monitoring<span className="text-(--console-purple)">.</span>
+      </h2>
+      <div className="flex p-[3px] bg-panel border border-line-strong rounded-[3px] below-48rem:w-full" role="group" aria-label="Setup method">
+        {(['Dashboard', 'AI assistant'] as const).map(label =>
+          <button type="button" key={label} disabled={!ready} aria-pressed={mode === label}
+            className="border-0 below-48rem:flex-1 min-w-0 cursor-pointer px-3.5 py-2 text-[.8125rem] font-[650] bg-transparent text-muted hover:text-text aria-pressed:bg-action aria-pressed:text-action-ink! below-48rem:px-1 below-48rem:min-h-[40px]"
+            onClick={() => {setMode(label); setNotice(''); setFallback('');}}>
+            {label}
+          </button>)}
+      </div>
     </div>
-    <div className="min-w-0 border border-line bg-panel p-5 rounded-(--radius-panel)">
-      {!task?<>{tasks.map(item=><div className="mb-3 last:mb-0" key={item.label}><strong>{item.label}</strong><small className="block mt-1 text-muted">{item.detail}</small></div>)}</>:<>
-        <strong>{task.detail}</strong>
-        <div className="agent-tasks flex flex-wrap gap-2 my-4">{(['assisted','manual'] as const).map(m=>
-          <button key={m} className={'button '+(m===mode?'primary':'secondary')} aria-pressed={mode===m} onClick={()=>setMode(m)}>{m==='assisted'?'Use an assistant':'Set up manually'}</button>)}</div>
-        {mode==='assisted'&&<Prompt key={task.label} text={task.prompt} steps={task.steps}/>}
-        {mode==='manual'&&<>
-          <p>{task.manual}</p>
-          <a href={task.path}>Continue in pninefive →</a>
-          {task.path==='/app#infrastructure'&&<details className="mt-4"><summary>Windows PC instructions</summary>
-            <p>Run the command in administrator PowerShell. Look for pninefive Agent in Services and verify a recent report in Infrastructure.</p>
-            <Prompt text={computerPrompt}/>
-          </details>}
-        </>}
-      </>}
+    <div className="grid grid-cols-3 gap-4 below-48rem:grid-cols-1 below-48rem:gap-3">
+      {tasks.map(task => {
+        const content = <>
+          <SetupIcon name={task.icon}/>
+          <span aria-hidden="true" className="text-muted text-[1.625rem] leading-none font-[650] below-48rem:col-start-3 below-48rem:row-start-1 below-48rem:row-span-2 below-48rem:text-[1.25rem]">{assistant ? '⧉' : '→'}</span>
+          <strong className="col-span-full mt-[22px] text-[1.3125rem] leading-[1.3] tracking-[-.055em] font-[740] below-60rem:text-[1.125rem] below-48rem:col-[2/3] below-48rem:mt-0 below-48rem:text-[1.0625rem]">{task.label}</strong>
+          <span className="col-span-full mt-1.5 text-muted text-[.875rem] leading-[1.55] font-normal tracking-[-.035em] text-pretty below-60rem:text-[.8125rem] below-48rem:col-[2/3] below-48rem:mt-1">{assistant ? task.prompt : task.detail}</span>
+        </>;
+        return assistant
+          ? <button type="button" className={card} key={task.icon} aria-label={'Copy prompt for ' + task.label} onClick={() => copy(task)}>{content}</button>
+          : <a key={task.icon} href={task.path} className={card}>{content}</a>;
+      })}
     </div>
+    {assistant && <div role="status" className="mt-5 text-[.875rem]">
+      {notice || 'Choose a prompt to copy into your assistant.'}
+      {fallback && <code className="block mt-2 select-all">{fallback}</code>}
+    </div>}
   </section>;
 }

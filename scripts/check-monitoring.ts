@@ -51,18 +51,33 @@ try {
       };
       await page.goto(origin+'/#ai');
       await page.waitForSelector('#ai button:enabled');
-      await button('Computer or server').press('Enter');
-      await button('Use an assistant').press('Enter');
-      assert.ok((await page.locator('#ai code').innerText()).startsWith(machinePrompt));
+      const setup=page.locator('#ai');
+      const links=setup.getByRole('link');
+      assert.deepEqual(await links.evaluateAll((nodes:HTMLAnchorElement[])=>nodes.map(node=>node.getAttribute('href'))),
+        ['/app#monitors?new=1','/app#infrastructure','/app#monitors?github']);
       await checkWidth();
-      await button('Set up manually').press('Enter');
-      await page.locator('#ai summary').press('Enter');
-      const link=page.locator('#ai a[href="/app#infrastructure"]');
-      await link.waitFor();
-      assert.match(await page.locator('#ai').innerText(),/Add server → This computer or a remote host → Install manually/);
-      assert.match(await page.locator('#ai code').innerText(),/Don’t control my browser.*keep the enrollment command out of chat/);
+      await capture('setup','#ai');
+      // Use an isolated clipboard stub. Never read or write the host clipboard.
+      await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+        writeText:async (value:string)=>{document.body.dataset.copied=value;}
+      }}));
+      await button('AI assistant').press('Enter');
+      const prompts=setup.getByRole('button',{name:/^Copy prompt for/});
+      assert.equal(await prompts.count(),3);
+      for(let i=0;i<3;i++){
+        await prompts.nth(i).press('Enter');
+        const copied=await page.locator('body').getAttribute('data-copied');
+        assert.ok(copied && copied.includes('https://pninefive.xyz/get-started.md'));
+        assert.ok((await prompts.nth(i).innerText()).includes(copied));
+        if(i===1)assert.ok(copied.startsWith(machinePrompt) && copied.includes('Ask which machine'));
+      }
       await checkWidth();
-      await capture('pc-handoff','#ai');
+      await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));
+      await prompts.nth(1).press('Enter');
+      assert.ok((await setup.locator('code').innerText()).startsWith(machinePrompt));
+      await button('Dashboard').press('Enter');
+      assert.equal(await setup.locator('code').count(),0);
+      const link=setup.locator('a[href="/app#infrastructure"]');
       await link.press('Enter');
       await button('Add server').first().press('Enter');
       await button(/^This computer/).first().press('Enter');

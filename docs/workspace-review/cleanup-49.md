@@ -16,7 +16,7 @@ Review against [#150](https://github.com/shady-labs/downbad-interface/issues/150
 | 8 | Visitor · home | Mark examples and remove simulated recency. Verify the measured chart still carries its time. |
 | 9 | Member · Connections | Separate keys and browser grants. Verify expiry, scope, last use and revocation independently. |
 | 10 | Visitor · home | Trim the introduction. Check that monitoring, alerts and publication choices are clear. |
-| 11 | Visitor · setup | Choose a task before an installation method. Check project and computer paths independently. |
+| 11 | Visitor · setup | Use the [three setup cards](setup-cards.md). Check direct dashboard links, AI prompt copying and the manual fallback. |
 | 12 | Returning user · sign in | Move the old passkey under help. Review the destination and alternate sign-in after a failed prompt. |
 | 13 | Signed out · /connect | Distinguish a valid installation request from a missing one. Verify no approval occurs at login. |
 | 14 | Member · Infrastructure | Surface current readings near the host. Check a failed external check with an online agent. |

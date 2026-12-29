@@ -1,5 +1,7 @@
 # pninefive web
 
+[Start monitoring](https://pninefive.xyz/#ai) opens in **Dashboard** mode. Choose **Website or API** to add a check, **Computer or server** for Infrastructure, or **GitHub project** to import a service. Choose **AI assistant** to see the prompts instead. Select a card to copy its prompt. If clipboard access is blocked, select the text shown below the cards. Copying does not grant access or install anything.
+
 [Product cleanup and 49 review checks](docs/workspace-review/cleanup-49.md) · Choose a website, a computer or server, or a project. For machines, confirm where the agent runs. Agent reports and external uptime checks have separate results. A check created from Infrastructure uses the server name. Rename it later in **Monitors → Edit**.
 
 Start in **Alerts** with the event source. Choose email for an individual server or confirm the wider scope for a server webhook. Editing a paused rule keeps it paused. If another tab changes a rule, reload before editing again. **Integrations → Connections** lists browser grants separately from API keys.
@@ -218,11 +220,11 @@ Browse the [proposed roadmap](IDEAS.md#proposed-roadmap) and [questions for the 
 
 ## Sprint 4 · Developers
 
-[Try the interactive example](https://pninefive.xyz/#ai) · [Open Integrations in the demo](https://pninefive.xyz/demo#developers) · [Setup guide](https://pninefive.xyz/get-started.md)
+[Choose a setup method](https://pninefive.xyz/#ai) · [Open Integrations in the demo](https://pninefive.xyz/demo#developers) · [Setup guide](https://pninefive.xyz/get-started.md)
 
 ### Monitor this machine
 
-For a user-led setup, choose **Computer or server** and select this computer. Open Infrastructure yourself, select the intended workspace and check for an existing server. For a new one, choose **Add server → This computer → Install manually**, confirm the OS, enter a server name and choose **Get install command**. Run it privately on this computer. Windows uses administrator PowerShell. Keep the command out of chat. The assistant must explain and ask before browser control, verify the local service and first dashboard report separately, and report the last confirmed step if interrupted. This does not install anything from the landing-page example.
+For a user-led setup, choose **Dashboard → Computer or server**. In Infrastructure, select the intended workspace and check for an existing server. For a new one, choose **Add server → This computer → Install manually**, confirm the OS, enter a server name and choose **Get install command**. Run it privately on this computer. Windows uses administrator PowerShell. Keep the command out of chat. The assistant must explain and ask before browser control, verify the local service and first dashboard report separately, and report the last confirmed step if interrupted. This does not install anything from the landing-page example.
 
 Give your assistant on the target computer one prompt.
 
@@ -230,7 +232,7 @@ Give your assistant on the target computer one prompt.
 
 The native download links and hashes come from the same [signed release](https://github.com/shady-labs/downbad-agent/releases/tag/v1.6.1). The compatibility helper at `/enroll.sh` also checks that release’s Linux installer before requesting access. When rotating versions, update the two enrollment scripts and the signed manifest fixtures alongside the native pins. The manual Linux setup command continues to use the API’s reviewed installer. Pre-v1.4.0 installations need the one-time enable command.
 
-The prompt stays readable while the buttons load. The assistant should confirm the intended host, match OS and CPU to one of the six [agent downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.6.1), check its SHA-256 against the published guide and get permission before running the executable with the single argument `enroll`. Leave the OS and browser prompts to the person installing.
+For guided manual setup, see [Windows setup](https://pninefive.xyz/docs#manual-setup). The assistant should confirm the intended host, match OS and CPU to one of the six [agent downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.6.1), check its SHA-256 against the published guide and get permission before running the executable with the single argument `enroll`. Leave the OS and browser prompts to the person installing.
 
 - Windows runs the EXE directly as Administrator. No PowerShell script or execution policy change is needed.
 - macOS runs the executable as the signed-in desktop user and registers a LaunchAgent.

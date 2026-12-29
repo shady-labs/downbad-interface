@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The homepage now has three setup cards. Open the dashboard directly or switch to AI assistant to copy a prompt. The [manual PC guide](https://pninefive.xyz/docs#manual-setup) remains available.
+
 - The Delhi guide keeps its illustrated skyline and timing tools. Invited hosts can skip the test and open their private invite directly on the Windows PC. Installer guidance now matches agent v1.6.1 and CLI v1.1.6.
 
 - Choose the target before setup. See server reports and uptime checks separately, with clearer timing, location and visibility.
