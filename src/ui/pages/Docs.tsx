@@ -11,6 +11,7 @@ export function Documentation() {
 <p><strong>Assistant approvals.</strong> Before installing software or making changes, your assistant should show what will happen and offer Approve and Decline when supported. Otherwise, it asks in chat. Declining stops the request. You still handle device permissions and browser approvals yourself. A proposal only goes into effect after you approve it in pninefive.</p>
 <nav aria-label={"On this page"}>
 <a href={"#account"}>{"Account"}</a>
+<a href="#github">GitHub import</a>
 <a href={"#monitors"}>{"Monitors"}</a>
 <a href={"#servers"}>{"Infrastructure"}</a>
 <a href={"#private"}>{"Docker and private checks"}</a>
@@ -27,6 +28,15 @@ export function Documentation() {
 <p>To finish later, open Workspace &amp; account → Passkeys → Add backup passkey. Choose to verify with your old passkey in a separate window, then save a key for pninefive.xyz. Your device or password manager stores it. There is no password or email reset if all passkeys are lost.</p>
 <p>Open Workspace &amp; account → Passkeys → Add backup passkey. Verify with a current passkey, then save another on a separate device or security key. Before replacing a device, test the backup in a private window while keeping this session open. Cancelling a prompt leaves you signed in. Under Saved passkeys, choose Edit label to distinguish devices.</p>
 <p>{"Press "}<kbd>{"⌘ K"}</kbd>{" or "}<kbd>{"Ctrl K"}</kbd>{" to find an action. On mobile, open Menu → Quick actions. Use Workspace & account to switch between Light and Graphite."}</p>
+</section>
+<section id="github">
+<h2>Import from GitHub</h2>
+<p>In a pilot workspace, choose <a href="/app#monitors?github">Add monitoring → Import from GitHub</a>. Connect your own GitHub account. Use <strong>Manage GitHub access</strong> to grant only selected repositories. If your organization requires approval, ask an owner, then refresh.</p>
+<p>Select one repository and service. pninefive reads selected project files to find health routes. Confirm the public HTTPS production address you control. Keep previews, private URLs and secrets out. For a private service use <a href="#private">private checks</a>.</p>
+<p>Review the target, interval, region and alerts. Reuse a matching monitor or start a workspace check. For supported Next.js services, <strong>Open setup PR</strong> proposes the reviewed route and tests. You merge and deploy. Verify manually only after confirming the reviewed release is live.</p>
+<p>Return to the repository and choose <strong>Resume setup</strong> to check progress. A failed first reading means the monitor exists and the check failed. Open the monitor for details. No deployment, machine agent, assistant grant or public status page is created by import.</p>
+<p><strong>Cancel setup</strong> stops that pending job. <strong>Disconnect GitHub</strong> stops your pending imports here. Remove repository grants separately in GitHub. Close unmerged PRs or revert merged changes through your review process. Existing monitors keep their history and continue running until paused or deleted in Monitors.</p>
+<p>If import is unavailable, use <a href="/app#monitors?new=1">New monitor</a> to check an existing public endpoint.</p>
 </section>
 <section id={"monitors"}>
 <h2>{"Monitor a website or port"}</h2>

@@ -1,5 +1,11 @@
 # pninefive web handoff
 
+## GitHub import pilot · 29 Dec 2026 UTC
+
+[GitHub import #122](https://github.com/shady-labs/downbad-interface/issues/122) · Roll out after the API and migration 033, then publish the skills guidance. [Synthetic Chrome captures](docs/github-import/README.md) cover Light and Graphite, keyboard, touch, narrow screens and enlarged text. Browser fixtures simulate GitHub. Reverting the entry point leaves previously created monitors intact.
+
+The release owner should record hosted checks and deployment on #122. The pilot operator must confirm the private app, selected disposable repository, workspace allowlist and one real deployed reading before wider access. Keep existing URL and host flows. No agent or CLI release.
+
 ## Monitoring polish · 29 Dec 2026 UTC
 
 [Scope and evidence](docs/observability/monitoring-polish.md) · [API receiver](https://github.com/shady-labs/downbad-infra/pull/177) · [agent](https://github.com/shady-labs/downbad-agent/pull/56) · [skills](https://github.com/shady-labs/downbad-skills/pull/43). The web gateway relays the interface capability on a successful report only. Keep aggregate charts and earlier release links. The owner completes Windows browser actions.

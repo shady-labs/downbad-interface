@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the GitHub import pilot with repository search, per-service setup, PR review, resumable progress and the first production reading.
+
 - Show fresh traffic for configured network interfaces and separate unavailable readings from idle links. Clarify Windows browser ownership and reduce requests on radar, status and Monitors.
 
 - Restore the pninefive wordmark in the top-left corner of the sign-in and create-account screens. It links back to the homepage by click, tap or keyboard.

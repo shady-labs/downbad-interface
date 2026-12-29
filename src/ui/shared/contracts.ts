@@ -426,3 +426,55 @@ export interface PilotSession extends PilotHosting {
   recent: PilotReading[];
 }
 export type PilotOutcome = PilotSession | {state: 'deleted' | 'denied' | 'signed_out'};
+
+export interface GitHubStatus {
+  enabled: boolean;
+  connected: boolean;
+  manage?: string;
+  installation?: number;
+  jobs: GitHubJob[];
+}
+export interface GitHubAccount { login: string; installation: number }
+export interface GitHubRepo {
+  id: number;
+  installation: number;
+  name: string;
+  private: boolean;
+  branch: string;
+  language?: string;
+  write: boolean;
+  jobs?: GitHubJob[];
+}
+export interface GitHubService {
+  root: string;
+  framework: string;
+  route?: string;
+  kind: 'existing' | 'pr' | 'manual' | 'worker';
+}
+export interface GitHubDiscovery {
+  repo: GitHubRepo;
+  sha: string;
+  services: GitHubService[];
+  production?: string;
+}
+export interface GitHubPlan {
+  id: string;
+  target: string;
+  kind: 'pr' | 'existing' | 'reuse';
+  diff?: string;
+  monitor?: string;
+  alerts: number;
+  interval: number;
+  region: string;
+}
+export interface GitHubJob {
+  repo: number;
+  id: string;
+  root: string;
+  target: string;
+  state: 'opening' | 'review' | 'deployment' | 'manual' | 'checking' | 'failed' | 'closed' | 'changed' | 'cancelled' | 'ready';
+  updated: number;
+  pr?: string;
+  monitor?: string;
+  result?: {time: number; region: string; status: string; code?: number; error?: string};
+}
