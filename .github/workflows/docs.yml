@@ -22,14 +22,14 @@ jobs:
         run: |
           set -euo pipefail
           # Only fixed document names reach annotations, never PR-controlled paths.
-          required='["HANDOFF.md","README.md","CHANGELOG.md"]'
+          required='["ai/README.md","README.md","CHANGELOG.md"]'
           if ! pages=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100") ||
              ! missing=$(jq -er --argjson docs "$required" --argjson count "$FILE_COUNT" '
                add as $files |
                if ($files | length) != $count then error("Incomplete PR diff")
                else ($docs - [$files[] | select(.status != "removed" and .additions > 0) | .filename]) | join(", ")
                end' <<< "$pages"); then
-            note="Could not verify the full PR diff. Review HANDOFF.md, README.md and CHANGELOG.md manually."
+            note="Could not verify the full PR diff. Review ai/README.md, README.md and CHANGELOG.md manually."
           elif [[ -n "$missing" ]]; then
             note="Missing documentation updates: $missing. Add relevant changes before merging."
           else

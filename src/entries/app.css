@@ -1,0 +1,9 @@
+/* Preserve the existing cascade while keeping source styles with their owners. */
+@import '../shared/base.css';
+@import '../pages/login/login.css';
+@import '../components/layout.css';
+@import '../components/guide.css';
+@import '../pages/guard-mode/guard-mode.css';
+@import '../ui/controls.css';
+@import '../pages/dashboard/integrations/integrations.css';
+@import '../components/monitoring.css';

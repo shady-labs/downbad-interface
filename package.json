@@ -8,15 +8,22 @@
     "node": ">=24"
   },
   "imports": {
-    "#render": "./dist/render.mjs"
+    "#render": "./dist/render.js"
   },
   "scripts": {
+    "setup": "git config --local core.hooksPath .github",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "start": "node src/index.ts",
     "build": "npm run typecheck && node scripts/build.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test",
-    "pretest": "node scripts/build.ts",
+    "pretest": "npm run build",
     "prestart": "npm run build"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "proseWrap": "always"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
@@ -35,6 +42,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/turndown": "^5.0.6",
     "esbuild": "^0.28.2",
+    "prettier": "3.10.3",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2"
   }

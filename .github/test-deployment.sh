@@ -13,13 +13,14 @@ expect() {
   actual=$(bash "$script" "$2")
   [[ $actual == "$1" ]] || { echo "Expected $1, got $actual" >&2; exit 1; }
 }
-mkdir -p docs/review src tests internal
+mkdir -p docs/review ai src tests internal
 echo a > src/main
 commit
 base=$(git rev-parse HEAD)
 echo b > README.md
 echo c > docs/review/plan.md
 echo d > tests/example.test.ts
+echo rules > ai/README.md
 commit
 expect skip "$base"
 expect deploy 0000000000000000000000000000000000000000 2>/dev/null

@@ -3,7 +3,8 @@ name: Bug report
 about: Report a reproducible issue
 ---
 
-For security issues, follow SECURITY.md. Remove tokens, webhook URLs and customer data.
+For security issues, follow SECURITY.md. Remove tokens, webhook URLs and
+customer data.
 
 ## What happened?
 

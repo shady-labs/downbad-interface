@@ -4,30 +4,86 @@ import test from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type {
-  AssistantActivity, AssistantPlan, Check, Coverage, Delivery, Deployment, DeveloperOverview, EmailAlerts, EmailRecipient, EmailRule, Incident,
-  IssuedKey, List, Method, Monitor, Server, ServerSample, Services, Webhook,
-} from '../src/ui/shared/contracts.ts';
-import type { Point as ChartPoint } from '../src/ui/shared/charts/Chart.tsx';
-import { providers, parseInventory, type Provider } from '../src/ui/workspace/infrastructure/cloud.ts';
-import { createDemo } from '../src/ui/workspace/demo/demoModel.ts';
+  AssistantActivity,
+  AssistantPlan,
+  Check,
+  Coverage,
+  Delivery,
+  Deployment,
+  DeveloperOverview,
+  EmailAlerts,
+  EmailRecipient,
+  EmailRule,
+  Incident,
+  IssuedKey,
+  List,
+  Method,
+  Monitor,
+  Server,
+  ServerSample,
+  Services,
+  Webhook,
+} from '../src/shared/contracts.ts';
+import type { Point as ChartPoint } from '../src/components/Chart.tsx';
 import {
-  compareLatency, deploymentSlots, incidentReport, markDeployments, monitorReport, probeEvidence, serverReport,
-} from '../src/ui/workspace/diagnostics/diagnostics.ts';
-import { emailRule, emailSummary } from '../src/ui/workspace/alerts/emailRule.ts';
-import { nearbyReading, unchanged } from '../src/ui/workspace/monitors/links.ts';
-import {needsUptime, rememberUptime} from '../src/ui/workspace/infrastructure/pendingUptime.ts';
-import { ageLabel, checkState, retryLabel, safeTarget, targetIdentity, compareEndpoint, firstCheckLabel } from '../src/ui/workspace/monitors/monitorState.ts';
-import { describeChange } from '../src/ui/workspace/integrations/proposal.ts';
-import { clearRows, completeRows, labelCell, plan, route, shapes, widthOf, type Frame, type Point } from '../src/ui/workspace/account/tetris.ts';
+  providers,
+  parseInventory,
+  type Provider,
+} from '../src/pages/dashboard/infrastructure/cloud.ts';
+import { createDemo } from '../src/pages/dashboard/demo/demoModel.ts';
+import {
+  compareLatency,
+  deploymentSlots,
+  incidentReport,
+  markDeployments,
+  monitorReport,
+  probeEvidence,
+  serverReport,
+} from '../src/shared/diagnostics.ts';
+import {
+  emailRule,
+  emailSummary,
+} from '../src/pages/dashboard/alerts/emailRule.ts';
+import { nearbyReading, unchanged } from '../src/shared/monitoring.ts';
+import {
+  needsUptime,
+  rememberUptime,
+} from '../src/pages/dashboard/infrastructure/pendingUptime.ts';
+import {
+  ageLabel,
+  checkState,
+  retryLabel,
+  safeTarget,
+  targetIdentity,
+  compareEndpoint,
+  firstCheckLabel,
+} from '../src/shared/monitoring.ts';
+import { describeChange } from '../src/pages/dashboard/integrations/proposal.ts';
+import {
+  clearRows,
+  completeRows,
+  labelCell,
+  plan,
+  route,
+  shapes,
+  widthOf,
+  type Frame,
+  type Point,
+} from '../src/pages/login/tetris.ts';
 import { fixture, importBundle } from './helpers.ts';
 
 type Demo = ReturnType<typeof createDemo>;
-type Link = {monitorId: string; serverId: string};
-type DemoServer = Server & {code?: string; token?: string};
+type Link = { monitorId: string; serverId: string };
+type DemoServer = Server & { code?: string; token?: string };
 type ServerServices = NonNullable<ServerSample['services']>;
 
 /** Calls the in-memory demo API and types the reply the way the dashboard does. */
-function call<T>(demo: Demo, path: string, method?: Method, payload?: object): T {
+function call<T>(
+  demo: Demo,
+  path: string,
+  method?: Method,
+  payload?: object,
+): T {
   const reply: unknown = demo.request(path, method, payload);
   return reply as T;
 }
@@ -40,124 +96,237 @@ const incident = (fields: Partial<Incident>) => fixture<Incident>(fields);
 test('an outage in one demo updates only its own monitors, servers, alerts and status page', () => {
   const demo = createDemo();
   const other = createDemo();
-  const items = <T>(path: string, session = demo) => call<List<T>>(session, '/app/api/' + path).items;
+  const items = <T>(path: string, session = demo) =>
+    call<List<T>>(session, '/app/api/' + path).items;
   demo.toggle();
   assert.equal(items<Monitor>('monitors')[0]?.status, 'down');
-  assert.equal(items<Server>('servers')[0]?.history.at(-1)?.services?.checks[0]?.code, 503);
+  assert.equal(
+    items<Server>('servers')[0]?.history.at(-1)?.services?.checks[0]?.code,
+    503,
+  );
   assert.equal(items<Incident>('incidents')[0]?.state, 'investigating');
-  assert.deepEqual(items<Delivery>('deliveries').map(d => d.event), ['infrastructure', 'down']);
+  assert.deepEqual(
+    items<Delivery>('deliveries').map((d) => d.event),
+    ['infrastructure', 'down'],
+  );
   assert.equal(items<Monitor>('monitors', other)[0]?.status, 'operational');
   assert.equal(items<Delivery>('deliveries', other).length, 0);
   demo.toggle();
   assert.equal(items<Incident>('incidents')[0]?.state, 'resolved');
   assert.equal(items<Monitor>('monitors')[0]?.status, 'operational');
-  assert.deepEqual(items<Delivery>('deliveries').slice(0,2).map(d => d.event), ['infrastructure_recovery', 'recovery']);
+  assert.deepEqual(
+    items<Delivery>('deliveries')
+      .slice(0, 2)
+      .map((d) => d.event),
+    ['infrastructure_recovery', 'recovery'],
+  );
 });
 
 test('demo edits reset on reload and never fall through to account or provisioning routes', () => {
   const demo = createDemo();
   const components = '/app/api/status-page/components';
-  const item = call<{id: string}>(demo, components,'POST',{name:'Uploads',state:'degraded'});
+  const item = call<{ id: string }>(demo, components, 'POST', {
+    name: 'Uploads',
+    state: 'degraded',
+  });
   assert.equal(call<Services>(demo, components).items.at(-1)?.name, 'Uploads');
-  assert.ok(!call<Services>(createDemo(), components).items.some(c => c.name === 'Uploads'));
-  call(demo, components+'/'+item.id,'DELETE');
-  assert.throws(()=>call(demo, '/app/auth/workspace/link','POST',{}));
-  assert.throws(()=>call(demo, '/v1/agent/claim','POST',{}));
-  const created = call<DemoServer>(demo, '/app/api/servers','POST',{name:'Edge'});
+  assert.ok(
+    !call<Services>(createDemo(), components).items.some(
+      (c) => c.name === 'Uploads',
+    ),
+  );
+  call(demo, components + '/' + item.id, 'DELETE');
+  assert.throws(() => call(demo, '/app/auth/workspace/link', 'POST', {}));
+  assert.throws(() => call(demo, '/v1/agent/claim', 'POST', {}));
+  const created = call<DemoServer>(demo, '/app/api/servers', 'POST', {
+    name: 'Edge',
+  });
   assert.ok(!created.code && !created.token);
 });
 
 test('demo edits round trip through typed feature handlers', () => {
   const demo = createDemo();
-  const api = <T>(path: string, method?: Method, data?: object) => call<T>(demo, '/app/api/' + path, method, data);
-  const m = api<Monitor>('monitors','POST',{type:'heartbeat', name:'Build', published:true});
-  assert.ok(api<List<Check>>('monitors/'+m.id+'/checks').items.length);
-  api('monitors/'+m.id,'PATCH',{paused:true});
-  assert.equal(api<Services>('status-page/components').monitors.at(-1)?.state, 'paused');
-  const hook = api<Webhook & {url?: string}>('webhooks','POST',{name:'Release',event:'both',monitorId:m.id,url:'hidden'});
-  assert.equal(hook.url,undefined);
-  api('webhooks/'+hook.id+'/test','POST');
-  assert.equal(api<List<Delivery>>('deliveries').items[0]?.subscription,hook.id);
-  const created = api<Incident>('incidents','POST',{title:'Delayed',impact:'minor',state:'investigating',message:'Investigating'});
-  api('incidents/'+created.id+'/updates','POST',{state:'resolved',message:'Restored'});
-  assert.equal(api<List<Incident>>('incidents').items[0]?.updates.at(-1)?.state,'resolved');
-  api('monitors/'+m.id,'DELETE');
-  assert.ok(!api<List<Webhook>>('webhooks').items.some(h => h.id === hook.id));
+  const api = <T>(path: string, method?: Method, data?: object) =>
+    call<T>(demo, '/app/api/' + path, method, data);
+  const m = api<Monitor>('monitors', 'POST', {
+    type: 'heartbeat',
+    name: 'Build',
+    published: true,
+  });
+  assert.ok(api<List<Check>>('monitors/' + m.id + '/checks').items.length);
+  api('monitors/' + m.id, 'PATCH', { paused: true });
+  assert.equal(
+    api<Services>('status-page/components').monitors.at(-1)?.state,
+    'paused',
+  );
+  const hook = api<Webhook & { url?: string }>('webhooks', 'POST', {
+    name: 'Release',
+    event: 'both',
+    monitorId: m.id,
+    url: 'hidden',
+  });
+  assert.equal(hook.url, undefined);
+  api('webhooks/' + hook.id + '/test', 'POST');
+  assert.equal(
+    api<List<Delivery>>('deliveries').items[0]?.subscription,
+    hook.id,
+  );
+  const created = api<Incident>('incidents', 'POST', {
+    title: 'Delayed',
+    impact: 'minor',
+    state: 'investigating',
+    message: 'Investigating',
+  });
+  api('incidents/' + created.id + '/updates', 'POST', {
+    state: 'resolved',
+    message: 'Restored',
+  });
+  assert.equal(
+    api<List<Incident>>('incidents').items[0]?.updates.at(-1)?.state,
+    'resolved',
+  );
+  api('monitors/' + m.id, 'DELETE');
+  assert.ok(
+    !api<List<Webhook>>('webhooks').items.some((h) => h.id === hook.id),
+  );
 });
 
 test('developer demo issues only local examples, audits revocation and resets releases', () => {
   const demo = createDemo();
   const path = '/app/api/developers';
   const overview = (session = demo) => call<DeveloperOverview>(session, path);
-  const issued = call<IssuedKey>(demo, path,'POST',{name:'My tool',scopes:['monitors:read'],expiresInDays:3});
-  assert.match(issued.token,/^demo-only-/);
-  assert.equal(issued.key.expires-issued.key.created,3*86400000);
-  assert.equal(overview().keys[0]?.name,'My tool');
+  const issued = call<IssuedKey>(demo, path, 'POST', {
+    name: 'My tool',
+    scopes: ['monitors:read'],
+    expiresInDays: 3,
+  });
+  assert.match(issued.token, /^demo-only-/);
+  assert.equal(issued.key.expires - issued.key.created, 3 * 86400000);
+  assert.equal(overview().keys[0]?.name, 'My tool');
   assert.ok(!JSON.stringify(overview()).includes(issued.token));
-  call(demo, path+'/'+issued.key.id,'DELETE');
+  call(demo, path + '/' + issued.key.id, 'DELETE');
   assert.ok(overview().keys[0]?.revoked);
-  assert.equal(overview().audit[0]?.keyId,issued.key.id);
-  const deployment = call<{id: string}>(demo, '/app/api/deployments','POST',{environment:'test',commit:'e0b123'});
-  assert.equal(overview().deployments[0]?.id,deployment.id);
+  assert.equal(overview().audit[0]?.keyId, issued.key.id);
+  const deployment = call<{ id: string }>(
+    demo,
+    '/app/api/deployments',
+    'POST',
+    { environment: 'test', commit: 'e0b123' },
+  );
+  assert.equal(overview().deployments[0]?.id, deployment.id);
   const clean = overview(createDemo());
-  assert.ok(!clean.deployments.some(d=>d.commit==='e0b123'));
-  assert.ok(!clean.keys.some(k=>k.name==='My tool'));
-  assert.throws(()=>call(demo, '/mcp'));
+  assert.ok(!clean.deployments.some((d) => d.commit === 'e0b123'));
+  assert.ok(!clean.keys.some((k) => k.name === 'My tool'));
+  assert.throws(() => call(demo, '/mcp'));
 });
 
 test('assistant activity in the demo stays synthetic and non-writable', () => {
   const demo = createDemo();
   const path = '/app/api/developers/activity';
-  assert.equal(call<AssistantActivity>(demo, path).writesEnabled,false);
-  assert.equal(call<AssistantActivity>(demo, path).events[0]?.outcome,'success');
-  assert.throws(()=>call(demo, '/app/api/developers/plans/fake','POST',{}));
+  assert.equal(call<AssistantActivity>(demo, path).writesEnabled, false);
+  assert.equal(
+    call<AssistantActivity>(demo, path).events[0]?.outcome,
+    'success',
+  );
+  assert.throws(() => call(demo, '/app/api/developers/plans/fake', 'POST', {}));
 });
 
 test('simulated monitors reject malformed targets before generating observations', () => {
   const demo = createDemo();
-  const add = (type: string, target: string) => call<Monitor>(demo, '/app/api/monitors','POST',{type,target,name:'Example'});
-  const count = () => call<List<Monitor>>(demo, '/app/api/monitors').items.length;
+  const add = (type: string, target: string) =>
+    call<Monitor>(demo, '/app/api/monitors', 'POST', {
+      type,
+      target,
+      name: 'Example',
+    });
+  const count = () =>
+    call<List<Monitor>>(demo, '/app/api/monitors').items.length;
   const before = count();
-  const malformed: [type: string, target: string][] = [['http',''],['http','broken'],['http','example.org:443'],['http','https://user:pw@example.org'],['tcp','example.org'],['tcp','example.org:65536']];
-  for (const [type,target] of malformed) {
-    assert.throws(()=>add(type,target));
+  const malformed: [type: string, target: string][] = [
+    ['http', ''],
+    ['http', 'broken'],
+    ['http', 'example.org:443'],
+    ['http', 'https://user:pw@example.org'],
+    ['tcp', 'example.org'],
+    ['tcp', 'example.org:65536'],
+  ];
+  for (const [type, target] of malformed) {
+    assert.throws(() => add(type, target));
   }
-  assert.equal(count(),before);
-  assert.equal(add('http','https://example.org/health').target,'https://example.org/health');
-  assert.equal(add('tcp','example.org:443').target,'example.org:443');
-  assert.equal(count(),before+2);
+  assert.equal(count(), before);
+  assert.equal(
+    add('http', 'https://example.org/health').target,
+    'https://example.org/health',
+  );
+  assert.equal(add('tcp', 'example.org:443').target, 'example.org:443');
+  assert.equal(count(), before + 2);
 });
 
 // ── Monitor state ─────────────────────────────────────────────────────────────
 
 test('target consent treats a default port as equivalent without exposing query values', () => {
-  assert.equal(targetIdentity('https://EXAMPLE.com:443','http'),targetIdentity('https://example.com/','http'));
-  assert.notEqual(targetIdentity('https://example.com/a','http'),targetIdentity('https://example.com/b','http'));
-  assert.equal(safeTarget('https://user:secret@example.org/check?key=hidden#private'),'example.org/check?…');
-  assert.equal(safeTarget('db.example.org:5432'),'db.example.org:5432');
+  assert.equal(
+    targetIdentity('https://EXAMPLE.com:443', 'http'),
+    targetIdentity('https://example.com/', 'http'),
+  );
+  assert.notEqual(
+    targetIdentity('https://example.com/a', 'http'),
+    targetIdentity('https://example.com/b', 'http'),
+  );
+  assert.equal(
+    safeTarget('https://user:secret@example.org/check?key=hidden#private'),
+    'example.org/check?…',
+  );
+  assert.equal(safeTarget('db.example.org:5432'), 'db.example.org:5432');
 });
 
 test('scheduler grace, pending, paused and active outages are distinct', () => {
-  const m = monitor({intervalSeconds:60,status:'operational',checkedAt:1000});
-  assert.equal(checkState(m,151000),'operational');
-  assert.equal(checkState(m,151001),'stale');
-  assert.equal(checkState({...m,paused:true},151001),'paused');
-  assert.equal(checkState({...m,status:'down'},151001),'down');
+  const m = monitor({
+    intervalSeconds: 60,
+    status: 'operational',
+    checkedAt: 1000,
+  });
+  assert.equal(checkState(m, 151000), 'operational');
+  assert.equal(checkState(m, 151001), 'stale');
+  assert.equal(checkState({ ...m, paused: true }, 151001), 'paused');
+  assert.equal(checkState({ ...m, status: 'down' }, 151001), 'down');
   // The API sends `null` before the first check even though the type says `number | undefined`.
-  assert.equal(checkState({...m,checkedAt:null as unknown as undefined},151001),'pending');
+  assert.equal(
+    checkState({ ...m, checkedAt: null as unknown as undefined }, 151001),
+    'pending',
+  );
 });
 
 test('retry evidence requires a matching snapshot and never replaces the monitor decision', () => {
   const at = Date.now();
-  const m = monitor({intervalSeconds:120,checkedAt:at,status:'operational',failureThreshold:3,
-    consecutiveFailures:2,recentChecks:[{time:at,state:'down'}]});
-  assert.equal(checkState(m),'operational');
-  assert.equal(retryLabel(m),'Retrying · 2 of 3 checks failed');
-  assert.equal(retryLabel({...m,status:'pending'}),'Retrying · 2 of 3 checks failed');
-  for (const change of [{checkedAt:at+1},{recentChecks:[]},{paused:true},{status:'down'},{freshness:'stale'},
-    {recentChecks:[{time:at,state:'operational'}]}] satisfies Partial<Monitor>[]) assert.equal(retryLabel({...m,...change}),'');
-  assert.equal(checkState(m,at+211000),'stale');
-  assert.deepEqual([-5,59,60,250,3600,86400].map(s=>ageLabel(at-s*1000,at)),['0s ago','59s ago','1m ago','4m ago','1h ago','1d ago']);
+  const m = monitor({
+    intervalSeconds: 120,
+    checkedAt: at,
+    status: 'operational',
+    failureThreshold: 3,
+    consecutiveFailures: 2,
+    recentChecks: [{ time: at, state: 'down' }],
+  });
+  assert.equal(checkState(m), 'operational');
+  assert.equal(retryLabel(m), 'Retrying · 2 of 3 checks failed');
+  assert.equal(
+    retryLabel({ ...m, status: 'pending' }),
+    'Retrying · 2 of 3 checks failed',
+  );
+  for (const change of [
+    { checkedAt: at + 1 },
+    { recentChecks: [] },
+    { paused: true },
+    { status: 'down' },
+    { freshness: 'stale' },
+    { recentChecks: [{ time: at, state: 'operational' }] },
+  ] satisfies Partial<Monitor>[])
+    assert.equal(retryLabel({ ...m, ...change }), '');
+  assert.equal(checkState(m, at + 211000), 'stale');
+  assert.deepEqual(
+    [-5, 59, 60, 250, 3600, 86400].map((s) => ageLabel(at - s * 1000, at)),
+    ['0s ago', '59s ago', '1m ago', '4m ago', '1h ago', '1d ago'],
+  );
 });
 
 // ── Links between servers and monitors ────────────────────────────────────────
@@ -165,85 +334,173 @@ test('retry evidence requires a matching snapshot and never replaces the monitor
 test('links use stable identities and clear when a target is replaced or removed', () => {
   const demo = createDemo();
   const api = '/app/api/';
-  const read = () => call<List<Link>>(demo, api+'links').items;
+  const read = () => call<List<Link>>(demo, api + 'links').items;
   const initial = read().length;
-  const [first] = call<List<Monitor>>(demo, api+'monitors').items;
-  const host = call<List<Server>>(demo, api+'servers').items.at(-1);
+  const [first] = call<List<Monitor>>(demo, api + 'monitors').items;
+  const host = call<List<Server>>(demo, api + 'servers').items.at(-1);
   assert.ok(first);
   assert.ok(host);
-  const pair = {serverId:host.id,monitorId:first.id};
+  const pair = { serverId: host.id, monitorId: first.id };
   const original = first.target;
-  const set = (linked: boolean, target = call<List<Monitor>>(demo, api+'monitors').items[0]?.target) =>
-    call(demo, api+'links','POST',{...pair,linked,...(linked?{target}:{})});
-  set(true);set(true);
-  assert.equal(read().length,initial+1);
-  set(false);set(false);
-  assert.equal(read().length,initial);
+  const set = (
+    linked: boolean,
+    target = call<List<Monitor>>(demo, api + 'monitors').items[0]?.target,
+  ) =>
+    call(demo, api + 'links', 'POST', {
+      ...pair,
+      linked,
+      ...(linked ? { target } : {}),
+    });
   set(true);
-  call(demo, api+'monitors/'+first.id,'PATCH',{target:'https://new.example',expectedTarget:first.target,replaceTarget:true});
-  assert.throws(()=>set(true,original),/Target changed/);
-  assert.ok(read().every(row=>row.monitorId!==first.id));
   set(true);
-  call(demo, api+'servers/'+host.id,'DELETE');
-  assert.ok(read().every(row=>row.serverId!==host.id));
-  assert.throws(()=>set(true));
-  assert.equal(call<List<Link>>(createDemo(), api+'links').items.length,initial);
+  assert.equal(read().length, initial + 1);
+  set(false);
+  set(false);
+  assert.equal(read().length, initial);
+  set(true);
+  call(demo, api + 'monitors/' + first.id, 'PATCH', {
+    target: 'https://new.example',
+    expectedTarget: first.target,
+    replaceTarget: true,
+  });
+  assert.throws(() => set(true, original), /Target changed/);
+  assert.ok(read().every((row) => row.monitorId !== first.id));
+  set(true);
+  call(demo, api + 'servers/' + host.id, 'DELETE');
+  assert.ok(read().every((row) => row.serverId !== host.id));
+  assert.throws(() => set(true));
+  assert.equal(
+    call<List<Link>>(createDemo(), api + 'links').items.length,
+    initial,
+  );
 });
 
 test('changed targets or missing records cannot inherit a selected link', () => {
-  const row = monitor({id:'a',type:'http',name:'api',target:'https://app.example'});
-  assert.ok(unchanged(row,{...row,checkedAt:123}));
-  for (const other of [undefined,{...row,id:'b'},{...row,name:'old'},{...row,target:'https://other.example'}]) assert.equal(unchanged(row,other),false);
+  const row = monitor({
+    id: 'a',
+    type: 'http',
+    name: 'api',
+    target: 'https://app.example',
+  });
+  assert.ok(unchanged(row, { ...row, checkedAt: 123 }));
+  for (const other of [
+    undefined,
+    { ...row, id: 'b' },
+    { ...row, name: 'old' },
+    { ...row, target: 'https://other.example' },
+  ])
+    assert.equal(unchanged(row, other), false);
 });
 
 test('correlation requires the same monitor and preserves missing telemetry', () => {
-  const host = server({history:[fixture<ServerSample>({time:35000,cpu:80}),fixture<ServerSample>({time:105000,cpu:36})]});
-  const watched = monitor({id:'m',recentChecks:[{time:100000,state:'down'}]});
-  assert.equal(nearbyReading(watched,host,[incident({monitor:'other',opened:105000})])?.sample?.cpu,36);
-  assert.equal(nearbyReading(watched,host,[incident({monitor:'m',opened:165001})])?.sample,undefined);
-  assert.equal(nearbyReading(watched,host,[incident({monitorId:'m',opened:165000})])?.sample?.cpu,36);
-  assert.equal(nearbyReading(monitor({id:'m'}),host,[]),undefined);
+  const host = server({
+    history: [
+      fixture<ServerSample>({ time: 35000, cpu: 80 }),
+      fixture<ServerSample>({ time: 105000, cpu: 36 }),
+    ],
+  });
+  const watched = monitor({
+    id: 'm',
+    recentChecks: [{ time: 100000, state: 'down' }],
+  });
+  assert.equal(
+    nearbyReading(watched, host, [
+      incident({ monitor: 'other', opened: 105000 }),
+    ])?.sample?.cpu,
+    36,
+  );
+  assert.equal(
+    nearbyReading(watched, host, [incident({ monitor: 'm', opened: 165001 })])
+      ?.sample,
+    undefined,
+  );
+  assert.equal(
+    nearbyReading(watched, host, [incident({ monitorId: 'm', opened: 165000 })])
+      ?.sample?.cpu,
+    36,
+  );
+  assert.equal(nearbyReading(monitor({ id: 'm' }), host, []), undefined);
 });
 
 test('demo coverage reuses the exact monitor without changing visibility or duplicating links', () => {
   const demo = createDemo();
   const path = '/app/api/';
-  const [firstServer] = call<List<Server>>(demo, path+'servers').items;
+  const [firstServer] = call<List<Server>>(demo, path + 'servers').items;
   assert.ok(firstServer);
-  const {id:serverId,name:expectedName} = firstServer;
+  const { id: serverId, name: expectedName } = firstServer;
   const add = (monitorTarget: string | undefined, overrides?: object) =>
-    call<Coverage>(demo, path+'links','POST',{serverId,expectedName,monitorTarget,...overrides});
+    call<Coverage>(demo, path + 'links', 'POST', {
+      serverId,
+      expectedName,
+      monitorTarget,
+      ...overrides,
+    });
   const target = 'https://test.example.org/health';
-  const before = call<List<Monitor>>(demo, path+'monitors').items.length;
-  assert.throws(()=>add(target,{expectedName:'missing'}));
+  const before = call<List<Monitor>>(demo, path + 'monitors').items.length;
+  assert.throws(() => add(target, { expectedName: 'missing' }));
   const first = add(target);
-  assert.equal(first.created,true);
-  assert.deepEqual(add(target),{...first,created:false});
-  const rows = call<List<Monitor>>(demo, path+'monitors').items;
-  assert.equal(rows.length,before+1);
-  assert.equal(rows.at(-1)?.published,false);
-  assert.equal(call<List<Link>>(demo, path+'links').items.filter(row=>row.monitorId===first.monitorId).length,1);
-  assert.throws(()=>add(rows[0]?.target));
+  assert.equal(first.created, true);
+  assert.deepEqual(add(target), { ...first, created: false });
+  const rows = call<List<Monitor>>(demo, path + 'monitors').items;
+  assert.equal(rows.length, before + 1);
+  assert.equal(rows.at(-1)?.published, false);
+  assert.equal(
+    call<List<Link>>(demo, path + 'links').items.filter(
+      (row) => row.monitorId === first.monitorId,
+    ).length,
+    1,
+  );
+  assert.throws(() => add(rows[0]?.target));
 });
 
 // ── Assistant proposals ───────────────────────────────────────────────────────
 
 test('human-readable changes resolve exact resource IDs, never the first name', () => {
-  const resources = {monitors:[monitor({id:'a',name:'Gateway'}),monitor({id:'b',name:'Gateway east'})],hooks:[fixture<Webhook>({id:'a',name:'Test webhook'})]};
-  const change = (fields: Partial<AssistantPlan>) => fixture<AssistantPlan>(fields);
-  const slow = change({action:'monitor.slowMs',target:'b',before:'0',after:'500'});
-  const result = describeChange(slow,resources);
-  assert.equal(result.name,'Gateway east');
-  assert.equal(result.before,'Off');
-  assert.equal(result.after,'500 ms');
-  assert.match(result.effect,/500 ms/);
-  assert.ok(!describeChange({...slow,target:'missing'},resources).name);
-  assert.ok(!describeChange(slow,undefined).name);
-  assert.ok(!describeChange({...slow,action:'unknown'},resources).name);
-  const webhook = describeChange(change({action:'alert.enabled',target:'a',before:'true',after:'false'}),resources);
-  assert.equal(webhook.name,'Test webhook');
-  assert.equal(webhook.after,'Disabled');
-  assert.equal(describeChange(change({action:'status.theme',target:'status-page',before:'light',after:'graphite'})).name,'Workspace status page');
+  const resources = {
+    monitors: [
+      monitor({ id: 'a', name: 'Gateway' }),
+      monitor({ id: 'b', name: 'Gateway east' }),
+    ],
+    hooks: [fixture<Webhook>({ id: 'a', name: 'Test webhook' })],
+  };
+  const change = (fields: Partial<AssistantPlan>) =>
+    fixture<AssistantPlan>(fields);
+  const slow = change({
+    action: 'monitor.slowMs',
+    target: 'b',
+    before: '0',
+    after: '500',
+  });
+  const result = describeChange(slow, resources);
+  assert.equal(result.name, 'Gateway east');
+  assert.equal(result.before, 'Off');
+  assert.equal(result.after, '500 ms');
+  assert.match(result.effect, /500 ms/);
+  assert.ok(!describeChange({ ...slow, target: 'missing' }, resources).name);
+  assert.ok(!describeChange(slow, undefined).name);
+  assert.ok(!describeChange({ ...slow, action: 'unknown' }, resources).name);
+  const webhook = describeChange(
+    change({
+      action: 'alert.enabled',
+      target: 'a',
+      before: 'true',
+      after: 'false',
+    }),
+    resources,
+  );
+  assert.equal(webhook.name, 'Test webhook');
+  assert.equal(webhook.after, 'Disabled');
+  assert.equal(
+    describeChange(
+      change({
+        action: 'status.theme',
+        target: 'status-page',
+        before: 'light',
+        after: 'graphite',
+      }),
+    ).name,
+    'Workspace status page',
+  );
 });
 
 // ── Cloud inventory ───────────────────────────────────────────────────────────
@@ -252,325 +509,746 @@ test('projected VM inventory is local, bounded and unambiguous', () => {
   for (const provider of Object.keys(providers) as Provider[]) {
     const raw = providers[provider].sample;
     const [vm] = JSON.parse(raw) as Record<string, unknown>[];
-    assert.equal(parseInventory(provider,raw).length,1);
-    for (const bad of ['invalid','[]',vm,[vm,vm],[{...vm,token:'private'}],[{...vm,zone:'bad;cmd'}],
-      Array(501).fill(vm),[{...vm,zone:'z'.repeat(250000)}]]) {
-      assert.throws(()=>parseInventory(provider,JSON.stringify(bad)));
+    assert.equal(parseInventory(provider, raw).length, 1);
+    for (const bad of [
+      'invalid',
+      '[]',
+      vm,
+      [vm, vm],
+      [{ ...vm, token: 'private' }],
+      [{ ...vm, zone: 'bad;cmd' }],
+      Array(501).fill(vm),
+      [{ ...vm, zone: 'z'.repeat(250000) }],
+    ]) {
+      assert.throws(() => parseInventory(provider, JSON.stringify(bad)));
     }
   }
   // Provider labels are deliberately outside the `Provider` keys.
-  assert.throws(()=>parseInventory('AWS' as Provider,'[{"id":"other","zone":"west"}]'));
-  assert.throws(()=>parseInventory('GCP' as Provider,'[{"name,zone":"x"}]'));
-  assert.deepEqual(parseInventory('GCP' as Provider,'[{"name":"api","zone":"https://www.googleapis.com/compute/v1/projects/example/zones/us-west1-b"}]'),
-    ['Google Cloud · api · us-west1-b']);
+  assert.throws(() =>
+    parseInventory('AWS' as Provider, '[{"id":"other","zone":"west"}]'),
+  );
+  assert.throws(() => parseInventory('GCP' as Provider, '[{"name,zone":"x"}]'));
+  assert.deepEqual(
+    parseInventory(
+      'GCP' as Provider,
+      '[{"name":"api","zone":"https://www.googleapis.com/compute/v1/projects/example/zones/us-west1-b"}]',
+    ),
+    ['Google Cloud · api · us-west1-b'],
+  );
 });
 
 // ── Diagnostics and deployments ───────────────────────────────────────────────
 
 test('deployment marks follow the first subsequent check or the analytics range without inventing readings', () => {
-  const events = [9,10,11,19,20,30].map(created=>fixture<Deployment>({created,environment:'preview',commit:'e0b123'}));
-  const live = deploymentSlots(events,[fixture<Check>({time:20}),fixture<Check>({time:10})]);
-  assert.deepEqual([...live.values()].map(group=>group.map(d=>d.created)),[[10],[11,19,20]]);
-  const grouped = deploymentSlots(events,[],{slots:2,width:10,until:30});
-  assert.deepEqual([...grouped.values()].map(group=>group.map(d=>d.created)),[[10,11,19,20],[30]]);
-  const [first] = markDeployments([fixture<ChartPoint>({level:null,rows:[]})],grouped);
+  const events = [9, 10, 11, 19, 20, 30].map((created) =>
+    fixture<Deployment>({ created, environment: 'preview', commit: 'e0b123' }),
+  );
+  const live = deploymentSlots(events, [
+    fixture<Check>({ time: 20 }),
+    fixture<Check>({ time: 10 }),
+  ]);
+  assert.deepEqual(
+    [...live.values()].map((group) => group.map((d) => d.created)),
+    [[10], [11, 19, 20]],
+  );
+  const grouped = deploymentSlots(events, [], {
+    slots: 2,
+    width: 10,
+    until: 30,
+  });
+  assert.deepEqual(
+    [...grouped.values()].map((group) => group.map((d) => d.created)),
+    [[10, 11, 19, 20], [30]],
+  );
+  const [first] = markDeployments(
+    [fixture<ChartPoint>({ level: null, rows: [] })],
+    grouped,
+  );
   assert.ok(first);
-  assert.equal(first.marker,true);
-  assert.deepEqual(first.rows.at(-1),['Recorded','1970-01-01 00:00:00 UTC']);
-  assert.equal(first.level,null);
-  assert.match(String(first.rows[0]?.[1]),/preview.*e0b123.*\+3/);
+  assert.equal(first.marker, true);
+  assert.deepEqual(first.rows.at(-1), ['Recorded', '1970-01-01 00:00:00 UTC']);
+  assert.equal(first.level, null);
+  assert.match(String(first.rows[0]?.[1]), /preview.*e0b123.*\+3/);
 });
 
 test('diagnostics omit free text, addresses, labels and secrets and retain observed values', () => {
   const secret = 'untrusted payload';
-  const monitored = monitorReport(monitor({name:secret,type:'http',target:secret,heartbeatPath:secret}),
-    [{time:100,state:'down',detail:secret,latency:83}],[]);
-  const host = serverReport(server({name:secret,code:secret,state:'online',history:[fixture<ServerSample>({
-    time:100,cpu:84,memory:0,disk:0,services:fixture<ServerServices>({containers:[fixture<ServerServices['containers'][number]>({name:secret,health:'unhealthy'})],checks:[fixture<ServerServices['checks'][number]>({name:secret,up:false})]})
-  })]}));
-  const reported = incidentReport(incident({opened:1,title:secret,state:'resolved',updates:[{state:'identified',message:secret,time:100}]}));
-  for (const report of [monitored,host,reported]) assert.match(report,/Read-only analysis. Do not make changes/);
-  assert.ok(!(monitored+host+reported).includes(secret));
-  assert.match(monitored,/"latencyMs": 83/);
-  assert.match(host,/"failedPrivateChecks": 1/);
-  assert.match(reported,/identified/);
+  const monitored = monitorReport(
+    monitor({
+      name: secret,
+      type: 'http',
+      target: secret,
+      heartbeatPath: secret,
+    }),
+    [{ time: 100, state: 'down', detail: secret, latency: 83 }],
+    [],
+  );
+  const host = serverReport(
+    server({
+      name: secret,
+      code: secret,
+      state: 'online',
+      history: [
+        fixture<ServerSample>({
+          time: 100,
+          cpu: 84,
+          memory: 0,
+          disk: 0,
+          services: fixture<ServerServices>({
+            containers: [
+              fixture<ServerServices['containers'][number]>({
+                name: secret,
+                health: 'unhealthy',
+              }),
+            ],
+            checks: [
+              fixture<ServerServices['checks'][number]>({
+                name: secret,
+                up: false,
+              }),
+            ],
+          }),
+        }),
+      ],
+    }),
+  );
+  const reported = incidentReport(
+    incident({
+      opened: 1,
+      title: secret,
+      state: 'resolved',
+      updates: [{ state: 'identified', message: secret, time: 100 }],
+    }),
+  );
+  for (const report of [monitored, host, reported])
+    assert.match(report, /Read-only analysis. Do not make changes/);
+  assert.ok(!(monitored + host + reported).includes(secret));
+  assert.match(monitored, /"latencyMs": 83/);
+  assert.match(host, /"failedPrivateChecks": 1/);
+  assert.match(reported, /identified/);
 });
 
 test('only compare timed observations on both sides of a deployment', () => {
-  const before: Check = {time:20,state:'operational',latency:50};
-  const after: Check = {time:30,state:'degraded',latency:200};
-  const event = fixture<Deployment>({created:30});
-  assert.equal(compareLatency([after], event),null);
-  assert.deepEqual(compareLatency([before,after,{time:12,state:'down'},{time:32,state:'pending',latency:0}], event),
-    {beforeCount:1,beforeMs:50,afterCount:1,afterMs:200});
+  const before: Check = { time: 20, state: 'operational', latency: 50 };
+  const after: Check = { time: 30, state: 'degraded', latency: 200 };
+  const event = fixture<Deployment>({ created: 30 });
+  assert.equal(compareLatency([after], event), null);
+  assert.deepEqual(
+    compareLatency(
+      [
+        before,
+        after,
+        { time: 12, state: 'down' },
+        { time: 32, state: 'pending', latency: 0 },
+      ],
+      event,
+    ),
+    { beforeCount: 1, beforeMs: 50, afterCount: 1, afterMs: 200 },
+  );
 });
 
 test('assistant diagnostics retain partial coverage without private service identifiers', () => {
-  const report = serverReport(server({state:'online',history:[fixture<ServerSample>({time:200000,services:fixture<ServerServices>({dockerComplete:false,dockerLimit:50,
-    checksComplete:false,containers:[fixture<ServerServices['containers'][number]>({name:'private-name',health:'unhealthy'})],checks:[]})})]}));
-  assert.match(report,/"dockerComplete": false/);
-  assert.match(report,/"checksComplete": false/);
-  assert.doesNotMatch(report,/private-name/);
+  const report = serverReport(
+    server({
+      state: 'online',
+      history: [
+        fixture<ServerSample>({
+          time: 200000,
+          services: fixture<ServerServices>({
+            dockerComplete: false,
+            dockerLimit: 50,
+            checksComplete: false,
+            containers: [
+              fixture<ServerServices['containers'][number]>({
+                name: 'private-name',
+                health: 'unhealthy',
+              }),
+            ],
+            checks: [],
+          }),
+        }),
+      ],
+    }),
+  );
+  assert.match(report, /"dockerComplete": false/);
+  assert.match(report, /"checksComplete": false/);
+  assert.doesNotMatch(report, /private-name/);
 });
 
 test('observations retain their own location and threshold across edits and gaps', () => {
-  const c: Check = {time:1000,region:'bom1',httpStatus:200,durationMs:500,slowMs:500,state:'degraded',detail:'private'};
+  const c: Check = {
+    time: 1000,
+    region: 'bom1',
+    httpStatus: 200,
+    durationMs: 500,
+    slowMs: 500,
+    state: 'degraded',
+    detail: 'private',
+  };
   // `slowMs` is not part of `Monitor`; the report must ignore the monitor's current threshold either way.
-  const report = monitorReport(monitor({type:'http',region:'sin1',coverageGap:2000,slowMs:700} as Partial<Monitor>),[c],[]);
-  assert.match(report,/bom1/);
-  assert.match(report,/Slow response/);
-  assert.match(report,/coverageGapAt/);
-  assert.doesNotMatch(report,/private|sin1|700/);
-  assert.deepEqual(probeEvidence(fixture<Check>({detail:'HTTP 200',latency:567,state:'degraded'})),{region:null,httpStatus:200,durationMs:567,slowMs:null,reason:'Unknown'});
+  const report = monitorReport(
+    monitor({
+      type: 'http',
+      region: 'sin1',
+      coverageGap: 2000,
+      slowMs: 700,
+    } as Partial<Monitor>),
+    [c],
+    [],
+  );
+  assert.match(report, /bom1/);
+  assert.match(report, /Slow response/);
+  assert.match(report, /coverageGapAt/);
+  assert.doesNotMatch(report, /private|sin1|700/);
+  assert.deepEqual(
+    probeEvidence(
+      fixture<Check>({ detail: 'HTTP 200', latency: 567, state: 'degraded' }),
+    ),
+    {
+      region: null,
+      httpStatus: 200,
+      durationMs: 567,
+      slowMs: null,
+      reason: 'Unknown',
+    },
+  );
   // An unknown region is deliberately outside the `Region` union.
-  assert.equal(probeEvidence({...c,region:'private' as Check['region'],slowMs:0}).reason,'Unknown');
+  assert.equal(
+    probeEvidence({ ...c, region: 'private' as Check['region'], slowMs: 0 })
+      .reason,
+    'Unknown',
+  );
 });
 
 // ── Email alerts ──────────────────────────────────────────────────────────────
 
-const inboxes = [{id:'staff',verified:true},{id:'team',verified:true},{id:'not-yet',verified:false}].map(r => fixture<EmailRecipient>(r));
+const inboxes = [
+  { id: 'staff', verified: true },
+  { id: 'team', verified: true },
+  { id: 'not-yet', verified: false },
+].map((r) => fixture<EmailRecipient>(r));
 function ruleForm() {
   const fields = new FormData();
-  for (const [key,value] of Object.entries({name:'DB',cpu:'75',memory:'0',disk:'87',sustain:'3',cooldown:'5',offline:'on',checks:'on',recovery:'on'}))
-    fields.set(key,value);
-  fields.append('recipient','staff'); fields.append('recipient','team');
+  for (const [key, value] of Object.entries({
+    name: 'DB',
+    cpu: '75',
+    memory: '0',
+    disk: '87',
+    sustain: '3',
+    cooldown: '5',
+    offline: 'on',
+    checks: 'on',
+    recovery: 'on',
+  }))
+    fields.set(key, value);
+  fields.append('recipient', 'staff');
+  fields.append('recipient', 'team');
   return fields;
 }
 
 test('server-specific rules preserve recipients and disable individual thresholds', () => {
-  const rule = emailRule(ruleForm(),'servers','db',inboxes);
-  assert.deepEqual(rule,{name:'DB',source:'servers',targetId:'db',recipientIds:['staff','team'],
-    settings:{cpu:75,memory:0,disk:87,sustain:3,cooldown:5,offline:true,checks:true,containers:false,recovery:true}});
+  const rule = emailRule(ruleForm(), 'servers', 'db', inboxes);
+  assert.deepEqual(rule, {
+    name: 'DB',
+    source: 'servers',
+    targetId: 'db',
+    recipientIds: ['staff', 'team'],
+    settings: {
+      cpu: 75,
+      memory: 0,
+      disk: 87,
+      sustain: 3,
+      cooldown: 5,
+      offline: true,
+      checks: true,
+      containers: false,
+      recovery: true,
+    },
+  });
   // emailRule returns the payload for a new rule; the summary reads only its source and settings.
-  assert.match(emailSummary(fixture<EmailRule>(rule)),/75%/);
-  assert.doesNotMatch(emailSummary(fixture<EmailRule>(rule)),/Memory/);
-  const monitors = emailRule(ruleForm(),'monitors','',inboxes);
-  assert.deepEqual(monitors.settings,{cpu:0,memory:0,disk:0,sustain:0,cooldown:5,offline:false,checks:false,containers:false,recovery:true});
+  assert.match(emailSummary(fixture<EmailRule>(rule)), /75%/);
+  assert.doesNotMatch(emailSummary(fixture<EmailRule>(rule)), /Memory/);
+  const monitors = emailRule(ruleForm(), 'monitors', '', inboxes);
+  assert.deepEqual(monitors.settings, {
+    cpu: 0,
+    memory: 0,
+    disk: 0,
+    sustain: 0,
+    cooldown: 5,
+    offline: false,
+    checks: false,
+    containers: false,
+    recovery: true,
+  });
 });
 
 test('reject a stale, empty or unverified choice and invalid thresholds', () => {
-  const submit = (f: FormData) => emailRule(f,'servers','db',inboxes);
-  const invalid: [key: string, value: string][] = [['recipient','not-yet'],['recipient','gone'],['cpu','101'],['sustain','61'],['disk','1.2'],['cooldown','-1']];
-  for (const [key,value] of invalid) {
-    const f = ruleForm(); f.set(key,value); assert.throws(()=>submit(f));
+  const submit = (f: FormData) => emailRule(f, 'servers', 'db', inboxes);
+  const invalid: [key: string, value: string][] = [
+    ['recipient', 'not-yet'],
+    ['recipient', 'gone'],
+    ['cpu', '101'],
+    ['sustain', '61'],
+    ['disk', '1.2'],
+    ['cooldown', '-1'],
+  ];
+  for (const [key, value] of invalid) {
+    const f = ruleForm();
+    f.set(key, value);
+    assert.throws(() => submit(f));
   }
-  const f = ruleForm(); f.delete('recipient'); assert.throws(()=>submit(f));
+  const f = ruleForm();
+  f.delete('recipient');
+  assert.throws(() => submit(f));
 });
 
 test('demo email and tests stay inside the current simulated session', () => {
-  const a = createDemo(), b = createDemo(), base = '/app/api/email-alerts';
+  const a = createDemo(),
+    b = createDemo(),
+    base = '/app/api/email-alerts';
   const alerts = (demo: Demo) => call<EmailAlerts>(demo, base);
   const recipient = alerts(a).recipients[0]?.id;
   assert.ok(recipient);
-  const f = ruleForm(); f.set('recipient',recipient);
-  call(a, base+'/rules','POST',emailRule(f,'servers','',alerts(a).recipients));
+  const f = ruleForm();
+  f.set('recipient', recipient);
+  call(
+    a,
+    base + '/rules',
+    'POST',
+    emailRule(f, 'servers', '', alerts(a).recipients),
+  );
   const id = alerts(a).rules[0]?.id;
   assert.ok(id);
-  call(a, base+'/rules/'+id+'/test','POST',{});
-  assert.equal(alerts(a).deliveries[0]?.state,'simulated');
-  assert.equal(alerts(b).rules.length,0);
-  assert.equal(alerts(b).deliveries.length,0);
+  call(a, base + '/rules/' + id + '/test', 'POST', {});
+  assert.equal(alerts(a).deliveries[0]?.state, 'simulated');
+  assert.equal(alerts(b).rules.length, 0);
+  assert.equal(alerts(b).deliveries.length, 0);
 });
 
 // ── Alert editor (TSX modules, bundled for Node) ──────────────────────────────
 
-type AlertModules = typeof import('../src/ui/workspace/alerts/AlertEditor.tsx')
-  & typeof import('../src/ui/workspace/alerts/EmailAlerts.tsx')
-  & typeof import('../src/ui/workspace/alerts/alertIdentity.ts');
-const {alertOrigin,sameTarget,sourceName,testOutcome} = await importBundle<AlertModules>(`
-  export * from './src/ui/workspace/alerts/AlertEditor.tsx';
-  export * from './src/ui/workspace/alerts/EmailAlerts.tsx';
-  export * from './src/ui/workspace/alerts/alertIdentity.ts';
+type AlertModules =
+  typeof import('../src/pages/dashboard/alerts/AlertEditor.tsx') &
+    typeof import('../src/pages/dashboard/alerts/EmailAlerts.tsx') &
+    typeof import('../src/pages/dashboard/alerts/alertIdentity.ts');
+const { alertOrigin, sameTarget, sourceName, testOutcome } =
+  await importBundle<AlertModules>(`
+  export * from './src/pages/dashboard/alerts/AlertEditor.tsx';
+  export * from './src/pages/dashboard/alerts/EmailAlerts.tsx';
+  export * from './src/pages/dashboard/alerts/alertIdentity.ts';
 `);
 
 test('alert review keeps an exact source and rejects missing or retargeted selections', () => {
-  assert.deepEqual(alertOrigin('#alerts?server=second'),{source:'servers',id:'second'});
-  assert.deepEqual(alertOrigin('#alerts?monitor=first'),{source:'monitors',id:'first'});
-  assert.equal(alertOrigin('#alerts'),undefined);
-  assert.equal(alertOrigin('#alerts?server=')?.id,'missing');
-  const before = monitor({id:'a',name:'Service',target:'https://one.example/'});
-  assert.ok(sameTarget(before,{...before}));
-  assert.ok(!sameTarget(before,{...before,target:'https://two.example/'}));
-  assert.ok(!sameTarget(before,{...before,region:'bom1'}));
-  assert.ok(!sameTarget(before,undefined));
+  assert.deepEqual(alertOrigin('#alerts?server=second'), {
+    source: 'servers',
+    id: 'second',
+  });
+  assert.deepEqual(alertOrigin('#alerts?monitor=first'), {
+    source: 'monitors',
+    id: 'first',
+  });
+  assert.equal(alertOrigin('#alerts'), undefined);
+  assert.equal(alertOrigin('#alerts?server=')?.id, 'missing');
+  const before = monitor({
+    id: 'a',
+    name: 'Service',
+    target: 'https://one.example/',
+  });
+  assert.ok(sameTarget(before, { ...before }));
+  assert.ok(!sameTarget(before, { ...before, target: 'https://two.example/' }));
+  assert.ok(!sameTarget(before, { ...before, region: 'bom1' }));
+  assert.ok(!sameTarget(before, undefined));
 });
 
 test('private selectors distinguish repeated names without exposing query values or credentials', () => {
-  const one = monitor({name:'Agent',id:'one',type:'http',region:'bom1',target:'https://user:secret@example.org:8443/health?token=secret#private'});
-  const two = {...one,id:'two',target:'https://example.org/api'};
-  const three: Monitor = {...one,id:'three',region:'sin1'};
-  assert.equal(sourceName(one,[one]),'Agent');
-  assert.equal(sourceName(one,[one,two]),'Agent · example.org:8443/health?…');
-  assert.equal(sourceName(one,[one,two,three]),'Agent · example.org:8443/health?… · Mumbai');
-  assert.match(sourceName(three,[one,three]),/Singapore/);
-  assert.match(sourceName(one,[one,{...one,id:'four'}]),/ · one$/);
-  const tcp: Monitor = {...one,type:'tcp',target:'example.org:443'};
-  assert.match(sourceName(tcp,[tcp,two]),/example.org:443/);
-  const heartbeat: Monitor = {...one,type:'heartbeat'};
-  assert.doesNotMatch(sourceName(heartbeat,[heartbeat,two]),/example.org|secret/);
+  const one = monitor({
+    name: 'Agent',
+    id: 'one',
+    type: 'http',
+    region: 'bom1',
+    target: 'https://user:secret@example.org:8443/health?token=secret#private',
+  });
+  const two = { ...one, id: 'two', target: 'https://example.org/api' };
+  const three: Monitor = { ...one, id: 'three', region: 'sin1' };
+  assert.equal(sourceName(one, [one]), 'Agent');
+  assert.equal(
+    sourceName(one, [one, two]),
+    'Agent · example.org:8443/health?…',
+  );
+  assert.equal(
+    sourceName(one, [one, two, three]),
+    'Agent · example.org:8443/health?… · Mumbai',
+  );
+  assert.match(sourceName(three, [one, three]), /Singapore/);
+  assert.match(sourceName(one, [one, { ...one, id: 'four' }]), / · one$/);
+  const tcp: Monitor = { ...one, type: 'tcp', target: 'example.org:443' };
+  assert.match(sourceName(tcp, [tcp, two]), /example.org:443/);
+  const heartbeat: Monitor = { ...one, type: 'heartbeat' };
+  assert.doesNotMatch(
+    sourceName(heartbeat, [heartbeat, two]),
+    /example.org|secret/,
+  );
 });
 
 test('email tests follow only the requested delivery IDs even with out-of-order results', () => {
   type EmailDelivery = EmailAlerts['deliveries'][number];
-  const delivery = (id: string, ruleId: string, state: string) => fixture<EmailDelivery>({id,ruleId,state,event:'test'});
-  const list = [delivery('third','b','accepted'),delivery('prior','a','failed'),delivery('second','a','queued')];
-  assert.match(testOutcome('b',['third'],list),/accepted.*Inbox receipt unknown/);
-  assert.match(testOutcome('a',['second'],list),/queued/);
-  assert.match(testOutcome('a',['third'],list),/Waiting for results/);
-  assert.match(testOutcome('a',['first','second'],list),/Waiting for results/);
-  list.push(delivery('first','a','accepted'));
-  assert.match(testOutcome('a',['first','second'],list),/queued/);
+  const delivery = (id: string, ruleId: string, state: string) =>
+    fixture<EmailDelivery>({ id, ruleId, state, event: 'test' });
+  const list = [
+    delivery('third', 'b', 'accepted'),
+    delivery('prior', 'a', 'failed'),
+    delivery('second', 'a', 'queued'),
+  ];
+  assert.match(
+    testOutcome('b', ['third'], list),
+    /accepted.*Inbox receipt unknown/,
+  );
+  assert.match(testOutcome('a', ['second'], list), /queued/);
+  assert.match(testOutcome('a', ['third'], list), /Waiting for results/);
+  assert.match(
+    testOutcome('a', ['first', 'second'], list),
+    /Waiting for results/,
+  );
+  list.push(delivery('first', 'a', 'accepted'));
+  assert.match(testOutcome('a', ['first', 'second'], list), /queued/);
   const second = list[2];
   assert.ok(second);
   second.state = 'failed';
-  assert.match(testOutcome('a',['first','second'],list),/failed/);
-  assert.doesNotMatch(testOutcome('a',[],list),/accepted|queued|failed/);
+  assert.match(testOutcome('a', ['first', 'second'], list), /failed/);
+  assert.doesNotMatch(testOutcome('a', [], list), /accepted|queued|failed/);
 });
 
 // ── Server telemetry ──────────────────────────────────────────────────────────
 
 test('telemetry defaults to 24 ten-block stacks with the final sample highlighted once', async () => {
-  const {ServerMetrics} = await importBundle<typeof import('../src/ui/workspace/infrastructure/ServerMetrics.tsx')>(
-    `export * from './src/ui/workspace/infrastructure/ServerMetrics.tsx';`, {external: true});
+  const { ServerMetrics } = await importBundle<
+    typeof import('../src/pages/dashboard/infrastructure/ServerMetrics.tsx')
+  >(`export * from './src/pages/dashboard/infrastructure/ServerMetrics.tsx';`, {
+    external: true,
+  });
   const count = (html: string, pattern: RegExp) => html.match(pattern)?.length;
-  const sample = fixture<ServerSample>({time: 400000, cpu: 37, memory: 100, memoryUsed: 0, disk: 100, diskUsed: 100, rx: 1000, tx: 0, uptime: 120});
-  const history = Array.from({ length: 30 }, (_, i) => ({ ...sample, time: sample.time - (29 - i) * 30000 }));
-  const html = renderToStaticMarkup(createElement(ServerMetrics, {sample, history, live: true}));
+  const sample = fixture<ServerSample>({
+    time: 400000,
+    cpu: 37,
+    memory: 100,
+    memoryUsed: 0,
+    disk: 100,
+    diskUsed: 100,
+    rx: 1000,
+    tx: 0,
+    uptime: 120,
+  });
+  const history = Array.from({ length: 30 }, (_, i) => ({
+    ...sample,
+    time: sample.time - (29 - i) * 30000,
+  }));
+  const html = renderToStaticMarkup(
+    createElement(ServerMetrics, { sample, history, live: true }),
+  );
   assert.equal(count(html, /viewBox="0 0 192 50"/g), 5);
   assert.equal(count(html, /class="block-idle"/g), 120);
   assert.equal(count(html, /24 samples/g), 5);
-  const latest = [...html.matchAll(/<g transform="translate\(184 0\)" class="is-latest drop" data-tone="[^"]+">(.*?)<\/g>/g)];
-  assert.deepEqual(latest.map(([,group = '']) => (group.match(/h6v4/g) ?? []).length - 10), [4,0,10,10,0]);
+  const latest = [
+    ...html.matchAll(
+      /<g transform="translate\(184 0\)" class="is-latest drop" data-tone="[^"]+">(.*?)<\/g>/g,
+    ),
+  ];
+  assert.deepEqual(
+    latest.map(([, group = '']) => (group.match(/h6v4/g) ?? []).length - 10),
+    [4, 0, 10, 10, 0],
+  );
   const values = [0, 69.9, 70, 89.9, 90, 100];
-  const thresholds = values.map((cpu, time) => ({...sample, cpu, memoryUsed:cpu, diskUsed:cpu, time}));
+  const thresholds = values.map((cpu, time) => ({
+    ...sample,
+    cpu,
+    memoryUsed: cpu,
+    diskUsed: cpu,
+    time,
+  }));
   const highest = thresholds.at(-1);
   assert.ok(highest);
-  const mixed = renderToStaticMarkup(createElement(ServerMetrics, {sample:highest, history:thresholds, live:true}));
-  const tones = [...mixed.matchAll(/<g [^>]*data-tone="([^"]+)"/g)].map(match => match[1]);
-  const expected = ['healthy','healthy','degraded','degraded','down','down'];
-  assert.deepEqual(tones, [...expected, ...expected, ...expected, ...values.map(() => 'neutral'), ...values.map(() => 'neutral')]);
-  const sparse = renderToStaticMarkup(createElement(ServerMetrics, {sample, history:[sample], live:false}));
+  const mixed = renderToStaticMarkup(
+    createElement(ServerMetrics, {
+      sample: highest,
+      history: thresholds,
+      live: true,
+    }),
+  );
+  const tones = [...mixed.matchAll(/<g [^>]*data-tone="([^"]+)"/g)].map(
+    (match) => match[1],
+  );
+  const expected = [
+    'healthy',
+    'healthy',
+    'degraded',
+    'degraded',
+    'down',
+    'down',
+  ];
+  assert.deepEqual(tones, [
+    ...expected,
+    ...expected,
+    ...expected,
+    ...values.map(() => 'neutral'),
+    ...values.map(() => 'neutral'),
+  ]);
+  const sparse = renderToStaticMarkup(
+    createElement(ServerMetrics, { sample, history: [sample], live: false }),
+  );
   assert.equal(count(sparse, /class="is-latest"/g), 5);
   assert.doesNotMatch(sparse, /is-latest drop/);
 
   type Services = NonNullable<ServerSample['services']>;
-  const services: Services = {docker:'off',dockerComplete:false,config:'ok',checksComplete:true,containers:[],checks:[]};
-  const render = (props: Partial<Services>) => renderToStaticMarkup(createElement(ServerMetrics,{
-    sample:{...sample,services:{...services,...props}},history:[sample],live:true
-  }));
-  assert.doesNotMatch(render({}),/service-stack|Incomplete|View details/);
-  const stale = render({docker:'ok',dockerComplete:true,dockerObservedAt:Date.now()-160000});
-  assert.match(stale,/Telemetry.*Docker.*Data stale · View details.*Missing container results.*Observed/s);
-  assert.doesNotMatch(stale,/Private checks/);
-  const checks = [{up:false,name:'api-health',latency:50,type:'http'}];
-  const failing = render({checks});
-  assert.match(failing,/Private checks.*1 check.*Failing · api-health/s);
-  assert.doesNotMatch(failing,/Docker|Missing check results/);
-  const old = render({checks,checksObservedAt:Date.now()-160000});
-  assert.match(old,/Last reported failures · api-health.*Missing check results/s);
-  assert.doesNotMatch(old,/Failing · api-health/);
+  const services: Services = {
+    docker: 'off',
+    dockerComplete: false,
+    config: 'ok',
+    checksComplete: true,
+    containers: [],
+    checks: [],
+  };
+  const render = (props: Partial<Services>) =>
+    renderToStaticMarkup(
+      createElement(ServerMetrics, {
+        sample: { ...sample, services: { ...services, ...props } },
+        history: [sample],
+        live: true,
+      }),
+    );
+  assert.doesNotMatch(render({}), /service-stack|Incomplete|View details/);
+  const stale = render({
+    docker: 'ok',
+    dockerComplete: true,
+    dockerObservedAt: Date.now() - 160000,
+  });
+  assert.match(
+    stale,
+    /Telemetry.*Docker.*Data stale · View details.*Missing container results.*Observed/s,
+  );
+  assert.doesNotMatch(stale, /Private checks/);
+  const checks = [{ up: false, name: 'api-health', latency: 50, type: 'http' }];
+  const failing = render({ checks });
+  assert.match(failing, /Private checks.*1 check.*Failing · api-health/s);
+  assert.doesNotMatch(failing, /Docker|Missing check results/);
+  const old = render({ checks, checksObservedAt: Date.now() - 160000 });
+  assert.match(
+    old,
+    /Last reported failures · api-health.*Missing check results/s,
+  );
+  assert.doesNotMatch(old, /Failing · api-health/);
 });
 
 // ── Sign-in Tetris ────────────────────────────────────────────────────────────
 
-const seeded = (seed: number) => () => ((seed = (seed*1664525+1013904223)>>>0)/2**32);
-const key = (p: Point) => p.x+','+p.y;
+const seeded = (seed: number) => () =>
+  (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+const key = (p: Point) => p.x + ',' + p.y;
 
 test('every frame of a falling piece sits on the grid, moves one step and never overlaps the stack', () => {
-  const boards: [width: number, rows: number, limit: number][] = [[22,22,6],[14,18,5],[8,12,3]];
-  for (const [width,rows,limit] of boards) {
-    const random = seeded(width*rows);let board: Point[] = [],cleared = 0,resets = 0;
-    for (let n = 0;n<120;n++) {
-      const move = plan(board,width,limit,random);
-      if (!move) {assert.ok(board.length>0);board = [];resets++;continue;} // the component clears a full board
-      const frames = route(move,width,rows,limit,random),occupied = new Set(board.map(key));
+  const boards: [width: number, rows: number, limit: number][] = [
+    [22, 22, 6],
+    [14, 18, 5],
+    [8, 12, 3],
+  ];
+  for (const [width, rows, limit] of boards) {
+    const random = seeded(width * rows);
+    let board: Point[] = [],
+      cleared = 0,
+      resets = 0;
+    for (let n = 0; n < 120; n++) {
+      const move = plan(board, width, limit, random);
+      if (!move) {
+        assert.ok(board.length > 0);
+        board = [];
+        resets++;
+        continue;
+      } // the component clears a full board
+      const frames = route(move, width, rows, limit, random),
+        occupied = new Set(board.map(key));
       const [firstFrame] = frames;
       assert.ok(firstFrame);
-      let prev: Pick<Frame,'rotation'|'x'|'y'> = {rotation:firstFrame.rotation,x:firstFrame.x,y:rows};
+      let prev: Pick<Frame, 'rotation' | 'x' | 'y'> = {
+        rotation: firstFrame.rotation,
+        x: firstFrame.x,
+        y: rows,
+      };
       const variants = shapes[move.kind];
       assert.ok(variants);
       for (const f of frames) {
-        const cells: Point[] = variants[f.rotation] ?? assert.fail('every frame uses a known rotation');
-        assert.ok(Number.isInteger(f.x)&&Number.isInteger(f.y));
-        assert.ok(f.x>=0&&f.x+widthOf(cells)<=width,'piece stays inside the board');
-        assert.equal(f.y,prev.y-1,'gravity moves exactly one row');
-        const turned = f.rotation!==prev.rotation,shifted = Math.abs(f.x-prev.x);
-        assert.ok(!(turned&&f.y<limit)&&!(shifted&&f.y<limit),'moves finish above the stack');
-        if (!turned) assert.ok(shifted<=1,'at most one column per step');
-        assert.ok(cells.every(p=>!occupied.has(key({x:p.x+f.x,y:p.y+f.y}))),'no overlap');
+        const cells: Point[] =
+          variants[f.rotation] ??
+          assert.fail('every frame uses a known rotation');
+        assert.ok(Number.isInteger(f.x) && Number.isInteger(f.y));
+        assert.ok(
+          f.x >= 0 && f.x + widthOf(cells) <= width,
+          'piece stays inside the board',
+        );
+        assert.equal(f.y, prev.y - 1, 'gravity moves exactly one row');
+        const turned = f.rotation !== prev.rotation,
+          shifted = Math.abs(f.x - prev.x);
+        assert.ok(
+          !(turned && f.y < limit) && !(shifted && f.y < limit),
+          'moves finish above the stack',
+        );
+        if (!turned) assert.ok(shifted <= 1, 'at most one column per step');
+        assert.ok(
+          cells.every(
+            (p) => !occupied.has(key({ x: p.x + f.x, y: p.y + f.y })),
+          ),
+          'no overlap',
+        );
         prev = f;
       }
       const last = frames.at(-1);
       assert.ok(last);
-      assert.deepEqual(variants[last.rotation],move.cells);
-      assert.deepEqual([last.x,last.y],[move.x,move.y]);
-      const locked = [...board,...move.cells.map(p=>({x:p.x+move.x,y:p.y+move.y}))];
-      cleared += move.rows.length;board = clearRows(locked,completeRows(locked,width));
+      assert.deepEqual(variants[last.rotation], move.cells);
+      assert.deepEqual([last.x, last.y], [move.x, move.y]);
+      const locked = [
+        ...board,
+        ...move.cells.map((p) => ({ x: p.x + move.x, y: p.y + move.y })),
+      ];
+      cleared += move.rows.length;
+      board = clearRows(locked, completeRows(locked, width));
     }
-    assert.ok(cleared>0,'rows clear');
-    assert.ok(resets<5,'full-board resets stay rare');
+    assert.ok(cleared > 0, 'rows clear');
+    assert.ok(resets < 5, 'full-board resets stay rare');
   }
 });
 
 test('the status code label sits inside the piece near its centre', () => {
-  for (const variants of shapes) for (const cells of variants) {
-    const label = labelCell(cells);
-    assert.ok(cells.some(p=>p.x===label.x&&p.y===label.y));
-  }
-  assert.deepEqual(labelCell([{x:0,y:0},{x:1,y:0},{x:2,y:0},{x:1,y:1}]),{x:1,y:0});
+  for (const variants of shapes)
+    for (const cells of variants) {
+      const label = labelCell(cells);
+      assert.ok(cells.some((p) => p.x === label.x && p.y === label.y));
+    }
+  assert.deepEqual(
+    labelCell([
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      { x: 2, y: 0 },
+      { x: 1, y: 1 },
+    ]),
+    { x: 1, y: 0 },
+  );
 });
 
-test('sign-in and create-account screens link the wordmark back to the homepage', async t => {
+test('sign-in and create-account screens link the wordmark back to the homepage', async (t) => {
   // Auth reads the page URL and the sign-in animation reads page visibility while rendering.
   const global = globalThis as { location?: unknown; document?: unknown };
   global.location = new URL('http://localhost/app?login');
   global.document = { hidden: true };
-  t.after(() => { delete global.location; delete global.document; });
-  const { default: Auth } = await importBundle<typeof import('../src/ui/workspace/account/Auth.tsx')>(
-    "export { default } from './src/ui/workspace/account/Auth.tsx'", {external: true});
+  t.after(() => {
+    delete global.location;
+    delete global.document;
+  });
+  const { default: Auth } = await importBundle<
+    typeof import('../src/pages/login/Login.tsx')
+  >("export { default } from './src/pages/login/Login.tsx'", {
+    external: true,
+  });
   const request = (() => Promise.reject(new Error('offline'))) as never;
   for (const initialLogin of [true, false]) {
-    const html = renderToStaticMarkup(createElement(Auth, { announceSession: () => {}, request, complete: () => {}, connect: false, initialLogin, admin: false }));
-    assert.match(html, /<header[^>]*><a href="\/" class="brand" aria-label="pninefive">/);
+    const html = renderToStaticMarkup(
+      createElement(Auth, {
+        announceSession: () => {},
+        request,
+        complete: () => {},
+        connect: false,
+        initialLogin,
+        admin: false,
+      }),
+    );
+    assert.match(
+      html,
+      /<header[^>]*><a href="\/" class="brand" aria-label="pninefive">/,
+    );
   }
 });
 
-test('manual combined setup tracks the specific server and workspace only',()=>{
-  rememberUptime('team','one');
-  assert.equal(needsUptime('team','one'),true);
-  assert.equal(needsUptime('team','two'),false);
-  assert.equal(needsUptime('other','one'),false);
-  rememberUptime('team','one',false);
-  assert.equal(needsUptime('team','one'),false);
+test('manual combined setup tracks the specific server and workspace only', () => {
+  rememberUptime('team', 'one');
+  assert.equal(needsUptime('team', 'one'), true);
+  assert.equal(needsUptime('team', 'two'), false);
+  assert.equal(needsUptime('other', 'one'), false);
+  rememberUptime('team', 'one', false);
+  assert.equal(needsUptime('team', 'one'), false);
 });
 
-test('TCP keeps ports and target replacement reveals scheme, effective port and query difference only',()=>{
-  for(const endpoint of ['db.example.org:443','db.example.org:8443','[2001:db8::1]:443']){
-    assert.equal(safeTarget(endpoint,'tcp'),endpoint);
+test('TCP keeps ports and target replacement reveals scheme, effective port and query difference only', () => {
+  for (const endpoint of [
+    'db.example.org:443',
+    'db.example.org:8443',
+    '[2001:db8::1]:443',
+  ]) {
+    assert.equal(safeTarget(endpoint, 'tcp'), endpoint);
   }
-  assert.equal(safeTarget('user:secret@db.example.org:443','tcp'),'');
-  const change=compareEndpoint('https://example.org/p','http://example.org/p','http');
-  assert.equal(change.before?.join(''),'https://example.org:443/p');
-  assert.equal(change.after?.join(''),'http://example.org:80/p');
-  assert.equal(change.downgrade,true);
-  const query=compareEndpoint('https://example.org/p?key=secret','https://example.org/p?key=edited','http');
-  assert.equal(query.queryChanged,true);
-  assert.doesNotMatch(JSON.stringify(query),/secret|edited|key=/);
+  assert.equal(safeTarget('user:secret@db.example.org:443', 'tcp'), '');
+  const change = compareEndpoint(
+    'https://example.org/p',
+    'http://example.org/p',
+    'http',
+  );
+  assert.equal(change.before?.join(''), 'https://example.org:443/p');
+  assert.equal(change.after?.join(''), 'http://example.org:80/p');
+  assert.equal(change.downgrade, true);
+  const query = compareEndpoint(
+    'https://example.org/p?key=secret',
+    'https://example.org/p?key=edited',
+    'http',
+  );
+  assert.equal(query.queryChanged, true);
+  assert.doesNotMatch(JSON.stringify(query), /secret|edited|key=/);
 });
 
-test('missing first checks distinguish active waiting from overdue and actual failure',()=>{
-  const delayed=monitor({type:'http',intervalSeconds:60,createdAt:1000,status:'pending',checkedAt:undefined});
-  assert.equal(firstCheckLabel(delayed,1001),'Waiting for first check · Every 60s');
-  assert.equal(firstCheckLabel(delayed,151001),'First check overdue · Every 60s');
-  assert.equal(firstCheckLabel({...delayed,paused:true},151001),'Paused');
-  assert.equal(firstCheckLabel({...delayed,checkedAt:1001,status:'down'},151001),'');
+test('missing first checks distinguish active waiting from overdue and actual failure', () => {
+  const delayed = monitor({
+    type: 'http',
+    intervalSeconds: 60,
+    createdAt: 1000,
+    status: 'pending',
+    checkedAt: undefined,
+  });
+  assert.equal(
+    firstCheckLabel(delayed, 1001),
+    'Waiting for first check · Every 60s',
+  );
+  assert.equal(
+    firstCheckLabel(delayed, 151001),
+    'First check overdue · Every 60s',
+  );
+  assert.equal(firstCheckLabel({ ...delayed, paused: true }, 151001), 'Paused');
+  assert.equal(
+    firstCheckLabel({ ...delayed, checkedAt: 1001, status: 'down' }, 151001),
+    '',
+  );
 });
 
-test('deployment tooltip compares measured checks on both sides of the selected event',()=>{
-  const events=new Map([[0,[fixture<Deployment>({created:100,commit:'abc123',environment:'test'})]]]);
-  const points=[fixture<ChartPoint>({level:2,rows:[]})];
-  const checks:Check[]=[{time:101,state:'operational',latency:81},{time:98,state:'operational',latency:79}];
-  const result=markDeployments(points,events,checks)[0]!;
-  assert.deepEqual(result.rows.slice(-3),[['Before','79 ms · 1 sample'],['After','81 ms · 1 sample'],['Timing alone','Does not establish cause']]);
-  assert.equal(markDeployments(points,events,checks.slice(1))[0]?.rows.at(-1)?.[1],'Insufficient samples');
+test('deployment tooltip compares measured checks on both sides of the selected event', () => {
+  const events = new Map([
+    [
+      0,
+      [
+        fixture<Deployment>({
+          created: 100,
+          commit: 'abc123',
+          environment: 'test',
+        }),
+      ],
+    ],
+  ]);
+  const points = [fixture<ChartPoint>({ level: 2, rows: [] })];
+  const checks: Check[] = [
+    { time: 101, state: 'operational', latency: 81 },
+    { time: 98, state: 'operational', latency: 79 },
+  ];
+  const result = markDeployments(points, events, checks)[0]!;
+  assert.deepEqual(result.rows.slice(-3), [
+    ['Before', '79 ms · 1 sample'],
+    ['After', '81 ms · 1 sample'],
+    ['Timing alone', 'Does not establish cause'],
+  ]);
+  assert.equal(
+    markDeployments(points, events, checks.slice(1))[0]?.rows.at(-1)?.[1],
+    'Insufficient samples',
+  );
 });

@@ -1,0 +1,179 @@
+# Repository rules
+
+Keep this folder to current rules, unresolved direction and release operations.
+No screenshots, audit dumps, duplicated guides or completed handoff archives.
+Put acceptance evidence on the issue or PR; Git history keeps earlier files.
+
+## Code
+
+- Write maintained code in strict TypeScript (`.ts` / `.tsx`) only. No
+  JavaScript or MJS source. Browser and server bundles are generated JavaScript,
+  ignored by Git; the renderer uses `.js`, not `.mjs`.
+- No explicit or implicit `any`. Treat untrusted input as `unknown`, validate
+  it, and narrow it. Do not hide errors with casts or non-null assertions.
+- Application-owned types and state use explicit `null` for absence or a
+  discriminated union for lifecycle states. Do not introduce `T | undefined` or
+  optional application fields to avoid modelling a state. Normalize missing
+  external/API values at the boundary; do not change wire contracts blindly.
+- Keep calculations and transformations pure. Isolate network requests, storage,
+  timers and DOM effects. Prefer immutable updates and small named functions
+  over classes, mutation and generic factories.
+- Keep React state with its owner. Use a reducer for related transitions; use
+  the existing Zustand store for genuinely shared state. Derive values instead
+  of synchronizing duplicate state through effects. Cancel obsolete reads and
+  refresh affected resources after writes.
+- Use the existing typed HTTP client, resource hook, controls and charts. Do not
+  create a parallel implementation. Shared code must not import feature code.
+- Keep related code together. Add a file or folder only for a distinct
+  responsibility that makes navigation easier. No singleton folders, speculative
+  layers, catch-all utilities or global constants dumps. Name values for their
+  feature.
+- Delete superseded implementations and imports in the same change. Keep the
+  diff scoped to the requested outcome. Do not add dependencies without a
+  concrete need.
+
+## Interface
+
+- Use Tailwind utilities in JSX first, with existing tokens and ordered
+  breakpoints. Add CSS only when normal utilities cannot express the
+  requirement; keep any exception narrowly scoped and explain why. No new global
+  page styles or repeated declarations.
+- Preserve the dotted Light and Graphite backgrounds, Geist Mono, pixel artwork
+  and yellow/purple/coral signal colors. Pair color with text. Missing readings
+  stay blank.
+- Give each screen a clear task and next action. Remove repeated instructions,
+  decorative cards, redundant labels and generic filler. Explain consequences
+  where the user decides.
+- Keep loading, empty, stale, partial, failed and successful states accurate. A
+  page refresh is not a new observation. Pairing or approval is not a first
+  report.
+- Check changed interactions in both themes, by keyboard, on phones including
+  320px and at 200% text. Preserve focus return and avoid clipping inside cards.
+  Use synthetic data; keep captures temporary and out of Git.
+
+## Boundaries
+
+- Node 24, Express 5, React 19 and esbuild remain the stack. `src/index.ts`
+  starts Express; `src/server/site.ts` registers routes;
+  `src/entries/render.tsx` renders HTML; `main.tsx` hydrates the browser. The Go
+  API owns authorization, PostgreSQL, monitoring and ingestion.
+- `src/pages/` owns screens: `landing`, `login`, `dashboard`, `guard-mode`,
+  radar, status and Delhi. Keep screen code and styles together.
+  `src/components/` holds reused composed components; `src/ui/` holds small
+  controls and feedback; `src/shared/` holds contracts, state and domain logic.
+  `src/entries/` wires rendering and hydration. Keep private admin routes and
+  API identifiers compatible.
+- Public `/docs` and machine-readable guides come from React and
+  `src/server/guides.ts`. They are application code, separate from these
+  instructions. Keep stable section IDs and `/llms.txt` links.
+- Keep public URLs, legacy hashes, passkey origins, cookies, package IDs,
+  service names, installer paths and signed source identifiers compatible. Use
+  lowercase pninefive and radar and `https://pninefive.xyz` for new customer
+  links.
+- Never persist or log credentials, codes, proofs, callback URLs or fragments.
+  Clear callback codes before rendering. Bearer requests omit ambient
+  credentials and reject redirects. Keep diagnostics on an explicit allowlist.
+- Only the signed-in granting user approves a current proposal. Revalidate
+  workspace, records and exact target before writes. Never fall back to the
+  first selection for destructive actions. Preserve approval through sign-in and
+  stop stale reads when workspace changes.
+- Machine setup and assistant authorization are separate. Confirm the intended
+  host, coverage and remote OS before inspection or installation. Keep cloud
+  inventory local; never send it to storage, commands, assistants or APIs.
+  Combined enrollment shows the exact host, endpoint and workspace for one
+  Connect & monitor decision. Preserve server-only setup; never infer an
+  endpoint or issue a second monitor write from approval.
+- GitHub installation grants no pninefive account or workspace access. Require
+  an explicit service and production target; retain manual setup. Test
+  member/nonmember scope, two workspaces, missing deployment metadata, immutable
+  approved template bytes, temporary-target rejection and the first scheduled
+  result when changing imports.
+- Keep `/delhi` local and `/delhi/pilot` isolated: fixed health target, separate
+  consent and cookie, private single-use fragments stripped before requests,
+  signed releases and a 24-hour default trial. Ongoing hosting needs explicit
+  terms acceptance and a separate local Windows installation decision. Preserve
+  legacy clients, pause ownership and withdrawal. No live invitations or
+  analytics during checks; pairing does not prove installation or traffic.
+- Lifecycle settings stay on the dashboard session; the build header travels
+  only on agent reports. Never interpolate host data, credentials or arbitrary
+  URLs into update commands. Verify releases and signed manifests before
+  rotating pins.
+
+## Checks
+
+- Install once with `npm ci --ignore-scripts` when dependencies or the lockfile
+  require it. Start with `npm start`; `/demo` works without a backend.
+- Run `npm run setup` once to enable the versioned pre-push hook. Use
+  `npm run format` while editing; `npm run format:check` must pass before every
+  push and in CI. Keep Prettier pinned and exclude generated output, runtime
+  artwork and signed fixtures from formatting.
+- During iteration run the affected tests only. At delivery, `npm test` already
+  builds and typechecks: do not run those commands again without a relevant
+  change or failure. Required CI keeps its own steps.
+- A regression test must protect an observable failure, security boundary or
+  compatibility requirement. Consolidate duplicate setup and assertions. No
+  tests for prose, file renames or implementation trivia. Remove obsolete checks
+  when their behavior is gone; benchmarks answer performance questions only.
+- Browser rehearsals are opt-in for the changed journey:
+  `scripts/check-monitoring.ts` and `scripts/check-github-import.ts`. Benchmarks
+  are `scripts/benchmark-routes.ts` and `scripts/benchmark-radar.ts`. Build
+  first, use disposable local services, and do not run them all on every task.
+- Deployment filtering alone uses `bash .github/test-deployment.sh`. Release
+  tools and the Windows installer fixture are for their named tasks. Follow
+  [releasing.md](releasing.md) for an authorized release. No production
+  credentials in test jobs.
+- Report what passed, failed or was skipped once. Distinguish local fixtures,
+  browser review, merged code and verified production. Do not claim that a
+  passing build establishes UI quality.
+
+## Delivery
+
+- State the requested outcome and observable acceptance criteria before editing.
+  Make the smallest complete change; do not turn a cleanup into an architecture
+  rewrite. Review the final diff before saying done.
+- Reuse a live board and PR read within the same task; do not repeat it for
+  every local edit. Before new implementation, check overlap and current master
+  while preserving local work. Status and roadmap requests require a live read
+  of both Project 1 views, full item coverage, relevant issues/comments and open
+  PR Parallel work sections across all four repos. Recheck regional monitoring
+  #125 while open; never infer an empty backlog from failed access.
+- For sprint delivery, read every included epic, native sub-issue, acceptance
+  criterion and dependency; group compatible outcomes, keep Later unscheduled
+  and track owners and API-first release order. Work in parallel only when
+  authorized and avoid shared-file conflicts.
+- Before an authorized push, update this file’s current-work note, root README
+  and Unreleased where relevant. Keep one current Parallel work section in the
+  PR with evidence, blockers, next owner, companions and merge order. Put
+  detailed acceptance evidence there rather than duplicating it in the repo.
+- Reconcile current master and siblings before merging. Wait for current CI and
+  explicit authorization. No direct master pushes. Verify rollout, record
+  evidence and reconcile issue/board status after authorized delivery. Keep
+  partial issues and epics open until their full scope is verified. Never put
+  private project data in public updates.
+
+## Current work · 29 Dec 2026
+
+Review branch: `refactor/repository-layout`, related to web #150. Screens now
+have explicit owners; shared controls, composed components and domain logic have
+separate homes. Source files dropped from 158 to 141 (CSS from 33 to 16),
+test/support files from 23 to 20 with all 159 cases retained, and scripts from
+nine to eight. Removed 184 historical review files, including 172 screenshots,
+and completed archives. This folder remains three current references. Runtime
+artwork, fonts, signed fixtures, release metadata and native installers retain
+their bytes.
+
+Node 24 typecheck/build and all 159 regression cases passed. All 36 temporary
+synthetic before/after captures match byte-for-byte with identical route text
+and layout measurements across landing, login, demo dashboard, guard mode, Delhi
+and docs, in both themes at desktop, phone and 320px/200% text. The existing
+monitoring and GitHub import browser rehearsals passed keyboard/touch and scope
+checks using disposable local fixtures. Deployment-filter fixtures and local
+Markdown file links passed. Captures remain outside Git.
+
+Pinned Prettier formats source and documents, checks CI and blocks local pushes
+through the versioned hook (`npm run setup`). CI runs typecheck/build once
+through `npm test`. Hosted checks belong on the PR; do not merge or deploy
+without authorization. No API, database, permission, native installer or
+wire-contract changes. Physical Windows and production verification are not
+established by these local checks. Existing undefined-based state and legacy CSS
+remain focused migration work.

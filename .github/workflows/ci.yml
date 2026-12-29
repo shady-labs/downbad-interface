@@ -23,9 +23,8 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: npm ci --ignore-scripts
-      - run: npm run typecheck
+      - run: npm run format:check
       - run: npm test
-      - run: npm run build
   windows-enrollment:
     runs-on: windows-latest
     timeout-minutes: 5
