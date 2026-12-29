@@ -1,3 +1,4 @@
+import {enrollmentID} from '../integrations/connection.ts';
 import {publicOrigin,passkeyOrigin} from '../../shared/brand.ts';
 import {PasskeyHelp, friendlyPasskeyError, requirePasskeys} from './Passkeys.tsx';
 import { Input } from '../../shared/controls.tsx';
@@ -23,6 +24,7 @@ export default function Auth({ request, announceSession, complete, initialLogin,
   const [draft, setDraft] = useState({name:'', handle:''});
   const [upgrade,setUpgrade]=useState<PublicKeyCredentialCreationOptionsJSON>();
   const [working,setWorking]=useState(false);
+  const [alternate,setAlternate]=useState(false);
   const [failure,setFailure]=useState('');
   const originalPage = location.origin===passkeyOrigin && !connect && !location.hash && !admin;
   const title = admin ? 'Confirm admin access' : login ? 'Sign in' : 'Create account';
@@ -78,7 +80,7 @@ export default function Auth({ request, announceSession, complete, initialLogin,
     setFailure('');
     setWorking(true);
     try {await authenticate(method);}
-    catch(err){setFailure(errorMessage(friendlyPasskeyError(err)));}
+    catch(err){if(method==='window')setAlternate(true);setFailure(errorMessage(friendlyPasskeyError(err)));}
     finally {setWorking(false);}
   }
 
@@ -89,7 +91,7 @@ export default function Auth({ request, announceSession, complete, initialLogin,
     <section className={`relative flex flex-col justify-center min-w-0 min-h-0 overflow-hidden p-[clamp(2rem,6vw,6rem)] bg-background
       [border-inline-end:1px_solid_color-mix(in_srgb,var(--console-purple)_28%,var(--line))] below-60rem:hidden
       after:content-[''] after:absolute after:inset-0 after:pointer-events-none after:z-3 after:[background:repeating-linear-gradient(transparent_0_3px,#0000000b_3px_4px)]`}>
-      <div className="auth-copy relative z-1 m-0 w-fit max-w-full"><h1 className="text-[length:clamp(2.8rem,5.3vw,5.5rem)] font-[750] tracking-[-.065em] leading-[1.12] max-w-[12ch] [text-shadow:3px_3px_0_var(--background)]">{connect ? <>Connect<br/><span className={purple}>your server.</span></> : <><span className="text-action [text-shadow:3px_3px_0_color-mix(in_srgb,var(--action-fill)_25%,var(--background))] light:text-[#896400]">Know</span> when<br/>things go<br/><span className={purple}>down.</span></>}</h1>
+      <div className="auth-copy relative z-1 m-0 w-fit max-w-full"><h1 className="text-[length:clamp(2.8rem,5.3vw,5.5rem)] font-[750] tracking-[-.065em] leading-[1.12] max-w-[12ch] [text-shadow:3px_3px_0_var(--background)]">{connect ? <>Server<br/><span className={purple}>monitoring.</span></> : <><span className="text-action [text-shadow:3px_3px_0_color-mix(in_srgb,var(--action-fill)_25%,var(--background))] light:text-[#896400]">Know</span> when<br/>things go<br/><span className={purple}>down.</span></>}</h1>
         <p className="max-w-[34ch] mt-[1.8rem] ps-4 [border-inline-start:2px_solid_var(--console-purple)] text-muted text-[.85rem] leading-[1.8]">{connect?'Choose your workspace. Review the server. Verify its first report.':'Your endpoints, servers and status pages. One place to keep an eye on them.'}</p>
       </div>
       <ErrorRain/>
@@ -98,11 +100,11 @@ export default function Auth({ request, announceSession, complete, initialLogin,
       <div className="auth-tools flex justify-end flex-none p-[1.25rem_1.5rem_.5rem] below-60rem:p-[.75rem_1rem_0]"><ThemeButton iconOnly /></div>
       <div className="auth-scroll flex flex-col flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain focus-visible:[outline:2px_solid_var(--focus)] focus-visible:[outline-offset:-3px]" tabIndex={0} aria-label="Sign-in panel"><div className="auth-card">
       {upgrade ? <PasskeyUpgrade options={upgrade} request={request} finish={finish}/> : choosing ? <div className="grid gap-[.6rem]">
-        <h2>Let’s connect your server.</h2>
-        <p className="text-[.8rem] text-muted">New to pninefive? Create a workspace with a passkey. You’ll return here to review the installation.</p>
+        <h2>{enrollmentID(location.hash)?'Sign in to approve this installation':'Start from your installer'}</h2>
+        <p className="text-[.8rem] text-muted">{enrollmentID(location.hash)?'New here? Create a workspace first.':'Open the complete setup link on the machine you want to connect.'}</p>
         <button className="button primary" onClick={()=>{setLogin(false);choose(false);}}>Create a free account</button>
         <button className="button quiet compact" onClick={()=>{setLogin(true);choose(false);}}>Already have an account? Sign in</button>
-        <small className="text-[.8rem] text-muted">Keep the installer open. Account access alone won’t install anything.</small>
+        <small className="text-[.8rem] text-muted">Keep the installer open until the first report.</small>
       </div> : <>
       {connect && !admin && <button type="button" className="button quiet compact" disabled={working} onClick={()=>{setFailure('');setLogin(!login);}}>{login?"Need a workspace? Create account":"Already registered? Sign in"}</button>}
       {!admin && !connect && <div className="switcher" aria-label="Account access">
@@ -131,10 +133,13 @@ export default function Auth({ request, announceSession, complete, initialLogin,
         <summary className="w-fit leading-[1.7] cursor-pointer">{login?'Can’t use your passkey?':'About your passkey'}</summary>
         {login && location.origin===publicOrigin ? <div className="grid gap-2 mt-3">
           <button className="button secondary compact" type="button" disabled={working}
-            onClick={()=>signIn('window')}>Use my old passkey</button>
+            onClick={()=>signIn('window')}>Use a passkey from the old site</button>
+          <small>Opens {new URL(passkeyOrigin).hostname} in a separate window.</small>
+          <details><summary>Lost your passkey?</summary><PasskeyHelp/></details>
+          {alternate && <>
           <button type="button" className="button quiet compact" disabled={working}
             onClick={()=>signIn('original')}>Try my old passkey on this page</button>
-          {failure && <a className="justify-self-center py-1" href={passkeyOrigin+(connect?'/connect':'/app')+location.search+location.hash}>Open original sign-in page</a>}
+          {failure && <a className="justify-self-center py-1" href={passkeyOrigin+(connect?'/connect':'/app')+location.search+location.hash}>Open original sign-in page</a>}</>}
         </div> : <PasskeyHelp/>}
       </details>
       {!connect && !admin && <a className="auth-demo block w-fit mt-[1.8rem] mx-auto mb-0 text-[.7rem] text-muted no-underline hover:text-text hover:underline" href="/demo">Just looking? Try the demo</a>}

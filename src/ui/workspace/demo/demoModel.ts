@@ -162,7 +162,7 @@ export function createDemo(initialOutage = false) {
     advance();
     const body: Record<string, unknown> = {...payload};
     const text = (key: string) => required(body[key]);
-    if (route==='email-alerts' && method==='GET') return email;
+    if (route==='email-alerts' && method==='GET') return {...email,rules:email.rules.map(rule=>({...rule,version:rule.version??'initial'}))};
     if (route.startsWith('email-alerts/')) {
       const [,group,key,action]=route.split('/');
       if(group==='recipients' && method==='POST'){
@@ -177,7 +177,15 @@ export function createDemo(initialOutage = false) {
       } else if(group==='rules'){
         const rule=email.rules.find(r=>r.id===key);
         if(!rule)throw new Error('Unknown rule.');
-        if(method==='PATCH')rule.enabled=!!body.enabled;
+        if(method==='PATCH'){
+          if('expectedVersion' in body){
+            if(body.expectedVersion!==(rule.version??'initial'))throw new Error('This rule changed. Reopen it to edit.');
+            const {name,source,targetId,recipientIds,settings}=payload as EmailRule;
+            Object.assign(rule,{name,source,targetId,recipientIds,settings});
+          }else rule.enabled=!!body.enabled;
+          rule.version=id();
+          return {id:rule.id};
+        }
         if(method==='DELETE')email.rules=email.rules.filter(r=>r!==rule);
         if(action==='test' && method==='POST' && rule.enabled){
           const deliveries=rule.recipientIds.map(recipientId=>({
@@ -292,6 +300,7 @@ export function createDemo(initialOutage = false) {
     const list = group === 'components' ? components : group === 'monitors' ? monitors
       : group === 'servers' ? servers : group === 'webhooks' ? hooks : undefined;
     if (!list) throw new Error('Unavailable in the demo.');
+    if (!key && method === 'GET' && group==='webhooks') return {items:hooks.map(hook=>({...hook,version:hook.version??'initial'}))};
     if (!key && method === 'GET') return {items:list,...(group==='monitors'?{remoteRegions:['bom1','sin1']}:{})};
     if (!key && method === 'POST') {
       const base = {name:text('name'), id:id()};
@@ -343,6 +352,16 @@ export function createDemo(initialOutage = false) {
       return;
     }
     if (method === 'PATCH') {
+      if ('event' in item) {
+        if ('expectedVersion' in body) {
+          if(body.expectedVersion!==(item.version??'initial'))throw new Error('This rule changed. Reopen it to edit.');
+          item.name=text('name');
+          item.event=text('event');
+          item.monitor=typeof body.monitorId==='string'?body.monitorId:undefined;
+        }else if(typeof body.enabled==='boolean')item.enabled=body.enabled;
+        item.version=id();
+        return {id:item.id};
+      }
       if ('recentChecks' in item && typeof body.target==='string' && item.target!==body.target) {
         validateDemoTarget(item.type,body.target);
         if (item===api && outage) throw new Error('Restore the API before changing its target.');
@@ -361,11 +380,17 @@ export function createDemo(initialOutage = false) {
         if (typeof body.failureThreshold === 'number') item.failureThreshold = body.failureThreshold;
         item.status = item.paused ? 'paused' : !item.checkedAt?'pending':item===api && outage ? 'down' : 'operational';
       }
-      if ('enabled' in item && typeof body.enabled === 'boolean') item.enabled = body.enabled;
       if ('state' in item && typeof body.state === 'string') item.state = body.state;
       return item;
     }
     throw new Error('Unavailable in the demo.');
   }
-  return {request,toggle,get outage(){return outage;}};
+  return {request,toggle,get outage(){return outage;},
+    get outageLinks() {
+      return outage && current ? {
+        incident: '#status?post=update&incident='+encodeURIComponent(current.id),
+        alerts: '#alerts?monitor='+encodeURIComponent(api.id),
+      } : undefined;
+    },
+  };
 }

@@ -3,7 +3,7 @@ import type {GitHubAccount, GitHubDiscovery, GitHubJob, GitHubPlan, GitHubRepo, 
 import type {Request} from '../../shared/http.ts';
 import {Input} from '../../shared/controls.tsx';
 import {useResource} from '../../shared/useResource.ts';
-import {takeCallback} from './callback.ts';
+import {importHash, takeCallback} from './callback.ts';
 import {active, domainChoices, failure, findRepos, githubLink, monitorHref, productionTarget, steps} from './model.ts';
 import {Progress, Review, Target} from './Setup.tsx';
 
@@ -12,12 +12,12 @@ type PickerData = {
   installation?: number; cancelled?: boolean; issue?: ReturnType<typeof failure>;
 };
 type Screen =
-  | {step: 'picker'}
+  | {step: 'picker'; rechecking?: boolean}
   | {step: 'services'; project: GitHubDiscovery}
   | {step: 'target' | 'review'; project: GitHubDiscovery; service: GitHubService; plan?: GitHubPlan}
   | {step: 'progress'; job: GitHubJob};
 
-const manual = <a className="link-inline" href="#monitors?new=1">Enter a URL instead</a>;
+const manual = <a className="link-inline" href="#monitors?new=1">Leave GitHub setup</a>;
 
 export default function GitHubImport({api, workspace}: {api: Request; workspace: string}) {
   const [screen, show] = useState<Screen>({step: 'picker'});
@@ -33,7 +33,7 @@ export default function GitHubImport({api, workspace}: {api: Request; workspace:
   const pending = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const origin = useRef<{button: string; top: number}>(undefined);
-  const picker = screen.step === 'picker';
+  const picker = screen.step === 'picker' && !(screen.rechecking && busy);
 
   // Mounting the picker always revalidates authorization and installation.
   // Never replace a removed account with a different one behind the scenes.
@@ -77,7 +77,18 @@ export default function GitHubImport({api, workspace}: {api: Request; workspace:
     }
   }, [screen.step, lists, picker]);
 
-  function navigate(next: Screen) {
+  // Only opaque navigation handles enter browser history. A reload or
+  // workspace change drops the map, including any draft production URL.
+  const pages = useRef(new Map<string, Screen>());
+  function navigate(next: Screen, restoring=false) {
+    if (next.step==='progress' || next.step==='picker') {
+      pages.current.clear();
+      history.replaceState(null,'');
+    } else if (!restoring) {
+      const step=crypto.randomUUID();
+      pages.current.set(step,next);
+      history.pushState({step},'');
+    }
     pending.current?.abort();
     pending.current = null;
     working('');
@@ -138,7 +149,33 @@ export default function GitHubImport({api, workspace}: {api: Request; workspace:
   const repos = findRepos(lists?.repos ?? [], query);
   const project = 'project' in screen ? screen.project : undefined;
   const title = {picker:'Import from GitHub', services:'Choose a service', target:'Production URL', review:'Review setup', progress:'Setup progress'}[screen.step];
+  const restore=useEffectEvent((event:PopStateEvent)=>{
+    if(location.hash!==importHash) return;
+    const entry=pages.current.get(event.state?.step);
+    if(!entry || !('project' in entry)){back();return;}
+    pending.current?.abort();
+    pending.current=null;
+    const {repo,sha}=entry.project;
+    // Never restore an approval or replay a write on Forward.
+    show({step:'picker',rechecking:true});
+    void run<GitHubDiscovery>('Checking repository access…',
+      {action:'discover',installation:repo.installation,repo:repo.id},project=>{
+        if(project.repo.id!==repo.id || project.repo.installation!==repo.installation || project.sha!==sha){
+          back();report(failure(new Error('changed')));return;
+        }
+        const service='service' in entry ? project.services.find(s=>s.root===entry.service.root) : undefined;
+        if(service && 'service' in entry && selectedRoot===service.root && service.kind===entry.service.kind && service.route===entry.service.route){
+          navigate({step:'target',project,service},true);
+        }else navigate({step:'services',project},true);
+      });
+  });
+  useEffect(()=>{
+    function follow(event:PopStateEvent){restore(event);}
+    window.addEventListener('popstate',follow);
+    return ()=>window.removeEventListener('popstate',follow);
+  },[]);
   const previous = () => {
+    if(pages.current.has(history.state?.step)){history.back();return;}
     if (screen.step === 'target') navigate({step: 'services', project: screen.project});
     else if (screen.step === 'review') navigate({...screen, step: 'target', plan: undefined});
     else back();
@@ -192,8 +229,8 @@ export default function GitHubImport({api, workspace}: {api: Request; workspace:
                   <div className="actions">
                     {pending && <button className="button secondary compact" disabled={!!busy} onClick={()=>{remember('repo-'+repo.id);progress(pending);}}>{pending.state === 'failed' ? 'View stopped setup' : 'Resume setup'}</button>}
                     {repo.jobs?.map(job => job.state === 'ready' && job.monitor && <div key={job.id} className="grid gap-1">
-                      <a className="link-inline" href={monitorHref(job.monitor)}>View monitor · {job.root}</a>
-                      {job.result && <button className="button secondary compact" disabled={!!busy} onClick={()=>{remember('repo-'+repo.id);progress(job);}}>View first result · {job.root}</button>}
+                      <a className="link-inline" href={monitorHref(job.monitor)}>View monitor · {job.root==='.'?'Root service':job.root}</a>
+                      {job.result && <button className="button secondary compact" disabled={!!busy} onClick={()=>{remember('repo-'+repo.id);progress(job);}}>View first result · {job.root==='.'?'Root service':job.root}</button>}
                     </div>)}
                     <button className="button secondary compact" id={'repo-'+repo.id} disabled={!!busy} onClick={()=>discover(repo)}>{repo.jobs?.length ? 'Choose service' : 'Monitor'}</button>
                   </div>
@@ -214,12 +251,12 @@ export default function GitHubImport({api, workspace}: {api: Request; workspace:
       {screen.project.services?.map(service=>{
         const job = screen.project.repo.jobs?.find(j => j.root === service.root && (active(j) || j.state === 'ready' || j.state === 'failed'));
         return <article className="card card-body grid gap-2" key={service.root}>
-          <b>{service.root} · {service.framework}</b>
+          <b>{service.root==='.'?'Root service':service.root} · {service.framework}</b>
           <small>{service.route ?? (service.kind === 'worker' ? 'Background worker' : 'Enter a deployed URL')}</small>
           <div className="actions">
             {job?.monitor ? <a href={monitorHref(job.monitor)} className="button secondary">View monitor</a>
               : job ? <button className="button secondary" onClick={()=>progress(job)}>{job.state==='failed'?'View stopped setup':'Resume setup'}</button>
-              : <button className="button secondary" aria-pressed={selectedRoot === service.root} onClick={()=>choose(screen.project, service)}>Select {service.root}</button>}
+              : <button className="button secondary" aria-pressed={selectedRoot === service.root} onClick={()=>choose(screen.project, service)}>{screen.project.services.length===1?'Continue':'Select '+(service.root==='.'?'root service':service.root)}</button>}
           </div>
         </article>;
       })}
@@ -236,7 +273,7 @@ export default function GitHubImport({api, workspace}: {api: Request; workspace:
       <Poll key={screen.job.id+':'+screen.job.state} api={api} job={screen.job} result={next=>show({step:'progress',job:next})}
         problem={error=>{if (['expired','access','changed','disabled','conflict'].includes(error.kind)) back();report(error);}}/>}
     {screen.step === 'progress' && <Progress job={screen.job} paused={!!issue} busy={!!busy} update={action=>void run<GitHubJob>('Updating setup…',{action,id:screen.job.id},progress)} back={back}/>}
-    {screen.step !== 'progress' && <div className="actions">{manual}<a className="link-inline" href="/docs#private" target="_blank" rel="noreferrer">Private service? ↗</a></div>}
+    {screen.step !== 'progress' && <div className="actions">{screen.step==='picker'||(screen.step==='services'&&!screen.project.services.length)?<a className="link-inline" href="#monitors?new=1">Enter a URL instead</a>:manual}<a className="link-inline" href="/docs#private" target="_blank" rel="noreferrer">Private service? ↗</a></div>}
   </section>;
 }
 

@@ -1,6 +1,7 @@
 // Run after npm run build with optional Playwright and Chrome. All API replies are synthetic.
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
+import {machinePrompt} from '../src/ui/shared/machine.ts';
 import {createSite} from '../src/server/site.ts';
 
 const playwright:string=process.env.PLAYWRIGHT_MODULE || 'playwright';
@@ -50,15 +51,21 @@ try {
       };
       await page.goto(origin+'/#ai');
       await page.waitForSelector('#ai button:enabled');
-      await button('Monitor this PC').press('Enter');
+      await button('Computer or server').press('Enter');
+      await button('Use an assistant').press('Enter');
+      assert.ok((await page.locator('#ai code').innerText()).startsWith(machinePrompt));
+      await checkWidth();
+      await button('Set up manually').press('Enter');
+      await page.locator('#ai summary').press('Enter');
       const link=page.locator('#ai a[href="/app#infrastructure"]');
       await link.waitFor();
-      assert.match(await page.locator('#ai').innerText(),/Add server → Install manually/);
+      assert.match(await page.locator('#ai').innerText(),/Add server → This computer or a remote host → Install manually/);
       assert.match(await page.locator('#ai code').innerText(),/Don’t control my browser.*keep the enrollment command out of chat/);
       await checkWidth();
       await capture('pc-handoff','#ai');
       await link.press('Enter');
       await button('Add server').first().press('Enter');
+      await button(/^This computer/).first().press('Enter');
       await button('Install manually').press('Enter');
       await button(/^Windows/).press('Enter');
       await page.getByLabel('Server name').fill('test-windows');
@@ -97,5 +104,5 @@ try {
     await browser.close();
   }
 } finally {
-  site.close();
+  site.close(); site.closeAllConnections();
 }

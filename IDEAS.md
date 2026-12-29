@@ -1,5 +1,9 @@
 # Product ideas
 
+## [Product cleanup #150](https://github.com/shady-labs/downbad-interface/issues/150)
+
+Use the [49 checks](docs/workspace-review/cleanup-49.md) for regressions. Keep the live board as the source for assignment and remaining work. Track physical devices, provider approval and customer-only flows separately from fixture runs. Revisit cross-device setup reminders only if the same-tab behavior proves insufficient.
+
 ## GitHub import · public rollout
 
 [GitHub import #122](https://github.com/shady-labs/downbad-interface/issues/122) · [Guide](docs/github-import/README.md) · [API #181](https://github.com/shady-labs/downbad-infra/pull/181) · [No-settings fixture](https://github.com/shady-labs/pninefive-import-fixture/pull/4)

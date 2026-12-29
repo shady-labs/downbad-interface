@@ -23,15 +23,26 @@ export function deploymentSlots(events:Deployment[], checks:Check[], window?:Win
   return groups;
 }
 
-export function markDeployments(points:Point[], groups:Map<number,Deployment[]>):Point[] {
+function sampleLabel(ms:number|null, n:number) {
+  if (ms===null) return "No readings";
+  return ms+' ms · '+n+(n===1 ? ' sample' : ' samples');
+}
+
+export function markDeployments(points:Point[], groups:Map<number,Deployment[]>,checks?:Check[]):Point[] {
   return points.map((point,index) => {
     const group = groups.get(index) ?? [];
     const [event] = group;
     if (!event) return point;
     const count = group.length>1 ? ' +'+(group.length-1) : '';
+    const comparison=checks&&compareLatency(checks,event);
+    const detail:Point['rows']=comparison ? [
+      ['Before',sampleLabel(comparison.beforeMs,comparison.beforeCount)],
+      ['After',sampleLabel(comparison.afterMs,comparison.afterCount)],
+      ['Timing alone','Does not establish cause']
+    ] : checks ? [['Comparison','Insufficient samples']] : [];
     return {...point, marker:true, rows:[...point.rows,
       ['Deploy',event.environment.slice(0,16)+' · '+event.commit.slice(0,8)+count],
-      ['Recorded',utcTime(event.created)]]};
+      ['Recorded',utcTime(event.created)],...detail]};
   });
 }
 

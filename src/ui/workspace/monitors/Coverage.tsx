@@ -22,7 +22,7 @@ export function Endpoint({value,change,busy,pilot}:EndpointProps) {
         maxLength={300} value={value} onChange={e=>change(e.target.value)} disabled={busy}/>
     </label>:<><small>UPTIME CHECK</small><strong dir="ltr">{value}</strong></>}
     {value&&!validEndpoint(value)&&<small role="alert">Use a clean public HTTP(S) URL or host:port. Remove credentials, queries, fragments and spaces.</small>}
-    <p>After the first report, we’ll link a matching active private monitor or create one. New monitors check this endpoint every {pilot?'120':'60'} seconds.</p>
+    <p>After the first report, we’ll link a matching active workspace-only monitor or create one. New monitors check this endpoint every {pilot?'120':'60'} seconds.</p>
     <p className="hint">Use an endpoint you control. Existing alert rules may apply.</p>
   </div>;
 }
@@ -141,16 +141,12 @@ function ExternalCheck({server,api,pilot,disabled,refresh,demo,workspace,review,
     <small>{tcp?(detected?'This outgoing IP may be shared. Confirm it accepts public TCP connections on this port.':'Enter a publicly reachable TCP service.')
       :'Use a public website or API. For HTTPS, use the domain on its certificate.'}</small>
     {host&&!valid&&(!tcp||port)&&<small role="status">{tcp?'Use a public host and port.':'Check the host, port and path. Leave out credentials and query strings.'}</small>}
-    <details>
-      <summary>Advanced options</summary>
-      <button type="button" className="link-inline" disabled={blocked||disabled||(tcp||!!host)&&!valid}
-        onClick={()=>advanced(workspace,server,valid?endpoint:'')}>Advanced setup</button>
-      <small> · Location, timing and visibility</small>
-    </details>
+    <button type="button" className="link-inline" disabled={blocked||disabled||(tcp||!!host)&&!valid}
+      onClick={()=>advanced(workspace,server,valid?endpoint:'')}>{tcp?'Timing & visibility':'Location, timing & visibility'} →</button>
     {error&&<p role="alert">{error}</p>}
     <div className="actions">
-      <button className="button primary compact" disabled={blocked||disabled||!valid}>{busy?'Checking…':'Create monitor'}</button>
-      <small>{demo?'Simulation':'Private'} · {server.name} · {valid?endpoint+' · ':''}Every {pilot?'120':'60'}s</small>
+      <button className="button primary compact" disabled={blocked||disabled||!valid}>{busy?'Checking…':'Create & link to '+server.name}</button>
+      <small>{demo?'Simulation':'Workspace only'} · {server.name} · {valid?endpoint+' · ':''}Every {pilot?'120':'60'}s</small>
     </div>
   </form>;
 }

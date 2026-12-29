@@ -1,69 +1,73 @@
 import {computerPrompt, machinePrompt} from '../../shared/machine.ts';
-import { useEffect, useState } from 'react';
+import {useEffect, useState} from 'react';
 
-type Flow = { label: string; prompt: string; steps: string[] };
-
-const flows: [Flow, ...Flow[]] = [
+const tasks = [
   {
-    label: 'Set up monitoring',
-    prompt: machinePrompt,
-    steps: [
-      'Which target? This computer, a remote server, a website or a project?',
-      'AWS · api-prod · server health and website uptime. Review the plan before installation.',
-      'Review the host, workspace and endpoint. Choose Connect & monitor.',
-      'Agent running. Waiting for the first report.',
-      'First report received. Uptime monitor linked. First check passed.',
-    ],
+    label:'Website', detail:'Check a public URL or port from outside your network.',
+    path:'/app#monitors?new=1', manual:'Open New monitor, enter the endpoint and review the check before saving.',
+    prompt:'Help me monitor a website using https://pninefive.xyz/get-started.md. Ask for the public endpoint and show the plan first.',
+    steps:['Confirm the website and the workspace.', 'Review the URL and check interval.', 'Wait for the first result.'],
   },
   {
-    label: 'Monitor this PC',
-    prompt: computerPrompt,
-    steps: [
-      'Open Infrastructure yourself and choose the intended workspace.',
-      'Choose Add server → Install manually. Select this PC’s OS, name it and choose Get install command.',
-      'Run the one-time command privately on this computer. Windows needs administrator PowerShell.',
-      'On Windows, check DownBadAgent in Services. Confirm the first report for this PC in Infrastructure.',
-      'If interrupted, report the last confirmed step and check for an existing server before retrying.',
-    ],
+    label:'Computer or server', detail:'Check device uptime, CPU, memory and disk.',
+    path:'/app#infrastructure', manual:'Check for an existing server first. Choose Add server → This computer or a remote host → Install manually. Run the command privately on that host.',
+    prompt:machinePrompt+' Confirm the computer or remote server before installing.',
+    steps:['Confirm the host, workspace and coverage.', 'Approve the installation in your browser.', 'Check for a recent agent report. Verify any public check separately.'],
   },
-  {label: 'Monitor a project', prompt: 'Monitor this project using https://pninefive.xyz/get-started.md. Show the plan first.', steps: ['Found a website and a public API.', 'Plan: 2 private checks every 120s. No public changes.', 'Ready for review. Apply these checks?']},
-  {label: 'Investigate', prompt: 'Use pninefive MCP in read-only mode to check failing monitors, recent deployments and incident timelines. Separate evidence from hypotheses.', steps: ['Gateway · 3 failed checks since 14:32 UTC.', 'Production deploy · 14:29 UTC. Other checks normal.', 'Inspect the gateway logs next. Cause unconfirmed.']},
-  {label: 'Report', prompt: 'Use pninefive MCP in read-only mode to summarize reliability for the last 7 days. Include P95, downtime and missing coverage for each monitor.', steps: ['Website · 5,040 completed checks · 7 days.', '5,038 passing · 99.96% availability · P95 182 ms.', '2 failures. Exact downtime between polls is unknown.']},
-];
+  {
+    label:'Project', detail:'Monitor a service from a GitHub repository.',
+    path:'/app#monitors?github', manual:'Choose a repository, select a service and review its production URL.',
+    prompt:'Monitor this project using https://pninefive.xyz/get-started.md. Show the plan first.',
+    steps:['Review the proposed endpoints.', 'Approve only the checks you want.', 'Check the first reading for each endpoint.'],
+  },
+] as const;
 
-export function AgentSetup() {
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
-  const [index, select] = useState(0);
-  const [step, advance] = useState(0);
-  const [notice, announce] = useState('');
-  const flow = flows[index] ?? flows[0];
-  return <section className={`wrap setup ai-setup grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[clamp(2rem,5vw,5rem)] [align-items:start] [border-block:1px_solid_var(--line)] py-16
-    below-58rem:grid-cols-[minmax(0,1fr)] below-58rem:gap-12 below-40rem:py-12`} id="ai" aria-label="Set up with AI">
-    <div><span className="block mb-5 text-[.72rem] uppercase tracking-[.12em] text-(--console-purple) font-[700]">Set up with AI</span>
-      <h2>Choose what<br />to monitor<span>.</span></h2>
-      <p className="ps-4 [border-inline-start:2px_solid_var(--console-purple)]">Pick a task, copy the prompt into your coding assistant, or step through it here. Investigations and reports need a connected workspace.</p>
-      <div className="agent-tasks flex flex-wrap justify-start gap-[.45rem]">{flows.map((item, i) => <button disabled={!ready} key={item.label} className={'button '+(i === index ? 'primary' : 'secondary')}
-        aria-pressed={i === index} onClick={() => {select(i); advance(0); announce('');}}>{item.label}</button>)}</div>
-      {flow.prompt === machinePrompt ?
-        <p>Choose a local or remote target. For server metrics, confirm the host, then approve in your browser. The agent installs signed stable updates automatically. No MCP needed. <a href="/docs#servers">How it works ↗</a></p> :
-        flow.prompt === computerPrompt ? <p>You control the browser. Open <a href="/app#infrastructure">Infrastructure ↗</a>, choose your workspace and check for this PC. New here? Select <strong>Add server → Install manually</strong>. Run the command privately in administrator PowerShell on Windows. <a href="/docs#manual-setup">Manual setup ↗</a></p> :
-        flow.label === 'Monitor a project' ? <p>Use the CLI to validate the project and review the plan before applying changes. <a href="/docs#config">Project setup ↗</a></p> :
-        <p><a href="/docs#mcp">Connect MCP ↗</a> · <a href="/demo#developers">Try Integrations ↗</a></p>}
+function Prompt({text,steps}:{text:string;steps?:readonly string[]}) {
+  const [notice,announce]=useState('');
+  const [show,toggle]=useState(false);
+  return <div className="terminal min-w-0 p-[clamp(1rem,3vw,2rem)] border border-[#333940] rounded-(--radius-panel) bg-[#101316] text-[#f4f7fa]">
+    <small>Copy into your coding assistant</small>
+    <pre className="my-4 whitespace-pre-wrap [overflow-wrap:anywhere] [font:.875rem/1.75_var(--mono)]"><code>{text}</code></pre>
+    <div className="agent-tasks flex flex-wrap gap-2">
+      <button className="button primary" onClick={async()=>{
+        try {await navigator.clipboard.writeText(text);announce('Copied');}
+        catch {announce('Select the text to copy it.');}
+      }}>Copy prompt</button>
+      {steps&&<button className="button secondary" aria-expanded={show} onClick={()=>toggle(!show)}>{show?'Hide example':'Show example'}</button>}
     </div>
-    <div className="terminal min-w-0 p-[clamp(1rem,3vw,2rem)] [border:1px_solid_#333940] rounded-(--radius-panel) bg-[#101316] text-[#f4f7fa] [box-shadow:var(--glass-shadow)]">
-      <div className="flex flex-wrap items-center justify-between pb-4 [border-bottom:1px_solid_#333940] text-[.78rem] text-[#a7afb9] below-40rem:text-[.74rem]"><span>assistant prompt · {index + 1}/{flows.length}</span><span>simulated</span></div>
-      <pre className="my-4 mx-0 whitespace-pre-wrap [overflow-wrap:anywhere] [font:.875rem/1.75_var(--mono)]"><code>{flow.prompt}</code></pre>
-      <footer className="agent-tasks flex flex-wrap justify-start gap-[.45rem]">
-        <button disabled={!ready} className="button primary" onClick={async () => {
-          try { await navigator.clipboard.writeText(flow.prompt); announce('Copied'); }
-          catch { announce('Select prompt to copy'); }
-        }}>Copy prompt</button>
-        <button disabled={!ready} className="button secondary" onClick={() => advance((step+1) % (flow.steps.length+1))}>
-          {step === 0 ? 'Run example ▷' : step === flow.steps.length ? 'Reset' : 'Next step →'}
-        </button>
-      </footer><small className="block mt-2" role="status">{notice}</small>
-      <ol className="list-[decimal-leading-zero] pl-8 leading-[1.6] text-[#ccdbca]" aria-live="polite">{flow.steps.slice(0,step).map(line => <li className="mb-[.8rem] marker:text-[#ffda24]" key={line}>{line}</li>)}</ol>
+    <small className="block mt-2" role="status">{notice}</small>
+    {show && steps && <ol className="pl-6 list-decimal leading-[1.6]">{steps.map(line=><li key={line}>{line}</li>)}</ol>}
+  </div>;
+}
+
+export function AgentSetup(){
+  const [ready,setReady]=useState(false);
+  useEffect(()=>setReady(true),[]);
+  const [index,select]=useState<number>();
+  const [mode,setMode]=useState<'assisted'|'manual'>();
+  const task=index==null?undefined:tasks[index];
+  return <section className="wrap setup ai-setup grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[clamp(1rem,5vw,5rem)] items-start border-b border-line py-12 below-58rem:grid-cols-[minmax(0,1fr)] below-40rem:py-8" id="ai" aria-label="Set up monitoring">
+    <div><h2>What do you want to monitor<span>?</span></h2>
+      <div className="agent-tasks flex flex-wrap gap-2 mt-6">{tasks.map((item,i)=><button disabled={!ready} key={item.label} className={'button '+(i===index?'primary':'secondary')}
+        aria-pressed={i===index} onClick={()=>{select(i);setMode(undefined);}}>{item.label}</button>)}</div>
+      <p>Investigating a problem or creating a report? <a href="/app#developers?mcp">Open Integrations →</a></p>
+      <noscript><a href="/docs">Read setup instructions →</a></noscript>
+    </div>
+    <div className="min-w-0 border border-line bg-panel p-5 rounded-(--radius-panel)">
+      {!task?<>{tasks.map(item=><div className="mb-3 last:mb-0" key={item.label}><strong>{item.label}</strong><small className="block mt-1 text-muted">{item.detail}</small></div>)}</>:<>
+        <strong>{task.detail}</strong>
+        <div className="agent-tasks flex flex-wrap gap-2 my-4">{(['assisted','manual'] as const).map(m=>
+          <button key={m} className={'button '+(m===mode?'primary':'secondary')} aria-pressed={mode===m} onClick={()=>setMode(m)}>{m==='assisted'?'Use an assistant':'Set up manually'}</button>)}</div>
+        {mode==='assisted'&&<Prompt key={task.label} text={task.prompt} steps={task.steps}/>}
+        {mode==='manual'&&<>
+          <p>{task.manual}</p>
+          <a href={task.path}>Continue in pninefive →</a>
+          {task.path==='/app#infrastructure'&&<details className="mt-4"><summary>Windows PC instructions</summary>
+            <p>Run the command in administrator PowerShell. Look for pninefive Agent in Services and verify a recent report in Infrastructure.</p>
+            <Prompt text={computerPrompt}/>
+          </details>}
+        </>}
+      </>}
     </div>
   </section>;
 }

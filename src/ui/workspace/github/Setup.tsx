@@ -24,13 +24,13 @@ export function Target({project, service, target, enter, manual, setManual, busy
     event.preventDefault();
     if (!invalid && target.trim()) review();
   }}>
-    <h3>{service.root} · {service.framework}</h3>
+    <h3>{service.root==='.'?'Root service':service.root} · {service.framework}</h3>
     {service.kind === 'existing' && <p>Found {service.route} in the repository. Check that it’s live.</p>}
     {service.kind === 'manual' && <p>Check that this URL serves a live endpoint.</p>}
     {service.kind === 'pr' && !proposal && <p>Read-only access. Use a live endpoint or ask a maintainer to add one.</p>}
     {(proposal || service.kind === 'existing') && <div className="actions">
       <button type="button" className="button secondary compact" disabled={busy} aria-pressed={!manual} onClick={()=>setManual(false)}>{proposal ? 'Propose' : 'Use'} {service.route}</button>
-      <button type="button" className="button secondary compact" disabled={busy} aria-pressed={manual} onClick={()=>setManual(true)}>Use existing URL</button>
+      <button type="button" className="button secondary compact" disabled={busy} aria-pressed={manual} onClick={()=>setManual(true)}>Use another endpoint</button>
     </div>}
     {custom ? <label>Public production URL
       <Input type="url" required maxLength={400} autoComplete="off" spellCheck={false} autoFocus={editing}
@@ -63,7 +63,7 @@ export function Review({plan, service, busy, commit}: {
 }) {
   const pr = plan.kind === 'pr', reuse = plan.kind === 'reuse';
   return <section className="card card-body grid gap-4 grid-cols-[minmax(0,1fr)]">
-    <h3>{service.root} · {service.framework}</h3>
+    <h3>{service.root==='.'?'Root service':service.root} · {service.framework}</h3>
     <b>{plan.target}</b>
     <p>GET every {plan.interval} seconds · {region(plan.region)} · HTTP 2xx · Workspace only</p>
     <small>{plan.alerts} matching alert {plan.alerts === 1 ? 'rule' : 'rules'} · Checks basic availability.</small>
@@ -122,7 +122,7 @@ export function Progress({job, busy, update, back, paused = false}: {
   const path = job.target.indexOf('/', 'https://'.length);
   return <section className="card card-body grid gap-3 grid-cols-[minmax(0,1fr)]" aria-live="polite">
     <MilestoneBar job={job} paused={paused}/>
-    <b>{job.root !== '.' && job.root+' · '}{path < 0 ? job.target : <>{job.target.slice(0,path)}<wbr/>{job.target.slice(path)}</>}</b>
+    <b>{job.root==='.'?'Root service':job.root} · {path < 0 ? job.target : <>{job.target.slice(0,path)}<wbr/>{job.target.slice(path)}</>}</b>
     <small aria-live="off">Updated {stamp(job.updated)}</small>
     {job.state === 'review' && <p>Review the changes in GitHub. Merge only after tests pass.</p>}
     {job.state === 'deployment' && <p>We’ll check the production URL automatically. Previews don’t count.</p>}

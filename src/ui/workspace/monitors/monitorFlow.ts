@@ -24,7 +24,7 @@ export function matching(checks:Monitor[],target:string,type:string){
 }
 export function describeMonitor(m:Monitor){
   if(m.type==='heartbeat') return 'Scheduled job';
-  return (m.type==='tcp'?'TCP':locations[m.region??'iad1'])+' · '+safeTarget(m.target);
+  return (m.type==='tcp'?'TCP':locations[m.region??'iad1'])+' · '+safeTarget(m.target,m.type);
 }
 export function settingsMatch(before:Monitor,now?:Monitor) {
   return !!now && unchanged(before,now) && before.paused===now.paused &&

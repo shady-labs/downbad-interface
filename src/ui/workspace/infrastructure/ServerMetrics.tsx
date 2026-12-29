@@ -39,6 +39,19 @@ function localHistory(history:ServerSample[],span:string):MetricHistory {
   return {until,width,slots,items};
 }
 
+export function LatestMetrics({sample}:{sample:ServerSample}) {
+  const current=values(sample);
+  return <dl aria-label="Latest reported usage" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,5rem),1fr))] gap-px bg-line border border-line mt-3 mb-4">
+    {['CPU','Memory','Disk'].map((label,index)=>{
+      const n=current[index]??NaN;
+      return <div key={label} className="bg-panel p-2 [overflow-wrap:anywhere]">
+        <dt className="text-muted text-[.8rem]">{label}</dt>
+        <dd className="m-0 font-bold tabular-nums">{Number.isFinite(n)?Math.round(n*10)/10+'%':'—'}</dd>
+      </div>;
+    })}
+  </dl>;
+}
+
 export function ServerMetrics({ sample,history,live,api,server }: {
   sample:ServerSample; history:ServerSample[]; live:boolean; api?:Request; server?:string;
 }) {

@@ -97,6 +97,20 @@ export function appHtml(page: Exclude<PageKind, 'home'>, appOrigin?: string) {
     { page, appOrigin, styles: ['app', 'workspace'], noindex: true });
 }
 
+export function recoveryHtml(kind:'status'|'radar'|'page', unavailable=false) {
+  const title=unavailable?'Temporarily unavailable':kind==='status'?'Status page not found':kind==='radar'?'Monitor not found':'Page not found';
+  return documentPage(title+' · '+brandName, <>
+    <header><Brand/></header>
+    <main><h1 className="page-heading">{title}</h1>
+      <p>{unavailable?'We couldn’t load fresh data. Try again shortly.':'This link may be out of date.'}</p>
+      <div className="actions">
+        {unavailable && <a className="button primary" href="">Retry</a>}
+        <a className="button secondary" href={kind==='radar'?'/radar':'/'}>{kind==='radar'?'View radar':'Go to pninefive'}</a>
+      </div>
+    </main>
+  </>,{noindex:true,styles:['app']});
+}
+
 export function helpHtml(page: 'docs' | 'changelog') {
   const title = page === 'docs' ? 'Documentation' : 'Changelog';
   return documentPage(title + ' · ' + brandName, <>
@@ -104,6 +118,9 @@ export function helpHtml(page: 'docs' | 'changelog') {
       <a className="button primary" href="/app">Open app ↗</a></header>
     <main><h1 className="page-heading">{title}</h1>{page === 'docs' ? <>
       <nav className="start-guide" aria-label="Quick start">
+        <a href="#account">Set up access →</a><a href="#github">Import from GitHub →</a>
+        <a href="#private">Docker and private checks →</a><a href="#cli">Install the CLI →</a>
+        <a href="#skills">Find skills →</a><a href="#deployments">Mark a deployment →</a>
         <a href="#monitors">Monitor a website →</a><a href="#servers">Connect a machine →</a><a href="#status">Publish service status →</a>
         <a href="#alerts">Create an alert →</a><a href="#config">Monitor a project →</a>
         <a href="#mcp">Connect an assistant →</a><a href="#api">Authorize a script →</a>

@@ -1,6 +1,6 @@
 import { EmailPanel, useEmailAlerts } from './EmailAlerts.tsx';
 import {AlertEditor,alertOrigin,type Editor,type SavedRule} from './AlertEditor.tsx';
-import {sourceName} from './alertIdentity.ts';
+import {sourceName,serverName} from './alertIdentity.ts';
 import {RuleReceipt} from './RuleReceipt.tsx';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, Heading, Loading, Modal, Pill, Table, time } from '../../shared/components.tsx';
@@ -106,7 +106,7 @@ export default function Alerts({ api, demo, revision, command, consumeCommand }:
       <button className="button primary" disabled={unavailable||!data||!!error} onClick={create}>Create alert</button>
     </Heading>
     {origin&&<section className="card card-body history-heading">
-      {unavailable?<p role="alert">That server or monitor is unavailable.</p>:<strong>{selected?.name} · Includes workspace-wide rules</strong>}
+      {unavailable?<p role="alert">That server or monitor is unavailable.</p>:<strong>{selected&&data?('type' in selected?sourceName(selected,data.monitors):serverName(selected,data.servers)):''} · Includes workspace-wide rules</strong>}
       <a className="link-inline" href="#alerts">All alert rules →</a>
     </section>}
     {savedRule&&!savedRule.id&&<p role="status">{savedRule.text}</p>}
@@ -134,7 +134,7 @@ export default function Alerts({ api, demo, revision, command, consumeCommand }:
             <button className="button secondary compact" disabled={Boolean(pending)} onClick={() => void update(rule, true)}>Send test</button>
             <details><summary>More</summary>
             <button className="button quiet compact" disabled={Boolean(pending)} onClick={() => void update(rule, false)}>{rule.enabled ? 'Disable' : 'Enable'}</button>
-            <button className="button quiet compact" onClick={()=>edit({initial:{source:rule.event==='infrastructure'?'servers':'monitors',id:rule.monitor||''},channel:'webhook',previous:rule})}>Replace</button>
+            <button className="button quiet compact" onClick={()=>edit({initial:{source:rule.event==='infrastructure'?'servers':'monitors',id:rule.monitor||''},channel:'webhook',previous:rule})}>Edit</button>
             <button className="button quiet compact" onClick={() => setDialog(rule)}>Delete</button></details>
           </div>],
       }))} />}

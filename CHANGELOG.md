@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The Delhi guide keeps its illustrated skyline and timing tools. Invited hosts can skip the test and open their private invite directly on the Windows PC. Installer guidance now matches agent v1.6.1 and CLI v1.1.6.
+
+- Choose the target before setup. See server reports and uptime checks separately, with clearer timing, location and visibility.
+- Edit existing alerts without re-enabling a paused rule. Review recipients and server scope before saving.
+- Find open incidents faster, see how much history a service has and distinguish examples from measured radar readings.
+- Return to GitHub setup with Back. Keep or discard a status draft explicitly. Review browser access and API keys separately.
+
 - GitHub setup now animates the active step and shows the first reading automatically. Returning to the tab checks immediately. Reduced motion keeps the stripes still.
 
 - GitHub import suggests the production URL and adds the health path. Edit the suggestion or choose between domains without connecting Vercel.

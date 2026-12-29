@@ -1,5 +1,9 @@
 # pninefive web
 
+[Product cleanup and 49 review checks](docs/workspace-review/cleanup-49.md) · Choose a website, a computer or server, or a project. For machines, confirm where the agent runs. Agent reports and external uptime checks have separate results. A check created from Infrastructure uses the server name. Rename it later in **Monitors → Edit**.
+
+Start in **Alerts** with the event source. Choose email for an individual server or confirm the wider scope for a server webhook. Editing a paused rule keeps it paused. If another tab changes a rule, reload before editing again. **Integrations → Connections** lists browser grants separately from API keys.
+
 **[Import from GitHub](https://pninefive.xyz/app#monitors?github)** · Connect GitHub and select repositories. Choose a service and review its suggested production URL. If several domains appear, pick one. You can always enter your own. Use an existing endpoint or review and merge a Next.js setup PR. Setup tracks the reviewed route and displays the first scheduled result automatically. Return to the tab to catch up immediately. No Vercel configuration or token needed. [Walkthrough and screenshots](docs/github-import/README.md).
 
 **Network interfaces** · In [Infrastructure](https://pninefive.xyz/app#infrastructure), open the server and expand **Network interfaces** after configuring [optional slots](https://pninefive.xyz/docs#network-interfaces). Receive and send rates are separate. Configure a known capacity to see utilization. For Windows setup, the PC owner controls browser sign-in and approval. [Screens and checks](docs/observability/monitoring-polish.md).
@@ -18,7 +22,7 @@
 
 **God Mode** · [Users](https://pninefive.xyz/admin#users) shows [passkey migration](docs/compatibility.md#passkey-migration-in-god-mode) and the latest old-key sign-in. Only successful sign-ins with a pninefive.xyz key recorded after API migration 028 count as migrated.
 
-[Agent v1.6.0](https://pninefive.xyz/source/agent/releases/tag/v1.6.0) and [CLI v1.1.5](https://github.com/shady-labs/downbad-infra/releases/tag/cli-v1.1.5) start new approvals on [pninefive.xyz](https://pninefive.xyz). Existing installations keep their names, history and credentials. See the [compatibility plan](docs/compatibility.md).
+[Agent v1.6.1](https://pninefive.xyz/source/agent/releases/tag/v1.6.1) and [CLI v1.1.6](https://github.com/shady-labs/downbad-infra/releases/tag/cli-v1.1.6) start new approvals on [pninefive.xyz](https://pninefive.xyz). Existing installations keep their names, history and credentials. See the [compatibility plan](docs/compatibility.md).
 
 For a release, refresh both signed files in `tests/releases/` together. The Node suite verifies the signature and the Windows enrollment fixture uses the same manifest.
 
@@ -99,15 +103,15 @@ The email header uses the existing [logo](src/ui/assets/down-bad.svg) and a stil
 
 Verify the workspace and masked recipient in the invitation before accepting. Retry temporary errors from the same open tab. An expired or used link needs a fresh invitation. Each new test or alert email includes **Stop alerts** for that workspace and address. Stopping cancels queued messages. A provider may still deliver one already sent. Removing a stopped recipient and inviting them again requires their consent and fresh verification.
 
-Select **Review alerts** on a reporting server or open **Alerts → Create alert → Email**. Choose a source, send a verification to an expected recipient and ask them to confirm in their inbox. Select verified addresses, choose conditions, save and use **Send test**. Review the result under **Email deliveries**. A provider acknowledgement is separate from inbox receipt. Webhooks remain available without email configuration.
+Select **Review alerts** on a reporting server or open **Alerts → Create alert**. Choose a source, select Email and send a verification to an expected recipient and ask them to confirm in their inbox. Select verified addresses, choose conditions, save and use **Send test**. Review the result under **Email deliveries**. A provider acknowledgement is separate from inbox receipt. Webhooks remain available without email configuration.
 
-**Create alert** also offers **Webhook**. An empty workspace shows both choices directly. During a God Mode visit, check the workspace banner first. Changes are live and logged. Only the recipient can confirm an email address.
+**Create alert** also offers **Webhook**. The source determines which destinations are available. During a God Mode visit, check the workspace banner first. Changes are live and logged. Only the recipient can confirm an email address.
 
 [Empty workspace](docs/email/empty-graphite-1366.png) · [Channel picker](docs/email/choose-light-390.png) · [Setup and limits](https://pninefive.xyz/docs#alerts) · [Simulated alerts](https://pninefive.xyz/demo#alerts) · [Mobile setup](docs/email/email-light-390.png) · [Delivery history](docs/email/delivery-graphite-1366.png)
 
 The API operator configures Brevo. Keep provider credentials off the web project. The React dashboard owns rule setup in `workspace/alerts/EmailAlerts.tsx`, the one-time opt-in page in `pages/VerifyEmail.tsx` and typed requests in `shared/http.ts`.
 
-Agent [v1.6.0](https://github.com/shady-labs/downbad-agent/releases/tag/v1.6.0) can send your confirmed public URL or TCP endpoint for review with the hostname and OS. Check all three in the browser before approving. A new Windows Administrator session can lose the suggested endpoint. Choose **Server + public check** and enter it there if needed. Keep reporting machines installed and use **Add uptime check** instead.
+Agent [v1.6.1](https://github.com/shady-labs/downbad-agent/releases/tag/v1.6.1) can send your confirmed public URL or TCP endpoint for review with the hostname and OS. Check all three in the browser before approving. A new Windows Administrator session can lose the suggested endpoint. Choose **Server + public check** and enter it there if needed. Keep reporting machines installed and use **Add uptime check** instead.
 
 ## Sprint 4.9 · Connect & monitor
 
@@ -158,7 +162,7 @@ The installer opens `/connect#request=…`. Check the hostname and workspace bef
 
 Wait for the first report in Infrastructure. Closing your browser or coding assistant leaves monitoring running. Open Integrations → Assistants separately if you want assistant access. A skill supplies instructions only.
 
-[v1.6.0 downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.6.0) · [Review a machine](docs/developers/connect-light.png) · [First report](docs/developers/connect-graphite.png)
+[v1.6.1 downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.6.1) · [Review a machine](docs/developers/connect-light.png) · [First report](docs/developers/connect-graphite.png)
 
 Existing agents keep running. Earlier installers still require a private code.
 
@@ -218,15 +222,15 @@ Browse the [proposed roadmap](IDEAS.md#proposed-roadmap) and [questions for the 
 
 ### Monitor this machine
 
-For a user-led setup, choose **Monitor this PC** in Set up with AI. Open Infrastructure yourself, select the intended workspace and check for an existing server. For a new one, choose **Add server → Install manually**, confirm the OS, enter a server name and choose **Get install command**. Run it privately on this computer. Windows uses administrator PowerShell. Keep the command out of chat. The assistant must explain and ask before browser control, verify the local service and first dashboard report separately, and report the last confirmed step if interrupted. This does not install anything from the landing-page example.
+For a user-led setup, choose **Computer or server** and select this computer. Open Infrastructure yourself, select the intended workspace and check for an existing server. For a new one, choose **Add server → This computer → Install manually**, confirm the OS, enter a server name and choose **Get install command**. Run it privately on this computer. Windows uses administrator PowerShell. Keep the command out of chat. The assistant must explain and ask before browser control, verify the local service and first dashboard report separately, and report the last confirmed step if interrupted. This does not install anything from the landing-page example.
 
 Give your assistant on the target computer one prompt.
 
 > Set up monitoring for me using https://pninefive.xyz/get-started.md
 
-The native download links and hashes come from the same [signed release](https://github.com/shady-labs/downbad-agent/releases/tag/v1.6.0). The compatibility helper at `/enroll.sh` also checks that release’s Linux installer before requesting access. When rotating versions, update the two enrollment scripts and the signed manifest fixtures alongside the native pins. The manual Linux setup command continues to use the API’s reviewed installer. Pre-v1.4.0 installations need the one-time enable command.
+The native download links and hashes come from the same [signed release](https://github.com/shady-labs/downbad-agent/releases/tag/v1.6.1). The compatibility helper at `/enroll.sh` also checks that release’s Linux installer before requesting access. When rotating versions, update the two enrollment scripts and the signed manifest fixtures alongside the native pins. The manual Linux setup command continues to use the API’s reviewed installer. Pre-v1.4.0 installations need the one-time enable command.
 
-The prompt stays readable while the buttons load. The assistant should confirm the intended host, match OS and CPU to one of the six [agent downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.6.0), check its SHA-256 against the published guide and get permission before running the executable with the single argument `enroll`. Leave the OS and browser prompts to the person installing.
+The prompt stays readable while the buttons load. The assistant should confirm the intended host, match OS and CPU to one of the six [agent downloads](https://github.com/shady-labs/downbad-agent/releases/tag/v1.6.1), check its SHA-256 against the published guide and get permission before running the executable with the single argument `enroll`. Leave the OS and browser prompts to the person installing.
 
 - Windows runs the EXE directly as Administrator. No PowerShell script or execution policy change is needed.
 - macOS runs the executable as the signed-in desktop user and registers a LaunchAgent.
@@ -297,7 +301,7 @@ For real sessions start the API with PostgreSQL on port 4388. Open [the dashboar
 
 ## Infrastructure console
 
-In **Infrastructure → Add server**, choose Install manually and select the target OS. On Windows, run PowerShell as Administrator to install the `DownBadAgent` service. It starts at boot and continues after sign-out. On macOS, use Terminal to install the per-user agent, which starts at sign-in. Both desktop commands verify their [release assets](https://github.com/shady-labs/downbad-agent/releases). Linux uses a shell with curl and Docker. Keep each one-time command private. The in-app **Infrastructure** docs explain data collection, Windows Services, Event Viewer and removal.
+In **Infrastructure → Add server**, choose the target, then Install manually and select the target OS. On Windows, run PowerShell as Administrator to install **pninefive Agent** (service ID `DownBadAgent`). It starts at boot and continues after sign-out. On macOS, use Terminal to install the per-user agent, which starts at sign-in. Both desktop commands verify their [release assets](https://github.com/shady-labs/downbad-agent/releases). Linux uses a shell with curl and Docker. Keep each one-time command private. The in-app **Infrastructure** docs explain data collection, Windows Services, Event Viewer and removal.
 
 [Light setup preview](docs/agent/light.png) · [Graphite setup preview](docs/agent/graphite.png)
 

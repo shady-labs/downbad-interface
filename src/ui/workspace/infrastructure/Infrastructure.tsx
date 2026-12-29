@@ -3,6 +3,8 @@ import {AgentReport} from './AgentReport.tsx';
 import {query,describeMonitor,monitorRoute,serverRoute} from '../monitors/monitorFlow.ts';
 import {unchanged} from '../monitors/links.ts';
 import {Linked} from '../monitors/Linked.tsx';
+import {CloudVM} from './AddMonitoring.tsx';
+import {rememberUptime} from './pendingUptime.ts';
 import {AgentUpdates} from './AgentUpdates.tsx';
 import { MachineSetup, ServerProgress } from './MachineSetup.tsx';
 import {DiagnosticCopy} from '../diagnostics/DiagnosticCopy.tsx';
@@ -11,7 +13,7 @@ import { Input, Textarea } from '../../shared/controls.tsx';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, CopyValue, Heading, Loading, Modal, Pill, field } from '../../shared/components.tsx';
 import type { List, Server, Monitor } from '../../shared/contracts.ts';
-import { ServerMetrics } from './ServerMetrics.tsx';
+import { LatestMetrics, ServerMetrics } from './ServerMetrics.tsx';
 import { installOptions, installCommand, systems, suggestedSystem, type System } from './installation.ts';
 import { useResource } from '../../shared/useResource.ts';
 import type { FeatureProps } from '../resources.ts';
@@ -21,10 +23,10 @@ type Dialog = 'add' | { name: string; command: string; system: System };
 export default function Infrastructure({ api, both, cloudTarget, workspace, demo, pilot, revision, command, consumeCommand }: FeatureProps) {
   const load = useCallback((signal: AbortSignal) => api<List<Server>>('/servers', 'GET', undefined, signal), [api]);
   const { data, error, refresh } = useResource(load, revision, 5000);
-  const [system, setSystem] = useState<System>(() => suggestedSystem(navigator.platform));
+  const [system, setSystem] = useState<System>('linux');
   const [selection, setSelection] = useState(()=>new URLSearchParams(location.hash.split('?')[1]).get('server'));
   const [dialog, setDialog] = useState<Dialog>();
-  const [setup, setSetup]=useState<{docker?:boolean;cloud?:boolean;target?:string;both?:boolean;assistant?:boolean}>({});
+  const [setup, setSetup]=useState<{pick?:boolean;inventory?:boolean;docker?:boolean;cloud?:boolean;target?:string;both?:boolean;assistant?:boolean}>({});
   const [confirmedOS,confirmOS]=useState(false);
   const [choosing,choose]=useState(()=>query().get('uptime')==='1'&&!query().has('server'));
   const [initial,expand]=useState(()=>query().get('uptime')==='1'&&query().has('server'));
@@ -38,10 +40,10 @@ export default function Infrastructure({ api, both, cloudTarget, workspace, demo
     if(location.hash!==serverRoute(id))location.hash=serverRoute(id);
   }
 
-  function setupServer(docker=false,cloud=false,target?:string,assistant=false) {
-    setSetup({docker,cloud,target,both,assistant});
-    setSystem(docker?'linux':suggestedSystem(navigator.platform));
-    confirmOS(!cloud);
+  function setupServer(docker=false,cloud=false,target?:string,assistant=false,local=false) {
+    setSetup({pick:!demo&&!docker&&!cloud&&!local,docker,cloud,target,both,assistant});
+    setSystem(local?suggestedSystem(navigator.platform):'linux');
+    confirmOS(local);
     setDialog('add');
   }
   useEffect(()=>{
@@ -66,7 +68,7 @@ export default function Infrastructure({ api, both, cloudTarget, workspace, demo
   useEffect(() => {
     const assistant=command==='ai-remote'||command==='ai-local';
     if (assistant||command === 'add-server'||command==='add-docker'||command==='add-cloud') {
-      setupServer(command==='add-docker',command==='add-cloud'||command==='ai-remote',cloudTarget,assistant);
+      setupServer(command==='add-docker',command==='add-cloud'||command==='ai-remote',cloudTarget,assistant,command==='ai-local'||(command==='add-server'&&cloudTarget==='This computer'));
       consumeCommand?.();
     }
   }, [command, consumeCommand,cloudTarget]);
@@ -139,8 +141,10 @@ export default function Infrastructure({ api, both, cloudTarget, workspace, demo
         </button>)}
       </div>
       <div id="server-telemetry" role="tabpanel" aria-labelledby={'server-tab-' + selected.id}>
-        <header className="server-heading flex items-center flex-wrap gap-[.5rem_1rem] [&_h2]:text-[1.65rem] [&_h2]:tracking-[-.04em] [&_h2]:[overflow-wrap:anywhere] [&_.button]:ml-auto">
+        <div className="server-heading flex items-center flex-wrap gap-[.5rem_1rem] [&_h2]:text-[1.65rem] [&_h2]:tracking-[-.04em] [&_h2]:[overflow-wrap:anywhere] [&_.button]:ml-auto">
           <div className="min-w-0 [overflow-wrap:anywhere]"><h2 className="selected-server">{selected.name}</h2>{sample && <AgentReport server={selected} sample={sample} refreshFailed={!!error}/>}</div>
+        </div>
+        {sample && <LatestMetrics sample={sample}/>}
           <div className="actions">
             {sample && <a className="button secondary compact" href={'#alerts?server='+encodeURIComponent(selected.id)}>Review alerts</a>}
             {(sample || selected.agent) && <button className="button secondary compact" disabled={!!error}
@@ -152,7 +156,6 @@ export default function Infrastructure({ api, both, cloudTarget, workspace, demo
               <DiagnosticCopy report={serverReport(selected)}/>
               <button className="button quiet compact" onClick={() => confirm({workspace,id:selected.id,name:selected.name})}>Remove server</button>
             </details></div>
-        </header>
         {!sample && <ServerProgress server={selected} api={api} refresh={refresh} onRecovered={()=>{notify('Expired setup cleared. Choose Add server to start again.');location.hash='infrastructure';}} />}
         <Linked initial={initial} workspace={workspace} key={workspace+':'+selected.id} api={api} revision={revision} source={selected} demo={demo} pilot={pilot} disabled={!!error}/>
         {sample && <ServerMetrics api={demo?undefined:api} server={selected.id} sample={sample} history={selected.history}
@@ -160,12 +163,22 @@ export default function Infrastructure({ api, both, cloudTarget, workspace, demo
       </div>
     </section>}
     {dialog === 'add' && <Modal title={demo ? 'Add simulated server' : 'Add server'} close={close}>
+      {setup.pick && <div className="target-list">
+        <h3>Where will the agent run?</h3>
+        <button onClick={()=>setupServer(false,false,undefined,false,true)}>This computer</button>
+        <button onClick={()=>setupServer(false,true,'Remote server')}>Remote server or VPS</button>
+        <button onClick={()=>setSetup({inventory:true})}>Cloud VM</button>
+      </div>}
+      {setup.inventory && <>
+        <button className="button quiet compact" onClick={()=>setupServer()}>← Back</button>
+        <CloudVM demo={demo} start={(_,target)=>setupServer(false,true,target)}/>
+      </>}
       {setup.docker && !demo && <p>Run on the Docker host. Choose Linux or macOS for container discovery. Windows supports host metrics only. Signed updates are on by default.</p>}
       {setup.cloud && <p className="hint">Confirm the remote machine{setup.target && <> · <strong>{setup.target}</strong></>}. Use its own terminal or an authorized remote session.</p>}
       {origin&&(!pairing||monitors.error?<p role="alert">{monitors.data||monitors.error?'This monitor is unavailable. Return to the original workspace.':'Checking monitor…'}</p>:
         <div className="link-review"><strong>Link to {pairing.name}</strong><p>{describeMonitor(pairing)} · {workspace}</p>
           <p>Creating the server will also link this existing check. Its endpoint and other links stay unchanged.</p></div>)}
-      {(!origin||!!pairing&&!monitors.error)&&<MachineSetup assistant={setup.assistant} both={setup.both} demo={demo} remote={setup.cloud} docker={setup.docker||!!origin}><ActionForm label={demo ? 'Add server' : 'Get install command'} close={close} submit={async form => {
+      {!setup.pick&&!setup.inventory&&(!origin||!!pairing&&!monitors.error)&&<MachineSetup assistant={setup.assistant} both={setup.both} demo={demo} remote={setup.cloud} docker={setup.docker||!!origin}><ActionForm label={demo ? 'Add server' : 'Get install command'} close={close} submit={async form => {
         if(!demo&&!confirmedOS) throw new Error('Select the operating system of the target server.');
         const name=field(form,'name').trim();
         const current=await api<List<Server>>('/servers');
@@ -176,6 +189,7 @@ export default function Infrastructure({ api, both, cloudTarget, workspace, demo
         }
         const options = installOptions(form);
         const result = await api<Server>('/servers', 'POST', { name, ...(demo ? {} : { install: true }) });
+        if(setup.both&&!pairing)rememberUptime(workspace,result.id);
         const route=serverRoute(result.id);
         history.replaceState(history.state,'',route);
         selectServer(result.id);
@@ -210,7 +224,7 @@ export default function Infrastructure({ api, both, cloudTarget, workspace, demo
     </Modal>}
     {typeof dialog === 'object' && <Modal title={'Connect ' + dialog.name} close={close}>
       <p>Run in <strong>{systems[dialog.system].shell}</strong> on the target {systems[dialog.system].label} machine. This private command works once and expires in 15 minutes.</p>
-      {dialog.system === 'windows' && <p>Installs <strong>DownBadAgent</strong> in Windows Services. It starts at boot and sends host metrics in the background, including after you sign out.</p>}
+      {dialog.system === 'windows' && <p>Look for <strong>pninefive Agent</strong> in Windows Services. It starts at boot and sends host metrics in the background, including after you sign out.</p>}
       <CopyValue label="Install command" value={dialog.command} />
       <p className="hint">Keep this command out of chat and logs. <a href="/docs#servers" target="_blank" rel="noreferrer">Setup and removal guide ↗</a></p>
     </Modal>}

@@ -1,8 +1,8 @@
 import {utcTime} from './monitorFlow.ts';
 import {ObservedAt} from './ObservedAt.tsx';
-import {checkState,retryLabel} from './monitorState.ts';
+import {checkState,retryLabel,firstCheckLabel} from './monitorState.ts';
 import {DiagnosticCopy} from '../diagnostics/DiagnosticCopy.tsx';
-import {httpTimings, locations, probeEvidence, compareLatency, monitorReport, deploymentSlots, markDeployments} from '../diagnostics/diagnostics.ts';
+import {httpTimings, locations, probeEvidence, monitorReport, deploymentSlots, markDeployments} from '../diagnostics/diagnostics.ts';
 import { useCallback, useState, type ReactNode } from 'react';
 import { Chart, Ranges, type Point } from '../../shared/charts/Chart.tsx';
 import type { Check, Deployment, List, Monitor, MonitorAnalytics, RadarBucket } from '../../shared/contracts.ts';
@@ -102,8 +102,7 @@ export function CheckHistory({api,item,demo,outdated,children}:{api:Request;item
   const visibleEvents=Array.from(groups.values()).flat().sort((a,b)=>b.created-a.created);
   const job=item.type==='heartbeat';
   const tcp=item.type==='tcp';
-  const latestEvent=visibleEvents[0];
-  const comparison=!job&&latestEvent ? compareLatency(checks,latestEvent) : null;
+  const waiting=firstCheckLabel(item);
   const s=stats??summary(checks);
   // The list can refresh before detailed history. Never carry timings over to a newer result.
   const sample = item.recentChecks?.[0];
@@ -129,21 +128,20 @@ export function CheckHistory({api,item,demo,outdated,children}:{api:Request;item
       {item.type === 'http' && latest && <HttpTimings check={latest}/>}
     </section>
     {degraded && <p className="hint">{last.reason==='Unknown'?'Degradation reason unavailable':last.reason} · {threshold}</p>}
-    {(outdated||stale||error) && checkState(item)!=='stale' && <p role="status">History may be out of date.</p>}
-    {checkState(item)==='stale' && <p role="status">Overdue · Showing the last available observation.</p>}
+    {(outdated||stale) && data && checkState(item)!=='stale' && <p role="status">History may be out of date.</p>}
+    {checkState(item)==='stale' && !!item.checkedAt && <p role="status">Overdue · Showing the last available observation.</p>}
     <section className="card card-body history-panel">
       <div className="history-heading">
         <div><h2 className="card-title">{job?'Heartbeat history':tcp?'Connection history':'Response history'}</h2>
-          <small>{demo?'Simulated · ':''}{item.paused?'Paused · ':''}{!data?'Loading checks…':stats?job?'Heartbeat results':tcp?'Average connection time':'Average response':!checks.length?'Waiting for first check':'Latest '+checks.length+(checks.length===1?' check':' checks')}</small></div>
+          <small>{demo?'Simulated · ':''}{item.paused?'Paused · ':''}{!data?'':stats?job?'Heartbeat results':tcp?'Average connection time':'Average response':!checks.length?waiting||'No recorded checks':'Latest '+checks.length+(checks.length===1?' check':' checks')}</small></div>
         <Ranges options={spans.map(s=>[s,s] as const)} value={span} onChange={setSpan}/>
       </div>
-      {error && <p role="alert">Refresh failed. <button onClick={refresh}>Retry</button></p>}
+      {error && <p role="alert">{data?'Showing previous history. Refresh failed.':'History unavailable.'} <button className="button secondary compact" onClick={refresh}>Retry history</button></p>}
       {!error && data?.span!==span && <Loading inline label="Loading checks…" />}
       {data?.span===span && <>
       {stats && <p className="hint">{stats.total} checks · {span}{stats.since && stats.observed ? ' · '+stamp(stats.since,stats.observed):''}</p>}
-      <Chart key={span} points={markDeployments(stats?history(stats,job):readings(checks,item.type),groups)} label={item.name+(job?' heartbeats':tcp?' connection':' response')} className="metric-plot"/>
+      <Chart key={span} points={markDeployments(stats?history(stats,job):readings(checks,item.type),groups,job?undefined:checks)} label={item.name+(job?' heartbeats':tcp?' connection':' response')} className="metric-plot"/>
       {visibleEvents.length>0 && <small className="hint">◆ {visibleEvents.length} workspace deployment{visibleEvents.length===1?'':'s'} · inspect a marker for details</small>}
-      {comparison && latestEvent && <p className="hint">Recent average {tcp?'connection':'response'} around {latestEvent.commit.slice(0,8)} · {comparison.beforeMs} ms before ({comparison.beforeCount} samples) · {comparison.afterMs} ms after ({comparison.afterCount} samples). Timing alone does not establish cause.</p>}
       {deployments.error && <small role="alert">Deployment history unavailable or stale.</small>}
       <small className="history-legend"><span>Operational</span><span>Degraded</span><span>Down</span></small>
       <details><summary>Details</summary>

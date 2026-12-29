@@ -104,8 +104,8 @@ export function DelhiGuide() {
                     delhi probe
                     <b>.</b>
                   </h1>
-                  <p>Try three quick checks from Delhi. Hosting a probe? Open your private link on the invited PC to skip the test.</p>
-                  <a className="pilot-link" href="/delhi/pilot">Open pilot setup →</a>
+                  <p>Invited to host? Open your private invite on the Windows PC. The three timing checks below are optional.</p>
+                  <a className="pilot-link" href="/delhi/pilot">Pilot information →</a>
                   <div className="facts">
                     <span>
                       <Icon name="clock" />

@@ -9,6 +9,10 @@ import { useResource } from '../../shared/useResource.ts';
 import { makeRequest } from '../../shared/http.ts';
 
 const request = makeRequest();
+const regionNames = {iad1:'US East', bom1:'Mumbai', sin1:'Singapore'};
+function locationLabel(item:RadarItem) {
+  return item.region && Object.hasOwn(regionNames,item.region) ? regionNames[item.region] : 'Region unavailable';
+}
 function coverage(since: number, now: number) {
   const minutes = Math.max(0, Math.floor((now - since) / 60000));
   if (minutes < 1) return '<1m';
@@ -112,10 +116,10 @@ export function RadarHero({feed}: {feed: Feed}) {
   return <section className="showcase relative isolate" aria-label="Live gateway monitor">
     <div className="stage relative [border:1px_solid_var(--line-strong)] rounded-(--radius-panel) bg-panel [box-shadow:var(--glass-shadow)] tabular-nums">
       <div className="flex items-center justify-between gap-2 py-[.82rem] px-[1.3rem] [border-bottom:1px_solid_var(--line)] text-[.78rem] text-muted below-40rem:px-[.8rem] below-40rem:text-[.69rem]"><span className="text-text" data-live={label === 'Live'}><i className="mr-[.4rem] bg-(--graph)" />{label} / HTTPS</span>
-        <a href={radarHref(days)}>radar ↗</a>
+        <a href={radarHref(days)}>Full radar ↗</a>
       </div>
       <div className="flex items-center justify-between gap-[.6rem] pt-[1.22rem] px-[1.35rem] pb-2 text-[.88rem] below-40rem:px-[.8rem] below-40rem:text-[.69rem]">
-        <div>pninefive gateway {item && <small className={readoutNote + ' data-[state=down]:text-red'} data-state={state}>{state}</small>}</div>
+        <div>pninefive gateway {item && <small className={readoutNote + ' data-[state=down]:text-red'} data-state={state}>{state} · {locationLabel(item)}</small>}</div>
         <strong id="latency" className="text-[1.3rem] tracking-[-.05em] whitespace-nowrap below-40rem:text-[1rem]">{days > 0 && <small className={readoutNote}>Latest </small>}{ms(samples.at(-1)?.latency)}</strong></div>
       <div className="graph grid place-items-center [grid-template:minmax(0,1fr)/minmax(0,1fr)] h-28 mx-[1.35rem] my-0 text-muted below-40rem:h-20 below-40rem:mx-[.8rem]">{item ? <History key={days} item={item} days={days}/> : label === 'Connecting' ? <Loading inline label="Loading live checks…" /> : <span>Gateway data unavailable</span>}</div>
       <div className="flex flex-wrap items-center justify-between gap-[.3rem] mt-[.42rem] mx-[1.35rem] mb-4 text-[.68rem] text-muted below-40rem:mx-[.8rem] below-40rem:text-[.65rem]"><span>{resolution(days)}{item && intervalCoverage(item,days)}</span><span>{item && timing(item,now)}</span></div>
@@ -147,7 +151,7 @@ function Detail({item, now, days, setDays}: {item: RadarItem; now: number} & Sel
       : 'Original pilot host · separate from pninefive.xyz'}</p>}
     <div className="radar-detail">
       <div className="radar-bar"><strong>{stateOf(item,now)} · Latest {ms(latest?.latency)}</strong>
-        <small>{timing(item,now)}</small></div>
+        <small>{locationLabel(item)} · {timing(item,now)}</small></div>
       <RangePicker days={days} setDays={setDays}/>
       <History key={days} item={item} days={days} />
       <div className="radar-bar"><small>{resolution(days)}{intervalCoverage(item,days)}</small><small>Every {item.period}s</small></div>
@@ -187,45 +191,43 @@ function Scope({items, now}: {items: RadarItem[]; now:number}) {
   </svg>;
 }
 
-export function Radar({path,feed}: {path?:string; feed: Feed}) {
+export function Radar({path,feed}: {path:string; feed: Feed}) {
   const {items,error} = feed;
   const now = useNow(feed.offset);
   const live = items?.some(i => !['pending','stale'].includes(stateOf(i,now))) && !error;
   const {days} = feed;
-  const slug = path?.split('/')[2];
+  const slug = path.split('/')[2];
   const selected = items?.find(i => i.slug === (slug === 'pninefive' ? 'down-bad' : slug));
-  const rows = path ? items : items?.slice(0,4);
   const healthy = items?.filter(i => stateOf(i,now)==='operational').length;
   const latest = Math.max(0,...(items ?? []).map(i => i.checked ?? 0));
-  return <section className={'wrap radar py-[clamp(2rem,5vw,4.5rem)] px-0 [border-bottom:1px_solid_var(--line)] tabular-nums '+(path?'radar-page min-h-svh':'radar-mini')} aria-label="pninefive radar">
-    {!slug && <div className={'flex items-center justify-between gap-4 mb-[1.8rem] ' + (path
-      ? '[background:radial-gradient(var(--line)_1px,transparent_1px)_right/14px_14px] [border-bottom:1px_solid_var(--line)] pb-[2.3rem] below-44rem:relative below-44rem:mb-0 below-44rem:pb-[1.2rem]'
-      : 'below-44rem:flex-col below-44rem:items-start')}>
+  return <section className="wrap radar py-[clamp(2rem,5vw,4.5rem)] px-0 border-b border-line tabular-nums radar-page min-h-svh" aria-label="pninefive radar">
+    {!slug && <div className="flex items-center justify-between gap-4 mb-[1.8rem] border-b border-line pb-[2.3rem] below-44rem:relative below-44rem:mb-0 below-44rem:pb-[1.2rem]">
       <div><div className="inline-flex items-center gap-[.65rem] mb-[.6rem] font-[650]" data-live={!!live}><i className="bg-action [box-shadow:0_0_0_1px_var(--line-strong)]" /> pninefive radar {live && '· Live'}</div>
-      {path ? <h1 className={radarTitle}>what’s down<br/>right now?<span /></h1> : <h2>live checks<span>.</span></h2>}
-      {items?.length ? <p>{healthy} of {items.length} operational · {latest ? 'Last check ' + new Date(latest).toLocaleTimeString() : 'Pending'}</p> : null}</div>
-      {path ? <Scope items={items ?? []} now={now}/> : <a className="button secondary" href={radarHref(days)}>View public radar ↗</a>}
+      <h1 className={radarTitle}>what’s down<br/>right now?<span /></h1>
+      {items?.length ? <p>{healthy} of {items.length} operational · One region per check · {latest ? 'Last check ' + new Date(latest).toLocaleTimeString() : 'Pending'}</p> : null}</div>
+      <Scope items={items ?? []} now={now}/>
     </div>}
     {error && <p role="alert">radar unavailable. {items ? 'Showing the last snapshot. ' : ''}Retrying in {refreshSeconds} seconds.</p>}
-    {path && !items && !error && <Loading inline label="Loading live checks…" />}
+    {!items && !error && <Loading inline label="Loading live checks…" />}
     {items && (slug ? selected ? <Detail item={selected} now={now} {...feed}/> : <p>Monitor unavailable. <a href={radarHref(days)}>View radar →</a></p>
       : !items.length ? <p>No active radar monitors.</p> : <>
       <div className="radar-bar"><strong>{resolution(days)}{days > 0 && <small> · Blank intervals have no checks</small>}</strong><RangePicker {...feed}/></div>
+      <p>Each graph has its own scale. Compare response times in milliseconds.</p>
       <div className="radar-list">
         <div className="radar-row radar-labels"><span>Service</span><span>Response history</span><span>Latest</span><span>{period(days || 1)} uptime</span><span/></div>
-        {rows?.map(item => {
+        {items.map(item => {
           const status = stateOf(item, now);
           const window = item.windows?.find(w => w.days === (days || 1));
           return <div className="radar-row radar-service" key={item.slug}>
             <div><a className="service-link" href={radarHref(days,item.slug)}><strong>{item.name}</strong></a><small data-state={status}><i/>{status}</small></div>
             <History key={days} item={item} days={days}/><b>{ms(item.samples?.at(-1)?.latency)}</b>
-            <div><strong>{uptime(item,days)} · {period(days||1)}</strong><small>{window ? window.total + (window.total === 1 ? ' check' : ' checks') + ' · ' + coverage(window.since,window.observed??item.checked ?? window.since)+' observed' : 'No checks'}</small></div><span>↗</span><small className="check-clock">{timing(item,now)}{intervalCoverage(item,days)}</small>
+            <div><strong>{uptime(item,days)} · {period(days||1)}</strong><small>{window ? window.total + (window.total === 1 ? ' check' : ' checks') + ' · ' + coverage(window.since,window.observed??item.checked ?? window.since)+' observed' : 'No checks'}</small></div><span>↗</span><small className="check-clock">{locationLabel(item)} · {timing(item,now)}{intervalCoverage(item,days)}</small>
           </div>;
         })}
       </div>
     </>)}
     {items && <div className="mt-4 text-[.78rem]">
-      {path&&<p>Single-region probes · Refreshes every {refreshSeconds}s</p>}
+      <p>Refreshes every {refreshSeconds}s</p>
       <details><summary>How to read the chart</summary><p>{selected?.windows?.at(-1) && 'First available check ' + date(selected.windows.at(-1)!.since) + '. '}
       Hover, tap or use arrow keys to inspect checks. Yellow means healthy, purple means degraded and coral marks an outage. Empty slots have no checks. Uptime uses observed checks only. Observed spans run from the first to the last available check. Each graph scales to its own peak.</p></details></div>}
   </section>;

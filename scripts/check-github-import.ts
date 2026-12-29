@@ -158,7 +158,10 @@ try {
           assert.equal(await field.inputValue(),'');
           await field.fill('https://shop-git-feature-orbit.vercel.app');
           await section.getByText('Use your permanent production domain here.').waitFor();
-          await action('← Back');
+          await page.goBack();
+          await section.getByText('Choose a service',{exact:true}).waitFor();
+          assert.equal(new URL(page.url()).hash,'#monitors?github');
+          assert.doesNotMatch(await page.evaluate(()=>JSON.stringify(history.state)), /shop-git|apps\/api/);
           await action('Select apps/shop');
           await section.getByText(target,{exact:true}).waitFor();
           await widthCheck('target');
@@ -284,4 +287,4 @@ try {
       console.log(theme,width,scale+'% passed');
     }
   } finally { await browser.close(); }
-} finally { site.close(); }
+} finally { site.close(); site.closeAllConnections(); }

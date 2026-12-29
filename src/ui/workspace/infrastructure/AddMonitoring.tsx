@@ -7,7 +7,7 @@ import {parseInventory,providers,type Provider} from './cloud.ts';
 
 type Start=(command:'new-monitor'|'add-server'|'add-cloud'|'add-docker'|'ai-local'|'ai-remote',target?:string,both?:boolean)=>void;
 
-function CloudVM({start,demo}:{start:Start;demo:boolean}){
+export function CloudVM({start,demo}:{start:Start;demo:boolean}){
   const [provider,choose]=useState<Provider>('AWS');
   const [targets,show]=useState<string[]>([]);
   const [failure,fail]=useState('');
@@ -54,7 +54,7 @@ export default function AddMonitoring({start,close,demo,initialStep,allowGitHub}
   function choose(wantBoth:boolean){include(wantBoth);set('server')}
   return <Modal title={ai?"Set up with AI":"Add monitoring"} close={close}>
     {step==='pick'?<>
-      <p>{ai?'Choose what to monitor on your machine.':'What do you need?'}</p>
+      <p>{ai?'Choose what to monitor.':'What do you need?'}</p>
       <div className="target-list">
         {!ai&&allowGitHub&&<button onClick={()=>{close();location.hash=importHash;}}>Import from GitHub<small>Find a deployed service or resume setup.</small></button>}
         {!ai&&<button onClick={()=>start('new-monitor')}>Monitor a website<small>Public URL, TCP port or scheduled job. No agent required.</small></button>}
@@ -66,9 +66,10 @@ export default function AddMonitoring({start,close,demo,initialStep,allowGitHub}
       <button className="button quiet compact" onClick={()=>set(step==='cloud'?'server':'pick')}>← Back</button>
       <h3>{both?'Server + public check':'Server only'}</h3>
       {both&&<p>Browser setup can connect both in one approval. With a manual install, add the uptime check after the first report.</p>}
+      {step==='server'&&<p>Where will the agent run?</p>}
       {step==='cloud'? <CloudVM start={(action,target)=>start(ai?'ai-remote':action,target,both)} demo={demo}/> :
       <div className="target-list">
-        <button onClick={()=>start(ai?'ai-local':'add-server',undefined,both)}>This computer<small>Use an assistant or install manually.</small></button>
+        <button onClick={()=>start(ai?'ai-local':'add-server','This computer',both)}>This computer<small>Use an assistant or install manually.</small></button>
         <button onClick={()=>start(ai?'ai-remote':'add-cloud','Remote server',both)}>Remote server or VPS<small>Use a trusted session on the target machine.</small></button>
         <button onClick={()=>set('cloud')}>Cloud VM<small>Find an instance with AWS, Google Cloud or Azure.</small></button>
         {!ai&&<button onClick={()=>start('add-docker',undefined,both)}>Docker host<small>Manual setup with container metrics.</small></button>}

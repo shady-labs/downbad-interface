@@ -75,7 +75,7 @@ footer .brand {margin-right:auto}
 .radar-row small[data-state=down] i {background:#ff6565}
 .radar-row small[data-state=degraded] i {background:#b58aff}
 .radar-row small:is([data-state=stale],[data-state=pending]) i {background:var(--muted)}
-.radar-mini p {font-size:.78rem;margin-top:1rem}
+
 /* Widths stay here so the narrowest query wins. */
 .scope {width:clamp(11rem,21vw,16rem)}
 .sweep {transform-origin:center}
@@ -157,8 +157,27 @@ footer .brand {margin-right:auto}
 .ai-setup .agent-tasks button {min-height:2.75rem;font-size:.8rem;padding:.54rem .75rem}
 
 
-@media(max-width:22rem) {
-  .radar-service {grid-template-columns:minmax(5.5rem,1fr) auto minmax(0,1fr)}
+/* Test the card against the user's actual text scale, including 200% text. */
+.radar-list, .showcase {container-type:inline-size}
+.radar-row > *, .stage > *, .radar-detail > *, .ai-setup, .setup, .hero, .radar {min-width:0;overflow-wrap:anywhere}
+@container (max-width: 28rem) {
+  .radar-service {grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:.9rem;gap:.5rem}
+  .radar-row > :first-child {grid-column:1/-1}
+  .radar-row .radar-chart {grid-area:2/1/3/-1}
+  .radar-row > b:nth-child(3) {text-align:left}
+  .radar-row > span,.radar-labels {display:none}
+  .stage > div {flex-wrap:wrap}
+}
+@container (max-width:18rem) {
+  .radar-service {grid-template-columns:minmax(0,1fr);padding:.5rem}
+  .radar-row > :nth-child(4) {text-align:left}
+  .radar-row > :nth-child(4) small {justify-content:flex-start}
+  .stage > .grid:not(.graph) {grid-template-columns:minmax(0,1fr)}
+  .stage #latency {white-space:normal}
+}
+body[data-surface=home] {--grid-pixel:color-mix(in srgb,var(--line) 52%,transparent)}
+@media(max-width: 22rem) {
+  .scope {display:none}
 }
 
 /* The SVG's intrinsic height must not increase the chart track. */
@@ -173,7 +192,6 @@ footer .brand {margin-right:auto}
   .top nav { height:auto; flex-wrap:wrap; padding-block:.35rem; gap:.15rem }
   .top nav > div:last-child { flex-wrap:wrap; gap:.25rem; font-size:.72rem }
   .top nav a[href="/app?login"] { padding-inline:.25rem; height:auto; min-height:2.4rem }
-  main dl.wrap { grid-template-columns: minmax(0,1fr) }
-  main dl.wrap > div { border-inline-end:1px solid var(--line) }
+
 }
 main .button { max-width:100%; white-space:normal; text-align:center; overflow-wrap:anywhere }

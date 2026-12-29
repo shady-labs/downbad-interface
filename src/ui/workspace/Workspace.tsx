@@ -32,6 +32,7 @@ const railButton = `hidden place-items-center min-w-8 min-h-8 border border-soli
   text-muted hover:bg-surface hover:text-text focus-visible:[outline:2px_solid_var(--focus)]`;
 type Task = {section:Section; label:string; detail:string; aliases:string; action?:FeatureCommand; hash?:string; step?:'cloud'|'ai'};
 const shortcuts:Task[]=[
+  {section:'monitors',hash:importHash,label:'Import from GitHub',detail:'Choose a repository or resume setup',aliases:'git import repository vercel'},
   {section:'monitors',hash:'#monitors?new=1',label:'New monitor',detail:'Check a public URL or TCP port',aliases:'website uptime http ip endpoint add website'},
   {section:'monitors',hash:'#monitors?new=1&type=heartbeat',label:'Scheduled job',detail:'Watch for a missing heartbeat',aliases:'cron heartbeat'},
   {section:'infrastructure',hash:'#infrastructure?uptime=1',label:'Add uptime check',detail:'Select a server and create or link a monitor',aliases:'link monitor existing'},
@@ -147,7 +148,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
   </section>;
   const needle=search.trim().toLowerCase();
   const favorites=['New monitor','Add server','Set up with AI','Create alert','Post status'];
-  const matches=shortcuts.filter(item=>available.includes(item.section)&&(needle||favorites.includes(item.label))&&
+  const matches=shortcuts.filter(item=>(item.hash!==importHash||(!demo&&!visit))&&available.includes(item.section)&&(needle||favorites.includes(item.label))&&
     (item.label+' '+item.aliases+' '+item.detail).toLowerCase().includes(needle));
   const destinations=needle?available.filter(key=>(sections[key].label+' '+(key==='developers'?'developers':'')).toLowerCase().includes(needle)):[];
   const toggleLabel = compact ? 'Expand sidebar' : 'Collapse sidebar';
@@ -183,7 +184,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
         </a>)}
       </nav>
       <div className="react-rail-actions">
-        <button className="button primary compact add-monitoring" type="button" title="Add monitoring" aria-label="Add monitoring" onClick={()=>{chooseStep(undefined);setDialog('monitoring');}}>
+        <button className="button secondary compact add-monitoring" type="button" title="Add monitoring" aria-label="Add monitoring" onClick={()=>{chooseStep(undefined);setDialog('monitoring');}}>
           <svg aria-hidden="true" className="console-icon" viewBox="0 0 16 16"><path d="M8 1v14M1 8h14"/></svg>
           <span>+ Add monitoring</span>
         </button>
@@ -215,13 +216,13 @@ function WorkspaceLayout({ account, request, demo, visit }: {
         }}>{demo.outage ? 'Restore API' : 'Simulate outage'}</button>
         <button className="button quiet compact" onClick={()=>setDialog('demo')}>Options</button>
       </section>}
-      {notice && <p role="status">{notice} {demo?.outage && <><a className="link-inline" href="#alerts">View alert</a> · <a className="link-inline" href="#status">View incident</a></>}</p>}
+      {notice && <p role="status">{notice} {demo?.outageLinks && <><a className="link-inline" href={demo.outageLinks.alerts}>View alerts</a> · <a className="link-inline" href={demo.outageLinks.incident}>View incident</a></>}</p>}
       {!available.includes(section) ? <p role="alert">Developer access requires a direct workspace session.</p> :
       <SetupContext.Provider value={visit||demo?null:{
         name:account.workspace.name,api,skipped,skip:dismissSetup,backup:()=>setDialog('backup'),
         server:()=>{setCommand({section:'infrastructure',action:'add-server'});location.hash='infrastructure';},
         page:()=>{location.hash='status';},
-      }}><Suspense fallback={<Loading inline />}>{github && !demo && !visit ? <GitHubImport api={api} workspace={account.workspace.name}/> : <Page key={account.workspace.slug + ':' + section}
+      }}><Suspense fallback={<Loading inline />}>{github && !demo && !visit ? <GitHubImport key={account.workspace.slug} api={api} workspace={account.workspace.name}/> : <Page key={account.workspace.slug + ':' + section}
         workspaceName={account.workspace.name}
         incidentDrafts={incidentDrafts} command={command?.section === section ? command.action : undefined} consumeCommand={consumeCommand}
         visit={Boolean(visit)} both={command?.section===section&&command.both} cloudTarget={command?.section===section ? command.target : undefined} workspace={account.workspace.slug} api={api} demo={Boolean(demo)} pilot={Boolean(account.workspace.pilot)} revision={revision} />}</Suspense></SetupContext.Provider>}
