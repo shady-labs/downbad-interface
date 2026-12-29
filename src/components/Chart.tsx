@@ -1,15 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BlockGraph, type GraphTone } from '../ui/BlockGraph.tsx';
+import { BlockGraph } from '../ui/BlockGraph.tsx';
+import type { ChartPoint as Point } from '../shared/contracts.ts';
 
-export type Point = {
-  key?: string | number;
-  marker?: boolean;
-  level: number | null;
-  tone: GraphTone;
-  stamp: string;
-  rows: [string, string | number][];
-};
 export function Ranges<T extends string | number>({
   options,
   value,

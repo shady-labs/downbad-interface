@@ -2,6 +2,13 @@
 
 Link the issue if there is one. Include steps to reproduce the old behavior.
 
+## Flow and ownership
+
+Show the entry → state/controller → model or I/O → view path for the changed
+behavior. Name each state owner. Link the current file/folder justifications in
+ai/README.md; explain why an existing owner cannot contain each addition. Apply
+the same requirements to minor and major changes.
+
 ## Parallel work
 
 <!-- Keep this section current on each push. Edit in place. Use public-safe details only. -->
@@ -24,6 +31,10 @@ check for an existing deployment.
 
 List the tests you ran. For UI changes, include Light and Graphite screenshots
 with sample data.
+
+`npm run check` must pass for the reviewed commit. Keep any safe captures
+outside Git. Record a short explanation when a check is inapplicable; do not
+silently skip a failing architecture or build gate.
 
 ## Release considerations
 

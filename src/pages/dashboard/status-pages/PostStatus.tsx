@@ -82,7 +82,7 @@ export function PostStatus({
   id: string | null;
   update: boolean;
   audience: string;
-  error?: string;
+  error: string | null;
   refresh(): void;
   done(id: string, notice?: string): void;
   drafts: Map<string, unknown>;

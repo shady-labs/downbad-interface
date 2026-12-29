@@ -6,11 +6,11 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { useAccessChanges } from '../../../shared/access.tsx';
+import { useAccessChanges } from '../../../shared/access.ts';
 import type { AssistantActivity } from '../../../shared/contracts.ts';
 import type { Request } from '../../../shared/http.ts';
 import { useResource } from '../../../shared/useResource.ts';
-import { pendingPlans } from './connection.ts';
+import { pendingPlans } from '../../../shared/connection.ts';
 
 export const approvalsHash = '#developers?approvals';
 export type Feed = ReturnType<typeof useResource<AssistantActivity>>;

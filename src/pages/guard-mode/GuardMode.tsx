@@ -10,7 +10,8 @@ import { Heading, Table } from '../../components/layout.tsx';
 import { Loading, Modal, Pill } from '../../ui/feedback.tsx';
 import { time } from '../../shared/time.ts';
 import { errorMessage } from '../../shared/http.ts';
-import { AccessState, useAccess } from '../../shared/access.tsx';
+import { useAccess } from '../../shared/access.ts';
+import { AccessState } from '../../ui/feedback.tsx';
 import { ThemeButton } from '../../components/ThemeToggle.tsx';
 import { useResource } from '../../shared/useResource.ts';
 

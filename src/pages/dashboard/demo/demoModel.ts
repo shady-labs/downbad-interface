@@ -1,4 +1,4 @@
-import { validEndpoint } from '../integrations/connection.ts';
+import { validEndpoint } from '../../../shared/connection.ts';
 import agentRelease from '../../../shared/agent-release.json' with { type: 'json' };
 import type {
   EmailAlerts,

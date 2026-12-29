@@ -1,12 +1,8 @@
+import type { Editor, SavedRule } from './emailRule.ts';
 import { EmailPanel, useEmailAlerts } from './EmailAlerts.tsx';
-import {
-  AlertEditor,
-  alertOrigin,
-  type Editor,
-  type SavedRule,
-} from './AlertEditor.tsx';
+import { AlertEditor, alertOrigin } from './AlertEditor.tsx';
 import { sourceName, serverName } from './alertIdentity.ts';
-import { RuleReceipt } from './AlertEditor.tsx';
+import { RuleReceipt } from './EmailRuleForm.tsx';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm } from '../../../components/forms.tsx';
 import { Heading, Table } from '../../../components/layout.tsx';

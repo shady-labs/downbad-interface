@@ -6,7 +6,7 @@ import type { Theme } from './contracts.ts';
 
 function readPreference(key: string) {
   try {
-    return globalThis.localStorage?.getItem(key);
+    return globalThis.localStorage?.getItem(key) ?? null;
   } catch {
     return null;
   }

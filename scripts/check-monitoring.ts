@@ -223,6 +223,49 @@ try {
           first.split(', CPU')[0],
         );
         await cpu.press('Escape');
+        // The quick-action command must survive hash navigation exactly once.
+        await page.keyboard.press('Control+k');
+        const quick = page.getByRole('dialog', { name: 'Quick actions' });
+        await quick.getByLabel('Find a section').fill('Create alert');
+        await quick.getByRole('link', { name: /^Create alert/ }).press('Enter');
+        await page
+          .getByRole('heading', { name: 'Create alert', exact: true })
+          .waitFor();
+        await page.getByRole('combobox', { name: 'Source' }).press('ArrowDown');
+        await page
+          .getByRole('option', { name: 'All monitors', exact: true })
+          .click();
+        await button('Email').press('Enter');
+        await page.getByLabel('team@example.org', { exact: true }).check();
+        await page
+          .getByLabel('Rule name', { exact: true })
+          .fill('Synthetic flow alert');
+        await button('Save email alert').press('Enter');
+        const receipt = page.locator('.rule-saved');
+        await receipt.waitFor();
+        assert.match(
+          await receipt.innerText(),
+          /All monitors.*team@example\.org/,
+        );
+        assert.equal(
+          await page
+            .getByRole('table', { name: 'Email alerts', exact: true })
+            .getByRole('row')
+            .filter({ hasText: 'Synthetic flow alert' })
+            .count(),
+          1,
+        );
+        assert.equal(
+          await page.getByRole('dialog', { name: 'Quick actions' }).count(),
+          0,
+        );
+        await checkWidth();
+        // This uses the local demo model; no verification or alert leaves the browser.
+        await page.goto(origin + '/demo#developers?cli');
+        await page
+          .getByRole('heading', { name: '2 · Verify and connect', exact: true })
+          .waitFor();
+        assert.ok(await page.locator('pre code').count());
         await page.close();
         assert.deepEqual(unexpected, []);
         console.log(theme, width, scale + '% passed');

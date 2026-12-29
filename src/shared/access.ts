@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Loading } from '../ui/feedback.tsx';
 import { guardRequest, makeRequest } from './http.ts';
 import type { DemoSource } from './contracts.ts';
 
@@ -72,25 +71,4 @@ export function useAccess(demo?: DemoSource, workspace?: string) {
     return true;
   }, [controller]);
   return { request, retire, deny, message };
-}
-
-export function AccessState({
-  message,
-  admin,
-}: {
-  message: string;
-  admin?: boolean;
-}) {
-  if (!message) return <Loading label="Updating access…" />;
-  return (
-    <main className="auth-content">
-      <div className="auth-card">
-        <h2>Check access</h2>
-        <p role="alert">{message}</p>
-        <a className="button primary" href={admin ? '/admin' : '/app?login'}>
-          Reopen dashboard
-        </a>
-      </div>
-    </main>
-  );
 }

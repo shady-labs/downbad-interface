@@ -14,6 +14,7 @@
     "setup": "git config --local core.hooksPath .github",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "check": "npm run format:check && npm test",
     "start": "node src/index.ts",
     "build": "npm run typecheck && node scripts/build.ts",
     "typecheck": "tsc --noEmit",

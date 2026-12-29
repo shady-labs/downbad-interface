@@ -1,4 +1,4 @@
-import { announceChange } from '../../../shared/access.tsx';
+import { announceChange } from '../../../shared/access.ts';
 import {
   approvalsHash,
   useActivity,
@@ -18,7 +18,7 @@ import type {
 } from '../../../shared/contracts.ts';
 import { HttpError, type Request } from '../../../shared/http.ts';
 import { useResource } from '../../../shared/useResource.ts';
-import { validID } from './connection.ts';
+import { validID } from '../../../shared/connection.ts';
 
 import { describeChange } from './proposal.ts';
 type Props = {
@@ -88,7 +88,7 @@ function ActivityPage({
   );
   const lookup = useResource(resources, updatedAt);
   const describe = (item: AssistantPlan) =>
-    describeChange(item, lookup.error ? undefined : lookup.data);
+    describeChange(item, lookup.error ? null : lookup.data);
   const change = plan && describe(plan);
   const current =
     plan &&

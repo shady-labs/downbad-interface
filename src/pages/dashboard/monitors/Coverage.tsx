@@ -8,7 +8,7 @@ import type {
   List,
 } from '../../../shared/contracts.ts';
 import { errorMessage, type Request } from '../../../shared/http.ts';
-import { validEndpoint } from '../integrations/connection.ts';
+import { validEndpoint } from '../../../shared/connection.ts';
 
 import { useResource } from '../../../shared/useResource.ts';
 import { advanced, matching } from '../../../shared/monitoring.ts';

@@ -1,3 +1,8 @@
+import { initialResource, resourceReducer } from '../src/shared/useResource.ts';
+import {
+  createDashboardState,
+  dashboardReducer,
+} from '../src/pages/dashboard/state.ts';
 // Dashboard features: the simulated demo, monitor state, links, alerts, diagnostics, telemetry and the sign-in Tetris.
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -24,7 +29,7 @@ import type {
   Services,
   Webhook,
 } from '../src/shared/contracts.ts';
-import type { Point as ChartPoint } from '../src/components/Chart.tsx';
+import type { ChartPoint } from '../src/shared/contracts.ts';
 import {
   providers,
   parseInventory,
@@ -1251,4 +1256,132 @@ test('deployment tooltip compares measured checks on both sides of the selected 
     markDeployments(points, events, checks.slice(1))[0]?.rows.at(-1)?.[1],
     'Insufficient samples',
   );
+});
+
+test('dashboard transitions close the initiating UI and preserve the exact command through navigation', () => {
+  const initial = Object.freeze(
+    createDashboardState({ section: 'monitors', github: false }),
+  );
+  const menu = dashboardReducer(initial, { type: 'menu-changed', open: true });
+  const search = dashboardReducer(menu, {
+    type: 'search-changed',
+    value: 'old search',
+  });
+  const quick = dashboardReducer(search, { type: 'quick-actions-opened' });
+  assert.equal(quick.search, '');
+  assert.equal(quick.dialog, 'quick');
+  const setup = dashboardReducer(quick, {
+    type: 'monitoring-opened',
+    step: 'cloud',
+  });
+  assert.equal(setup.menu, false);
+  assert.equal(setup.initialStep, 'cloud');
+  const command = {
+    section: 'infrastructure' as const,
+    action: 'add-server' as const,
+    both: true,
+    target: 'exact synthetic host',
+  };
+  const selected = dashboardReducer(setup, {
+    type: 'command-selected',
+    command,
+  });
+  assert.equal(selected.dialog, null);
+  assert.equal(selected.initialStep, null);
+  assert.equal(selected.menu, false);
+  const routed = dashboardReducer(selected, {
+    type: 'route-changed',
+    section: 'infrastructure',
+    github: false,
+  });
+  assert.deepEqual(routed.command, command);
+  assert.equal(
+    dashboardReducer(routed, { type: 'command-consumed' }).command,
+    null,
+  );
+  assert.equal(initial.command, null);
+  assert.equal(initial.menu, false);
+});
+
+test('dashboard resets are explicit and a new workspace inherits no transient state', () => {
+  const initial = createDashboardState({ section: 'monitors', github: false });
+  const monitoring = dashboardReducer(initial, {
+    type: 'monitoring-opened',
+    step: 'ai',
+  });
+  const closed = dashboardReducer(monitoring, { type: 'dialog-closed' });
+  assert.equal(closed.initialStep, null);
+  assert.equal(closed.dialog, null);
+  const refreshed = dashboardReducer(closed, { type: 'refreshed' });
+  assert.equal(refreshed.revision, 1);
+  assert.equal(closed.revision, 0);
+  assert.deepEqual(
+    createDashboardState({ section: 'monitors', github: false }),
+    initial,
+  );
+  assert.equal(
+    dashboardReducer(monitoring, { type: 'dialog-opened', dialog: 'account' })
+      .initialStep,
+    null,
+  );
+});
+
+test('resource results are atomic and a failed refresh retains the last accepted snapshot', () => {
+  const initial = initialResource<{ value: number }>();
+  assert.deepEqual(initial, {
+    status: 'loading',
+    hasSnapshot: false,
+    data: null,
+    error: null,
+    updatedAt: 0,
+  });
+  const missing = resourceReducer(initial, {
+    type: 'failed',
+    error: 'Unavailable',
+    at: 10,
+  });
+  assert.equal(missing.status, 'failed');
+  assert.equal(missing.data, null);
+  const accepted = resourceReducer(missing, {
+    type: 'received',
+    data: { value: 1 },
+    at: 20,
+  });
+  const failed = resourceReducer(accepted, {
+    type: 'failed',
+    error: 'Refresh failed',
+    at: 30,
+  });
+  assert.equal(failed.status, 'failed');
+  assert.equal(failed.data, accepted.data);
+  assert.equal(failed.updatedAt, 30);
+  assert.equal(accepted.error, null);
+  const recovered = resourceReducer(failed, {
+    type: 'received',
+    data: { value: 2 },
+    at: 40,
+  });
+  assert.deepEqual(recovered, {
+    status: 'ready',
+    hasSnapshot: true,
+    data: { value: 2 },
+    error: null,
+    updatedAt: 40,
+  });
+  assert.equal(failed.error, 'Refresh failed');
+  const removed = resourceReducer(initialResource<{ value: number } | null>(), {
+    type: 'received',
+    data: null,
+    at: 50,
+  });
+  const failedRemoval = resourceReducer(removed, {
+    type: 'failed',
+    error: 'Refresh failed',
+    at: 60,
+  });
+  assert.equal(missing.hasSnapshot, false);
+  assert.equal(removed.hasSnapshot, true);
+  assert.equal(removed.data, null);
+  assert.equal(failedRemoval.hasSnapshot, true);
+  assert.equal(failedRemoval.data, null);
 });

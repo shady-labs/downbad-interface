@@ -7,7 +7,7 @@ import type {
   MonitorAnalytics,
   Server,
 } from './contracts.ts';
-import type { Point } from '../components/Chart.tsx';
+import type { ChartPoint as Point } from './contracts.ts';
 
 type Window = Pick<MonitorAnalytics, 'until' | 'width' | 'slots'>;
 

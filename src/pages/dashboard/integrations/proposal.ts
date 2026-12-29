@@ -9,11 +9,11 @@ const enabled = (value: string) => (value === 'true' ? 'Enabled' : 'Disabled');
 
 export function describeChange(
   plan: AssistantPlan,
-  data?: { monitors: Monitor[]; hooks: Webhook[] },
+  data: { monitors: Monitor[]; hooks: Webhook[] } | null = null,
 ) {
   const { action, target, before, after } = plan;
   if (action === 'monitor.slowMs') {
-    const name = data?.monitors.find((m) => m.id === target)?.name;
+    const name = data?.monitors.find((m) => m.id === target)?.name ?? null;
     return {
       name,
       title: 'Slow response threshold',
@@ -28,7 +28,7 @@ export function describeChange(
     };
   }
   if (action === 'alert.enabled') {
-    const name = data?.hooks.find((h) => h.id === target)?.name;
+    const name = data?.hooks.find((h) => h.id === target)?.name ?? null;
     return {
       name,
       title: 'Webhook notifications',

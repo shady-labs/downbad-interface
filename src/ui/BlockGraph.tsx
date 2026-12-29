@@ -1,4 +1,4 @@
-export type GraphTone = 'healthy' | 'degraded' | 'down' | 'neutral';
+import type { GraphTone } from '../shared/contracts.ts';
 
 export function usageTone(percent: number): GraphTone {
   if (!Number.isFinite(percent) || percent < 0) return 'neutral';

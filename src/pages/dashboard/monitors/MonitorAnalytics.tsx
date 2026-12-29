@@ -15,7 +15,8 @@ import {
   markDeployments,
 } from '../../../shared/diagnostics.ts';
 import { useCallback, useState, type ReactNode } from 'react';
-import { Chart, Ranges, type Point } from '../../../components/Chart.tsx';
+import { Chart, Ranges } from '../../../components/Chart.tsx';
+import type { ChartPoint as Point } from '../../../shared/contracts.ts';
 import type {
   Check,
   Deployment,

@@ -1,6 +1,7 @@
 import { coverageLabel, reportHealth, reportHelp } from './reportHealth.ts';
 import { usageTone } from '../../../ui/BlockGraph.tsx';
-import { Chart, Ranges, type Point } from '../../../components/Chart.tsx';
+import { Chart, Ranges } from '../../../components/Chart.tsx';
+import type { ChartPoint as Point } from '../../../shared/contracts.ts';
 import { chartTime } from '../../../shared/time.ts';
 import { usePreferences } from '../../../shared/preferences.ts';
 import { useResource } from '../../../shared/useResource.ts';

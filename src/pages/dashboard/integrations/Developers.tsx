@@ -1,4 +1,4 @@
-import { announceChange, useAccessChanges } from '../../../shared/access.tsx';
+import { announceChange, useAccessChanges } from '../../../shared/access.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
 import { Heading, Table } from '../../../components/layout.tsx';
@@ -11,12 +11,13 @@ import type {
 } from '../../../shared/contracts.ts';
 import { Input } from '../../../ui/controls.tsx';
 import { useResource } from '../../../shared/useResource.ts';
-import { Explorer, Guide, MCP, Snippet, tabGroup } from './DeveloperTools.tsx';
+import { Explorer, Guide, MCP, tabGroup } from './DeveloperTools.tsx';
+import { CodeSnippet } from '../../../components/forms.tsx';
 import type { FeatureProps } from '../contracts.ts';
 
 import { AssistantActivity } from './AssistantActivity.tsx';
 import { Connections, Consent, LastTool, scopeList } from './Connections.tsx';
-import { requestID } from './connection.ts';
+import { requestID } from '../../../shared/connection.ts';
 import { approvalsHash, useActivity } from './ActivityFeed.tsx';
 import { CLI } from './CLI.tsx';
 
@@ -596,7 +597,7 @@ export default function Developers({
             Monitor history marks deployments across the workspace. The latest
             500 events are retained.
           </p>
-          <Snippet code="downbad deployments record --environment production --commit $(git rev-parse HEAD)" />
+          <CodeSnippet code="downbad deployments record --environment production --commit $(git rev-parse HEAD)" />
         </>
       )}
       {section === 'MCP' && (

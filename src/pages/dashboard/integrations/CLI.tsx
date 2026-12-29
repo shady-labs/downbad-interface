@@ -2,20 +2,22 @@ import { useCallback, useState } from 'react';
 import { cliCommands } from '../../../shared/cli.ts';
 import { cliAvailable } from '../../../shared/http.ts';
 import { useResource } from '../../../shared/useResource.ts';
-import { Snippet } from './DeveloperTools.tsx';
+import { CodeSnippet } from '../../../components/forms.tsx';
 
 function Installer({ demo, windows }: { demo: boolean; windows: boolean }) {
   const load = useCallback(
     async (signal: AbortSignal) => !demo && cliAvailable(windows, signal),
     [windows, demo],
   );
-  const { data, error, refresh } = useResource(load, 0);
+  const { data, error, refresh, status } = useResource(load, 0);
   if (data)
     return (
-      <Snippet code={windows ? cliCommands.powershell : cliCommands.shell} />
+      <CodeSnippet
+        code={windows ? cliCommands.powershell : cliCommands.shell}
+      />
     );
   if (demo) return <p>Demo · Sign in to check installer availability.</p>;
-  if (data === undefined && !error)
+  if (status === 'loading' && !error)
     return <p role="status">Checking installer…</p>;
   return (
     <p role="status">
@@ -73,7 +75,7 @@ export function CLI({
           download the required version. With GOTOOLCHAIN=local, install it
           first. Review the checkout before installing.
         </p>
-        <Snippet code={cliCommands.manual} />
+        <CodeSnippet code={cliCommands.manual} />
       </details>
     </>
   );
@@ -101,7 +103,7 @@ export function CLI({
           signed installer or dev for a local build. Check the{' '}
           <a href="/source/cli/releases">release</a>.
         </p>
-        <Snippet code={cliCommands.verify} />
+        <CodeSnippet code={cliCommands.verify} />
         <p>
           Open the login link from your terminal. Select one workspace, check
           the permissions and enter your terminal code. Review access under

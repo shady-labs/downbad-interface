@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import type { RadarItem } from '../../shared/contracts.ts';
-import { Chart, Ranges, type Point } from '../../components/Chart.tsx';
+import { Chart, Ranges } from '../../components/Chart.tsx';
+import type { ChartPoint as Point } from '../../shared/contracts.ts';
 import { chartTime } from '../../shared/time.ts';
 import {
   historyPoints,

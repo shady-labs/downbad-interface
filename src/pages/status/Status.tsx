@@ -106,7 +106,7 @@ export function Status({
       }),
     [slug],
   );
-  const { data, error, updatedAt } = useResource(load, 0, 30000);
+  const { data, error, updatedAt, hasSnapshot } = useResource(load, 0, 30000);
   const snapshot = data ?? initial;
   const tick = updatedAt || Date.parse(snapshot.updatedAt);
   const page = {
@@ -130,7 +130,7 @@ export function Status({
     document.documentElement.dataset.theme = page.theme;
     document.title = page.title + ' · Service status';
   }, [page.theme, page.title]);
-  if (data === null)
+  if (hasSnapshot && data === null)
     return (
       <main>
         <h1>Page unavailable</h1>

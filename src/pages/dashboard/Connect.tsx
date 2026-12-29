@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  AccessState,
-  announceChange,
-  useAccess,
-} from '../../shared/access.tsx';
+import { announceChange, useAccess } from '../../shared/access.ts';
+import { AccessState } from '../../ui/feedback.tsx';
 import { Brand } from '../../components/Brand.tsx';
 import { Loading } from '../../ui/feedback.tsx';
 import { time } from '../../shared/time.ts';
@@ -23,7 +20,7 @@ import {
   checkEnrollment,
   enrollmentID,
   validID,
-} from './integrations/connection.ts';
+} from '../../shared/connection.ts';
 
 const progress = {
   approved: 'Approved. Waiting for your installer…',

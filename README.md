@@ -48,11 +48,24 @@ repeated.
 
 `npm run format` formats source, CSS, Markdown and configuration with the pinned
 Prettier version. `npm run format:check` verifies it without writing. The
-repository's pre-push hook runs that check after the one-time `npm run setup`;
-CI also requires it. Generated output, runtime artwork and signed release
-fixtures are excluded from formatting. See
+repository's pre-push hook runs the full `npm run check` gate after the one-time
+`npm run setup`; CI also requires it. Generated output, runtime artwork and
+signed release fixtures are excluded from formatting. See
 [Prettier's CLI](https://prettier.io/docs/cli).
 
 `npm test` runs typecheck, production build and all regression cases once. CI
 uses that same command instead of rebuilding separately. Optional browser and
 benchmark scripts cover different scenarios; run the relevant one when needed.
+
+`npm run check` adds formatting and architecture review to that pipeline. The
+source graph must be acyclic: entries compose pages, pages use composed
+components, components use small UI, and shared logic never imports a view. The
+gate parses real TypeScript imports, including type-only and dynamic ones. It
+also checks the purpose/reuse table in [the repository rules](ai/README.md) for
+added files and folders. The push hook checks the actual incoming range,
+requires a clean committed tree and checks the current review branch only.
+
+Zustand owns shared preferences. A scoped reducer owns coordinated dashboard
+transitions; local controls keep transient React state. Server snapshots stay
+with the cancellable resource hook. Each flow has one owner rather than a second
+global copy of the same data.

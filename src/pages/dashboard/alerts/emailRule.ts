@@ -1,4 +1,10 @@
-import type { EmailRecipient, EmailRule } from '../../../shared/contracts.ts';
+import type {
+  EmailRecipient,
+  EmailRule,
+  Webhook,
+} from '../../../shared/contracts.ts';
+
+export const emailAlertsPath = '/email-alerts';
 
 export function emailRule(
   form: FormData,
@@ -78,3 +84,16 @@ export function emailSummary({ source, settings: s }: EmailRule) {
     .filter(Boolean)
     .join(' · ');
 }
+
+type Kind = EmailRule['source'];
+export type Source = { source: Kind; id: string };
+export type SavedRule = {
+  channel: 'email' | 'webhook';
+  id?: string;
+  text: string;
+};
+export type Editor = {
+  channel?: 'email' | 'webhook';
+  initial?: Source;
+  previous?: Webhook | EmailRule;
+};

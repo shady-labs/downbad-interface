@@ -1,4 +1,5 @@
-import { Chart, type Point } from './Chart.tsx';
+import { Chart } from './Chart.tsx';
+import type { ChartPoint as Point } from '../shared/contracts.ts';
 import type { Service } from '../shared/contracts.ts';
 
 const dayMs = 86400000;

@@ -1,4 +1,4 @@
-import { enrollmentID } from '../dashboard/integrations/connection.ts';
+import { enrollmentID } from '../../shared/connection.ts';
 import { publicOrigin, passkeyOrigin } from '../../shared/brand.ts';
 import {
   PasskeyHelp,

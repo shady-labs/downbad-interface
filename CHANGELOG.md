@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Prepare a local logic overhaul with acyclic imports, shared data contracts,
+  one dashboard transition model, explicit resource snapshot states and
+  independent alert/CLI leaf components. Require a full
+  formatting/typecheck/build/architecture/test gate and purpose and reuse
+  justifications for added files and folders before future pushes. The current
+  work remains local and unpublished.
+
 - Organize screens under landing, login, dashboard and guard-mode, with reusable
   components and small UI controls separate from domain logic. Consolidate CSS,
   monitoring helpers and related test files while retaining existing routes and

@@ -4,6 +4,34 @@ Keep this folder to current rules, unresolved direction and release operations.
 No screenshots, audit dumps, duplicated guides or completed handoff archives.
 Put acceptance evidence on the issue or PR; Git history keeps earlier files.
 
+## Flow is the governing rule
+
+Use the same process for minor and major work: identify the entry, state owner,
+model or I/O boundary, and view before editing. A normal action reads forward:
+entry → feature/controller → validated model or request → resulting view. A view
+sends a named action to its owner; it does not mutate another feature's state.
+One transition must not require coordinating several unrelated setters.
+
+Dependencies point downward: entries compose pages, pages use composed
+components, components use small UI, and shared logic owns data/state contracts.
+Shared logic imports no views; small UI imports no pages or composed components.
+Composition may choose a login screen or feature, but a leaf never imports its
+parent. No import cycles, barrel/re-export detours, duplicate sources of truth,
+or model types borrowed from rendering files. Put the exported entry before its
+private steps when that lets a reader follow the pipeline without jumping back.
+
+State ownership is explicit: Zustand for genuinely shared app preferences, a
+scoped reducer for coordinated feature transitions, local React state for
+transient controls, and the cancellable resource hook for server snapshots. Do
+not put every form in a global store or duplicate URL/server data there. Never
+persist credentials, grants, codes, proofs or installer state.
+
+Extract a function/component only for a coherent independent responsibility or
+real reuse. A library is an owned folder of related code, not a new dependency
+or speculative layer. Reuse existing feature folders first. Do not create
+external files, scratch scripts, audit archives or parallel rule sets. Claude
+and Codex both follow this file; neither gets a different implementation policy.
+
 ## Code
 
 - Write maintained code in strict TypeScript (`.ts` / `.tsx`) only. No
@@ -104,12 +132,13 @@ Put acceptance evidence on the issue or PR; Git history keeps earlier files.
 - Install once with `npm ci --ignore-scripts` when dependencies or the lockfile
   require it. Start with `npm start`; `/demo` works without a backend.
 - Run `npm run setup` once to enable the versioned pre-push hook. Use
-  `npm run format` while editing; `npm run format:check` must pass before every
-  push and in CI. Keep Prettier pinned and exclude generated output, runtime
-  artwork and signed fixtures from formatting.
+  `npm run format` while editing; `npm run check` must pass before every push
+  and in CI. It runs formatting, typecheck, build, architecture and regressions
+  once; do not wrap it in repeated build/test commands. Keep Prettier pinned and
+  exclude generated output, runtime artwork and signed fixtures from formatting.
 - During iteration run the affected tests only. At delivery, `npm test` already
   builds and typechecks: do not run those commands again without a relevant
-  change or failure. Required CI keeps its own steps.
+  change or failure. CI uses the same full gate.
 - A regression test must protect an observable failure, security boundary or
   compatibility requirement. Consolidate duplicate setup and assertions. No
   tests for prose, file renames or implementation trivia. Remove obsolete checks
@@ -153,27 +182,43 @@ Put acceptance evidence on the issue or PR; Git history keeps earlier files.
 
 ## Current work · 29 Dec 2026
 
-Review branch: `refactor/repository-layout`, related to web #150. Screens now
-have explicit owners; shared controls, composed components and domain logic have
-separate homes. Source files dropped from 158 to 141 (CSS from 33 to 16),
-test/support files from 23 to 20 with all 159 cases retained, and scripts from
-nine to eight. Removed 184 historical review files, including 172 screenshots,
-and completed archives. This folder remains three current references. Runtime
-artwork, fonts, signed fixtures, release metadata and native installers retain
-their bytes.
+Local-only follow-up on `refactor/repository-layout`; do not commit, push,
+update the existing PR or publish this work without a new instruction. The
+previously pushed layout remains unchanged on GitHub.
 
-Node 24 typecheck/build and all 159 regression cases passed. All 36 temporary
-synthetic before/after captures match byte-for-byte with identical route text
-and layout measurements across landing, login, demo dashboard, guard mode, Delhi
-and docs, in both themes at desktop, phone and 320px/200% text. The existing
-monitoring and GitHub import browser rehearsals passed keyboard/touch and scope
-checks using disposable local fixtures. Deployment-filter fixtures and local
-Markdown file links passed. Captures remain outside Git.
+Remove the alert/editor and CLI/tool dependency cycles. Keep access logic free
+of rendering and chart contracts independent of UI. One typed dashboard reducer
+owns route, dialog, command, menu and notice transitions; workspace remounts
+reset its transient state. Resource state now has explicit loading/ready/failed
+variants, atomic timestamps and retained snapshots after failed refreshes. A
+confirmed null response stays distinct from having no accepted snapshot. Zustand
+retains shared preferences, not credentials or copies of server snapshots.
+Runtime behavior and current compatibility paths must remain intact. The full
+local gate passed with 165 tests, and the existing monitoring and GitHub import
+rehearsals passed in both themes, including 320px and 200% text. Monitoring now
+verifies quick-action navigation, one synthetic email-rule receipt with the
+exact audience, and the shared CLI snippet. Native Windows and hosted CI have
+not been run for this unpublished follow-up.
 
-Pinned Prettier formats source and documents, checks CI and blocks local pushes
-through the versioned hook (`npm run setup`). CI runs typecheck/build once
-through `npm test`. Hosted checks belong on the PR; do not merge or deploy
-without authorization. No API, database, permission, native installer or
-wire-contract changes. Physical Windows and production verification are not
-established by these local checks. Existing undefined-based state and legacy CSS
-remain focused migration work.
+The existing architecture suite now checks the actual TypeScript AST, complete
+source dependency graph, layer direction, explicit `any`, missing imports and
+opaque dynamic imports. The existing pre-push hook requires a clean committed
+tree, validates the actual incoming branch range, and runs `npm run check`; CI
+runs the same gate against the event's review base. No new checker script,
+folder or dependency is needed.
+
+## File additions for this change
+
+Every new path must have an exact row with its purpose and why an existing owner
+cannot contain it. Folder rows end in `/`; a folder justification does not
+replace individual file reasons. Update this table for the current push, not as
+a growing historical ledger. Renames need a reason too. The architecture suite
+compares local tracked/untracked paths to the review base; the push hook
+supplies the remote's previous SHA (or the master merge base for a new branch).
+
+| Path                                           | Purpose                                                                                | Why an existing owner cannot contain it                                                                                                       |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/dashboard/state.ts`                 | Pure dashboard state and named atomic transitions.                                     | Keeping coordinated transitions among JSX handlers obscured their order and allowed partial resets; the component now reads one tested model. |
+| `src/pages/dashboard/alerts/EmailRuleForm.tsx` | Leaf email form, recipient entry and saved-rule receipt reused by editor and settings. | Keeping the form in its settings parent forced the editor and settings to import each other; neither parent may own their shared leaf.        |
+| `src/shared/access.ts`                         | Rename the access/session lifetime module after removing rendering.                    | The existing `.tsx` owner mixed hooks and a view; its pure hook module is now TypeScript and the existing feedback module owns the view.      |
+| `src/shared/connection.ts`                     | Shared connection identity and grant validation, moved without changing the contract.  | Login must not import a dashboard screen's private module; both consumers now use the existing shared layer.                                  |

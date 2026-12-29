@@ -694,3 +694,13 @@ export interface GitHubJob {
     error?: string;
   };
 }
+
+export type GraphTone = 'healthy' | 'degraded' | 'down' | 'neutral';
+export type ChartPoint = {
+  key?: string | number;
+  marker?: boolean;
+  level: number | null;
+  tone: GraphTone;
+  stamp: string;
+  rows: [string, string | number][];
+};

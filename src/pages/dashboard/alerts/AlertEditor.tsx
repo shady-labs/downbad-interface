@@ -4,28 +4,15 @@ import { Heading } from '../../../components/layout.tsx';
 import { Dropdown, Input, Option } from '../../../ui/controls.tsx';
 import type {
   EmailAlerts,
-  EmailRule,
   List,
   Monitor,
   Server,
-  Webhook,
 } from '../../../shared/contracts.ts';
 import type { Request } from '../../../shared/http.ts';
 import { sourceName, serverName } from './alertIdentity.ts';
-import { NewRule } from './EmailAlerts.tsx';
+import { EmailRuleForm } from './EmailRuleForm.tsx';
+import type { Source, SavedRule, Editor } from './emailRule.ts';
 
-type Kind = EmailRule['source'];
-export type Source = { source: Kind; id: string };
-export type SavedRule = {
-  channel: 'email' | 'webhook';
-  id?: string;
-  text: string;
-};
-export type Editor = {
-  channel?: 'email' | 'webhook';
-  initial?: Source;
-  previous?: Webhook | EmailRule;
-};
 export function alertOrigin(hash: string): Source | undefined {
   const query = new URLSearchParams(hash.split('?')[1]);
   if (query.has('server'))
@@ -66,7 +53,7 @@ export function AlertEditor({
   editor: Editor;
   servers: Server[];
   monitors: Monitor[];
-  email?: EmailAlerts;
+  email: EmailAlerts | null;
   stale: boolean;
   emailUnavailable: boolean;
   refresh(): void;
@@ -330,7 +317,7 @@ export function AlertEditor({
               hidden={channel !== 'email' || reviewScope}
               className="min-w-0"
             >
-              <NewRule
+              <EmailRuleForm
                 reviewRecipients={reviewRecipients}
                 api={api}
                 demo={demo}
@@ -457,24 +444,5 @@ export function AlertEditor({
           )}
       </div>
     </div>
-  );
-}
-
-// Mount only beside the row identified by the create response, never by name or position.
-export function RuleReceipt({ rule }: { rule: SavedRule }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    ref.current?.focus({ preventScroll: true });
-    ref.current?.scrollIntoView({ block: 'center' });
-  }, [rule]);
-  return (
-    <span
-      className="rule-saved block mt-2 [overflow-wrap:anywhere]"
-      tabIndex={-1}
-      ref={ref}
-      role="status"
-    >
-      {rule.text}
-    </span>
   );
 }

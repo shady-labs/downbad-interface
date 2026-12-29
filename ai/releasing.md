@@ -76,5 +76,5 @@ directory linked to the personal pilot, set .vercel/output/builds.json to
 promote it. No router deployment is needed for normal releases.
 
 Formatting must pass before push. `npm run setup` enables the local pre-push
-hook; CI runs `npm run format:check` and then `npm test`, whose pretest performs
-typecheck and build once.
+hook; CI and the pre-push hook run `npm run check`, including formatting,
+typecheck/build, architecture and regression checks once.

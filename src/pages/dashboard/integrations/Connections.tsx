@@ -9,7 +9,7 @@ import type {
 import { Input } from '../../../ui/controls.tsx';
 import { HttpError, type Request } from '../../../shared/http.ts';
 import { useResource } from '../../../shared/useResource.ts';
-import { checkGrant, validID } from './connection.ts';
+import { checkGrant, validID } from '../../../shared/connection.ts';
 
 export const scopeList =
   'flex flex-wrap gap-1 [&_code]:[font:500_.75rem_var(--mono)] [&_code]:bg-surface [&_code]:border [&_code]:border-line [&_code]:p-[.15rem_.35rem]';
@@ -133,7 +133,7 @@ export function Consent({
     },
     [api, id, path, workspace],
   );
-  const { data, error, refresh: retry } = useResource(load, 0);
+  const { data, error, refresh: retry, hasSnapshot } = useResource(load, 0);
   const [expired, setExpired] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
@@ -183,7 +183,7 @@ export function Consent({
       setBusy(false);
     }
   }
-  if (expired || data === null)
+  if (expired || (hasSnapshot && data === null))
     return (
       <p role="alert">
         This link expired or is unavailable. Start a new request in your

@@ -1,3 +1,4 @@
+import { CodeSnippet } from '../../../components/forms.tsx';
 import { shareOrigin } from '../../../shared/brand.ts';
 import { CLI } from './CLI.tsx';
 import type { DeveloperKey } from '../../../shared/contracts.ts';
@@ -18,31 +19,6 @@ export const tabGroup = `flex flex-wrap gap-[.3rem] my-4 [&_button]:[background:
   [&_button[aria-pressed=true]]:border-(--console-purple) [&_button[aria-pressed=true]]:[box-shadow:inset_0_-2px_var(--action-fill)]
   [&_button[aria-pressed=true]]:[background:color-mix(in_srgb,var(--console-purple)_12%,var(--panel))]
   below-34rem:[&_.button]:text-[.75rem] below-34rem:[&_.button]:p-[.35rem]`;
-
-export function Snippet({ code }: { code: string }) {
-  const [notice, setNotice] = useState('');
-  return (
-    <div className="p-[.8rem] m-0 bg-background border border-line [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] [&_pre]:whitespace-pre-wrap [&_pre]:m-[0_0_.7rem] [&_code]:[font:inherit] [&_small]:ml-2">
-      <pre>
-        <code>{code}</code>
-      </pre>
-      <button
-        className="button secondary compact"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(code);
-            setNotice('Copied');
-          } catch {
-            setNotice('Select the text to copy manually.');
-          }
-        }}
-      >
-        Copy
-      </button>
-      <small role="status">{notice}</small>
-    </div>
-  );
-}
 
 function ReadTest({
   api,
@@ -151,7 +127,7 @@ export function Explorer({ api, demo }: { api: Request; demo: boolean }) {
             }[resource] ?? resource) +
             ':read'}
       </p>
-      <Snippet
+      <CodeSnippet
         key={'curl' + path}
         code={
           'curl -fsS -H "Authorization: Bearer $DOWNBAD_TOKEN" ' +
@@ -293,7 +269,7 @@ export function MCP({
                       ? '~/.cursor/mcp.json'
                       : '.mcp.json'}
                 </strong>
-                <Snippet code={code} />
+                <CodeSnippet code={code} />
                 <details>
                   <summary>Check key permissions</summary>
                   <p>
@@ -313,7 +289,7 @@ export function MCP({
                   Already installed? Run this command once and review the
                   workspace and permissions in your browser.
                 </p>
-                <Snippet code="downbad login --mcp" />
+                <CodeSnippet code="downbad login --mcp" />
                 <p>
                   In {client}, set the local MCP executable to{' '}
                   <code>downbad</code> with <code>mcp</code> as its only
@@ -423,7 +399,7 @@ export function Guide({
         <section className="card card-body dev-tools" key={title}>
           <h2>{title}</h2>
           <p>{text}</p>
-          <Snippet code={code} />
+          <CodeSnippet code={code} />
           <a href={'/docs#' + anchor}>Read the guide ↗</a>
         </section>
       ))}

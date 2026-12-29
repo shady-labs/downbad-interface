@@ -1,12 +1,17 @@
-import { requestID, validID } from './integrations/connection.ts';
+import {
+  createDashboardState,
+  dashboardReducer,
+  type DashboardSection as Section,
+} from './state.ts';
+import { requestID, validID } from '../../shared/connection.ts';
 import { SetupContext } from './monitors/FirstSteps.tsx';
 import { Passkeys } from '../login/Passkeys.tsx';
 import {
-  AccessState,
   announceChange,
   useAccess,
   useAccessChanges,
-} from '../../shared/access.tsx';
+} from '../../shared/access.ts';
+import { AccessState } from '../../ui/feedback.tsx';
 import { Input } from '../../ui/controls.tsx';
 import {
   Suspense,
@@ -16,6 +21,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useReducer,
 } from 'react';
 import { ActionForm, field } from '../../components/forms.tsx';
 import { Brand } from '../../components/Brand.tsx';
@@ -34,6 +40,108 @@ import { importHash } from './github/callback.ts';
 const GitHubImport = lazy(() => import('./github/GitHubImport.tsx'));
 const AddMonitoring = lazy(() => import('./infrastructure/AddMonitoring.tsx'));
 const Connect = lazy(() => import('./Connect.tsx'));
+
+export default function Dashboard({
+  demo,
+  visit,
+  connect,
+}: {
+  demo?: Demo;
+  visit?: string;
+  connect?: boolean;
+}) {
+  const query = new URLSearchParams(location.search);
+  const admin = !connect && query.has('admin-login');
+  const request = useMemo(() => makeRequest(demo), [demo]);
+  const [version, setVersion] = useState(0);
+  const [state, setState] = useState<{
+    session?: Session;
+    error?: string;
+    login?: boolean;
+  }>({});
+  const reload = useCallback(() => {
+    setState({});
+    setVersion((value) => value + 1);
+  }, []);
+  const announceSession = useAccessChanges(
+    'session',
+    !demo && !admin && !state.session?.user,
+    reload,
+  );
+  useEffect(() => {
+    if (admin) return;
+    const controller = new AbortController();
+    void request<Session>(
+      visit ? visit + '/context' : '/app/auth/session',
+      'GET',
+      undefined,
+      controller.signal,
+    ).then(
+      (session) => {
+        if (!controller.signal.aborted)
+          setState({ session, login: version > 0 });
+      },
+      (error) => {
+        if (controller.signal.aborted) return;
+        if (
+          visit &&
+          error instanceof HttpError &&
+          [401, 403].includes(error.status)
+        ) {
+          location.replace('/admin');
+          return;
+        }
+        setState({ session: { user: null }, error: errorMessage(error) });
+      },
+    );
+    return () => controller.abort();
+  }, [request, admin, visit, version]);
+  if (admin)
+    return (
+      <Login
+        announceSession={announceSession}
+        request={request}
+        complete={reload}
+        initialLogin
+        admin
+      />
+    );
+  if (!state.session) return <Loading />;
+  if (!state.session.user && visit)
+    return (
+      <AccessState
+        message="This visit is no longer available. Check your administrator access."
+        admin
+      />
+    );
+  if (!state.session.user)
+    return (
+      <Login
+        announceSession={announceSession}
+        request={request}
+        complete={reload}
+        connect={connect}
+        initialLogin={
+          !query.has('signup') ||
+          query.has('login') ||
+          location.hash.startsWith('#developers?request=') ||
+          Boolean(state.login)
+        }
+        admin={false}
+        error={state.error}
+      />
+    );
+  if (connect) return <Connect account={state.session} request={request} />;
+  return (
+    <DashboardLayout
+      key={state.session.workspace.slug}
+      account={state.session}
+      request={request}
+      demo={demo}
+      visit={visit}
+    />
+  );
+}
 
 const sections = {
   monitors: {
@@ -62,7 +170,7 @@ const sections = {
     Page: lazy(() => import('./integrations/Developers.tsx')),
   },
 };
-type Section = keyof typeof sections;
+
 // Shown only by the compact rail (and the toggle on wide screens); the .compact-rail rules size them.
 const railButton = `hidden place-items-center min-w-8 min-h-8 border border-solid border-transparent rounded-(--radius-control) bg-transparent
   text-muted hover:bg-surface hover:text-text focus-visible:[outline:2px_solid_var(--focus)]`;
@@ -220,35 +328,33 @@ function DashboardLayout({
   demo?: Demo;
   visit?: string;
 }) {
-  const [section, setSection] = useState(currentSection);
-  const [github, setGithub] = useState(() => location.hash === importHash);
-  const [revision, setRevision] = useState(0);
-  const [dialog, setDialog] = useState<
-    | 'link'
-    | 'quick'
-    | 'switch'
-    | 'account'
-    | 'passkeys'
-    | 'backup'
-    | 'demo'
-    | 'monitoring'
-  >();
-  const [initialStep, chooseStep] = useState<'cloud' | 'ai'>();
-  const [search, setSearch] = useState('');
-  const [command, setCommand] = useState<{
-    section: Section;
-    action: FeatureCommand;
-    both?: boolean;
-    target?: string;
-  }>();
-  const consumeCommand = useCallback(() => setCommand(undefined), []);
+  const [state, dispatch] = useReducer(dashboardReducer, null, () =>
+    createDashboardState({
+      section: currentSection(),
+      github: location.hash === importHash,
+    }),
+  );
+  const {
+    section,
+    github,
+    revision,
+    dialog,
+    initialStep,
+    search,
+    command,
+    notice,
+    menu,
+  } = state;
+  const consumeCommand = useCallback(
+    () => dispatch({ type: 'command-consumed' }),
+    [],
+  );
   const {
     request: guarded,
     retire,
     deny,
     message,
   } = useAccess(demo, account.workspace.slug);
-  const [notice, setNotice] = useState('');
 
   const skipKey = 'downbad.skip-setup.' + account.workspace.slug;
   const [skipped, skipSetup] = useState(() => {
@@ -266,7 +372,6 @@ function DashboardLayout({
       /* Keep the choice for this page. */
     }
   }
-  const [menu, setMenu] = useState(false);
   const compact = usePreferences((state) => state.compact);
   const toggleCompact = usePreferences((state) => state.toggleCompact);
   const { Page } = sections[section];
@@ -293,7 +398,7 @@ function DashboardLayout({
       ),
     [guarded, visit],
   );
-  const refresh = () => setRevision((value) => value + 1);
+  const refresh = () => dispatch({ type: 'refreshed' });
   const exitVisit = useCallback(async () => {
     if (!retire()) return;
     try {
@@ -317,13 +422,16 @@ function DashboardLayout({
   }, [request, visit, retire, deny]);
   useEffect(() => {
     function handleHash() {
-      setMenu(false);
-      setSection(currentSection());
-      setGithub(location.hash === importHash);
+      dispatch({
+        type: 'route-changed',
+        section: currentSection(),
+        github: location.hash === importHash,
+      });
       window.scrollTo(0, 0);
     }
     function handleKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') setMenu(false);
+      if (event.key === 'Escape')
+        dispatch({ type: 'menu-changed', open: false });
       if (
         !(event.metaKey || event.ctrlKey) ||
         event.key.toLowerCase() !== 'k' ||
@@ -331,8 +439,7 @@ function DashboardLayout({
       )
         return;
       event.preventDefault();
-      setSearch('');
-      setDialog('quick');
+      dispatch({ type: 'quick-actions-opened' });
     }
     window.addEventListener('hashchange', handleHash);
     window.addEventListener('keydown', handleKey);
@@ -377,7 +484,9 @@ function DashboardLayout({
       {!demo && !visit && (
         <button
           className="button secondary compact"
-          onClick={() => setDialog('passkeys')}
+          onClick={() =>
+            dispatch({ type: 'dialog-opened', dialog: 'passkeys' })
+          }
         >
           Passkeys
         </button>
@@ -476,7 +585,7 @@ function DashboardLayout({
           type="button"
           aria-label={'Workspace: ' + account.workspace.name}
           title={account.workspace.name}
-          onClick={() => setDialog('switch')}
+          onClick={() => dispatch({ type: 'dialog-opened', dialog: 'switch' })}
           aria-haspopup="dialog"
         >
           {Array.from(account.workspace.name.trim())[0]?.toUpperCase()}
@@ -486,7 +595,9 @@ function DashboardLayout({
             className="button secondary compact workspace-picker"
             aria-label={'Workspace: ' + account.workspace.name}
             aria-haspopup="dialog"
-            onClick={() => setDialog('switch')}
+            onClick={() =>
+              dispatch({ type: 'dialog-opened', dialog: 'switch' })
+            }
           >
             <span>{account.workspace.name}</span> ▾
           </button>
@@ -496,7 +607,7 @@ function DashboardLayout({
           aria-label="Menu"
           aria-expanded={menu}
           aria-controls="workspace-navigation"
-          onClick={() => setMenu(!menu)}
+          onClick={() => dispatch({ type: 'menu-changed', open: !menu })}
         >
           <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true">
             <path d="M1 3h14M1 8h14M1 13h14" />
@@ -506,7 +617,7 @@ function DashboardLayout({
         <nav
           id="workspace-navigation"
           className="react-nav"
-          onClick={() => setMenu(false)}
+          onClick={() => dispatch({ type: 'menu-changed', open: false })}
           aria-label="Workspace"
         >
           {available.map((key) => (
@@ -535,8 +646,7 @@ function DashboardLayout({
             title="Add monitoring"
             aria-label="Add monitoring"
             onClick={() => {
-              chooseStep(undefined);
-              setDialog('monitoring');
+              dispatch({ type: 'monitoring-opened', step: null });
             }}
           >
             <svg
@@ -551,8 +661,7 @@ function DashboardLayout({
           <button
             className="button secondary compact"
             onClick={() => {
-              setSearch('');
-              setDialog('quick');
+              dispatch({ type: 'quick-actions-opened' });
             }}
             title="Quick actions"
             aria-label="Quick actions"
@@ -572,7 +681,9 @@ function DashboardLayout({
             title="Workspace tools"
             aria-label="Workspace tools"
             aria-haspopup="dialog"
-            onClick={() => setDialog('account')}
+            onClick={() =>
+              dispatch({ type: 'dialog-opened', dialog: 'account' })
+            }
           >
             <svg
               className="console-icon"
@@ -586,7 +697,9 @@ function DashboardLayout({
           </button>
           <button
             className="button quiet compact account-menu"
-            onClick={() => setDialog('account')}
+            onClick={() =>
+              dispatch({ type: 'dialog-opened', dialog: 'account' })
+            }
           >
             Workspace &amp; account
           </button>
@@ -624,11 +737,12 @@ function DashboardLayout({
               className="button secondary compact"
               onClick={() => {
                 const failed = demo.toggle();
-                setNotice(
-                  failed
+                dispatch({
+                  type: 'notice-changed',
+                  message: failed
                     ? 'API down. Check Alerts and Status Pages.'
                     : 'API restored. The incident is resolved.',
-                );
+                });
                 refresh();
               }}
             >
@@ -636,7 +750,9 @@ function DashboardLayout({
             </button>
             <button
               className="button quiet compact"
-              onClick={() => setDialog('demo')}
+              onClick={() =>
+                dispatch({ type: 'dialog-opened', dialog: 'demo' })
+              }
             >
               Options
             </button>
@@ -672,11 +788,17 @@ function DashboardLayout({
                     api,
                     skipped,
                     skip: dismissSetup,
-                    backup: () => setDialog('backup'),
+                    backup: () =>
+                      dispatch({ type: 'dialog-opened', dialog: 'backup' }),
                     server: () => {
-                      setCommand({
-                        section: 'infrastructure',
-                        action: 'add-server',
+                      dispatch({
+                        type: 'command-selected',
+                        command: {
+                          section: 'infrastructure',
+                          action: 'add-server',
+                          both: false,
+                          target: null,
+                        },
                       });
                       location.hash = 'infrastructure';
                     },
@@ -705,7 +827,9 @@ function DashboardLayout({
                   visit={Boolean(visit)}
                   both={command?.section === section && command.both}
                   cloudTarget={
-                    command?.section === section ? command.target : undefined
+                    command?.section === section
+                      ? (command.target ?? undefined)
+                      : undefined
                   }
                   workspace={account.workspace.slug}
                   api={api}
@@ -722,22 +846,31 @@ function DashboardLayout({
         <Suspense fallback={<Loading inline />}>
           <AddMonitoring
             allowGitHub={!demo && !visit}
-            initialStep={initialStep}
+            initialStep={initialStep ?? undefined}
             demo={Boolean(demo)}
-            close={() => setDialog(undefined)}
+            close={() => dispatch({ type: 'dialog-closed' })}
             start={(action, target, both) => {
               const section =
                 action === 'new-monitor' ? 'monitors' : 'infrastructure';
-              setMenu(false);
-              setDialog(undefined);
-              setCommand({ section, action, target, both });
+              dispatch({
+                type: 'command-selected',
+                command: {
+                  section,
+                  action,
+                  target: target ?? null,
+                  both: both ?? false,
+                },
+              });
               location.hash = section;
             }}
           />
         </Suspense>
       )}
       {dialog === 'demo' && demo && (
-        <Modal title="Interactive demo" close={() => setDialog(undefined)}>
+        <Modal
+          title="Interactive demo"
+          close={() => dispatch({ type: 'dialog-closed' })}
+        >
           <p>All data is simulated. Your changes reset on reload.</p>
           <div className="actions">
             <a href="/demo" className="button secondary">
@@ -750,14 +883,17 @@ function DashboardLayout({
         </Modal>
       )}
       {(dialog === 'passkeys' || dialog === 'backup') && !demo && !visit && (
-        <Modal title="Passkeys" close={() => setDialog(undefined)}>
+        <Modal
+          title="Passkeys"
+          close={() => dispatch({ type: 'dialog-closed' })}
+        >
           <Passkeys request={request} backup={dialog === 'backup'} />
         </Modal>
       )}
       {(dialog === 'switch' || dialog === 'account') && (
         <Modal
           title="Workspace &amp; account"
-          close={() => setDialog(undefined)}
+          close={() => dispatch({ type: 'dialog-closed' })}
         >
           {dialog === 'account' && tools}
           <section className="rail-menu-body" aria-label="Workspaces">
@@ -796,7 +932,9 @@ function DashboardLayout({
               <summary>Advanced</summary>
               <button
                 className="button quiet compact"
-                onClick={() => setDialog('link')}
+                onClick={() =>
+                  dispatch({ type: 'dialog-opened', dialog: 'link' })
+                }
               >
                 Claim a legacy workspace
               </button>
@@ -807,7 +945,7 @@ function DashboardLayout({
       {dialog === 'link' && (
         <Modal
           title="Claim a legacy workspace"
-          close={() => setDialog(undefined)}
+          close={() => dispatch({ type: 'dialog-closed' })}
         >
           <p>
             Use the original workspace key for an unclaimed workspace or one you
@@ -816,7 +954,7 @@ function DashboardLayout({
           </p>
           <ActionForm
             label="Claim workspace"
-            close={() => setDialog(undefined)}
+            close={() => dispatch({ type: 'dialog-closed' })}
             submit={async (data) => {
               try {
                 await guarded('/app/auth/workspace/link', 'POST', {
@@ -855,7 +993,10 @@ function DashboardLayout({
         </Modal>
       )}
       {dialog === 'quick' && (
-        <Modal title="Quick actions" close={() => setDialog(undefined)}>
+        <Modal
+          title="Quick actions"
+          close={() => dispatch({ type: 'dialog-closed' })}
+        >
           <label>
             Find a section
             <Input
@@ -864,12 +1005,14 @@ function DashboardLayout({
               onKeyDown={(e) => {
                 if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
                   e.preventDefault();
-                  setDialog(undefined);
+                  dispatch({ type: 'dialog-closed' });
                 }
               }}
               placeholder="Try link monitor, AWS or API key"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) =>
+                dispatch({ type: 'search-changed', value: event.target.value })
+              }
             />
           </label>
           {!destinations.length && !matches.length && (
@@ -877,7 +1020,7 @@ function DashboardLayout({
               No actions found.{' '}
               <button
                 className="button secondary compact"
-                onClick={() => setSearch('')}
+                onClick={() => dispatch({ type: 'search-changed', value: '' })}
               >
                 Clear search
               </button>
@@ -889,7 +1032,7 @@ function DashboardLayout({
                 className="button secondary compact"
                 key={key}
                 href={'#' + key}
-                onClick={() => setDialog(undefined)}
+                onClick={() => dispatch({ type: 'dialog-closed' })}
               >
                 {sections[key].label}
               </a>
@@ -907,19 +1050,22 @@ function DashboardLayout({
                     event.altKey
                   )
                     return;
-                  setMenu(false);
                   if (item.step) {
                     event.preventDefault();
-                    chooseStep(item.step);
-                    setDialog('monitoring');
+                    dispatch({ type: 'monitoring-opened', step: item.step });
                     return;
                   }
-                  setDialog(undefined);
-                  setCommand(
-                    item.action
-                      ? { section: item.section, action: item.action }
-                      : undefined,
-                  );
+                  dispatch({
+                    type: 'command-selected',
+                    command: item.action
+                      ? {
+                          section: item.section,
+                          action: item.action,
+                          target: null,
+                          both: false,
+                        }
+                      : null,
+                  });
                 }}
               >
                 {item.label}
@@ -939,107 +1085,5 @@ function DashboardLayout({
     <ActivityFeed api={api} demo={Boolean(demo)}>
       {dashboard}
     </ActivityFeed>
-  );
-}
-
-export default function Dashboard({
-  demo,
-  visit,
-  connect,
-}: {
-  demo?: Demo;
-  visit?: string;
-  connect?: boolean;
-}) {
-  const query = new URLSearchParams(location.search);
-  const admin = !connect && query.has('admin-login');
-  const request = useMemo(() => makeRequest(demo), [demo]);
-  const [version, setVersion] = useState(0);
-  const [state, setState] = useState<{
-    session?: Session;
-    error?: string;
-    login?: boolean;
-  }>({});
-  const reload = useCallback(() => {
-    setState({});
-    setVersion((value) => value + 1);
-  }, []);
-  const announceSession = useAccessChanges(
-    'session',
-    !demo && !admin && !state.session?.user,
-    reload,
-  );
-  useEffect(() => {
-    if (admin) return;
-    const controller = new AbortController();
-    void request<Session>(
-      visit ? visit + '/context' : '/app/auth/session',
-      'GET',
-      undefined,
-      controller.signal,
-    ).then(
-      (session) => {
-        if (!controller.signal.aborted)
-          setState({ session, login: version > 0 });
-      },
-      (error) => {
-        if (controller.signal.aborted) return;
-        if (
-          visit &&
-          error instanceof HttpError &&
-          [401, 403].includes(error.status)
-        ) {
-          location.replace('/admin');
-          return;
-        }
-        setState({ session: { user: null }, error: errorMessage(error) });
-      },
-    );
-    return () => controller.abort();
-  }, [request, admin, visit, version]);
-  if (admin)
-    return (
-      <Login
-        announceSession={announceSession}
-        request={request}
-        complete={reload}
-        initialLogin
-        admin
-      />
-    );
-  if (!state.session) return <Loading />;
-  if (!state.session.user && visit)
-    return (
-      <AccessState
-        message="This visit is no longer available. Check your administrator access."
-        admin
-      />
-    );
-  if (!state.session.user)
-    return (
-      <Login
-        announceSession={announceSession}
-        request={request}
-        complete={reload}
-        connect={connect}
-        initialLogin={
-          !query.has('signup') ||
-          query.has('login') ||
-          location.hash.startsWith('#developers?request=') ||
-          Boolean(state.login)
-        }
-        admin={false}
-        error={state.error}
-      />
-    );
-  if (connect) return <Connect account={state.session} request={request} />;
-  return (
-    <DashboardLayout
-      key={state.session.workspace.slug}
-      account={state.session}
-      request={request}
-      demo={demo}
-      visit={visit}
-    />
   );
 }

@@ -92,3 +92,24 @@ export function Modal({
     </dialog>
   );
 }
+
+export function AccessState({
+  message,
+  admin,
+}: {
+  message: string;
+  admin?: boolean;
+}) {
+  if (!message) return <Loading label="Updating access…" />;
+  return (
+    <main className="auth-content">
+      <div className="auth-card">
+        <h2>Check access</h2>
+        <p role="alert">{message}</p>
+        <a className="button primary" href={admin ? '/admin' : '/app?login'}>
+          Reopen dashboard
+        </a>
+      </div>
+    </main>
+  );
+}

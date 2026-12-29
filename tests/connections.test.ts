@@ -19,7 +19,7 @@ import {
   pendingPlans,
   requestID,
   validEndpoint,
-} from '../src/pages/dashboard/integrations/connection.ts';
+} from '../src/shared/connection.ts';
 import { fixture } from './helpers.ts';
 
 /** Changes that are deliberately outside `ConnectionRequest` to prove runtime validation rejects them. */

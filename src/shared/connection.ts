@@ -1,7 +1,4 @@
-import type {
-  AssistantPlan,
-  ConnectionRequest,
-} from '../../../shared/contracts.ts';
+import type { AssistantPlan, ConnectionRequest } from './contracts.ts';
 
 export const validID = (id: string) =>
   /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id);
