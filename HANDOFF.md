@@ -1,5 +1,9 @@
 # pninefive web handoff
 
+## Production URL discovery · 29 Dec 2026 UTC
+
+[Interface #122](https://github.com/shady-labs/downbad-interface/issues/122) · [Import guide](docs/github-import/README.md) · Ship the API first. No Vercel access or new GitHub permissions. For one candidate show the resolved endpoint and Edit. Multiple require selection. Empty results retain manual URL entry. Treat metadata as untrusted text and keep the final review. Regression checks cover both themes, keyboard, touch, zoom, service changes and older deployment-only responses. The synthetic fixture’s homepage produced a real worker HTTP 200 in the isolated API rehearsal with simulated OAuth and PR events. No live monitor edits. Roll back web before API.
+
 ## Public GitHub import · 29 Dec 2026 UTC
 
 [Interface #122](https://github.com/shady-labs/downbad-interface/issues/122) · [GitHub App](https://github.com/apps/pninefive-monitoring) is publicly listed. Existing installation scope stays selected. Each member authorizes their own GitHub account and approves a production target and any diff. Earlier pilot limits below are historical.

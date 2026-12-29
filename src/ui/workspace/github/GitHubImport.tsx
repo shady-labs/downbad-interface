@@ -4,7 +4,7 @@ import type {Request} from '../../shared/http.ts';
 import {Input} from '../../shared/controls.tsx';
 import {useResource} from '../../shared/useResource.ts';
 import {takeCallback} from './callback.ts';
-import {active, failure, findRepos, githubLink, monitorHref, productionTarget, steps} from './model.ts';
+import {active, domainChoices, failure, findRepos, githubLink, monitorHref, productionTarget, steps} from './model.ts';
 import {Progress, Review, Target} from './Setup.tsx';
 
 type PickerData = {
@@ -128,9 +128,9 @@ export default function GitHubImport({api, workspace}: {api: Request; workspace:
     });
   }
   function choose(project: GitHubDiscovery, service: GitHubService) {
-    const suggestion = project.production ? project.production + (service.route ?? '') : '';
+    const choices = domainChoices(project, service.root);
     selectRoot(service.root);
-    enter(suggestion);
+    enter(choices.length === 1 ? choices[0]?.origin ?? '' : '');
     setManual(service.kind === 'manual' || (service.kind === 'pr' && !project.repo.write));
     navigate({step: 'target', project, service});
   }
@@ -224,7 +224,7 @@ export default function GitHubImport({api, workspace}: {api: Request; workspace:
         </article>;
       })}
     </div>}
-    {screen.step === 'target' && <Target project={screen.project} service={screen.service} target={target} enter={enter}
+    {screen.step === 'target' && <Target key={screen.service.root} project={screen.project} service={screen.service} target={target} enter={enter}
       manual={manualOnly} setManual={setManual} busy={!!busy} review={()=>{
         const {repo, sha} = screen.project;
         void run<GitHubPlan>('Reviewing target…', {action:'plan', installation:repo.installation, repo:repo.id, sha, name:repo.name, branch:repo.branch,

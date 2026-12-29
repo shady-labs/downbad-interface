@@ -1,15 +1,22 @@
+import {useState} from 'react';
 import type {GitHubDiscovery, GitHubJob, GitHubPlan, GitHubService} from '../../shared/contracts.ts';
 import {Input} from '../../shared/controls.tsx';
-import {active, githubLink, milestones, monitorHref, productionTarget, region, safeTarget, steps, temporaryVercel} from './model.ts';
+import {active, domainChoices, githubLink, milestones, monitorHref, productionTarget, region, safeTarget, steps, temporaryVercel} from './model.ts';
+
+const sources = {homepage:'GitHub homepage', deployment:'GitHub deployment', package:'package.json'};
 
 export function Target({project, service, target, enter, manual, setManual, busy, review}: {
   project: GitHubDiscovery; service: GitHubService; target: string; enter(value: string): void;
   manual: boolean; setManual(value: boolean): void; busy: boolean; review(): void;
 }) {
+  const choices = domainChoices(project, service.root);
+  const selected = choices.find(item=>item.origin === target);
+  const [editing, edit] = useState(!!target && !selected);
   if (service.kind === 'worker') return <p>Worker without HTTP? <a className="link-inline" href="#monitors?new=1&type=heartbeat">Use a heartbeat</a> or <a className="link-inline" href="#infrastructure">monitor the server</a>.</p>;
   const proposal = service.kind === 'pr' && project.repo.write;
   const route = manual ? undefined : service.route;
   const resolved = productionTarget(target, route);
+  const custom = editing || !choices.length || choices.length === 1 && (manual || !selected);
   const invalid = target.length > 0 && !resolved;
   const message = temporaryVercel(target) ? 'Use your permanent production domain here.' :
     safeTarget(target.trim()) ? 'Use the site address or '+route+'.' : 'Use a public HTTPS URL without credentials, queries or fragments.';
@@ -19,20 +26,34 @@ export function Target({project, service, target, enter, manual, setManual, busy
   }}>
     <h3>{service.root} · {service.framework}</h3>
     {service.kind === 'existing' && <p>Found {service.route} in the repository. Check that it’s live.</p>}
-    {service.kind === 'manual' && <p>No supported health route found. Enter a live endpoint.</p>}
+    {service.kind === 'manual' && <p>Check that this URL serves a live endpoint.</p>}
     {service.kind === 'pr' && !proposal && <p>Read-only access. Use a live endpoint or ask a maintainer to add one.</p>}
     {(proposal || service.kind === 'existing') && <div className="actions">
       <button type="button" className="button secondary compact" disabled={busy} aria-pressed={!manual} onClick={()=>setManual(false)}>{proposal ? 'Propose' : 'Use'} {service.route}</button>
       <button type="button" className="button secondary compact" disabled={busy} aria-pressed={manual} onClick={()=>setManual(true)}>Use existing URL</button>
     </div>}
-    {project.production && <small>Suggested by production deployment · {project.production}</small>}
-    <label>Public production URL
-      <Input type="url" required maxLength={400} autoComplete="off" spellCheck={false}
+    {custom ? <label>Public production URL
+      <Input type="url" required maxLength={400} autoComplete="off" spellCheck={false} autoFocus={editing}
         placeholder={route ? 'https://example.com' : 'https://example.com/health'} value={target}
         onChange={event=>enter(event.target.value)} disabled={busy}/>
-    </label>
+    </label> : choices.length > 1 ? <label>Production domain
+      <select required className="console-input" value={target} disabled={busy} onChange={event=>{
+        if (event.target.value === 'custom') {edit(true);return;}
+        enter(event.target.value);
+      }}>
+        <option value="">Choose a domain</option>
+        {choices.map(choice=><option key={choice.origin} value={choice.origin}>{choice.origin} · {sources[choice.source]}</option>)}
+        <option value="custom">Enter another URL</option>
+      </select>
+    </label> : selected && <div className="grid gap-1">
+      <small>Suggested from {sources[selected.source]}</small>
+      <div className="actions">
+        <strong>{selected.origin}<wbr/>{route}</strong>
+        <button type="button" className="button secondary compact" disabled={busy} onClick={()=>edit(true)}>Edit</button>
+      </div>
+    </div>}
     {invalid ? <p role="alert">{message}</p>
-      : <small className="[overflow-wrap:anywhere]">{resolved && route ? resolved : route ? 'Paste your live site URL. We’ll add '+route+'.' : 'Use a live endpoint you control.'}</small>}
+      : (custom || choices.length > 1 && resolved) && <small className="[overflow-wrap:anywhere]">{resolved && route ? resolved : route ? 'Enter your live site URL. We’ll add '+route+'.' : 'Use a live endpoint you control.'}</small>}
     <div><button className="button primary" disabled={busy || invalid || !target.trim()}>Review setup</button></div>
   </form>;
 }

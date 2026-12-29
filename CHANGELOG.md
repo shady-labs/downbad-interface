@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- GitHub import suggests the production URL and adds the health path. Edit the suggestion or choose between domains without connecting Vercel.
+
 - Open GitHub import to signed-in workspace members. Verify the reviewed Next.js health route at the permanent URL without Vercel tokens, environment changes or deployment reporting.
 
 - Keep GitHub setup progress live during Vercel deployment and late production events, including while manual verification is available.

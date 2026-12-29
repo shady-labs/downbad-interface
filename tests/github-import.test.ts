@@ -4,7 +4,7 @@ import {createSite} from '../src/server/site.ts';
 import type {GitHubRepo} from '../src/ui/shared/contracts.ts';
 import {HttpError} from '../src/ui/shared/http.ts';
 import {githubCallback} from '../src/ui/workspace/github/callback.ts';
-import {failure, findRepos, githubLink, productionTarget, safeTarget} from '../src/ui/workspace/github/model.ts';
+import {domainChoices, failure, findRepos, githubLink, productionTarget, safeTarget} from '../src/ui/workspace/github/model.ts';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {importBundle, listen} from './helpers.ts';
@@ -116,6 +116,19 @@ test('setup progress counts confirmed milestones and separates setup from the fi
   assert.equal(milestones({...job,state:'ready',pr,result})?.completed,5);
   assert.equal(milestones({...job,state:'cancelled'}),undefined);
   assert.equal(milestones({...job,state:'changed'}),undefined);
+});
+
+test('production suggestions are scoped to the selected service and support previous APIs',()=>{
+  const repo={id:2,installation:7,name:'orbit/test',branch:'main',write:true,private:true};
+  const service={kind:'pr',framework:'Next.js',root:'.',route:'/api/health'} as const;
+  const origin='https://shop.example.com';
+  const project={repo,sha:'a'.repeat(40),services:[service],production:origin};
+  const hint={origin,source:'homepage' as const};
+  assert.deepEqual(domainChoices(project,'.'),[{origin,source:'deployment'}]);
+  assert.deepEqual(domainChoices({...project,services:[service,{...service,root:'api'}]},'api'),[]);
+  const suggestions={'.':[hint,{...hint,origin:origin+'/docs'},{...hint,origin:'https://shop-git-preview-user.vercel.app'}]};
+  assert.deepEqual(domainChoices({...project,suggestions},'.'),[hint]);
+  assert.deepEqual(domainChoices({...project,suggestions},'constructor'),[]);
 });
 
 test('production target fills only the selected health path and excludes temporary Vercel URLs',()=>{
