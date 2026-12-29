@@ -43,9 +43,10 @@ capacity and the latest commit before retrying production.
 
 The Production workflow requests a build of the latest `master` for runtime
 changes in `team-shady/cockblock`. Only `preview/*` branches request preview
-URLs. GitHub CI runs on every PR. Run the [local checks](README.md#checks)
-before merging. Vercel builds do not run the full test suite. Set the preview
-API origin to an isolated API before testing the gateway.
+URLs. GitHub CI runs on every PR. Run the
+[local checks](../README.md#formatting-and-checks) before merging. Vercel builds
+do not run the full test suite. Set the preview API origin to an isolated API
+before testing the gateway.
 
 ## Live pilot routing
 

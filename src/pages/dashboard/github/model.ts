@@ -28,6 +28,10 @@ export function failure(error: unknown) {
     Object.hasOwn(errors, error.kind)
       ? (error.kind as keyof typeof errors)
       : 'unavailable';
+  return setupIssue(kind);
+}
+
+export function setupIssue(kind: keyof typeof errors) {
   return { kind, message: errors[kind] };
 }
 

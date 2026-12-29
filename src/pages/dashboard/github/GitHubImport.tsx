@@ -26,6 +26,7 @@ import {
   githubLink,
   monitorHref,
   productionTarget,
+  setupIssue,
   steps,
 } from './model.ts';
 import { Progress, Review, Target } from './Setup.tsx';
@@ -293,7 +294,7 @@ export default function GitHubImport({
           project.sha !== sha
         ) {
           back();
-          report(failure(new Error('changed')));
+          report(setupIssue('changed'));
           return;
         }
         const service =
@@ -594,8 +595,9 @@ export default function GitHubImport({
         <details>
           <summary>Disconnect GitHub</summary>
           <p>
-            Stop pending setup in this workspace. Existing monitors and pull
-            requests stay in place.
+            Stop pending setup in this workspace. To revoke access or close a
+            PR, use GitHub. Existing checks keep running until paused in
+            Monitors.
           </p>
           <button
             className="button danger compact"

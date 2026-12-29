@@ -379,6 +379,7 @@ function DashboardLayout({
     (key) => !visit || key !== 'developers',
   );
   const main = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const menuHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (dialog === 'switch' || dialog === 'account')
@@ -430,13 +431,16 @@ function DashboardLayout({
       window.scrollTo(0, 0);
     }
     function handleKey(event: KeyboardEvent) {
-      if (event.key === 'Escape')
-        dispatch({ type: 'menu-changed', open: false });
+      if (event.defaultPrevented || document.querySelector('dialog[open]'))
+        return;
       if (
-        !(event.metaKey || event.ctrlKey) ||
-        event.key.toLowerCase() !== 'k' ||
-        document.querySelector('dialog[open]')
-      )
+        event.key === 'Escape' &&
+        menuButton.current?.getAttribute('aria-expanded') === 'true'
+      ) {
+        dispatch({ type: 'menu-changed', open: false });
+        menuButton.current.focus();
+      }
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k')
         return;
       event.preventDefault();
       dispatch({ type: 'quick-actions-opened' });
@@ -604,6 +608,7 @@ function DashboardLayout({
         </div>
         <button
           className="button secondary compact mobile-menu"
+          ref={menuButton}
           aria-label="Menu"
           aria-expanded={menu}
           aria-controls="workspace-navigation"

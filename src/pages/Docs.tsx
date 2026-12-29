@@ -102,34 +102,35 @@ export function Documentation() {
           organization requires approval, ask an owner, then refresh.
         </p>
         <p>
-          Search Quick actions for GitHub to return here. Select one repository
-          and service. Choose Continue for a single root service. Use another
-          endpoint keeps your repository selected. Leave GitHub setup opens a
-          standalone monitor. pninefive reads selected project files to find
-          health routes. Confirm the public HTTPS production address you
-          control. Keep previews, private URLs and secrets out. For a private
-          service use <a href="#private">private checks</a>.
+          Select a repository and service. Review the suggested production URL,
+          choose a domain or enter your own. Use a public HTTPS address you
+          control. Keep preview links and secrets out. For a private service,
+          use <a href="#private">private checks</a>.
         </p>
         <p>
-          Review the target, interval, region and alerts. Reuse a matching
+          <strong>Use another endpoint</strong> keeps the repository selected.
+          <strong> Leave GitHub setup</strong> opens a standalone monitor. If
+          the service changes while you’re away, select it again and review the
+          new revision.
+        </p>
+        <p>
+          Check the target, interval, region and alerts. Reuse a matching
           monitor or start a workspace check. For supported Next.js services,{' '}
-          <strong>Open setup PR</strong> proposes the reviewed route and tests.
-          Review and merge the PR. Your hosting provider deploys it.
+          <strong>Open setup PR</strong> proposes a health route and tests.
+          Review and merge the PR. Your hosting provider deploys it. No Vercel
+          settings or tokens are needed.
         </p>
         <p>
-          Review the suggested production URL or edit it. Pick a domain if
-          several appear. Enter yours if none appear. We’ll add the health path
-          and check the reviewed route after merge. No Vercel settings or tokens
-          are needed. Avoid preview links. If a proxy strips the setup header,
-          use <strong>Verify live endpoint</strong> only after confirming the
-          release is live.
+          We check the reviewed route after merge. If a proxy strips the setup
+          header, use <strong>Verify live endpoint</strong> only after
+          confirming the release is live.
         </p>
         <p>
-          Setup updates automatically. If you leave, choose{' '}
-          <strong>Resume setup</strong> beside the repository. A failed first
-          reading means the monitor exists and the check failed. Open the
-          monitor for details. No deployment, machine agent, assistant grant or
-          public status page is created by import.
+          Setup updates automatically. To return, search Quick actions for
+          GitHub and choose <strong>Resume setup</strong> beside the repository.
+          A failed first reading means the monitor exists and the check failed.
+          Open the monitor for details. No deployment, machine agent, assistant
+          grant or public status page is created by import.
         </p>
         <p>
           <strong>Cancel setup</strong> stops that pending job.{' '}

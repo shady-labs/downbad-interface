@@ -33,6 +33,7 @@ try {
         const page = await browser.newPage({
           viewport: { width, height: 820 },
           reducedMotion: 'reduce',
+          hasTouch: width <= 390,
         });
         page.setDefaultTimeout(5000);
         await page.addInitScript(
@@ -191,6 +192,37 @@ try {
           .first()
           .waitFor();
         await checkWidth();
+        if (width <= 390) {
+          const menu = button('Menu');
+          await menu.tap();
+          for (const name of [
+            'Add monitoring',
+            'Quick actions',
+            'Workspace & account',
+          ]) {
+            const opener = button(name);
+            await opener.press('Enter');
+            const dialog = page.getByRole('dialog');
+            await dialog.waitFor();
+            await page.keyboard.press('Escape');
+            await dialog.waitFor({ state: 'detached' });
+            assert.equal(await menu.getAttribute('aria-expanded'), 'true');
+            assert.equal(
+              await opener.evaluate(
+                (el: HTMLElement) => el === document.activeElement,
+              ),
+              true,
+            );
+          }
+          await page.keyboard.press('Escape');
+          assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+          assert.equal(
+            await menu.evaluate(
+              (el: HTMLElement) => el === document.activeElement,
+            ),
+            true,
+          );
+        }
         const interfaces = page.locator('details').filter({
           has: page.getByText('Network interfaces', { exact: true }),
         });

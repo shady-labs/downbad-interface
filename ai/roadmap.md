@@ -7,9 +7,11 @@ it is not a sprint schedule or a shipped-work archive.
 
 ## Current questions
 
-- [Product cleanup #150](https://github.com/shady-labs/downbad-interface/issues/150):
-  simplify the repository and review one customer journey at a time. Preserve
-  the product’s pixel identity, consent and accurate service state.
+- [Product review #150](https://github.com/shady-labs/downbad-interface/issues/150)
+  tracks the customer journeys. Keep the physical phone check separate from
+  synthetic coverage.
+  [Contributor workflow #157](https://github.com/shady-labs/downbad-interface/issues/157)
+  owns test and tooling cleanup across repositories.
 - [Performance #45](https://github.com/shady-labs/downbad-interface/issues/45):
   measure actual route and chart costs before adding infrastructure or
   abstractions. Repeat equivalent workloads only when investigating a

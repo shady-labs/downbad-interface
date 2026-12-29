@@ -180,45 +180,23 @@ and Codex both follow this file; neither gets a different implementation policy.
   partial issues and epics open until their full scope is verified. Never put
   private project data in public updates.
 
-## Current work · 29 Dec 2026
+## Current work · Dashboard navigation and GitHub import
 
-Local-only follow-up on `refactor/repository-layout`; do not commit, push,
-update the existing PR or publish this work without a new instruction. The
-previously pushed layout remains unchanged on GitHub.
+[Product review #150](https://github.com/shady-labs/downbad-interface/issues/150)
+owns the journey matrix and rollout evidence. The earlier layout change shipped
+in #159. Keep the mobile menu available when dismissing a nested dialog. Escape
+on the menu returns focus to Menu. Choosing a destination closes navigation.
+Recheck repository access and revision on history navigation. A changed revision
+requires another review, never a replayed approval.
 
-Remove the alert/editor and CLI/tool dependency cycles. Keep access logic free
-of rendering and chart contracts independent of UI. One typed dashboard reducer
-owns route, dialog, command, menu and notice transitions; workspace remounts
-reset its transient state. Resource state now has explicit loading/ready/failed
-variants, atomic timestamps and retained snapshots after failed refreshes. A
-confirmed null response stays distinct from having no accepted snapshot. Zustand
-retains shared preferences, not credentials or copies of server snapshots.
-Runtime behavior and current compatibility paths must remain intact. The full
-local gate passed with 165 tests, and the existing monitoring and GitHub import
-rehearsals passed in both themes, including 320px and 200% text. Monitoring now
-verifies quick-action navigation, one synthetic email-rule receipt with the
-exact audience, and the shared CLI snippet. Native Windows and hosted CI have
-not been run for this unpublished follow-up.
-
-The existing architecture suite now checks the actual TypeScript AST, complete
-source dependency graph, layer direction, explicit `any`, missing imports and
-opaque dynamic imports. The existing pre-push hook requires a clean committed
-tree, validates the actual incoming branch range, and runs `npm run check`; CI
-runs the same gate against the event's review base. No new checker script,
-folder or dependency is needed.
+Use the monitoring and GitHub import rehearsals for these transitions. Fixture
+responses and viewport tests cannot attest to a physical device or live OAuth.
+For the deferred phone check, use a normal signed-in workspace, reopen an
+existing setup, then go back and reload. Check the result and focus without
+creating a new job or changing permissions. Revert this web change as a unit if
+navigation regresses. No companion release or data migration is needed.
 
 ## File additions for this change
 
-Every new path must have an exact row with its purpose and why an existing owner
-cannot contain it. Folder rows end in `/`; a folder justification does not
-replace individual file reasons. Update this table for the current push, not as
-a growing historical ledger. Renames need a reason too. The architecture suite
-compares local tracked/untracked paths to the review base; the push hook
-supplies the remote's previous SHA (or the master merge base for a new branch).
-
-| Path                                           | Purpose                                                                                | Why an existing owner cannot contain it                                                                                                       |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/dashboard/state.ts`                 | Pure dashboard state and named atomic transitions.                                     | Keeping coordinated transitions among JSX handlers obscured their order and allowed partial resets; the component now reads one tested model. |
-| `src/pages/dashboard/alerts/EmailRuleForm.tsx` | Leaf email form, recipient entry and saved-rule receipt reused by editor and settings. | Keeping the form in its settings parent forced the editor and settings to import each other; neither parent may own their shared leaf.        |
-| `src/shared/access.ts`                         | Rename the access/session lifetime module after removing rendering.                    | The existing `.tsx` owner mixed hooks and a view; its pure hook module is now TypeScript and the existing feedback module owns the view.      |
-| `src/shared/connection.ts`                     | Shared connection identity and grant validation, moved without changing the contract.  | Login must not import a dashboard screen's private module; both consumers now use the existing shared layer.                                  |
+None. Existing dashboard, import, browser rehearsal and guide files own these
+changes.

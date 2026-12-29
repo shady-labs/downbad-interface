@@ -127,6 +127,11 @@ try {
                       ],
               });
             case 'repos':
+              if (mode === 'revoked')
+                return reply(
+                  { kind: 'access', error: 'internal details' },
+                  422,
+                );
               if (mode === 'rate')
                 return reply({ kind: 'rate', error: 'internal details' }, 422);
               return reply({
@@ -149,7 +154,7 @@ try {
               assert.equal(data.repo, 12);
               return reply({
                 repo,
-                sha: 'abbacdef'.repeat(5),
+                sha: (mode === 'changed' ? 'abcdabcd' : 'abbacdef').repeat(5),
                 suggestions: {
                   'apps/shop':
                     commits === 0
@@ -315,7 +320,16 @@ try {
         );
         if (
           process.env.GITHUB_CAPTURES &&
-          (name === 'picker' || name === 'progress' || name === 'target') &&
+          [
+            'connect',
+            'picker',
+            'services',
+            'target',
+            'review',
+            'progress',
+            'result',
+            'disconnect',
+          ].includes(name) &&
           scale === 100
         ) {
           await section.screenshot({
@@ -365,6 +379,17 @@ try {
       await page.waitForFunction(
         () => document.activeElement?.id === 'repo-12',
       );
+      if (auto) {
+        await action('Monitor');
+        await action('Select apps/api');
+        await section.getByLabel('Public production URL').waitFor();
+        mode = 'changed';
+        await page.goBack();
+        await section.getByText(/The service changed/).waitFor();
+        await section.getByText(repo.name).waitFor();
+        assert.equal(await section.getByText('Open setup PR').count(), 0);
+        mode = 'normal';
+      }
       for (let i = 0; i < 2; i++) {
         await action('Monitor');
         await section.getByText('Select apps/api').waitFor();
@@ -507,7 +532,8 @@ try {
           target,
           updated: Date.UTC(2026, 11, 1),
         });
-        await action('Refresh');
+        await page.reload();
+        await account.selectOption('2');
         await action('Resume setup');
         const bar = section.getByRole('progressbar');
         await section.getByText('Checking endpoint', { exact: true }).waitFor();
@@ -553,6 +579,13 @@ try {
         await section.innerText(),
         /internal details|platform/,
       );
+      mode = 'revoked';
+      await action('Refresh');
+      await section.getByText(/GitHub access changed/).waitFor();
+      assert.doesNotMatch(
+        await section.innerText(),
+        /internal details|platform/,
+      );
       mode = 'waiting';
       await action('Refresh');
       await section.getByText(/Waiting for organization approval/).waitFor();
@@ -563,6 +596,8 @@ try {
         'https://github.com/apps/fixture/installations/new',
       );
       await action('Disconnect GitHub');
+      await section.getByText(/paused in Monitors/).waitFor();
+      await widthCheck('disconnect');
       await action('Confirm disconnect');
       await section.getByText('Connect GitHub').waitFor();
       assert.equal(commits, 2);
