@@ -1,5 +1,11 @@
 # pninefive web handoff
 
+## Automatic GitHub setup progress · 29 Dec 2026 UTC
+
+[Web #122](https://github.com/shady-labs/downbad-interface/issues/122) · [Guide](docs/github-import/README.md#read-setup-progress). Web only. The progress view defers the first poll after a fresh snapshot, resumes immediately on tab return and polls every five seconds while awaiting the first reading. Brief failures back off up to one minute. Keep access checks, explicit verification, retry after failed deploy and cancellation separate. Only confirmed steps fill. Other resource consumers retain immediate loading.
+
+The isolated Chrome and Go rehearsal used the public fixture with synthetic authorization, disposable PostgreSQL and a real HTTP 200. Confirmed moving stripes, no manual refresh and no request after completion. Retest direct and PR paths, tab return, temporary failure, reduced motion and 320px at 200% in both themes. Release owner verifies the deployed web SHA and fixture. Revert web alone if needed. Coordinate future screen changes with #150.
+
 ## Production URL discovery · 29 Dec 2026 UTC
 
 [Interface #122](https://github.com/shady-labs/downbad-interface/issues/122) · [Import guide](docs/github-import/README.md) · Ship the API first. No Vercel access or new GitHub permissions. For one candidate show the resolved endpoint and Edit. Multiple require selection. Empty results retain manual URL entry. Treat metadata as untrusted text and keep the final review. Regression checks cover both themes, keyboard, touch, zoom, service changes and older deployment-only responses. The synthetic fixture’s homepage produced a real worker HTTP 200 in the isolated API rehearsal with simulated OAuth and PR events. No live monitor edits. Roll back web before API.

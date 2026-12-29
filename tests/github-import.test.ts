@@ -118,6 +118,26 @@ test('setup progress counts confirmed milestones and separates setup from the fi
   assert.equal(milestones({...job,state:'changed'}),undefined);
 });
 
+test('only an active setup step shows stripes and a failed reading still completes setup',async()=>{
+  const {Progress}=await importBundle<typeof import('../src/ui/workspace/github/Setup.tsx')>(
+    "export * from './src/ui/workspace/github/Setup.tsx';",{external:true});
+  const job={repo:1,id:'check',root:'.',state:'checking',target:'https://example.com',updated:1} as const;
+  const props={job,busy:false,update(){},back(){}};
+  const pending=renderToStaticMarkup(createElement(Progress,props));
+  assert.equal(pending.match(/setup-stripes/g)?.length,1);
+  assert.match(pending,/updates automatically/);
+  assert.doesNotMatch(pending,/Refresh progress|Resume updates/);
+  const paused=renderToStaticMarkup(createElement(Progress,{...props,paused:true}));
+  assert.match(paused,/setup-paused/);
+  assert.match(paused,/Resume updates/);
+  assert.doesNotMatch(paused,/updates automatically/);
+  const result={time:2,region:'iad1',status:'Failed',code:503};
+  const ready=renderToStaticMarkup(createElement(Progress,{...props,job:{...job,state:'ready',result}}));
+  assert.doesNotMatch(ready,/setup-stripes|Refresh progress/);
+  assert.match(ready,/aria-valuenow="2"/);
+  assert.match(ready,/HTTP 503/);
+});
+
 test('production suggestions are scoped to the selected service and support previous APIs',()=>{
   const repo={id:2,installation:7,name:'orbit/test',branch:'main',write:true,private:true};
   const service={kind:'pr',framework:'Next.js',root:'.',route:'/api/health'} as const;

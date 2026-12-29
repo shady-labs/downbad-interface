@@ -24,7 +24,11 @@ The new route includes a public setup marker. pninefive compares it with the app
 
 ## Read setup progress
 
-Each yellow segment is a completed step. The striped segment and step label show the current stage. A stopped deployment waits for an explicit retry. For an existing endpoint, the bar shows only Check and Result. A completed check can still report downtime. Review the HTTP status or error before treating the service as healthy.
+The striped segment marks the active step. It stays still with reduced motion. Yellow segments show confirmed steps. No refresh is needed.
+
+While **Checking endpoint** is visible, the dashboard looks for the first result every five seconds. This leaves the monitor’s check interval unchanged. Switching tabs pauses these requests. Returning checks immediately. Brief connection failures retry automatically. If updates pause for a rate limit, wait before choosing **Resume updates**.
+
+A stopped deployment waits for an explicit retry. For an existing endpoint, the bar shows only Check and Result. A completed check can still report downtime. Review the HTTP status or error before treating the service as healthy.
 
 ## Local verification
 

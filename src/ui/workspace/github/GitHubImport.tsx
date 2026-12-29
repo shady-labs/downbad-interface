@@ -233,9 +233,9 @@ export default function GitHubImport({api, workspace}: {api: Request; workspace:
     {screen.step === 'review' && screen.plan && <Review plan={screen.plan} service={screen.service} busy={!!busy}
       commit={()=>void run<GitHubJob>('Starting setup…', {action:'commit',id:screen.plan?.id}, progress)}/>}
     {screen.step === 'progress' && !issue && !busy && active(screen.job) &&
-      <Poll key={screen.job.state} api={api} job={screen.job} result={next=>show({step:'progress',job:next})}
+      <Poll key={screen.job.id+':'+screen.job.state} api={api} job={screen.job} result={next=>show({step:'progress',job:next})}
         problem={error=>{if (['expired','access','changed','disabled','conflict'].includes(error.kind)) back();report(error);}}/>}
-    {screen.step === 'progress' && <Progress job={screen.job} busy={!!busy} update={action=>void run<GitHubJob>('Updating setup…',{action,id:screen.job.id},progress)} back={back}/>}
+    {screen.step === 'progress' && <Progress job={screen.job} paused={!!issue} busy={!!busy} update={action=>void run<GitHubJob>('Updating setup…',{action,id:screen.job.id},progress)} back={back}/>}
     {screen.step !== 'progress' && <div className="actions">{manual}<a className="link-inline" href="/docs#private" target="_blank" rel="noreferrer">Private service? ↗</a></div>}
   </section>;
 }
@@ -245,22 +245,31 @@ export default function GitHubImport({api, workspace}: {api: Request; workspace:
 function Poll({api, job, result, problem}: {
   api: Request; job: GitHubJob; result(job: GitHubJob): void; problem(error: ReturnType<typeof failure>): void;
 }) {
-  const deliver = useEffectEvent(result);
-  const fail = useEffectEvent(problem);
-  const delay = job.state === 'opening' ? 4000 : job.state === 'checking' || job.state === 'deployment' ? 20000 : 60000;
+  const [misses, setMisses] = useState(0);
+  const cadence = job.state === 'opening' ? 4000 : job.state === 'checking' ? 5000 :
+    job.state === 'deployment' ? 20000 : 60000;
+  const interval = Math.min(60000, cadence * 2 ** misses);
   const load = useCallback(async (signal: AbortSignal) => {
-    await new Promise<void>((resolve, reject) => {
-      const timer = setTimeout(resolve, delay);
-      signal.addEventListener('abort', () => { clearTimeout(timer);reject(signal.reason); }, {once:true});
-    });
     try {
-      return {next: await api<GitHubJob>('/github','POST',{action:'refresh',id:job.id},signal)};
+      const timeout = AbortSignal.timeout(15000);
+      const next = await api<GitHubJob>('/github','POST',{action:'refresh',id:job.id},AbortSignal.any([signal, timeout]));
+      if (!next || next.id !== job.id) throw new Error();
+      return {next};
     } catch (error) { return {error:failure(error)}; }
-  }, [api, delay, job.id]);
-  const {data} = useResource(load,0,delay);
-  useEffect(()=>{
-    if (data?.error) fail(data.error);
-    if (data?.next) deliver(data.next);
-  },[data]);
-  return null;
+  }, [api, job.id]);
+  const {data} = useResource(load, 0, {interval, deferFirst:true});
+  const receive = useEffectEvent(()=>{
+    if (data?.next) {
+      setMisses(0);
+      result(data.next);
+    } else if (data?.error) {
+      // A background worker can briefly hold the same job lock. Persistent
+      // conflicts and authorization failures still require a fresh review.
+      if (data.error.kind === 'unavailable' || (data.error.kind === 'conflict' && misses === 0)) {
+        setMisses(value=>Math.min(4, value+1));
+      } else problem(data.error);
+    }
+  });
+  useEffect(()=>{ receive(); },[data]);
+  return misses ? <small role="status">Reconnecting to setup…</small> : null;
 }

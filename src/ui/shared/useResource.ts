@@ -5,7 +5,9 @@ type Resource<T> =
   | { data: T; error?: string }
   | { data?: undefined; error?: string };
 
-export function useResource<T>(load: (signal: AbortSignal) => Promise<T>, revision: number, pollMs?: number, pauseForDialog = false) {
+export function useResource<T>(load: (signal: AbortSignal) => Promise<T>, revision: number, poll?: number | {interval: number; deferFirst: true}, pauseForDialog = false) {
+  const pollMs = typeof poll === 'object' ? poll.interval : poll;
+  const deferFirst = typeof poll === 'object' && poll.deferFirst;
   const [result, setResult] = useState<Resource<T>>({});
   const [updatedAt, setUpdatedAt] = useState(0);
   const [retry, setRetry] = useState(0);
@@ -40,12 +42,16 @@ export function useResource<T>(load: (signal: AbortSignal) => Promise<T>, revisi
       if (!document.hidden) void request();
     }
     if (pollMs) document.addEventListener('visibilitychange', onVisibility);
-    void request();
+    // A newly received snapshot can wait one interval. Returning to a visible
+    // tab always refreshes immediately, even if it hid during the initial wait.
+    if (pollMs && deferFirst) {
+      if (!document.hidden) timer = setTimeout(() => void request(true), pollMs);
+    } else void request();
     return () => {
       controller?.abort();
       clearTimeout(timer);
       if (pollMs) document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [load, revision, retry, pollMs, pauseForDialog]);
+  }, [load, revision, retry, pollMs, pauseForDialog, deferFirst]);
   return { ...result, refresh, updatedAt };
 }
