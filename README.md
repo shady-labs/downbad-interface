@@ -1,6 +1,6 @@
 # pninefive web
 
-[Start monitoring](https://pninefive.xyz/#ai) opens in **Dashboard** mode. Choose **Website or API** to add a check, **Computer or server** for Infrastructure, or **GitHub project** to import a service. Choose **AI assistant** to see the prompts instead. Select a card to copy its prompt. If clipboard access is blocked, select the text shown below the cards. Copying does not grant access or install anything.
+[Start monitoring](https://pninefive.xyz/#ai) opens in **Dashboard** mode. These links work before the page finishes loading. Choose **Website or API** to add a check, **Computer or server** for Infrastructure, or **GitHub project** to import a service. Choose **AI assistant** to see the prompts instead. Select a card to copy its prompt. If clipboard access is blocked, select the text shown below the cards. Copying does not grant access or install anything.
 
 [Product cleanup and 49 review checks](docs/workspace-review/cleanup-49.md) · Choose a website, a computer or server, or a project. For machines, confirm where the agent runs. Agent reports and external uptime checks have separate results. A check created from Infrastructure uses the server name. Rename it later in **Monitors → Edit**.
 
