@@ -28,3 +28,15 @@
   .pixel-bot { animation: bot-chomp 400ms steps(10) 300ms infinite; }
   @keyframes bot-chomp { from { background-position-x: 0; } to { background-position-x: -1300px; } }
 }
+
+/* A moving stripe indicates activity. Only confirmed steps fill in. */
+.setup-stripes {
+  background-color: var(--console-purple-panel);
+  background-image: repeating-linear-gradient(120deg, var(--console-purple) 0 4px, transparent 4px 8px);
+  background-size: calc(100% + 10px) 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .setup-stripes:not(.setup-paused) { animation: setup-advance 550ms linear infinite; }
+  /* Travel one stripe without a jump at the loop boundary. */
+  @keyframes setup-advance { from { background-position-x: calc(-8px / sin(120deg)); } to { background-position-x: 0; } }
+}

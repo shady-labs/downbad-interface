@@ -85,7 +85,7 @@ function stamp(time: number) {
   return new Date(time).toLocaleString('en-GB', {timeZone:'UTC'})+' UTC';
 }
 
-function MilestoneBar({job}: {job: GitHubJob}) {
+function MilestoneBar({job, paused}: {job: GitHubJob; paused: boolean}) {
   const track = milestones(job);
   if (!track) return <h3>{steps[job.state]}</h3>;
   const {labels, index, completed, stopped, title} = track;
@@ -101,9 +101,9 @@ function MilestoneBar({job}: {job: GitHubJob}) {
         const current = i === index && i >= completed;
         const tone = i < completed ? 'bg-action border-(--graph)' : !current ? 'bg-surface border-line' :
           stopped ? 'bg-red border-red' :
-          'border-(--console-purple) [background:repeating-linear-gradient(120deg,var(--console-purple)_0_4px,var(--console-purple-panel)_4px_8px)]';
+          'border-(--console-purple) setup-stripes'+(paused ? ' setup-paused' : '');
         return <div key={label} className="flex-1 grid gap-1">
-          <span className={'block h-[9px] border border-solid '+tone}/>
+          <span className={'block h-[9px] border border-solid motion:transition-colors motion:duration-300 '+tone}/>
           <span className={'below-40rem:hidden text-[.8rem] '+(current ? stopped ? 'text-red' : 'text-(--console-purple) font-[700]' : 'text-muted')}>
             {i < completed ? '✓ ' : current ? stopped ? '× ' : '› ' : ''}{label}
           </span>
@@ -113,20 +113,21 @@ function MilestoneBar({job}: {job: GitHubJob}) {
   </div>;
 }
 
-export function Progress({job, busy, update, back}: {
-  job: GitHubJob; busy: boolean; update(action: 'cancel'|'refresh'|'verify'|'retry'): void; back(): void;
+export function Progress({job, busy, update, back, paused = false}: {
+  job: GitHubJob; paused?: boolean; busy: boolean; update(action: 'cancel'|'refresh'|'verify'|'retry'): void; back(): void;
 }) {
   const pr = githubLink(job.pr, 'pr');
   const result = job.result;
   const pending = active(job);
+  const path = job.target.indexOf('/', 'https://'.length);
   return <section className="card card-body grid gap-3 grid-cols-[minmax(0,1fr)]" aria-live="polite">
-    <MilestoneBar job={job}/>
-    <b>{job.root} · {job.target}</b>
-    <small>Updated {stamp(job.updated)}</small>
+    <MilestoneBar job={job} paused={paused}/>
+    <b>{job.root !== '.' && job.root+' · '}{path < 0 ? job.target : <>{job.target.slice(0,path)}<wbr/>{job.target.slice(path)}</>}</b>
+    <small aria-live="off">Updated {stamp(job.updated)}</small>
     {job.state === 'review' && <p>Review the changes in GitHub. Merge only after tests pass.</p>}
     {job.state === 'deployment' && <p>We’ll check the production URL automatically. Previews don’t count.</p>}
     {job.state === 'manual' && <p>Still watching for deployment. Verify manually only if the merged route is live.</p>}
-    {job.state === 'checking' && <p>Your monitor is running. The first result will appear here.</p>}
+    {job.state === 'checking' && !paused && <p>Waiting for the first reading. This updates automatically.</p>}
     {job.state === 'failed' && <p>The production deployment failed. Redeploy the same revision, then retry.</p>}
     {job.state === 'changed' && <p>Open the repository again and review the latest service and target.</p>}
     {job.state === 'ready' && result && <div>
@@ -136,7 +137,7 @@ export function Progress({job, busy, update, back}: {
     <div className="actions">
       {pr && <a className="button secondary" href={pr} target="_blank" rel="noopener noreferrer">View PR ↗</a>}
       {job.monitor && <a className="button primary" href={monitorHref(job.monitor)}>View monitor</a>}
-      {pending && <button className="button secondary" disabled={busy} onClick={()=>update('refresh')}>Refresh progress</button>}
+      {paused && pending && <button className="button secondary" disabled={busy} onClick={()=>update('refresh')}>Resume updates</button>}
       {job.state === 'failed' && <button className="button primary" disabled={busy} onClick={()=>update('retry')}>Retry after redeploy</button>}
       {job.state === 'manual' && <button className="button primary" disabled={busy} onClick={()=>update('verify')}>Verify live endpoint</button>}
       {!pending && job.state !== 'ready' && <button className="button secondary" onClick={back}>Choose repository</button>}

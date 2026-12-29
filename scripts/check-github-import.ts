@@ -25,7 +25,7 @@ try {
   try {
     for (const theme of ['light','graphite']) for (const [width,scale] of [[1366,100],[390,100],[320,200]] as const) {
       const touch=width<500;
-      const page=await browser.newPage({viewport:{width,height:820}, reducedMotion:'reduce', hasTouch:touch});
+      const page=await browser.newPage({viewport:{width,height:820}, reducedMotion:width===1366?'no-preference':'reduce', hasTouch:touch});
       page.setDefaultTimeout(4000);
       const auto=width===1366;
       if(auto) await page.clock.install();
@@ -36,6 +36,7 @@ try {
       const errors: string[]=[];
       page.on('pageerror',(error:Error)=>errors.push(error.message));
       const jobs: GitHubJob[]=[];
+      let directPolls=0;
       let connected=false, callbacks=0, commits=0, mode='normal';
       const repo: GitHubRepo={id:12,installation:2,name:'orbit-labs/platform',branch:'main',private:true,language:'TypeScript',write:true,jobs};
       await page.route('**/*',(route:Route)=>{
@@ -80,6 +81,13 @@ try {
             case 'cancel': assert.ok(job);jobs.length=0;return reply({...job,state:'cancelled'});
             case 'refresh':
               assert.ok(job);
+              if(job.id==='direct'){
+                directPolls++;
+                assert.equal(data.id,'direct');
+                if(directPolls===1)return reply({kind:'unavailable'},503);
+                if(directPolls===2)return reply({...job,updated:job.updated+10000});
+                return reply({...job,state:'ready',result:{time:job.updated+15000,status:'Operational',code:200,region:'iad1'}});
+              }
               if(auto && commits===2){
                 if(job.state==='review')job.state='deployment';
                 else if(job.state==='deployment')job.state='manual';
@@ -181,6 +189,11 @@ try {
         const bar=section.getByRole('progressbar',{name:'Setup milestones'});
         assert.equal(await bar.getAttribute('aria-valuetext'),'Step 2 of 5 · Waiting for review');
         assert.equal(await bar.getAttribute('aria-valuenow'),'1');
+        const stripes=bar.locator('.setup-stripes');
+        assert.equal(await stripes.count(),1);
+        assert.equal(await section.getByText(/Refresh progress|Resume updates/).count(),0);
+        assert.equal(await stripes.evaluate((node:HTMLElement)=>getComputedStyle(node).animationName),
+          auto?'setup-advance':'none');
         await widthCheck('progress');
         await action('← Back');
         await action('Resume setup');
@@ -193,13 +206,15 @@ try {
         }
       }
       if(auto){
-        for(const [delay,label] of [[61000,'Waiting for production deployment'],[21000,'Confirm production deployment'],[61000,'Checking endpoint'],[21000,'Operational · HTTP 200']] as const){
+        for(const [delay,label] of [[61000,'Waiting for production deployment'],[21000,'Confirm production deployment'],[61000,'Checking endpoint'],[5100,'Operational · HTTP 200']] as const){
           await page.clock.fastForward(delay);
           await section.getByText(label,{exact:true}).waitFor();
         }
         await page.clock.fastForward(61000);
       }else{
-        await action('Refresh progress');
+        // A returning mobile user gets a fresh result without a button.
+        await section.getByText('Waiting for review',{exact:true}).waitFor();
+        await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
         await section.getByText('Setup stopped').waitFor();
         assert.equal(await section.getByRole('progressbar').getAttribute('aria-valuetext'),'Step 3 of 5 · Setup stopped');
         await widthCheck('stopped');
@@ -218,6 +233,39 @@ try {
       await section.getByText(reading).waitFor();
       await action('← Back');
       await section.getByText(/View monitor · apps\/shop/).waitFor();
+      if (auto) {
+        // A resumed existing endpoint has no PR and must finish without a click.
+        jobs.splice(0,jobs.length,{id:'direct',repo:12,state:'checking',monitor:'direct-monitor',
+          root:'.',target,updated:Date.UTC(2026,11,1)});
+        await action('Refresh');
+        await action('Resume setup');
+        const bar=section.getByRole('progressbar');
+        await section.getByText('Checking endpoint',{exact:true}).waitFor();
+        assert.equal(await bar.getAttribute('aria-valuemax'),'2');
+        assert.equal(await bar.getAttribute('aria-valuenow'),'0');
+        const visible=async(show:boolean)=>page.evaluate((value:boolean)=>{
+          Object.defineProperty(document,'hidden',{configurable:true,value:!value});
+          document.dispatchEvent(new Event('visibilitychange'));
+        },show);
+        await visible(false);
+        await page.clock.fastForward(30000);
+        assert.equal(directPolls,0);
+        await visible(true);
+        await section.getByText(/Reconnecting to setup/).waitFor({timeout:2000});
+        assert.equal(directPolls,1);
+        await page.clock.fastForward(10100);
+        await section.getByText(/Reconnecting to setup/).waitFor({state:'hidden'});
+        assert.equal(directPolls,2);
+        await page.clock.fastForward(5100);
+        await section.getByText('Operational · HTTP 200',{exact:true}).waitFor();
+        assert.equal(await bar.getAttribute('aria-valuenow'),'2');
+        assert.equal(await bar.locator('.setup-stripes').count(),0);
+        await page.clock.fastForward(61000);
+        assert.equal(directPolls,3);
+        await page.evaluate(()=>Reflect.deleteProperty(document,'hidden'));
+        await action('← Back');
+        await section.getByText(repo.name).waitFor();
+      }
       mode='rate';
       await action('Refresh');
       await section.getByText(/request limit/).waitFor();
