@@ -44,9 +44,24 @@ export function findRepos(repos: GitHubRepo[], query: string) {
   return [...new Map(repos.map(repo => [repo.id, repo])).values()].filter(repo => repo.name.toLowerCase().includes(term));
 }
 
+export function temporaryVercel(value: string) {
+  try { return /(-git-|-[a-z0-9]{9}-)[a-z0-9-]+\.vercel\.app\.?$/i.test(new URL(value).hostname); }
+  catch { return false; }
+}
+
+// Expand only a bare origin. Never silently replace a path the user typed.
+export function productionTarget(value: string, route?: string) {
+  const url = value.trim();
+  if (!safeTarget(url)) return '';
+  if (!route) return url;
+  const parsed = new URL(url);
+  if (parsed.pathname === '/') return parsed.origin + route;
+  return parsed.pathname === route ? url : '';
+}
+
 export function safeTarget(value: string) {
   if (!/^https:\/\//.test(value) || /[\s?#@\\%]/.test(value)) return false;
-  try { return !!new URL(value).hostname; } catch { return false; }
+  try { return !!new URL(value).hostname && !temporaryVercel(value); } catch { return false; }
 }
 
 export const steps = {

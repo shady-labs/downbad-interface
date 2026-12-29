@@ -1,6 +1,6 @@
 import type {GitHubDiscovery, GitHubJob, GitHubPlan, GitHubService} from '../../shared/contracts.ts';
 import {Input} from '../../shared/controls.tsx';
-import {active, githubLink, milestones, monitorHref, region, safeTarget, steps} from './model.ts';
+import {active, githubLink, milestones, monitorHref, productionTarget, region, safeTarget, steps, temporaryVercel} from './model.ts';
 
 export function Target({project, service, target, enter, manual, setManual, busy, review}: {
   project: GitHubDiscovery; service: GitHubService; target: string; enter(value: string): void;
@@ -8,7 +8,11 @@ export function Target({project, service, target, enter, manual, setManual, busy
 }) {
   if (service.kind === 'worker') return <p>Worker without HTTP? <a className="link-inline" href="#monitors?new=1&type=heartbeat">Use a heartbeat</a> or <a className="link-inline" href="#infrastructure">monitor the server</a>.</p>;
   const proposal = service.kind === 'pr' && project.repo.write;
-  const invalid = target.length > 0 && !safeTarget(target.trim());
+  const route = manual ? undefined : service.route;
+  const resolved = productionTarget(target, route);
+  const invalid = target.length > 0 && !resolved;
+  const message = temporaryVercel(target) ? 'Use your permanent production domain here.' :
+    safeTarget(target.trim()) ? 'Use the site address or '+route+'.' : 'Use a public HTTPS URL without credentials, queries or fragments.';
   return <form className="card card-body grid grid-cols-[minmax(0,1fr)] gap-4" onSubmit={event=>{
     event.preventDefault();
     if (!invalid && target.trim()) review();
@@ -24,11 +28,11 @@ export function Target({project, service, target, enter, manual, setManual, busy
     {project.production && <small>Suggested by production deployment · {project.production}</small>}
     <label>Public production URL
       <Input type="url" required maxLength={400} autoComplete="off" spellCheck={false}
-        placeholder={'https://example.com'+(!manual && service.route || '/health')} value={target}
+        placeholder={route ? 'https://example.com' : 'https://example.com/health'} value={target}
         onChange={event=>enter(event.target.value)} disabled={busy}/>
     </label>
-    {invalid ? <p role="alert">Use a public HTTPS URL without credentials, queries or fragments.</p>
-      : <small>Confirm the live address you control. Exclude previews and secrets.{!manual && ' Include '+service.route+'.'}</small>}
+    {invalid ? <p role="alert">{message}</p>
+      : <small className="[overflow-wrap:anywhere]">{resolved && route ? resolved : route ? 'Paste your live site URL. We’ll add '+route+'.' : 'Use a live endpoint you control.'}</small>}
     <div><button className="button primary" disabled={busy || invalid || !target.trim()}>Review setup</button></div>
   </form>;
 }

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Open GitHub import to signed-in workspace members. Verify the reviewed Next.js health route at the permanent URL without Vercel tokens, environment changes or deployment reporting.
+
 - Keep GitHub setup progress live during Vercel deployment and late production events, including while manual verification is available.
 
 - Show actual GitHub setup milestones. Direct imports skip pull request stages. Pauses, failures and the first reading have separate labels.

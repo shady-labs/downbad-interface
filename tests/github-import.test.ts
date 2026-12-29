@@ -4,7 +4,7 @@ import {createSite} from '../src/server/site.ts';
 import type {GitHubRepo} from '../src/ui/shared/contracts.ts';
 import {HttpError} from '../src/ui/shared/http.ts';
 import {githubCallback} from '../src/ui/workspace/github/callback.ts';
-import {failure, findRepos, githubLink, safeTarget} from '../src/ui/workspace/github/model.ts';
+import {failure, findRepos, githubLink, productionTarget, safeTarget} from '../src/ui/workspace/github/model.ts';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {importBundle, listen} from './helpers.ts';
@@ -116,4 +116,15 @@ test('setup progress counts confirmed milestones and separates setup from the fi
   assert.equal(milestones({...job,state:'ready',pr,result})?.completed,5);
   assert.equal(milestones({...job,state:'cancelled'}),undefined);
   assert.equal(milestones({...job,state:'changed'}),undefined);
+});
+
+test('production target fills only the selected health path and excludes temporary Vercel URLs',()=>{
+  const site='https://site.vercel.app';
+  assert.equal(productionTarget(site,'/api/health'),site+'/api/health');
+  assert.equal(productionTarget(site+'/','/health'),site+'/health');
+  assert.equal(productionTarget(site+'/ready','/health'),'');
+  assert.equal(productionTarget(site+'/ready'),site+'/ready');
+  for(const host of ['site-git-main-team','site-2h1mpqsgd-team']){
+    assert.equal(productionTarget('https://'+host+'.vercel.app','/health'),'');
+  }
 });

@@ -1,20 +1,20 @@
 # Import from GitHub
 
-Open **Add monitoring → Import from GitHub** in a direct workspace session. The dashboard route is `/app#monitors?github`. A disabled pilot offers a manual URL. Demo and administrator visits never start OAuth. Use a disposable fixture for testing.
+Open **[Add monitoring → Import from GitHub](https://pninefive.xyz/app#monitors?github)** in a signed-in workspace. A demo or God Mode visit cannot start authorization.
 
-1. Connect your own account. Approve only selected repositories via **Manage GitHub access** and refresh after any organization approval. A teammate needs their own authorization.
-2. Search by name. **Monitor** reads a bounded set of project files from the selected repository. Pick one service, then confirm the public production HTTPS URL. A suggested origin is evidence to review. Use a heartbeat for a worker or private checks for an internal service.
-3. Review the service, revision, production address, check location, interval and matching alert count. Reuse keeps the existing monitor. A suitable deployed route needs no code change. On supported Next.js layouts, inspect the exact route and test before choosing **Open setup PR**. No automatic merge or hosting change.
-4. Review, merge and deploy through your normal process. Return to the repository and choose **Resume setup**. A missing deployment signal can require manual confirmation of the merged deployment and a live route check. A different deployment, permission change or changed branch requires fresh review. After a failed deployment, redeploy and choose **Retry after redeploy**. A failed first reading is a monitor result, distinct from setup failure.
-5. **Cancel setup** stops one pending job. **Disconnect GitHub** stops your pending imports here. Remove any remaining grants in GitHub. Close the PR or revert a merged route through normal code review. Pause or delete existing checks separately in Monitors. Disabling the API pilot stops new imports and leaves active monitors in place.
-
-The dashboard strips callback parameters before rendering. The callback is consumed once through the workspace-scoped API. Keep tokens, OAuth codes, private repository data, diffs and URLs out of logs, analytics, screenshots and Git. The web gateway has no GitHub credentials. Deploy the API first and keep the pilot limited to explicitly authorized workspaces.
+1. **Connect GitHub** with your own account. Choose **Install GitHub App**, select only the repositories you want, then return and refresh. An organization owner may need to approve. Use **Manage GitHub access** to change a grant.
+2. Select **Monitor** beside a repository. Choose one service. For background jobs, use heartbeats. For internal endpoints, use private checks.
+3. Paste your permanent production HTTPS URL. Review the resolved path, interval, check location and matching alerts. Use an existing monitor to preserve its history. An existing endpoint needs no code changes.
+4. On supported Next.js App Router projects without a route, review the two files, select **Open setup PR** and merge in GitHub after checks. Your hosting provider deploys as usual. You can leave and choose **Resume setup** later.
+5. Wait for the first result. A failed first reading means the monitor is running and the request failed. A failed deployment needs a redeploy of the same revision and **Retry after redeploy**.
 
 ## Vercel setup
 
-Connect the default branch to production. Enable GitHub deployments in Vercel’s Git integration and [system environment variables](https://vercel.com/docs/environment-variables/system-environment-variables). Enter the permanent production URL. Keep preview and build URLs out of your monitor.
+Keep your current settings. For example, paste `https://shop.example.com` to review `https://shop.example.com/api/health`. Use a permanent domain you control. Preview and build links are unsuitable.
 
-Merge the reviewed Next.js PR. Setup waits for the production deployment and checks that its build fingerprint is live at your URL. You can leave and resume later. If reporting is delayed the dashboard keeps watching, even when **Verify live endpoint** appears. Use that button only after confirming the reviewed release is live. If setup stays on Deploy, check the production alias, system variables and whether another project deployed the same revision. [Operator guide](https://github.com/shady-labs/downbad-infra/blob/master/docs/github-import.md#vercel-production-detection).
+The new route includes a public setup marker. pninefive compares it with the approved change on the live URL and checks commit and deployment details when available. With no provider metadata, the marker identifies the reviewed route only. If your proxy strips response headers, confirm the release yourself before choosing **Verify live endpoint**. A different marker or a failed deployment blocks activation. [Operator guide](https://github.com/shady-labs/downbad-infra/blob/master/docs/github-import.md#vercel-production-detection).
+
+**Cancel setup** stops one pending job. **Disconnect GitHub** stops your pending imports in this workspace. Remove repository grants in GitHub separately. Existing PRs and monitors stay in place. Keep OAuth codes and secrets out of logs, screenshots and chat.
 
 ## Read setup progress
 
@@ -27,4 +27,5 @@ Run Node 24 with `npm test` and `npm run build`. With Playwright and Chrome avai
 | Simulated flow | Light | Graphite |
 | --- | --- | --- |
 | Repository picker | [Desktop](picker-light-1366.png) · [Mobile](picker-light-390.png) | [Desktop](picker-graphite-1366.png) · [Mobile](picker-graphite-390.png) |
+| Production URL | [Desktop](target-light-1366.png) · [Mobile](target-light-390.png) | [Desktop](target-graphite-1366.png) · [Mobile](target-graphite-390.png) |
 | Setup progress | [Desktop](progress-light-1366.png) · [Mobile](progress-light-390.png) | [Desktop](progress-graphite-1366.png) · [Mobile](progress-graphite-390.png) |

@@ -4,7 +4,7 @@ import type {Request} from '../../shared/http.ts';
 import {Input} from '../../shared/controls.tsx';
 import {useResource} from '../../shared/useResource.ts';
 import {takeCallback} from './callback.ts';
-import {active, failure, findRepos, githubLink, monitorHref, steps} from './model.ts';
+import {active, failure, findRepos, githubLink, monitorHref, productionTarget, steps} from './model.ts';
 import {Progress, Review, Target} from './Setup.tsx';
 
 type PickerData = {
@@ -200,8 +200,8 @@ export default function GitHubImport({api, workspace}: {api: Request; workspace:
                 </article>;
               })}
             </div>}
-        </> : <p>No GitHub accounts connected. Select repositories in GitHub. Waiting for organization approval? Refresh after an owner approves.</p>}
-        <div className="actions">{manage && <a className="link-inline" href={manage} target="_blank" rel="noopener noreferrer">Manage GitHub access ↗</a>}
+        </> : <p>Install the GitHub App on the repositories you want to monitor, then refresh. Waiting for organization approval? Ask an owner.</p>}
+        <div className="actions">{manage && <a className={lists?.accounts?.length ? "link-inline" : "button primary"} href={manage} target="_blank" rel="noopener noreferrer">{lists?.accounts?.length ? "Manage GitHub access ↗" : "Install GitHub App ↗"}</a>}
           <button className="button secondary compact" disabled={!!busy} onClick={back}>Refresh</button>
         </div>
       </>)}
@@ -228,7 +228,7 @@ export default function GitHubImport({api, workspace}: {api: Request; workspace:
       manual={manualOnly} setManual={setManual} busy={!!busy} review={()=>{
         const {repo, sha} = screen.project;
         void run<GitHubPlan>('Reviewing target…', {action:'plan', installation:repo.installation, repo:repo.id, sha, name:repo.name, branch:repo.branch,
-          root:screen.service.root, target:target.trim(), manual:manualOnly}, plan=>navigate({...screen,step:'review',plan}));
+          root:screen.service.root, target:productionTarget(target, manualOnly ? undefined : screen.service.route), manual:manualOnly}, plan=>navigate({...screen,step:'review',plan}));
       }}/>}
     {screen.step === 'review' && screen.plan && <Review plan={screen.plan} service={screen.service} busy={!!busy}
       commit={()=>void run<GitHubJob>('Starting setup…', {action:'commit',id:screen.plan?.id}, progress)}/>}

@@ -108,7 +108,7 @@ try {
           el.clientWidth>0 && el.scrollWidth>el.clientWidth+2 && !el.matches('input,select')).map(el=>el.tagName+' '+el.className));
         assert.deepEqual(over,[],name+' '+width+' '+JSON.stringify(over));
         assert.equal(await page.evaluate(()=>document.body.scrollWidth>innerWidth+1),false);
-        if(process.env.GITHUB_CAPTURES && (name==='picker'||name==='progress') && scale===100){
+        if(process.env.GITHUB_CAPTURES && (name==='picker'||name==='progress'||name==='target') && scale===100){
           await section.screenshot({path:process.env.GITHUB_CAPTURES+'/'+name+'-'+theme+'-'+width+'.png'});
         }
       };
@@ -143,7 +143,11 @@ try {
         await section.getByText('Select apps/api').waitFor();
         await widthCheck('services');
         await action('Select apps/shop');
-        await section.getByLabel('Public production URL').fill(target);
+        const field=section.getByLabel('Public production URL');
+        await field.fill('https://shop-git-feature-orbit.vercel.app');
+        await section.getByText('Use your permanent production domain here.').waitFor();
+        await field.fill(i===0 ? target : new URL(target).origin);
+        await section.getByText(target,{exact:true}).waitFor();
         await widthCheck('target');
         await action('Review setup');
         await section.getByText('Open setup PR').waitFor();
@@ -197,6 +201,7 @@ try {
       mode='waiting';
       await action('Refresh');
       await section.getByText(/Waiting for organization approval/).waitFor();
+      assert.equal(await section.getByRole('link',{name:/Install GitHub App/}).getAttribute('href'),'https://github.com/apps/fixture/installations/new');
       await action('Disconnect GitHub');
       await action('Confirm disconnect');
       await section.getByText('Connect GitHub').waitFor();
