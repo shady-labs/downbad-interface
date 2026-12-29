@@ -1,0 +1,183 @@
+// Build first. All data and OAuth responses are synthetic, no external traffic.
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {createSite} from '../src/server/site.ts';
+import type {GitHubJob, GitHubRepo} from '../src/ui/shared/contracts.ts';
+
+const moduleName: string = process.env.PLAYWRIGHT_MODULE || 'playwright';
+const {chromium} = await import(moduleName);
+const site = createSite('http://127.0.0.1:1', undefined, '').listen(0, '127.0.0.1');
+await once(site,'listening');
+const address=site.address();
+assert.ok(address && typeof address!=='string');
+const origin = 'http://127.0.0.1:'+address.port;
+const workspace={slug:'lab', name:'Orbit Labs'};
+const session={user:{name:'Test user'}, workspace, workspaces:[workspace]};
+const target='https://shop.example.com/api/health';
+const state='a'.repeat(43);
+type Route = {
+  request(): {url():string; method():string; headers():Record<string,string>; postDataJSON():Record<string,unknown>};
+  fulfill(reply:{status?:number; json:unknown}):Promise<void>; abort():Promise<void>; continue():Promise<void>;
+};
+
+try {
+  const browser=await chromium.launch({channel:'chrome'});
+  try {
+    for (const theme of ['light','graphite']) for (const [width,scale] of [[1366,100],[390,100],[320,200]] as const) {
+      const touch=width<500;
+      const page=await browser.newPage({viewport:{width,height:820}, reducedMotion:'reduce', hasTouch:touch});
+      page.setDefaultTimeout(4000);
+      await page.addInitScript(({theme,scale}:{theme:string;scale:number})=>{
+        localStorage.setItem('overline.theme',theme);
+        document.addEventListener('DOMContentLoaded',()=>document.documentElement.style.fontSize=scale+'%');
+      },{theme,scale});
+      const errors: string[]=[];
+      page.on('pageerror',(error:Error)=>errors.push(error.message));
+      const jobs: GitHubJob[]=[];
+      let connected=false, callbacks=0, commits=0, mode='normal';
+      const repo: GitHubRepo={id:12,installation:2,name:'orbit-labs/platform',branch:'main',private:true,language:'TypeScript',write:true,jobs};
+      await page.route('**/*',(route:Route)=>{
+        const req=route.request(), url=new URL(req.url());
+        if(url.origin!==origin){errors.push('external navigation');return route.abort();}
+        const reply=(json:unknown,status=200)=>route.fulfill({json,status});
+        if(url.pathname==='/app/auth/session')return reply(session);
+        if(url.pathname==='/app/api/github'){
+          assert.equal(req.method(),'POST');
+          assert.equal(req.headers()['x-downbad-workspace'],workspace.slug);
+          const data=req.postDataJSON();
+          const job=jobs.at(-1);
+          const status=()=>reply({connected,enabled:mode!=='disabled',manage:'https://github.com/apps/fixture/installations/new',jobs:[]});
+          switch(data.action){
+            case 'callback':
+              callbacks++;
+              assert.deepEqual(data,{action:'callback',code:'fixture',state});
+              connected=true;
+              return status();
+            case 'status': return status();
+            case 'accounts': return reply({installation:0,accounts:mode==='waiting'?[]:[{login:'example',installation:1},{login:'orbit-labs',installation:2}]});
+            case 'repos':
+              if(mode==='rate') return reply({kind:'rate',error:'internal details'},422);
+              return reply({repos:data.installation===1 ? [] : [{...repo,id:31,name:'orbit-labs/orders-api',language:'Go',write:false,jobs:[]},repo]});
+            case 'discover': assert.equal(data.repo,12);return reply({repo,sha:'abbacdef'.repeat(5),services:[
+              {root:'apps/shop',framework:'Next.js',route:'/api/health',kind:'pr'},
+              {root:'apps/api',framework:'Next.js',route:'/health',kind:'existing'}]});
+            case 'plan':
+              assert.equal(data.target,target);
+              assert.equal(data.branch,repo.branch);
+              assert.equal(data.name,repo.name);
+              assert.equal(data.root,'apps/shop');
+              return reply({id:'plan',kind:'pr',target,interval:120,region:'iad1',alerts:1,
+                diff:'diff --git a/apps/shop/app/api/health/route.js b/apps/shop/app/api/health/route.js\n+export function GET() { return Response.json({ ok: true }) }'});
+            case 'commit':
+              assert.equal(data.id,'plan');
+              commits++;
+              jobs.unshift({id:'job',repo:12,state:commits===1?'opening':'review',root:'apps/shop',target,updated:Date.UTC(2026,11,1),pr:'https://github.com/orbit-labs/platform/pull/12'});
+              return reply(jobs[0]);
+            case 'cancel': assert.ok(job);jobs.length=0;return reply({...job,state:'cancelled'});
+            case 'refresh': assert.ok(job);job.state=job.state==='opening'?'review':'failed';return reply(job);
+            case 'retry': assert.ok(job);assert.equal(job.state,'failed');job.state='manual';return reply(job);
+            case 'verify': assert.ok(job);job.state='ready';job.monitor='uptime';job.result={time:job.updated,status:'Failed',code:503,region:'iad1'};return reply(job);
+            case 'disconnect':connected=false;return status();
+            default: errors.push('unknown action');return route.abort();
+          }
+        }
+        if(req.method()!=='GET'){errors.push('unexpected mutation');return route.abort();}
+        if(url.pathname.startsWith('/app/api/'))return reply({items:[],plans:[],monitorLimit:50});
+        if(url.pathname==='/v1/radar')return route.abort();
+        return route.continue();
+      });
+      const section=page.getByRole('region',{name:'GitHub setup'});
+      const action=async(name:string|RegExp)=>{
+        const el=section.getByText(name,{exact:true}).first();
+        if(touch)await el.tap();else await el.press('Enter');
+      };
+      const widthCheck=async(name:string)=>{
+        await page.evaluate(()=>document.fonts.ready);
+        const over=await section.evaluate((section:HTMLElement)=>[section,...section.querySelectorAll<HTMLElement>('*')].filter(el=>
+          el.clientWidth>0 && el.scrollWidth>el.clientWidth+2 && !el.matches('input,select')).map(el=>el.tagName+' '+el.className));
+        assert.deepEqual(over,[],name+' '+width+' '+JSON.stringify(over));
+        assert.equal(await page.evaluate(()=>document.body.scrollWidth>innerWidth+1),false);
+        if(process.env.GITHUB_CAPTURES && (name==='picker'||name==='progress') && scale===100){
+          await section.screenshot({path:process.env.GITHUB_CAPTURES+'/'+name+'-'+theme+'-'+width+'.png'});
+        }
+      };
+      await page.goto(origin+'/app');
+      await page.getByRole('link',{name:/Import from GitHub/}).press('Enter');
+      await section.getByText('Connect GitHub').waitFor();
+      await widthCheck('connect');
+      await action('Enter a URL instead');
+      await page.getByLabel('Website URL').waitFor();
+      await page.goto(origin+'/app?error=denied&state='+state);
+      await page.getByText(/connection didn’t finish/).waitFor();
+      assert.equal(new URL(page.url()).search,'');
+      await page.goto(origin+'/app?code=fixture&state='+state);
+      await section.getByText(/No repositories granted/).waitFor();
+      assert.equal(new URL(page.url()).search,'');
+      assert.equal(callbacks,1);
+      const account=section.getByLabel('GitHub account');
+      if(touch)await account.selectOption('2');else {await account.focus(); await account.selectOption('2');}
+      await section.getByText(repo.name).waitFor();
+      await widthCheck('picker');
+      const search=section.getByLabel('Search repositories');
+      await search.fill('missing');
+      await section.getByText(/No matching repositories/).waitFor();
+      await search.fill('platform');
+      await action('Monitor');
+      await action('← Back');
+      await section.getByText(repo.name).waitFor();
+      assert.equal(await search.inputValue(),'platform');
+      await page.waitForFunction(()=>document.activeElement?.id==='repo-12');
+      for(let i=0;i<2;i++){
+        await action('Monitor');
+        await section.getByText('Select apps/api').waitFor();
+        await widthCheck('services');
+        await action('Select apps/shop');
+        await section.getByLabel('Public production URL').fill(target);
+        await widthCheck('target');
+        await action('Review setup');
+        await section.getByText('Open setup PR').waitFor();
+        await widthCheck('review');
+        await action('Open setup PR');
+        await section.getByText('Waiting for review').waitFor({timeout:9000});
+        await widthCheck('progress');
+        await action('← Back');
+        await action('Resume setup');
+        if(i===0){
+          await action('Cancel setup');
+          await action('Confirm cancellation');
+          await section.getByText('Setup cancelled').waitFor();
+          await action('Choose repository');
+        }
+      }
+      await action('Refresh progress');
+      await section.getByText('Setup stopped').waitFor();
+      await action('← Back');
+      await action('View stopped setup');
+      await action('Retry after redeploy');
+      await action('Verify live endpoint');
+      await section.getByText(/Failed · HTTP 503/).waitFor();
+      await widthCheck('result');
+      await action('← Back');
+      await section.getByText(/View monitor · apps\/shop/).waitFor();
+      await action('View first result · apps/shop');
+      await section.getByText(/Failed · HTTP 503/).waitFor();
+      await action('← Back');
+      await section.getByText(/View monitor · apps\/shop/).waitFor();
+      mode='rate';
+      await action('Refresh');
+      await section.getByText(/request limit/).waitFor();
+      assert.doesNotMatch(await section.innerText(),/internal details|platform/);
+      mode='waiting';
+      await action('Refresh');
+      await section.getByText(/Waiting for organization approval/).waitFor();
+      await action('Disconnect GitHub');
+      await action('Confirm disconnect');
+      await section.getByText('Connect GitHub').waitFor();
+      assert.equal(commits,2);
+      assert.equal(callbacks,1);
+      assert.deepEqual(errors,[]);
+      await page.close();
+      console.log(theme,width,scale+'% passed');
+    }
+  } finally { await browser.close(); }
+} finally { site.close(); }

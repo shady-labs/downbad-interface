@@ -1,0 +1,97 @@
+import type {GitHubDiscovery, GitHubJob, GitHubPlan, GitHubService} from '../../shared/contracts.ts';
+import {Input} from '../../shared/controls.tsx';
+import {active, githubLink, monitorHref, region, safeTarget, steps} from './model.ts';
+
+export function Target({project, service, target, enter, manual, setManual, busy, review}: {
+  project: GitHubDiscovery; service: GitHubService; target: string; enter(value: string): void;
+  manual: boolean; setManual(value: boolean): void; busy: boolean; review(): void;
+}) {
+  if (service.kind === 'worker') return <p>Worker without HTTP? <a className="link-inline" href="#monitors?new=1&type=heartbeat">Use a heartbeat</a> or <a className="link-inline" href="#infrastructure">monitor the server</a>.</p>;
+  const proposal = service.kind === 'pr' && project.repo.write;
+  const invalid = target.length > 0 && !safeTarget(target.trim());
+  return <form className="card card-body grid grid-cols-[minmax(0,1fr)] gap-4" onSubmit={event=>{
+    event.preventDefault();
+    if (!invalid && target.trim()) review();
+  }}>
+    <h3>{service.root} · {service.framework}</h3>
+    {service.kind === 'existing' && <p>Found {service.route} in the repository. Check that it’s live.</p>}
+    {service.kind === 'manual' && <p>No supported health route found. Enter a live endpoint.</p>}
+    {service.kind === 'pr' && !proposal && <p>Read-only access. Use a live endpoint or ask a maintainer to add one.</p>}
+    {(proposal || service.kind === 'existing') && <div className="actions">
+      <button type="button" className="button secondary compact" disabled={busy} aria-pressed={!manual} onClick={()=>setManual(false)}>{proposal ? 'Propose' : 'Use'} {service.route}</button>
+      <button type="button" className="button secondary compact" disabled={busy} aria-pressed={manual} onClick={()=>setManual(true)}>Use existing URL</button>
+    </div>}
+    {project.production && <small>Suggested by production deployment · {project.production}</small>}
+    <label>Public production URL
+      <Input type="url" required maxLength={400} autoComplete="off" spellCheck={false}
+        placeholder={'https://example.com'+(!manual && service.route || '/health')} value={target}
+        onChange={event=>enter(event.target.value)} disabled={busy}/>
+    </label>
+    {invalid ? <p role="alert">Use a public HTTPS URL without credentials, queries or fragments.</p>
+      : <small>Confirm the live address you control. Exclude previews and secrets.{!manual && ' Include '+service.route+'.'}</small>}
+    <div><button className="button primary" disabled={busy || invalid || !target.trim()}>Review setup</button></div>
+  </form>;
+}
+
+export function Review({plan, service, busy, commit}: {
+  plan: GitHubPlan; service: GitHubService; busy: boolean; commit(): void;
+}) {
+  const pr = plan.kind === 'pr', reuse = plan.kind === 'reuse';
+  return <section className="card card-body grid gap-4 grid-cols-[minmax(0,1fr)]">
+    <h3>{service.root} · {service.framework}</h3>
+    <b>{plan.target}</b>
+    <p>GET every {plan.interval} seconds · {region(plan.region)} · HTTP 2xx · Workspace only</p>
+    <small>{plan.alerts} matching alert {plan.alerts === 1 ? 'rule' : 'rules'} · Checks basic availability.</small>
+    {reuse && <p>Link this service to the existing check. Keep its settings, alerts and history.</p>}
+    {pr && <>
+      <p>Create a branch with a health route and tests. Review and deploy it yourself. Checks start after production returns HTTP 200 with <code>{'{"ok":true}'}</code>.</p>
+      <pre className="whitespace-pre-wrap text-[.8rem] bg-surface p-3 [overflow-wrap:anywhere]">{plan.diff}</pre>
+    </>}
+    <div className="actions">
+      <button className="button primary" disabled={busy || (pr && !plan.diff) || (reuse && !plan.monitor)} onClick={commit}>
+        {pr ? 'Open setup PR' : reuse ? 'Use existing' : 'Start monitoring'}
+      </button>
+      {plan.monitor && <a href={monitorHref(plan.monitor)} className="link-inline">View monitor</a>}
+    </div>
+  </section>;
+}
+
+function stamp(time: number) {
+  return new Date(time).toLocaleString('en-GB', {timeZone:'UTC'})+' UTC';
+}
+
+export function Progress({job, busy, update, back}: {
+  job: GitHubJob; busy: boolean; update(action: 'cancel'|'refresh'|'verify'|'retry'): void; back(): void;
+}) {
+  const pr = githubLink(job.pr, 'pr');
+  const result = job.result;
+  const pending = active(job);
+  return <section className="card card-body grid gap-3 grid-cols-[minmax(0,1fr)]" aria-live="polite">
+    <h3>{steps[job.state]}</h3>
+    <b>{job.root} · {job.target}</b>
+    <small>Updated {stamp(job.updated)}</small>
+    {job.state === 'review' && <p>Review the changes in GitHub. Merge only after tests pass.</p>}
+    {job.state === 'deployment' && <p>Deploy the merged revision to production, then refresh.</p>}
+    {job.state === 'manual' && <p>Production couldn’t be verified. Confirm the merged route is live before retrying.</p>}
+    {job.state === 'checking' && <p>Waiting for the first reading. Refresh to check again.</p>}
+    {job.state === 'failed' && <p>The production deployment failed. Redeploy the same revision, then retry.</p>}
+    {job.state === 'changed' && <p>Open the repository again and review the latest service and target.</p>}
+    {job.state === 'ready' && result && <div>
+      <strong>{result.status}{result.code ? ' · HTTP '+result.code : ''}{result.error && ' · '+result.error}</strong>
+      <p>{stamp(result.time)} · {region(result.region)}</p>
+    </div>}
+    <div className="actions">
+      {pr && <a className="button secondary" href={pr} target="_blank" rel="noopener noreferrer">View PR ↗</a>}
+      {job.monitor && <a className="button primary" href={monitorHref(job.monitor)}>View monitor</a>}
+      {pending && <button className="button secondary" disabled={busy} onClick={()=>update('refresh')}>Refresh progress</button>}
+      {job.state === 'failed' && <button className="button primary" disabled={busy} onClick={()=>update('retry')}>Retry after redeploy</button>}
+      {job.state === 'manual' && <button className="button primary" disabled={busy} onClick={()=>update('verify')}>Verify live endpoint</button>}
+      {!pending && job.state !== 'ready' && <button className="button secondary" onClick={back}>Choose repository</button>}
+      {job.monitor && result && <a href={'#alerts?monitor='+encodeURIComponent(job.monitor)} className="link-inline">Set up alerts</a>}
+    </div>
+    {(pending || job.state === 'failed') && !job.monitor && <details key={job.state}><summary>Cancel setup</summary>
+      <p>Stop pending setup. Existing GitHub changes and monitors remain.</p>
+      <button className="button danger compact" disabled={busy} onClick={()=>update('cancel')}>Confirm cancellation</button>
+    </details>}
+  </section>;
+}

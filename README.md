@@ -1,5 +1,7 @@
 # pninefive web
 
+**GitHub import pilot** · [Add monitoring → Import from GitHub](https://pninefive.xyz/app#monitors?github) connects selected repositories for an enabled workspace. Pick a service, confirm its production HTTPS address and review the check or proposed change. [Walkthrough and screens](docs/github-import/README.md). Manual URL and server setup remain available.
+
 **Network interfaces** · In [Infrastructure](https://pninefive.xyz/app#infrastructure), open the server and expand **Network interfaces** after configuring [optional slots](https://pninefive.xyz/docs#network-interfaces). Receive and send rates are separate. Configure a known capacity to see utilization. For Windows setup, the PC owner controls browser sign-in and approval. [Screens and checks](docs/observability/monitoring-polish.md).
 
 **Service status** · [Public pilot](https://status.pninefive.xyz/) and [radar](https://pninefive.xyz/radar/pninefive) answer different questions. The pilot shows published components. A radar detail shows which customer path the probe reached. See [service addresses and outage fallback](docs/technical-rebrand).

@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {CopyValue,Modal} from '../../shared/components.tsx';
 import {Textarea} from '../../shared/controls.tsx';
 
+import {importHash} from '../github/callback.ts';
 import {parseInventory,providers,type Provider} from './cloud.ts';
 
 type Start=(command:'new-monitor'|'add-server'|'add-cloud'|'add-docker'|'ai-local'|'ai-remote',target?:string,both?:boolean)=>void;
@@ -46,7 +47,7 @@ function CloudVM({start,demo}:{start:Start;demo:boolean}){
   </>;
 }
 
-export default function AddMonitoring({start,close,demo,initialStep}:{start:Start;close():void;demo:boolean;initialStep?:'cloud'|'ai'}){
+export default function AddMonitoring({start,close,demo,initialStep,allowGitHub}:{allowGitHub:boolean;start:Start;close():void;demo:boolean;initialStep?:'cloud'|'ai'}){
   const ai=initialStep==='ai'&&!demo;
   const [step,set]=useState<'pick'|'server'|'cloud'>(initialStep==='cloud'?'cloud':'pick');
   const [both,include]=useState(false);
@@ -55,7 +56,8 @@ export default function AddMonitoring({start,close,demo,initialStep}:{start:Star
     {step==='pick'?<>
       <p>{ai?'Choose what to monitor on your machine.':'What do you need?'}</p>
       <div className="target-list">
-        {!ai&&<button onClick={()=>start('new-monitor')}>New monitor<small>Public URL, TCP port or scheduled job. No agent required.</small></button>}
+        {!ai&&allowGitHub&&<button onClick={()=>{close();location.hash=importHash;}}>Import from GitHub<small>Find a deployed service or resume setup.</small></button>}
+        {!ai&&<button onClick={()=>start('new-monitor')}>Monitor a website<small>Public URL, TCP port or scheduled job. No agent required.</small></button>}
         <button onClick={()=>choose(false)}>Server only<small>Device uptime, CPU, memory and disk.</small></button>
         <button onClick={()=>choose(true)}>Server + public check<small>Server monitoring plus one public URL or TCP port.</small></button>
       </div>

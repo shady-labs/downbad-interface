@@ -4,6 +4,7 @@ import { ErrorBoundary } from '../shared/ErrorBoundary.tsx';
 import { Loading } from '../shared/components.tsx';
 import { useDocumentTheme } from '../shared/preferences.tsx';
 
+import {clearCallback} from '../workspace/github/callback.ts';
 import {passkeyOrigin} from '../shared/brand.ts';
 import {promptPath} from '../workspace/account/passkeyWindow.ts';
 const PasskeyPrompt = lazy(() => import('../workspace/account/PasskeyPrompt.tsx'));
@@ -27,6 +28,7 @@ function BrowserPage({ page }: { page: string }) {
 const root = document.getElementById('overline-root');
 if (root) {
   const page = root.dataset.page ?? '';
+  if (page === 'workspace') clearCallback();
   const app = <ErrorBoundary><Suspense fallback={<Loading />}><BrowserPage page={page} /></Suspense></ErrorBoundary>;
   const appOrigin = document.body.dataset.appOrigin;
   // Handle the opaque fragment before auth, navigation or any canonical origin redirect.

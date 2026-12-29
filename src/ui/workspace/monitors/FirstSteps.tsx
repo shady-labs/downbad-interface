@@ -1,3 +1,4 @@
+import {importHash} from '../github/callback.ts';
 import {ObservedAt} from './ObservedAt.tsx';
 import {createContext, useCallback, useContext} from 'react';
 import type {Request} from '../../shared/http.ts';
@@ -50,6 +51,7 @@ function StartHere({flow,start}:{flow:NonNullable<React.ContextType<typeof Setup
   return <section className="dev-tools max-w-[46rem] mx-auto my-4" aria-label="Choose your first task">
     <h1 className="page-heading">Welcome to {flow.name}</h1>
     <p>Check uptime from outside, or connect a server for CPU and memory. You can link them at any time.</p>
+    <a className="button secondary task-choice" href={importHash}>Import from GitHub <small>Choose a deployed service or resume setup →</small></a>
     <div className="card card-body dev-tools">
       <h3>Monitor a website</h3>
       <p>Paste a public URL to start private uptime checks.</p>

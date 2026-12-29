@@ -14,6 +14,8 @@ import Auth from './account/Auth.tsx';
 import {ActivityFeed, ApprovalLink} from './integrations/ActivityFeed.tsx';
 import type { FeatureCommand } from './resources.ts';
 
+import {importHash} from './github/callback.ts';
+const GitHubImport = lazy(()=>import('./github/GitHubImport.tsx'));
 const AddMonitoring = lazy(()=>import('./infrastructure/AddMonitoring.tsx'));
 const Connect = lazy(() => import('./connect/Connect.tsx'));
 
@@ -59,6 +61,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
   account: Account; request: Request; demo?: Demo; visit?: string;
 }) {
   const [section, setSection] = useState(currentSection);
+  const [github, setGithub] = useState(() => location.hash === importHash);
   const [revision, setRevision] = useState(0);
   const [dialog, setDialog] = useState<'link' | 'quick' | 'switch' | 'account' | 'passkeys' | 'backup' | 'demo' | 'monitoring'>();
   const [initialStep,chooseStep]=useState<'cloud'|'ai'>();
@@ -98,7 +101,7 @@ function WorkspaceLayout({ account, request, demo, visit }: {
     } catch { deny(); }
   }, [request, visit, retire, deny]);
   useEffect(() => {
-    function handleHash() { setMenu(false); setSection(currentSection()); window.scrollTo(0, 0); }
+    function handleHash() { setMenu(false); setSection(currentSection()); setGithub(location.hash === importHash); window.scrollTo(0, 0); }
     function handleKey(event: KeyboardEvent) {
       if(event.key==='Escape') setMenu(false);
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k' || document.querySelector('dialog[open]')) return;
@@ -218,13 +221,13 @@ function WorkspaceLayout({ account, request, demo, visit }: {
         name:account.workspace.name,api,skipped,skip:dismissSetup,backup:()=>setDialog('backup'),
         server:()=>{setCommand({section:'infrastructure',action:'add-server'});location.hash='infrastructure';},
         page:()=>{location.hash='status';},
-      }}><Suspense fallback={<Loading inline />}><Page key={account.workspace.slug + ':' + section}
+      }}><Suspense fallback={<Loading inline />}>{github && !demo && !visit ? <GitHubImport api={api} workspace={account.workspace.name}/> : <Page key={account.workspace.slug + ':' + section}
         workspaceName={account.workspace.name}
         incidentDrafts={incidentDrafts} command={command?.section === section ? command.action : undefined} consumeCommand={consumeCommand}
-        visit={Boolean(visit)} both={command?.section===section&&command.both} cloudTarget={command?.section===section ? command.target : undefined} workspace={account.workspace.slug} api={api} demo={Boolean(demo)} pilot={Boolean(account.workspace.pilot)} revision={revision} /></Suspense></SetupContext.Provider>}
+        visit={Boolean(visit)} both={command?.section===section&&command.both} cloudTarget={command?.section===section ? command.target : undefined} workspace={account.workspace.slug} api={api} demo={Boolean(demo)} pilot={Boolean(account.workspace.pilot)} revision={revision} />}</Suspense></SetupContext.Provider>}
     </main>
     {dialog==='monitoring' && <Suspense fallback={<Loading inline/>}>
-      <AddMonitoring initialStep={initialStep} demo={Boolean(demo)} close={()=>setDialog(undefined)} start={(action,target,both)=>{
+      <AddMonitoring allowGitHub={!demo && !visit} initialStep={initialStep} demo={Boolean(demo)} close={()=>setDialog(undefined)} start={(action,target,both)=>{
         const section=action==='new-monitor'?'monitors':'infrastructure';
         setMenu(false);
         setDialog(undefined);

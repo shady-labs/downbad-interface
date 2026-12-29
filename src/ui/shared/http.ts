@@ -3,7 +3,8 @@ import type { DemoSource } from './contracts.ts';
 
 export class HttpError extends Error {
   readonly status: number;
-  constructor(status: number, message: string) { super(message); this.status = status; }
+  readonly kind?: string;
+  constructor(status: number, message: string, kind?: string) { super(message); this.status = status; this.kind = kind; }
 }
 
 export async function readGuide() {
@@ -18,7 +19,7 @@ export function makeRequest(demo?: DemoSource, workspace?: string): Request {
   return async function request<T>(path: string, method: Method = 'GET', payload?: object, signal?: AbortSignal): Promise<T> {
     if (demo) return structuredClone(demo.request(path, method, payload)) as T;
     const response = await fetch(path, {
-      method, redirect: path.startsWith('/app/api/developers/requests/') || path.startsWith('/v1/community/') || path === '/admin/community' ? 'error' : 'follow', credentials: 'same-origin', cache: 'no-store', signal,
+      method, redirect: path === '/app/api/github' || path.startsWith('/app/api/developers/requests/') || path.startsWith('/v1/community/') || path === '/admin/community' ? 'error' : 'follow', credentials: 'same-origin', cache: 'no-store', signal,
       headers: {
         ...(payload === undefined ? {} : { 'Content-Type': 'application/json' }),
         ...(workspace && (path.startsWith('/app/api/') || /^\/admin\/workspace\/[^/]+\/api\/email-alerts(?:\/|$)/.test(path)) ? { 'X-Downbad-Workspace': workspace } : {}),
@@ -32,7 +33,7 @@ export function makeRequest(demo?: DemoSource, workspace?: string): Request {
     }
     const data = response.status !== 204 && response.headers.get('content-type')?.includes('json')
       ? await response.json() : null;
-    if (!response.ok) throw new HttpError(response.status, data?.error || 'The request could not be completed.');
+    if (!response.ok) throw new HttpError(response.status, data?.error || 'The request could not be completed.', data?.kind);
     return data as T;
   };
 }
