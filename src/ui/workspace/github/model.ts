@@ -68,3 +68,19 @@ export function active(job: GitHubJob) {
 
 export const monitorHref = (id: string) => '#monitors?monitor=' + encodeURIComponent(id);
 export const region = (id: string) => Object.hasOwn(locations,id) ? locations[id as keyof typeof locations] : id;
+
+// Current stage comes from the persisted job. There is no clock-based estimate
+// or inferred progress when the server no longer supplies a position.
+export function milestones(job: GitHubJob) {
+  const {state} = job;
+  if (state === 'cancelled' || state === 'changed') return;
+  const direct = !job.pr && (state === 'checking' || state === 'ready');
+  const labels = direct ? ['Check', 'Result'] : ['Open PR', 'Review', 'Deploy', 'Check', 'Result'];
+  const done = state === 'ready' && !!job.result;
+  const stopped = state === 'failed' || state === 'closed';
+  const index = state === 'opening' ? 0 :
+    state === 'review' || state === 'closed' ? 1 :
+    state === 'checking' || state === 'ready' ? labels.length - (done ? 1 : 2) : 2;
+  const title = state === 'ready' && !done ? 'Waiting for first result' : steps[state];
+  return {labels, index, completed: done ? labels.length : index, stopped, title};
+}

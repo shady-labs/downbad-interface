@@ -1,6 +1,6 @@
 import type {GitHubDiscovery, GitHubJob, GitHubPlan, GitHubService} from '../../shared/contracts.ts';
 import {Input} from '../../shared/controls.tsx';
-import {active, githubLink, monitorHref, region, safeTarget, steps} from './model.ts';
+import {active, githubLink, milestones, monitorHref, region, safeTarget, steps} from './model.ts';
 
 export function Target({project, service, target, enter, manual, setManual, busy, review}: {
   project: GitHubDiscovery; service: GitHubService; target: string; enter(value: string): void;
@@ -60,6 +60,34 @@ function stamp(time: number) {
   return new Date(time).toLocaleString('en-GB', {timeZone:'UTC'})+' UTC';
 }
 
+function MilestoneBar({job}: {job: GitHubJob}) {
+  const track = milestones(job);
+  if (!track) return <h3>{steps[job.state]}</h3>;
+  const {labels, index, completed, stopped, title} = track;
+  const count = 'Step '+(index + 1)+' of '+labels.length;
+  return <div className="grid gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h3 className={stopped ? 'text-red' : ''}>{title}</h3>
+      <small className="text-muted tabular-nums">{count}</small>
+    </div>
+    <div role="progressbar" aria-label="Setup milestones" aria-valuemin={0} aria-valuemax={labels.length}
+      aria-valuenow={completed} aria-valuetext={count+' · '+title} className="flex gap-[4px]">
+      {labels.map((label,i) => {
+        const current = i === index && i >= completed;
+        const tone = i < completed ? 'bg-action border-(--graph)' : !current ? 'bg-surface border-line' :
+          stopped ? 'bg-red border-red' :
+          'border-(--console-purple) [background:repeating-linear-gradient(120deg,var(--console-purple)_0_4px,var(--console-purple-panel)_4px_8px)]';
+        return <div key={label} className="flex-1 grid gap-1">
+          <span className={'block h-[9px] border border-solid '+tone}/>
+          <span className={'below-40rem:hidden text-[.8rem] '+(current ? stopped ? 'text-red' : 'text-(--console-purple) font-[700]' : 'text-muted')}>
+            {i < completed ? '✓ ' : current ? stopped ? '× ' : '› ' : ''}{label}
+          </span>
+        </div>;
+      })}
+    </div>
+  </div>;
+}
+
 export function Progress({job, busy, update, back}: {
   job: GitHubJob; busy: boolean; update(action: 'cancel'|'refresh'|'verify'|'retry'): void; back(): void;
 }) {
@@ -67,7 +95,7 @@ export function Progress({job, busy, update, back}: {
   const result = job.result;
   const pending = active(job);
   return <section className="card card-body grid gap-3 grid-cols-[minmax(0,1fr)]" aria-live="polite">
-    <h3>{steps[job.state]}</h3>
+    <MilestoneBar job={job}/>
     <b>{job.root} · {job.target}</b>
     <small>Updated {stamp(job.updated)}</small>
     {job.state === 'review' && <p>Review the changes in GitHub. Merge only after tests pass.</p>}

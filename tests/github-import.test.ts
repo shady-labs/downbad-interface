@@ -97,3 +97,23 @@ test('worker, read-only service, existing route and monitor reuse offer distinct
   assert.match(existing,/Start monitoring/);
   assert.doesNotMatch(existing,/Open setup PR|Use existing/);
 });
+
+test('setup progress counts confirmed milestones and separates setup from the first check outcome', async()=>{
+  const {milestones}=await import('../src/ui/workspace/github/model.ts');
+  const job={repo:1,id:'job',root:'.',target:'https://example.com',updated:1};
+  const pr='https://github.com/orbit/shop/pull/1';
+  const result={time:1,region:'iad1',status:'failed',code:503};
+  for (const [state,index] of [['opening',0],['review',1],['closed',1],['deployment',2],['failed',2],['manual',2],['checking',3]] as const) {
+    const track=milestones({...job,pr,state});
+    assert.equal(track?.completed,index);
+    assert.equal(track?.index,index);
+    assert.equal(track?.stopped,state==='failed'||state==='closed');
+  }
+  assert.equal(milestones({...job,state:'opening'})?.labels.length,5);
+  assert.equal(milestones({...job,state:'checking'})?.labels.length,2);
+  assert.equal(milestones({...job,state:'ready'})?.completed,0);
+  assert.equal(milestones({...job,state:'ready',result})?.completed,2);
+  assert.equal(milestones({...job,state:'ready',pr,result})?.completed,5);
+  assert.equal(milestones({...job,state:'cancelled'}),undefined);
+  assert.equal(milestones({...job,state:'changed'}),undefined);
+});

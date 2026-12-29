@@ -1,5 +1,11 @@
 # pninefive web handoff
 
+## GitHub setup progress · 29 Dec 2026 UTC
+
+[Interface #122](https://github.com/shady-labs/downbad-interface/issues/122) · [API #179](https://github.com/shady-labs/downbad-infra/pull/179), [web #148](https://github.com/shady-labs/downbad-interface/pull/148) and [skills #44](https://github.com/shady-labs/downbad-skills/pull/44) shipped. The pilot is limited to the owner's test workspace. The [fixture PR](https://github.com/shady-labs/pninefive-import-fixture/pull/1) produced one monitor. Its first scheduled probe returned HTTP 200 from iad1. The operator registered the verified production release on GitHub because the fixture host supplied no deployment record.
+
+Progress is derived from the saved job. Only a recorded result completes the last segment, including a failed HTTP response. Screen captures use synthetic data. Checked 144 tests and Chrome keyboard and touch in both themes, including 320px and 200% text. The release owner verifies the production UI and records any remaining pilot checks on #122. Keep broader access gated. Reverting this display change has no effect on imports or monitoring.
+
 ## GitHub import pilot · 29 Dec 2026 UTC
 
 [GitHub import #122](https://github.com/shady-labs/downbad-interface/issues/122) · Roll out after the API and migration 033, then publish the skills guidance. [Synthetic Chrome captures](docs/github-import/README.md) cover Light and Graphite, keyboard, touch, narrow screens and enlarged text. Browser fixtures simulate GitHub. Reverting the entry point leaves previously created monitors intact.
