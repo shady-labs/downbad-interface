@@ -1,5 +1,5 @@
 import agentRelease from '../shared/agent-release.json' with {type:'json'};
-import {machinePrompt} from '../shared/machine.ts';
+import {computerPrompt, machinePrompt} from '../shared/machine.ts';
 import {cliCommands} from '../shared/cli.ts';
 
 export function Documentation() {
@@ -78,10 +78,11 @@ export function Documentation() {
 <p>Wait for the first report. If interrupted, check the existing server in Infrastructure. For an expired unused setup, review the restart, clear that enrollment and start again. For a registered machine, check the service instead of adding a second server. The agent keeps running when you close the browser or assistant. Machine setup grants no assistant access. For assistant access, separately authorize a tool under <a href="/app#developers?mcp">Integrations → Assistants</a>.</p>
 <p>The installer connects one machine, starts the agent and verifies its first report. No MCP, CLI login or developer key is required. If confirmation is pending, check Infrastructure before retrying. Remove the server there to revoke reporting access. For custom private checks or Docker discovery use manual setup.</p>
 <h3 id="manual-setup">Manual setup</h3>
-<p>Choose <a href="/#ai">Computer or server → Set up manually → Windows PC instructions</a> for guided manual setup. You control the browser and run the command yourself. Keep it out of chat. On Windows, confirm <strong>pninefive Agent</strong> is running in Services and look for a fresh report under this PC in Infrastructure. If interrupted, check for an existing server before trying again.</p>
-<p>In <a href="/app#infrastructure">Infrastructure → Add server</a>, choose <strong>Install manually</strong>, select the operating system of the machine you want to monitor and give it a name. You can add <a href="#private">private checks</a> on any platform and enable Docker discovery on Linux or macOS. Choose <strong>Get install command</strong> to continue.</p>
+<p>Choose <a href="/#ai">Dashboard → Computer or server</a> to open Infrastructure. You control the browser and run the command yourself. Keep it out of chat. On Windows, confirm <strong>pninefive Agent</strong> is running in Services and look for a fresh report under this PC in Infrastructure. If interrupted, check for an existing server before trying again.</p>
+<p>In <a href="/app#infrastructure">Infrastructure → Add server</a>, choose the target, then <strong>Install manually</strong>. Select the operating system of the machine you want to monitor and give it a name. You can add <a href="#private">private checks</a> on any platform and enable Docker discovery on Linux or macOS. Choose <strong>Get install command</strong> to continue.</p>
 <p>Copy the entire command into the matching terminal on that machine. Treat the command as a password. It works once for 15 minutes. If it expires before registration, review the expired setup in Infrastructure. Clear only the unused entry, then add the machine again. All agents use outbound HTTPS.</p>
 <nav aria-label="Agent maintenance"><a href="#agent-windows">Windows</a><a href="#agent-macos">macOS</a><a href="#agent-linux">Linux</a><a href="#agent-updates">Agent updates</a></nav>
+<details><summary>Get help from an assistant on this PC</summary><pre><code>{computerPrompt}</code></pre></details>
 <h3 id="agent-windows">Windows · PowerShell</h3>
 <p>Use PowerShell 5.1 or newer on Windows x64 or ARM64. Choose <strong>Run as administrator</strong> to install the service. The command verifies the SHA-256 digest of the <a href={'/source/agent/releases/tag/'+agentRelease.version}>Windows release</a>. Follow your device policy for unsigned software.</p>
 <p>The installer registers <strong>pninefive Agent</strong> in Windows Services. PowerShell uses <code>DownBadAgent</code>. It runs under the built-in Local Service account, starts at boot and continues after you sign out. A separate <code>DownBadAgentUpdates</code> task runs as SYSTEM when scheduled. The reporting service runs without a console window. Reports pause while the machine is asleep or offline.</p>

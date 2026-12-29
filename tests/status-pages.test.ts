@@ -214,12 +214,18 @@ test('both themes ship all ten frames and reduced motion has a static pose', () 
 test('task choices are visible before hydration and keep setup methods separate', () => {
   const section = homeHtml().split('id="ai"')[1]?.split('</section>')[0];
   assert.ok(section);
-  assert.ok(section.includes('Website') && section.includes('Project'));
+  const cards = [...section.matchAll(/<a [^>]*href="([^"]+)"[^>]*>.*?<strong[^>]*>([^<]+)<\/strong>.*?<\/a>/gs)];
+  assert.deepEqual(cards.map(([, path, label]) => [path, label]), [
+    ['/app#monitors?new=1','Website or API'],
+    ['/app#infrastructure','Computer or server'],
+    ['/app#monitors?github','GitHub project'],
+  ]);
   assert.ok(!section.includes('Copy prompt'));
   const controls = section.match(/<button[^>]*>/g);
-  assert.ok(section.includes('Computer or server'));
+  assert.match(section, /aria-pressed="true"[^>]*>Dashboard<\/button>/);
+  assert.match(section, /aria-pressed="false"[^>]*>AI assistant<\/button>/);
   assert.ok(controls);
-  assert.equal(controls.length,3);
+  assert.equal(controls.length,2);
   assert.ok(controls.every(button=>button.includes('disabled')));
 });
 

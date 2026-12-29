@@ -443,8 +443,11 @@ test('agent index points to live guides derived from documentation', async t => 
   assert.doesNotMatch(machine,/downbad (login|apply)/);
   assert.ok(machinePrompt.length < 85);
   const home=await (await fetch(base+'/', {headers:{accept:'text/html'}})).text();
-  assert.match(home,/>Computer or server<\/button>/);
-  // The prompt appears only after selecting the computer task and assistant in check-monitoring.
+  assert.match(home,/href="\/app#monitors\?new=1"/);
+  assert.match(home,/href="\/app#infrastructure"/);
+  assert.match(home,/href="\/app#monitors\?github"/);
+  assert.equal(home.split('Computer or server').length,2);
+  // Dashboard links work before hydration. Only the assistant mode displays prompts.
   assert.ok(!home.includes(machinePrompt));
   for (const id of ['account','monitors','servers','private','alerts','status','mcp','cli','config','skills','deployments','api']) {
     const path = '/docs/'+id+'.md';
@@ -463,7 +466,9 @@ test('agent index points to live guides derived from documentation', async t => 
 test('PC setup hands enrollment to the user without granting browser control', async t => {
   const base = await listen(t,createSite(offline));
   const html = await (await fetch(base+'/', {headers:{accept:'text/html'}})).text();
-  assert.match(html,/>Computer or server<\/button>/);
+  assert.match(html,/href="\/app#infrastructure"/);
+  const docs=await (await fetch(base+'/docs')).text();
+  assert.ok(docs.includes(computerPrompt));
   assert.ok(computerPrompt.includes('/get-started.md#monitor-this-pc'));
   assert.ok(computerPrompt.includes('/app#infrastructure'));
   assert.ok(computerPrompt.includes('keep the enrollment command out of chat'));

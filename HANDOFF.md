@@ -1,5 +1,11 @@
 # pninefive web handoff
 
+## Homepage setup cards · 29 Dec 2026 UTC
+
+Web follow-up to [#150](https://github.com/shady-labs/downbad-interface/issues/150). The existing /#ai link opens three server-rendered Dashboard links. AI assistant uses the same cards to copy a prompt and offers selectable text when copying is blocked. Keep the guided PC prompt under /docs#manual-setup. No installer, API, workspace or permission changes.
+
+The pre-hydration check in tests/status-pages.test.ts verifies the three active destinations and two method controls before hydration. Use the [setup screenshots and checks](docs/workspace-review/setup-cards.md) for review. Run the build, guide tests and scripts/check-monitoring.ts with local fixtures. The release owner verifies the master deployment and /#ai after CI. Revert only the web change if needed. Keep the wider epic open for its separate device and provider checks.
+
 ## Product cleanup · 29 Dec 2026 UTC
 
 Agent v1.6.1 and CLI v1.1.6 are signed. Match both the Windows and shell bootstrap hashes to the agent release manifest. Keep the Delhi guide artwork and all three optional timing checks visible. Only the private invite enrolls a volunteer. Reviewed the public guide, OS tabs and pilot link in both themes at desktop and phone widths including 320px with enlarged text.

@@ -13,7 +13,7 @@ footer {justify-content:space-between}
 .button.primary:hover {background:#ffca00}
 .button.secondary {background:var(--panel);border:1px solid var(--line-strong);color:var(--text)}
 .top .theme-icon {width:2.4rem;height:2.4rem;min-height:2.4rem;padding:.6rem}
-.access a:not(.button):hover,.setup a:hover,footer a:hover {text-decoration:underline;text-underline-offset:.3em}
+.access a:not(.button):hover,footer a:hover {text-decoration:underline;text-underline-offset:.3em}
 .kicker {font-size:.78rem;color:var(--muted)}
 i {width:7px;height:7px;background:var(--signal-up);display:inline-block;flex:none}
 h1,h2,h3 {margin:0;font-family:var(--mono);line-height:1.05;font-weight:560;letter-spacing:-.05em}
@@ -21,7 +21,6 @@ h1 {font-size:clamp(3.4rem,6.1vw,5.3rem);margin:1.75rem 0 1.65rem;letter-spacing
 h1 span {display:inline-block;width:.42em;height:.12em;margin-left:.08em;background:var(--graph)}
 h2 {font-size:clamp(1.9rem,3.6vw,3.2rem)}
 h2 span {color:var(--graph)}
-.setup p {color:var(--muted);max-width:32rem;font-size:clamp(.97rem,1.28vw,1.1rem);line-height:1.7}
 .showcase::before {content:"";position:absolute;inset:-2.5rem -2.1rem;background:radial-gradient(circle,var(--line-strong) 1px,transparent 1.35px) 0 0/10px 10px;mask-image:linear-gradient(to right,transparent,#000 14%,#000 83%,transparent);z-index:-1}
 .stage::after,.stage::before {content:"+";position:absolute;line-height:1;font-size:1.1rem;color:var(--muted)}
 .stage::before {top:-.56rem;left:-.35rem}
@@ -34,9 +33,6 @@ h2 span {color:var(--graph)}
 .stage button:hover {color:var(--text);background:var(--hover)}
 .kicker {display:block;margin-bottom:1.25rem;text-transform:uppercase;letter-spacing:.08em}
 details p {color:var(--muted);font-size:.86rem;line-height:1.68}
-.setup p {margin:1.4rem 0;font-size:.96rem}
-.setup a {font-weight:650;color:var(--text)}
-.terminal a {color:#ffda24;font-size:.84rem}
 details {border-top:1px solid var(--line)}
 summary {display:flex;justify-content:space-between;gap:1rem;padding-block:1.25rem;cursor:pointer;font-weight:600}
 summary::-webkit-details-marker {display:none}
@@ -59,7 +55,6 @@ footer .brand {margin-right:auto}
   .button.primary,.button.secondary {font-size:.78rem;min-height:2.65rem;padding:.6rem .8rem}
   .switch button {font-size:.69rem}
   .switch button {padding-inline:.36rem}
-  .terminal a {font-size:.74rem}
   footer .brand {width:100%}
   footer.wrap {font-size:.72rem;gap:.8rem}
 }
@@ -154,12 +149,11 @@ footer .brand {margin-right:auto}
   .time-picker button,.stage .time-picker button {padding:.54rem .48rem;font-size:.74rem}
 }
 
-.ai-setup .agent-tasks button {min-height:2.75rem;font-size:.8rem;padding:.54rem .75rem}
 
 
 /* Test the card against the user's actual text scale, including 200% text. */
 .radar-list, .showcase {container-type:inline-size}
-.radar-row > *, .stage > *, .radar-detail > *, .ai-setup, .setup, .hero, .radar {min-width:0;overflow-wrap:anywhere}
+.radar-row > *, .stage > *, .radar-detail > *, .ai-setup, .hero, .radar {min-width:0;overflow-wrap:anywhere}
 @container (max-width: 28rem) {
   .radar-service {grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:.9rem;gap:.5rem}
   .radar-row > :first-child {grid-column:1/-1}

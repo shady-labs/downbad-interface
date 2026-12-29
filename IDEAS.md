@@ -2,6 +2,8 @@
 
 ## [Product cleanup #150](https://github.com/shady-labs/downbad-interface/issues/150)
 
+Keep [homepage setup](docs/workspace-review/setup-cards.md) to one set of cards. Dashboard links and copyable AI prompts share the same three targets.
+
 Use the [49 checks](docs/workspace-review/cleanup-49.md) for regressions. Keep the live board as the source for assignment and remaining work. Track physical devices, provider approval and customer-only flows separately from fixture runs. Revisit cross-device setup reminders only if the same-tab behavior proves insufficient.
 
 ## GitHub import · public rollout
