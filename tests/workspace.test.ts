@@ -15,7 +15,8 @@ import {
 } from '../src/ui/workspace/diagnostics/diagnostics.ts';
 import { emailRule, emailSummary } from '../src/ui/workspace/alerts/emailRule.ts';
 import { nearbyReading, unchanged } from '../src/ui/workspace/monitors/links.ts';
-import { ageLabel, checkState, retryLabel, safeTarget, targetIdentity } from '../src/ui/workspace/monitors/monitorState.ts';
+import {needsUptime, rememberUptime} from '../src/ui/workspace/infrastructure/pendingUptime.ts';
+import { ageLabel, checkState, retryLabel, safeTarget, targetIdentity, compareEndpoint, firstCheckLabel } from '../src/ui/workspace/monitors/monitorState.ts';
 import { describeChange } from '../src/ui/workspace/integrations/proposal.ts';
 import { clearRows, completeRows, labelCell, plan, route, shapes, widthOf, type Frame, type Point } from '../src/ui/workspace/account/tetris.ts';
 import { fixture, importBundle } from './helpers.ts';
@@ -532,4 +533,44 @@ test('sign-in and create-account screens link the wordmark back to the homepage'
     const html = renderToStaticMarkup(createElement(Auth, { announceSession: () => {}, request, complete: () => {}, connect: false, initialLogin, admin: false }));
     assert.match(html, /<header[^>]*><a href="\/" class="brand" aria-label="pninefive">/);
   }
+});
+
+test('manual combined setup tracks the specific server and workspace only',()=>{
+  rememberUptime('team','one');
+  assert.equal(needsUptime('team','one'),true);
+  assert.equal(needsUptime('team','two'),false);
+  assert.equal(needsUptime('other','one'),false);
+  rememberUptime('team','one',false);
+  assert.equal(needsUptime('team','one'),false);
+});
+
+test('TCP keeps ports and target replacement reveals scheme, effective port and query difference only',()=>{
+  for(const endpoint of ['db.example.org:443','db.example.org:8443','[2001:db8::1]:443']){
+    assert.equal(safeTarget(endpoint,'tcp'),endpoint);
+  }
+  assert.equal(safeTarget('user:secret@db.example.org:443','tcp'),'');
+  const change=compareEndpoint('https://example.org/p','http://example.org/p','http');
+  assert.equal(change.before?.join(''),'https://example.org:443/p');
+  assert.equal(change.after?.join(''),'http://example.org:80/p');
+  assert.equal(change.downgrade,true);
+  const query=compareEndpoint('https://example.org/p?key=secret','https://example.org/p?key=edited','http');
+  assert.equal(query.queryChanged,true);
+  assert.doesNotMatch(JSON.stringify(query),/secret|edited|key=/);
+});
+
+test('missing first checks distinguish active waiting from overdue and actual failure',()=>{
+  const delayed=monitor({type:'http',intervalSeconds:60,createdAt:1000,status:'pending',checkedAt:undefined});
+  assert.equal(firstCheckLabel(delayed,1001),'Waiting for first check · Every 60s');
+  assert.equal(firstCheckLabel(delayed,151001),'First check overdue · Every 60s');
+  assert.equal(firstCheckLabel({...delayed,paused:true},151001),'Paused');
+  assert.equal(firstCheckLabel({...delayed,checkedAt:1001,status:'down'},151001),'');
+});
+
+test('deployment tooltip compares measured checks on both sides of the selected event',()=>{
+  const events=new Map([[0,[fixture<Deployment>({created:100,commit:'abc123',environment:'test'})]]]);
+  const points=[fixture<ChartPoint>({level:2,rows:[]})];
+  const checks:Check[]=[{time:101,state:'operational',latency:81},{time:98,state:'operational',latency:79}];
+  const result=markDeployments(points,events,checks)[0]!;
+  assert.deepEqual(result.rows.slice(-3),[['Before','79 ms · 1 sample'],['After','81 ms · 1 sample'],['Timing alone','Does not establish cause']]);
+  assert.equal(markDeployments(points,events,checks.slice(1))[0]?.rows.at(-1)?.[1],'Insufficient samples');
 });

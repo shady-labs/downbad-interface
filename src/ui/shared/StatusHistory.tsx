@@ -20,24 +20,28 @@ export function History({ item, today, days }: { item: Service; today:number; da
     const legacy = !item.windows && days===90;
     const value = bin ? 100*bin.passing/bin.total : legacy ? item.daily?.[today-89+slot] : undefined;
     const time = start+slot*width;
+    const empty=item.monitoringSince==null?'No checks':time+width<=item.monitoringSince?'Before monitoring':'No recorded checks';
     return {
       level:value==null?null:value===100?10:Math.max(1,10-Math.ceil(10*Math.sqrt(1-value/100))),
       tone:bin && bin.passing<bin.total || value===0?'down':bin?.degraded || value!=null && value<100?'degraded':'healthy',
       stamp:legacy?dateLabel.format(time)+' UTC':utc(time)+' – '+utc(time+width),
-      rows:value==null?[['History','No checks']]:bin?[['Uptime',percentage(value)],['Checks',bin.total],['Failed',bin.total-bin.passing],...(bin.degraded?[['Performance','Slow responses detected'] as [string,string]]:[])]:[['Uptime',percentage(value)]],
+      rows:value==null?[['History',empty]]:bin?[['Uptime',percentage(value)],['Checks',bin.total],['Failed',bin.total-bin.passing],...(bin.degraded?[['Performance','Slow responses detected'] as [string,string]]:[])]:[['Uptime',percentage(value)]],
     };
   });
   const uptime=w?(w.total?100*w.passing/w.total:null):days===90?item.uptime:null;
   const observed=w?.since!=null&&w.observed!=null&&w.observed>=w.since
     ? Math.floor((w.observed-w.since)/60000) : undefined;
   const span=observed==null?'':observed<1?'<1m':observed<60?observed+'m':
-    Math.floor(observed/60)+'h'+(observed%60?' '+observed%60+'m':'');
+    (observed>=1440?Math.floor(observed/1440)+'d ':'')+Math.floor(observed%1440/60)+'h'+(observed%60?' '+observed%60+'m':'');
+  const before=points.filter(p=>p.rows[0]?.[1]==='Before monitoring').length;
+  const missing=points.filter(p=>p.level===null).length-before;
   return <>
     <Chart key={days} points={points} label={item.name+' uptime'} className="history"/>
     {w && w.total>0 && <small title={span?utc(w.since!)+' – '+utc(w.observed!):undefined}>
-      {w.passing} of {w.total} {w.total===1?'check':'checks'} passed{w.total===1?' · Single reading':span?' · '+span+' observed':''}
+      {w.passing} of {w.total} {w.total===1?'check':'checks'} passed{w.total===1?' · Single reading':span?' · '+span+' history span':''}
     </small>}
+    {item.monitoringSince!=null && <small className="block">Monitoring started {utc(item.monitoringSince)}{before>0?' · '+before+' intervals before monitoring':''}{missing>0?' · '+missing+' intervals without checks':''}</small>}
     <div className="history-scale"><span>{dateLabel.format(start)}</span>
-      <strong>{uptime==null?'No check history':percentage(uptime)+' uptime'}</strong><span>Today</span></div>
+      <strong>{uptime==null?'No check history':percentage(uptime)+' of recorded checks passed'}</strong><span>Today</span></div>
   </>;
 }

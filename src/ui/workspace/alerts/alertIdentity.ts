@@ -1,4 +1,4 @@
-import type {Monitor} from '../../shared/contracts.ts';
+import type {Monitor,Server} from '../../shared/contracts.ts';
 import {safeTarget} from '../monitors/monitorState.ts';
 import {locations} from '../diagnostics/diagnostics.ts';
 
@@ -8,9 +8,7 @@ export function sourceName(m:Monitor,monitors:Monitor[]){
   if(matches.length<2)return m.name;
   function address(item:Monitor){
     if(item.type==='heartbeat')return 'Scheduled job';
-    // URL normalization otherwise drops :443, even for a raw TCP endpoint.
-    if(item.type==='tcp'&&item.target&&/^(?:[a-z0-9.-]+|\[[a-f0-9:]+\]):[0-9]{1,5}$/i.test(item.target))return item.target;
-    return safeTarget(item.target);
+    return safeTarget(item.target,item.type);
   }
   const target=address(m);
   const same=matches.filter(item=>address(item)===target);
@@ -18,4 +16,13 @@ export function sourceName(m:Monitor,monitors:Monitor[]){
   const location=same.length>1?region(m):'';
   const duplicate=same.filter(item=>region(item)===region(m)).length>1;
   return [m.name,target,location,duplicate?m.id.slice(-8):''].filter(Boolean).join(' · ');
+}
+
+// Resolve suffix collisions independently of list order. Never select by name.
+export function serverName(server:Server,servers:Server[]){
+  const matches=servers.filter(s=>s.name===server.name);
+  if(matches.length<2)return server.name;
+  let length=8;
+  while(length<server.id.length&&matches.some(s=>s.id!==server.id&&s.id.endsWith(server.id.slice(-length))))length++;
+  return server.name+' · '+server.id.slice(-length);
 }

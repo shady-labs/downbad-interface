@@ -74,13 +74,15 @@ function Permissions() {
   </>;
 }
 
-function Keys({data, revoke}: {data: DeveloperOverview; revoke(key:DeveloperKey):void}) {
+function Keys({data, revoke, embedded}: {data: DeveloperOverview; embedded?:boolean; revoke(key:DeveloperKey):void}) {
   const now = Date.now();
   const [history,showHistory]=useState(false);
   const scripts=data.keys.filter(k=>!k.client||k.client==='key');
   const active=(key:DeveloperKey)=>!key.revoked && key.expires>now;
   return <>
-    <p className="hint">Active credentials · {data.keys.filter(active).length} / 25 shared by scripts and <a href="#developers?connections">connected clients</a>.</p>
+    <h2>API keys</h2>
+    {embedded ? <p className="hint">Keys work independently of browser grants. Revoking a shared key disconnects every client using it.</p> :
+    <p className="hint">Active credentials · {data.keys.filter(active).length} / 25 shared by scripts and <a href="#developers?connections">connected clients</a>.</p>}
     {scripts.some(k=>!active(k)) && <button className="button compact quiet" aria-pressed={history}
       onClick={()=>showHistory(!history)}>{history?'Active only':'Show inactive keys'}</button>}
     <Table title="Script keys" columns={['Key','Permissions','Last used','Expires','Access']} rows={scripts.filter(k=>history||active(k)).map(key => ({
@@ -183,7 +185,8 @@ export default function Developers({api,demo,revision,workspace,workspaceName=wo
     {section==='Connections' && <>
       <p className="hint">Workspace · <bdi>{workspaceName}</bdi> · <bdi>{workspace}</bdi></p>
       <button className="button compact secondary" onClick={refresh}>Refresh clients</button>
-      {data && <Connections keys={data.keys} revoke={key=>setDialog({kind:'revoke',key})}/>}
+      {data && <><Connections keys={data.keys} revoke={key=>setDialog({kind:'revoke',key})}/>
+        <Keys data={data} embedded revoke={key=>setDialog({kind:'revoke',key})}/></>}
     </>}
     {section==='Assistant activity' && <AssistantActivity api={api} workspace={workspace} workspaceName={workspaceName} revision={revision}/>}
     {data && section==='API keys' && <Keys data={data} revoke={key => setDialog({kind:'revoke',key})}/>}

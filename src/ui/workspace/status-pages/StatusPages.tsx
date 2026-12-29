@@ -48,6 +48,8 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
   const done = () => { close(); refresh(); };
   if (!data) return error ? <p role="alert">{error} <button onClick={refresh}>Retry</button></p> : <Loading inline label="Loading status page…" />;
   const { page, services, incidents } = data;
+  const active=incidents.filter(i=>i.state!=='resolved');
+  const past=incidents.filter(i=>i.state==='resolved');
   const empty = !services.items.length && !services.monitors.length;
   const audience = demo ? 'Simulated updates only. No public posts.' : page.enabled
     ? 'Public · Anyone with the link can read this update immediately.'
@@ -58,18 +60,27 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
     update={post==='update'} id={query.get('incident')} audience={audience} error={error} refresh={refresh}
     drafts={drafts} done={(id,warning)=>{setNotice(warning??'');setFocus(id);refresh();location.hash='status';}}/>;
   return <>
-    <Heading title="Status Pages" description={demo?'Simulated · Only you can see this preview.':page.enabled?'Anyone with the link can view updates.':'Only your workspace can see this draft.'}>
-      <button className={page.enabled && !empty ? 'button primary':'button secondary'} onClick={() => location.hash='status?post=new'}>Post status</button>
+    <Heading title="Status Pages" description={demo?'Simulation · Only you can see changes.':page.enabled?'Public · Anyone with the link can view updates.':'Draft · Only your workspace can view updates.'}>
+      <button className={page.enabled && !empty && !active.length ? 'button primary':'button secondary'} onClick={() => location.hash='status?post=new'}>New incident</button>
     </Heading>
     {notice&&<p role="alert">{notice}</p>}
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
+    {!!active.length && <section aria-label="Active incidents" className="grid gap-2 my-3">
+      {active.map((item,index)=><article key={item.id} className="card card-body flex flex-wrap items-center justify-between gap-3" id={'timeline-'+item.id} tabIndex={-1}>
+        <div className="grid min-w-0 gap-1 justify-items-start [overflow-wrap:anywhere]">
+          <Pill state={item.state}/><h2 className="card-title">{item.title}</h2>
+          <small>{item.automatic?'Automatic':'Manual'} · {time(item.opened)}</small>
+        </div>
+        <button className={index===0?'button primary':'button secondary'} onClick={()=>location.hash='status?post=update&incident='+encodeURIComponent(item.id)}>
+          {item.automatic?'View timeline':'Update incident'}
+        </button>
+      </article>)}
+    </section>}
     <section className={`flex items-center justify-between gap-[.75rem_1rem] my-3 py-3.5 px-4 border border-line border-l-2
       border-l-[color:color-mix(in_srgb,var(--console-purple)_58%,var(--line))] rounded-(--radius-panel)
       [background:color-mix(in_srgb,var(--console-purple-panel)_45%,var(--panel))] below-28rem:items-start below-28rem:flex-col`} aria-label="Public status page">
-      <div className="min-w-0 [overflow-wrap:anywhere] [&_h2]:mb-[.1875rem] [&_h2]:text-[1.0625rem]"><h2>{page.title}</h2><span className="metric">{page.path}</span></div>
-      <div className="flex flex-wrap items-center gap-2 below-48rem:[&_.button.compact]:min-h-11 below-28rem:w-full below-28rem:justify-between"><Pill state={page.enabled ? 'operational' : 'paused'}>
-        {page.enabled ? (demo ? 'Preview' : 'Published') : 'Draft'}</Pill>
-        {demo || !page.enabled ? <button className={empty || page.enabled ? 'button quiet compact':'button primary compact'} onClick={() => setMode({ kind: 'preview' })}>Preview status page</button>
+      <div className="min-w-0 [overflow-wrap:anywhere] [&_h2]:mb-[.1875rem] [&_h2]:text-[1.0625rem]"><h2>{page.title}</h2>{!demo&&page.enabled&&<span className="metric">{page.path}</span>}</div>
+      <div className="flex flex-wrap items-center gap-2 below-48rem:[&_.button.compact]:min-h-11 below-28rem:w-full below-28rem:justify-between">{demo || !page.enabled ? <button className={empty || page.enabled ? 'button quiet compact':'button primary compact'} onClick={() => setMode({ kind: 'preview' })}>Preview</button>
           : page.enabled && <a className="button quiet compact" href={page.path}>Open status page</a>}
         <button className="button secondary compact" onClick={() => setMode({ kind: 'settings' })}>Page settings</button>
       </div>
@@ -82,17 +93,22 @@ export default function StatusPages({ api, revision, demo, command, consumeComma
             <button className="button quiet compact" onClick={() => setMode({ kind: 'remove', item })}>Remove</button></div>] })),
         ...services.monitors.map(item => ({ id: item.id, cells: [item.name, <Pill state={item.freshness==='stale'&&item.state!=='down'?'stale':item.state} />, 'Monitor', <a href={'#monitors?monitor='+encodeURIComponent(item.id)}>View monitor</a>] })),
       ]} />
-      <section className="card"><div className="table-header"><h2 className="card-title">Timeline</h2></div>
-        {incidents.length ? <ul className="m-0 p-0 list-none">{incidents.map(item => <li className={`py-3.5 px-4 border-l-2 border-l-(--console-purple) [&+&]:border-t [&+&]:border-t-line
+      <section className="card"><div className="table-header"><h2 className="card-title">Resolved incidents</h2></div>
+        {past.length ? <ul className="m-0 p-0 list-none">{past.map(item => <li className={`py-3.5 px-4 border-l-2 border-l-(--console-purple) [&+&]:border-t [&+&]:border-t-line
           focus:[outline:2px_solid_var(--console-purple)] focus:[outline-offset:-2px]`} id={'timeline-'+item.id} tabIndex={-1} key={item.id}>
           <div className="grid justify-items-start gap-2 [&_h3]:text-[.9375rem] [&_h3]:font-[650] [&_h3]:[overflow-wrap:anywhere]"><Pill state={item.state} /><h3>{item.title}</h3></div>
-          <div className="flex items-baseline justify-between flex-wrap gap-1.5 [&_.button]:px-2 below-48rem:[&_.button.compact]:min-h-11">{time(item.opened)} <button className="button quiet compact" onClick={() => location.hash='status?post=update&incident='+encodeURIComponent(item.id)}>{item.automatic?'View timeline':'Post update'}</button></div>
-        </li>)}</ul> : <p className="card-body hint">No incidents posted yet.</p>}
+          <div className="flex items-baseline justify-between flex-wrap gap-1.5 [&_.button]:px-2 below-48rem:[&_.button.compact]:min-h-11"><small className="min-w-0 [overflow-wrap:anywhere]">{time(item.opened)}</small> <button className="button quiet compact" onClick={() => location.hash='status?post=update&incident='+encodeURIComponent(item.id)}>{item.automatic?'View timeline':'Post update'}</button></div>
+        </li>)}</ul> : <p className="card-body hint">No resolved incidents yet.</p>}
       </section>
     </div>
-    {mode?.kind === 'remove' && mode.item && <Modal title="Remove component?" close={close}>
-      <ActionForm label="Remove component" close={close} submit={async () => { await api('/status-page/components/' + mode.item?.id, 'DELETE'); done(); }}>
-        <p>Remove <strong>{mode.item.name}</strong>? Posted incidents stay in the history.</p>
+    {mode?.kind === 'remove' && mode.item && <Modal title="Remove service?" close={close}>
+      <ActionForm label="Remove from page" close={close} submit={async () => { const latest=await load(new AbortController().signal);
+        const target=latest.services.items.find(s=>s.id===mode.item.id);
+        if(!target||target.name!==mode.item.name||target.state!==mode.item.state){
+          refresh();throw new Error('This service changed. Close and review it again.');
+        }
+        await api('/status-page/components/' + mode.item.id, 'DELETE'); done(); }}>
+        <p>Remove <strong>{mode.item.name}</strong> from this page? Posted incidents stay in history. Other services, monitors and alerts keep running.</p>
       </ActionForm>
     </Modal>}
   </>;

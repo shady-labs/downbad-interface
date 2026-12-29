@@ -3,7 +3,7 @@ import { ActionForm, Heading, field } from '../../shared/components.tsx';
 import { Dropdown, Input, Option } from '../../shared/controls.tsx';
 import type { EmailAlerts, EmailRule, List, Monitor, Server, Webhook } from '../../shared/contracts.ts';
 import type { Request } from '../../shared/http.ts';
-import {sourceName} from './alertIdentity.ts';
+import {sourceName,serverName} from './alertIdentity.ts';
 import { NewRule } from './EmailAlerts.tsx';
 
 type Kind = EmailRule['source'];
@@ -31,22 +31,27 @@ export function AlertEditor({stale,emailUnavailable,api,demo,editor,servers,moni
   const [choice,choose]=useState(()=>initial && {...initial,target:targets[initial.source].find(t=>t.id===initial.id)});
   const [channel,setChannel]=useState(editor.channel);
   const [ruleName,rename]=useState(previous?.name);
+  const [reviewScope,requestScope]=useState(false);
+  const [wideConfirmed,confirmWide]=useState(false);
+  const [reviewRecipients,review]=useState(false);
   const server=choice?.source==='servers';
   const missing=!!choice?.id&&!sameTarget(choice.target,targets[choice.source].find(t=>t.id===choice.id));
   const label=choice?.id ? choice.target?.name : choice ? server?'All servers':'All monitors':'Choose a source';
   const wide=!!choice?.id&&server;
   const target=choice?.target;
-  const source=target&&'type' in target?sourceName(target,monitors):label;
+  const source=target?('type' in target?sourceName(target,monitors):serverName(target,servers)):label;
   const previousHook=previous && 'event' in previous?previous:undefined;
-  const consequence=previous&&<p className="post-audience">Saving enables a new rule. {previous.enabled?'We then disable '+previous.name+'. Both rules may send briefly.':'The original stays disabled.'} {previousHook&&'Enter the destination URL again.'}</p>;
+  const consequence=previous&&<p className="post-audience">{previous.enabled?'Delivery stays enabled.':'Delivery stays paused.'} {previousHook&&'Enter the destination URL again.'}</p>;
+  const hookReady=channel==='webhook'&&(!wide||wideConfirmed);
+  function selectChannel(next:'email'|'webhook'){
+    requestScope(false);
+    confirmWide(false);
+    setChannel(next);
+  }
   async function validate(){
     if(stale || (channel==='email' && emailUnavailable))throw new Error('Refresh the alert sources before saving.');
     if(!choice || missing)throw new Error('Choose a current alert source.');
-    if(previous){
-      const current='event' in previous?(await api<List<Webhook>>('/webhooks')).items:(await api<EmailAlerts>('/email-alerts')).rules;
-      const original=current.find(rule=>rule.id===previous.id);
-      if(!original||original.enabled!==previous.enabled)throw new Error('The original rule changed. Review its current state before replacing it.');
-    }
+    if(previous&&!previous.version&&!demo)throw new Error('Editing isn’t available. Refresh and reopen the rule.');
     if(choice.id){
       const list=await api<List<Monitor|Server>>('/'+choice.source);
       if(!sameTarget(choice.target,list.items.find(t=>t.id===choice.id)))
@@ -59,60 +64,68 @@ export function AlertEditor({stale,emailUnavailable,api,demo,editor,servers,moni
     const receipt=(message:string)=>{
       if(active.current&&channel)saved({channel,id,text:message+' · '+(globalHook?'All servers':source)+' → '+destination},scope);
     };
-    if(previous?.enabled){
-      try {await api(('event' in previous?'/webhooks/':'/email-alerts/rules/')+previous.id,'PATCH',{enabled:false});}
-      catch {receipt('Replacement saved. Check both rules now. The original may still send duplicate alerts.');return;}
-    }
-    receipt(previous?'Replacement saved. The original is disabled.':(channel==='email'?'Email alert':'Webhook alert')+' saved.');
+    receipt(previous?(previous.enabled?'Changes saved · Delivery enabled':'Changes saved · Still paused'):(channel==='email'?'Email alert':'Webhook alert')+' saved.');
   }
   return <div className="detail-view">
     {(stale||emailUnavailable&&channel==='email')&&<p role="alert">Unable to refresh sources. Your draft is still here. <button type="button" onClick={refresh}>Retry</button></p>}
     <button className="link-inline" onClick={close}>← Back to alerts</button>
-    <Heading title={previous?'Replace alert':'Create alert'} description={demo?'Simulated · Nothing leaves this browser.':'Choose who should hear about a problem.'}/>
+    <Heading title={previous?'Edit alert':'Create alert'} description={demo?'Simulated · Nothing leaves this browser.':'Choose who should hear about a problem.'}/>
     <div className="composer-columns">
       <section className="card card-body compose-fields">
-        <label>Source<Dropdown aria-label="Source" value={missing?'missing':choice?choice.source+'/'+choice.id:''} onValueChange={key=>{
+        <label>What should trigger this alert?<Dropdown aria-label="Source" value={missing?'missing':choice?choice.source+'/'+choice.id:''} onValueChange={key=>{
           if(key==='missing')return;
           const [kind,id='']=key.split('/');
           const source=kind==='servers'?'servers':'monitors';
-          if(source!==choice?.source||choice?.id!==id)rename(previous?.name);
+          if(choice&&(source!==choice.source||choice.id!==id)){
+            review(true);
+            confirmWide(false);
+            requestScope(channel==='webhook'&&source==='servers'&&!!id);
+          }
           choose({source,id,target:targets[source].find(t=>t.id===id)});
         }}>
           {missing&&<Option value="missing">Unavailable</Option>}
           <Option value="servers/">All servers</Option>
-          {servers.map(s=><Option key={s.id} value={'servers/'+s.id}>{'Server · '+s.name}</Option>)}
+          {servers.map(s=><Option key={s.id} value={'servers/'+s.id}>{'Server · '+serverName(s,servers)}</Option>)}
           <Option value="monitors/">All monitors</Option>
           {monitors.map(m=><Option key={m.id} value={'monitors/'+m.id}>{'Monitor · '+sourceName(m,monitors)}</Option>)}
         </Dropdown></label>
         {missing&&<p role="alert">That server or monitor is unavailable. Choose another source.</p>}
-        {!previous&&<div className="actions">
-          <button className="button secondary" aria-pressed={channel==='email'} disabled={emailUnavailable||!email?.configured} onClick={()=>setChannel('email')}>Email</button>
-          <button className="button secondary" aria-pressed={channel==='webhook'} onClick={()=>setChannel('webhook')}>Webhook</button>
+        {!previous&&choice&&!missing&&<div className="actions">
+          <button className="button secondary whitespace-normal" aria-pressed={channel==='email'} disabled={emailUnavailable||!email?.configured} onClick={()=>selectChannel('email')}>{wide?'Email for this server':'Email'}</button>
+          <button className="button secondary whitespace-normal" aria-pressed={hookReady} onClick={()=>wide?requestScope(true):selectChannel('webhook')}>{wide?'Webhook · all servers':'Webhook'}</button>
+        </div>}
+        {reviewScope&&wide&&!missing&&<div className="post-audience">
+          <p>Switch from {source} to all current and future servers for this webhook?</p>
+          <div className="actions">
+            <button className="button secondary" onClick={()=>{requestScope(false);if(channel==='webhook'&&!wideConfirmed){if(previous){choose(initial&&{...initial,target:targets[initial.source].find(t=>t.id===initial.id)});}else setChannel(undefined);}}}>Cancel</button>
+            <button className="button primary" onClick={()=>{confirmWide(true);requestScope(false);setChannel('webhook');}}>Use all servers</button>
+          </div>
         </div>}
         {(emailUnavailable||!email?.configured)&&channel!=='email'&&<p className="hint">Email is unavailable. You can still create a webhook alert. {emailUnavailable&&<button type="button" onClick={refresh}>Retry</button>}</p>}
-        {wide&&channel==='webhook'&&<p className="post-audience">Webhooks cover every server in this workspace. Choose email to target {label} only.</p>}
-        {channel==='email'&&email?.configured&&<NewRule api={api} demo={demo} recipients={email.recipients}
+        {wide&&hookReady&&<p className="post-audience">This webhook covers all current and future servers.</p>}
+        {email?.configured&&choice&&!previousHook&&<div hidden={channel!=='email'||reviewScope} className="min-w-0"><NewRule reviewRecipients={reviewRecipients} api={api} demo={demo} recipients={email.recipients}
           previous={previous&&'settings' in previous?previous:undefined} refresh={refresh} close={close}
           ruleName={ruleName} rename={rename} consequence={consequence}
-          choice={missing?undefined:choice} label={label??''} validate={validate} saved={finish}/>}
-        {channel==='webhook'&&choice&&!missing&&<ActionForm key={choice.source+choice.id} label={previous?'Save replacement':'Save webhook alert'} close={close} submit={async form=>{
-          if(wide&&!form.has('allServers'))throw new Error('Confirm the wider scope first.');
+          choice={missing?undefined:choice} label={label??''} validate={validate} saved={finish}/></div>}
+        {choice&&(!previous||previousHook)&&<div hidden={!hookReady||missing||reviewScope} className="min-w-0"><ActionForm label={previousHook?(previousHook.enabled?'Save changes':'Save changes · keep paused'):'Save webhook alert'} close={close} submit={async form=>{
+          if(!hookReady||reviewScope)throw new Error('Confirm the wider scope first.');
           await validate();
-          const rule=await api<{id?:string}>('/webhooks','POST',{name:field(form,'name'),url:demo?undefined:field(form,'url'),
+          const rule=await api<{id?:string}>(previousHook?'/webhooks/'+previousHook.id:'/webhooks',previousHook?'PATCH':'POST',{...(previousHook?{expectedVersion:previousHook.version}:{}),name:field(form,'name'),url:demo?undefined:field(form,'url'),
             monitorId:server||!choice.id?null:choice.id,event:server?'infrastructure':field(form,'event')});
           await finish('Webhook · '+field(form,'name'),rule?.id);
         }}>
-          {wide&&<label className="checkbox"><Input type="checkbox" name="allServers" required/>I want alerts for every server in this workspace</label>}
           <label>Name<Input name="name" required maxLength={80} value={ruleName??''} onChange={e=>rename(e.target.value)} placeholder="On-call notification"/></label>
           {!demo&&<label>Webhook URL<Input type="url" required name="url" placeholder="https://example.org/alert" autoComplete="off"/></label>}
-          {server?<p>Offline, CPU, memory or disk at 90%, private check and container failures.</p>:
-            <label>Events<Dropdown name="event" defaultValue={previousHook?.event==='infrastructure'?'both':previousHook?.event||'both'}>
+          {server&&<p>Offline, CPU, memory or disk at 90%, private check and container failures.</p>}
+          <div hidden={server}>
+            <label>Events<Dropdown name="event" disabled={server} defaultValue={previousHook?.event==='infrastructure'?'both':previousHook?.event||'both'}>
               <Option value="both">Outage and recovery</Option><Option value="down">Outage</Option><Option value="recovery">Recovery</Option>
-            </Dropdown></label>}
+            </Dropdown></label>
+          </div>
           {consequence}
-        </ActionForm>}
+        </ActionForm></div>}
       </section>
-      {choice&&!missing&&channel&&(channel==='webhook'||email?.recipients.some(r=>r.verified&&!r.stoppedAt))&&<div className="monitor-side">
+      {choice&&!missing&&!reviewScope&&channel&&(hookReady||channel==='email'&&email?.recipients.some(r=>r.verified&&!r.stoppedAt))&&<div className="monitor-side">
         <section className="card card-body compose-fields">
           <h2 className="card-title">Rule summary</h2>
           <strong>{channel==='webhook'&&server?'All servers':source}</strong>

@@ -6,7 +6,8 @@ import {errorMessage, type Request} from '../../shared/http.ts';
 import {useResource} from '../../shared/useResource.ts';
 import {describeMonitor,linkNames,monitorRoute,utcTime} from './monitorFlow.ts';
 import {ObservedAt} from './ObservedAt.tsx';
-import {checkState,retryLabel} from './monitorState.ts';
+import {needsUptime,rememberUptime} from '../infrastructure/pendingUptime.ts';
+import {checkState,retryLabel,firstCheckLabel} from './monitorState.ts';
 import {nearbyReading, unchanged, type Association, type Resource, type Event} from './links.ts';
 
 function caption(item:Resource) {
@@ -28,7 +29,7 @@ function LinkedRow({monitor,server,view,events}:{monitor:Monitor;server:Server;v
       : <a className="link-inline" href={'#infrastructure?server='+encodeURIComponent(server.id)}>{server.name}</a>}
       <Pill state={fromServer?checkState(monitor):server.state}/>
       <small>{fromServer ?
-        (monitor.checkedAt?<>{latency!=null?latency+' ms · ':''}<ObservedAt at={monitor.checkedAt}/></>:'No checks yet') :
+        (monitor.checkedAt?<>{latency!=null?latency+' ms · ':''}<ObservedAt at={monitor.checkedAt}/></>:firstCheckLabel(monitor)) :
         (last?<>{stats(last)} · Reported <ObservedAt at={last.time} label="Last agent report"/></>:'No reports yet')}</small>
     </div>
     {fromServer && <small>{describeMonitor(monitor)}</small>}
@@ -80,6 +81,11 @@ export function Linked({api,source,revision,disabled,pilot=false,demo=false,work
     return ()=>c.abort();
   },[api]);
   const linked=data?.items.filter(x=>data.selected.has(x.id))??[];
+  const publicCheck=fromServer&&linked.some(x=>'type' in x&&x.type!=='heartbeat');
+  const pendingCheck=fromServer&&data&&!error&&!disabled&&!publicCheck&&needsUptime(workspace,source.id);
+  useEffect(()=>{
+    if(publicCheck&&needsUptime(workspace,source.id))rememberUptime(workspace,source.id,false);
+  },[publicCheck,source.id,workspace]);
   const target=choice?.target;
   const valid=target && data && !disabled && !error &&
     unchanged(target,data.items.find(x=>x.id===target.id)) && data.selected.has(target.id)!==choice.linked;
@@ -136,7 +142,7 @@ export function Linked({api,source,revision,disabled,pilot=false,demo=false,work
     {!choice.linked && <p>Unlink {target!.name} from {source.name}? Both keep running. This only removes the connection.</p>}
     {!valid && <p role="alert">Selection changed. Choose again.</p>}
     <div className="actions">
-      <button type="button" className="button primary compact" disabled={!valid||pending} onClick={change}>{!choice.linked?'Confirm unlink':duplicate?'Link existing check to '+source.name:'Confirm link'}</button>
+      <button type="button" className="button primary compact" disabled={!valid||pending} onClick={change}>{!choice.linked?'Confirm unlink':'Link existing check to '+(fromServer?source.name:target!.name)}</button>
       {duplicate ? changeAddress : <button type="button" className="button quiet compact" disabled={pending} onClick={backToDraft}>Cancel</button>}
     </div>
   </div>;
@@ -150,7 +156,8 @@ export function Linked({api,source,revision,disabled,pilot=false,demo=false,work
         onClick={()=>{show(!open);setExisting(false);choose(undefined);setDuplicate(undefined);fail('');notify('');}}>{open?'Close setup':fromServer?'Add uptime check':'Link server'}</button>
     </div>
     {fromServer&&!source.history.length&&<small>Website and port checks work without the agent.</small>}
-    {fromServer&&!disabled&&source.history.length>0&&<small>Tracked automatically by the agent. Website and port checks are optional.</small>}
+    {pendingCheck&&<strong role="status">Website or port check still needed</strong>}
+    {fromServer&&!disabled&&!pendingCheck&&source.history.length>0&&!linked.length&&data&&!error&&<small>Website and port checks are optional.</small>}
     {notice&&<p role="status">{notice}</p>}
     {error?<p role="alert">Links unavailable. <button className="button compact secondary" onClick={refresh}>Retry</button></p>:
       !data?<p className="hint">Loading links…</p>:
@@ -200,10 +207,10 @@ export function Linked({api,source,revision,disabled,pilot=false,demo=false,work
       return server && monitor && <div className="flex flex-wrap items-center gap-2" key={other.id}>
         <LinkedRow view={source} server={server} monitor={monitor} events={data!.events}/>
         {choice&&!choice.linked&&choice.target.id===other.id?confirm:
-          <div className="actions">
+          <details><summary>Manage link</summary><div className="actions">
           {fromServer&&<a className="link-inline" href={monitorRoute(monitor.id)+'&edit=1'}>Manage monitor</a>}
           <button type="button" className="button quiet compact" aria-label={'Unlink only '+other.name} disabled={!canWrite}
-            onClick={()=>{show(false);choose({target:other,linked:false});fail('');notify('');}}>Unlink only</button></div>}
+            onClick={()=>{show(false);choose({target:other,linked:false});fail('');notify('');}}>Unlink only</button></div></details>}
       </div>;
     })}
     {failure && <p role="alert">{failure}</p>}

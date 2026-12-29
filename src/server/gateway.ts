@@ -1,3 +1,4 @@
+import { recoveryHtml } from '#render';
 import { publicOrigin, passkeyOrigin } from '../ui/shared/brand.ts';
 import { createHmac } from 'node:crypto';
 import { isIP } from 'node:net';
@@ -123,6 +124,11 @@ export function gateway(origin: string, appOrigin: string | null): Forward {
       return;
     }
     if (render && response.ok) return render(response);
+    if(render && target.pathname.startsWith('/status/')) {
+      await response.body?.cancel();
+      const missing=response.status===404;
+      res.status(missing?404:503).send(recoveryHtml('status',!missing));return;
+    }
     res.status(response.status);
     if (/^\/admin\/reports(?:\/|$)/.test(target.pathname)) {
       res.set('Cache-Control', 'private, no-store');

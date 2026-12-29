@@ -68,6 +68,7 @@ export interface Monitor {
 }
 
 export interface Webhook {
+  version?:string;
   id: string;
   name: string;
   event: string;
@@ -85,6 +86,8 @@ export interface Delivery {
 }
 
 export interface Service {
+  external?: boolean;
+  monitoringSince?: number;
   checkedAt?:number;
   intervalSeconds?:number;
   freshness?:string;
@@ -212,6 +215,7 @@ export interface RadarBucket {
 }
 
 export interface RadarItem {
+  region?: Region;
   measuredPath?: '/' | '/health' | '/status/pilot';
   nextDue?: number;
   slug: string;
@@ -353,6 +357,7 @@ export interface EmailSettings {
   recovery:boolean; sustain:number; cooldown:number;
 }
 export interface EmailRule {
+  version?:string;
   id:string; name:string; enabled:boolean; source:'servers'|'monitors'; targetId:string;
   recipientIds:string[]; settings:EmailSettings;
 }

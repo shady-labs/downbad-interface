@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import express, { type ErrorRequestHandler, type Express } from 'express';
 // `#render` is the esbuild output of src/ui/render.tsx (see package.json "imports").
-import { appHtml, delhiHtml, delhiPilotHtml, helpHtml, homeHtml, statusHtml, type StatusSnapshot } from '#render';
+import { appHtml, recoveryHtml, delhiHtml, delhiPilotHtml, helpHtml, homeHtml, statusHtml, type StatusSnapshot } from '#render';
 import { apiOrigin, gateway, type Forward } from './gateway.ts';
 import { publicOrigin, passkeyOrigin } from '../ui/shared/brand.ts';
 import release from '../ui/shared/agent-release.json' with { type: 'json' };
@@ -75,7 +75,23 @@ export function createSite(api = process.env.OVERLINE_API_ORIGIN, app: Express =
     res.vary('Accept');
     return req.get('accept')?.includes('text/html') ? res.send(home) : forward(req, res);
   });
-  app.get(/^\/radar(?:\/[a-z0-9-]{1,40})?\/?$/, (req, res) => res.send(homeHtml(req.path.replace(/\/$/, ''))));
+  app.get('/radar', (_req,res)=>res.send(homeHtml('/radar')));
+  app.get(/^\/radar\/([a-z0-9-]{1,40})\/?$/, async (req,res)=>{
+    const slug=req.params[0];
+    // Validate a human bookmark against the public catalog only. No cookies,
+    // request parameters or browser headers go to this fixed destination.
+    try {
+      if(forward===noPreviewApi) throw new Error();
+      const result=await fetch(apiOrigin(api)+'/v1/radar',{signal:AbortSignal.timeout(4500),redirect:'error'});
+      if(!result.ok) throw new Error();
+      const feed=await result.json() as {items:{slug:string}[]};
+      if(!Array.isArray(feed.items)) throw new Error();
+      if(!feed.items.some(item=>item.slug===(slug==='pninefive'?'down-bad':slug))) {
+        res.status(404).send(recoveryHtml('radar'));return;
+      }
+      res.send(homeHtml(req.path.replace(/\/$/, '')));
+    }catch{res.status(503).send(recoveryHtml('radar',true));}
+  });
   app.get('/app', (req, res) => res.send(primary(req.headers.host) ? canonical : workspace));
   app.get('/connect', (req, res) => {
     res.set('Content-Security-Policy', policy + "; connect-src 'self' http://127.0.0.1:*/connect/");
@@ -131,10 +147,18 @@ export function createSite(api = process.env.OVERLINE_API_ORIGIN, app: Express =
   app.get('/overline.svg', (_req, res) => res.sendFile('down-bad.svg', { root: assets }));
 
   // Everything else goes to the allowlisted API gateway.
+  app.use((req,res,next)=>{
+    if((req.method==='GET'||req.method==='HEAD')&&req.headers.accept?.includes('text/html')&&
+      !/^\/(?:health$|mcp$|openapi\.json$|install\.sh$|v1\/|heartbeat\/|status\/|admin(?:\/|$)|app\/(?:auth|api)\/|cli\/|assets\/)/.test(req.path)) {
+      res.status(404).send(recoveryHtml('page'));return;
+    }
+    next();
+  });
   app.use((req, res) => forward(req, res));
   const apiUnavailable: ErrorRequestHandler = (error, _req, res, next) => {
     if (res.destroyed) return;
     if (res.headersSent) return next(error);
+    if(/^\/status\/[a-z][a-z0-9-]{2,39}\/?$/.test(_req.path)) {res.status(503).send(recoveryHtml('status',true));return;}
     res.status(502).json({ error: 'pninefive API unavailable.' });
   };
   app.use(apiUnavailable);

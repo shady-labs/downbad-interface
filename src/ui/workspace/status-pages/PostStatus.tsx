@@ -34,6 +34,7 @@ export function PostStatus({api,data,load,id,update,audience,error,refresh,done,
 }) {
   const key=update?'update:'+(id??''):'new';
   const saved=drafts.get(key) as Draft|undefined;
+  const [restored]=useState(()=>Boolean(saved));
   const [item,setItem]=useState(()=>saved?.item??(update?data.incidents.find(i=>i.id===id):undefined));
   const [title,setTitle]=useState(saved?.title??'');
   const [message,setMessage]=useState(saved?.message??'');
@@ -91,8 +92,9 @@ export function PostStatus({api,data,load,id,update,audience,error,refresh,done,
   return <div className="detail-view">
     <a className="link-inline" href="#status">← Back to timeline</a>
     <Heading title="Post status" description={data.page.title+' · '+data.page.path}/>
+    {restored && <p role="status">Draft restored from this workspace session.</p>}
     <div className="composer-columns">
-      <ActionForm disabled={stale || !!error} label={!canWrite?null:!page.enabled?'Save to draft page':update?'Publish update':'Publish incident'} close={timeline} submit={async()=>{
+      <ActionForm disabled={stale || !!error} label={!canWrite?null:!page.enabled?'Save to draft page':update?'Publish update':'Publish incident'} close={timeline} cancelLabel={dirty?'Keep draft for this session':undefined} submit={async()=>{
         if(!canWrite || stale || error) throw new Error('Review the current selection before publishing.');
         const controller=new AbortController();
         request.current=controller;
@@ -168,7 +170,7 @@ export function PostStatus({api,data,load,id,update,audience,error,refresh,done,
             <label><span className="history-heading">Message <small>{message.length} / 1500</small></span>
               <Textarea ref={field} name="message" rows={5} required maxLength={1500} value={message} onChange={e=>setMessage(e.target.value)}/></label>
             <small className="post-audience">{audience}</small>
-            {dirty&&<div className="actions"><small>Draft kept while this workspace stays open.</small>
+            {dirty&&<div className="actions">
               <button type="button" className="button quiet compact" onClick={()=>{completed.current=true;drafts.delete(key);timeline();}}>Discard draft</button>
             </div>}
             <button type="button" className="button secondary hidden below-1050px:inline-flex" onClick={()=>{preview.current?.focus();preview.current?.scrollIntoView();}}>Preview</button>

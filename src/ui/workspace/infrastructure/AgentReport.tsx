@@ -4,7 +4,7 @@ import {ObservedAt} from '../monitors/ObservedAt.tsx';
 export function AgentReport({server,sample,refreshFailed}:{server:Server;sample:ServerSample;refreshFailed:boolean}) {
   const offline=server.state==='offline';
   const service=server.agent?.kind==='docker'?'the agent container':
-    sample.os==='windows'?'DownBadAgent in Windows Services':
+    sample.os==='windows'?'pninefive Agent in Windows Services':
     sample.os==='darwin'?'the agent in launchd':'the agent service';
   return <>
     <p className="hint">Agent {server.agent?.version || 'version unknown'} · Last agent report <ObservedAt at={sample.time} label="Last agent report"/></p>

@@ -16,8 +16,8 @@ export function MachineSetup({demo,children,remote,docker,both,assistant}:{demo:
     </div>
     {path==='assistant' && <div className="dev-tools">
       <p>Windows administrator, signed-in macOS user or Linux with Docker. Confirm the exact target with your assistant. For remote setup use a trusted session on the server. Create an account or sign in at <strong>pninefive.xyz</strong>.</p>
-      {remote&&<p><strong>Confirm this host in your remote session.</strong> The prompt omits the selected VM. Check its account and hostname before installing.</p>}
-      <CopyValue label="Assistant prompt" value={machinePrompt.replace('for me',remote?'for a remote cloud VM':'on this computer')+' Confirm the intended host before installing. '+(both?'Set up both host health and uptime. Ask for the public endpoint.':'Set up server health only.')}/>
+      {remote&&<p><strong>Confirm this host in your remote session.</strong> The prompt omits machine details. Check its account and hostname before installing.</p>}
+      <CopyValue label="Assistant prompt" value={machinePrompt.replace('for me',remote?'on a remote server':'on this computer')+' Confirm the intended host before installing. '+(both?'Set up both host health and uptime. Ask for the public endpoint.':'Set up server health only.')}/>
       <p className="hint">Monitoring continues after you close the assistant. No MCP connection is required. Keep the approval link and private code out of chat.</p>
       <a href="/docs#servers" target="_blank" rel="noreferrer">Setup and troubleshooting ↗</a>
     </div>}

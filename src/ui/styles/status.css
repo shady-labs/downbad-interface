@@ -47,6 +47,8 @@ section { margin-bottom: 1.5rem; border: 1px solid var(--line); background: var(
 section > p { margin: 0; padding: 1.25rem; font-size: .875rem; }
 ul, ol { padding: 0; margin: 0; list-style: none; }
 .component, .incident { border-top: 1px solid var(--line); padding: 1.25rem; }
+.component > small { display: block; }
+.row .pill { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .incident { scroll-margin-top: 1rem; }
 .incident:target { box-shadow: inset 3px 0 var(--console-purple); }
 h3 { margin: 0; font-size: 1rem; }
@@ -68,8 +70,10 @@ ol li:first-child::after { background: var(--console-purple); }
 @media (max-width: 32rem) {
   main { padding-inline: .875rem; }
   .summary, .card-title, .component, .incident { padding: 1rem .875rem; }
-  .summary { gap: .75rem; }
+  .summary { gap: .75rem; flex-wrap: wrap; }
+  .summary > div { min-width: 0; flex: 1 1 10rem; }
   .summary svg { width: 1.5rem; }
+  .row .pill { padding-inline: .25rem; }
   .history-scale { flex-wrap: wrap; gap: .25rem; }
 }
 

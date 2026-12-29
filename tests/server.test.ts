@@ -69,7 +69,8 @@ test('public UI and demo work without an API or secrets', async t => {
 test('hosted radar metadata keeps the historical bookmark and advertises the current link', async t => {
   setEnv(t,'OVERLINE_APP_ORIGIN','https://overline-pilot.vercel.app');
   setEnv(t,'VERCEL_ENV','production');
-  const base = await listen(t, createSite(offline));
+  const catalog=await listen(t,(_req,res)=>res.end(JSON.stringify({items:[{slug:'down-bad'}]})));
+  const base = await listen(t, createSite(catalog));
   for (const slug of ['down-bad','pninefive']) {
     const html = await (await fetch(base+'/radar/'+slug+'?range=7d')).text();
     assert.ok(html.includes('rel="icon" href="/assets/pninefive.svg"'));
@@ -135,7 +136,7 @@ test('radar pages render without credentials and read through the public gateway
     assert.equal(req.url, '/v1/radar');
     assert.equal(req.headers.authorization, undefined);
     res.setHeader('Content-Type','application/json');
-    res.end('{"items":[]}');
+    res.end('{"items":[{"slug":"github"}]}');
   });
   const site = await listen(t, createSite(api));
   for (const path of ['/radar','/radar/github']) {
@@ -145,7 +146,7 @@ test('radar pages render without credentials and read through the public gateway
     assert.doesNotMatch(html, /down bad|Overline/);
   }
   assert.equal((await fetch(site + '/radar/github/private')).status, 404);
-  assert.deepEqual(await json(await fetch(site + '/v1/radar')), {items:[]});
+  assert.deepEqual(await json(await fetch(site + '/v1/radar')), {items:[{slug:'github'}]});
 });
 
 // ── Same-origin gateway ───────────────────────────────────────────────────────
@@ -441,7 +442,10 @@ test('agent index points to live guides derived from documentation', async t => 
   assert.match(machine,/first report/);
   assert.doesNotMatch(machine,/downbad (login|apply)/);
   assert.ok(machinePrompt.length < 85);
-  assert.ok((await (await fetch(base+'/', {headers:{accept:'text/html'}})).text()).includes(machinePrompt));
+  const home=await (await fetch(base+'/', {headers:{accept:'text/html'}})).text();
+  assert.match(home,/>Computer or server<\/button>/);
+  // The prompt appears only after selecting the computer task and assistant in check-monitoring.
+  assert.ok(!home.includes(machinePrompt));
   for (const id of ['account','monitors','servers','private','alerts','status','mcp','cli','config','skills','deployments','api']) {
     const path = '/docs/'+id+'.md';
     assert.ok(index.includes(path));
@@ -459,7 +463,7 @@ test('agent index points to live guides derived from documentation', async t => 
 test('PC setup hands enrollment to the user without granting browser control', async t => {
   const base = await listen(t,createSite(offline));
   const html = await (await fetch(base+'/', {headers:{accept:'text/html'}})).text();
-  assert.match(html,/>Monitor this PC<\/button>/);
+  assert.match(html,/>Computer or server<\/button>/);
   assert.ok(computerPrompt.includes('/get-started.md#monitor-this-pc'));
   assert.ok(computerPrompt.includes('/app#infrastructure'));
   assert.ok(computerPrompt.includes('keep the enrollment command out of chat'));
@@ -467,7 +471,7 @@ test('PC setup hands enrollment to the user without granting browser control', a
   const start = await (await fetch(base+'/get-started.md')).text();
   const pc = start.split('## Monitor this PC\n')[1]?.split('## Install on the confirmed host')[0];
   assert.ok(pc);
-  for (const phrase of ['open [Infrastructure]', 'Add server → Install manually', 'Get install command', 'administrator PowerShell', 'wait for explicit permission',
+  for (const phrase of ['open [Infrastructure]', 'Add server → This computer → Install manually', 'Get install command', 'administrator PowerShell', 'wait for explicit permission',
       'Never take over an existing window', 'Get-Service -Name DownBadAgent', 'Last agent report',
       'first accepted report', 'last confirmed step', 'never reinstall or enroll a duplicate']) {
     assert.ok(pc.includes(phrase), phrase);
@@ -512,4 +516,21 @@ test('public onboarding uses the new host and fixed source destinations', async 
   const src = await fetch(base+'/source/skills?next=https://invalid.example',{redirect:'manual'});
   assert.equal(src.headers.get('location'),'https://github.com/shady-labs/downbad-skills');
   assert.equal((await fetch(base+'/source/unknown')).status,404);
+});
+
+test('missing page recovery keeps API bodies separate and distinguishes temporary outages', async t=>{
+  const api=await listen(t,(req,res)=>{
+    if(req.url==='/v1/radar')return res.end('{"items":[]}');
+    res.writeHead(req.url==='/status/busy'?503:404,{'Content-Type':'application/json'});
+    res.end('{"error":"private diagnostic"}');
+  });
+  const site=await listen(t,createSite(api));
+  for(const route of ['/unknown','/status/missing','/radar/missing','/status/busy']){
+    const r=await fetch(site+route,{headers:{accept:'text/html'}});
+    assert.equal(r.status,route.endsWith('busy')?503:404);
+    const html=await r.text();
+    assert.match(html,/<title>.*pninefive/);assert.doesNotMatch(html,/private diagnostic/);
+    assert.match(html,route.endsWith('busy')?/Temporarily unavailable/:/not found/);
+  }
+  assert.deepEqual(await (await fetch(site+'/status/missing/data')).json(),{error:'private diagnostic'});
 });

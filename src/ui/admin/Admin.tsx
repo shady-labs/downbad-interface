@@ -51,6 +51,28 @@ function AdminTable({filtered,...props}:ComponentProps<typeof Table> & {filtered
     <p role="status">No matching records. Change the filter or clear it.</p></section>;
 }
 
+export function Attention({data,failed}:{data:AdminOverview;failed:boolean}){
+  const counts=[
+    ['fleet?missing','missing reports',data.servers.filter(s=>!s.seen||data.now-s.seen>90000).length],
+    ['monitoring?late','late checks',data.settings.overdue],
+    ['monitoring?failed','recent delivery failures',data.deliveries?.filter(row=>row.state==='failed').length],
+    ['workspaces?incidents','open incidents',data.workspaces.reduce((n,w)=>n+Number(w.incidents),0)]
+  ] as const;
+  const unknown=counts.filter(([, ,n])=>n==null||!Number.isFinite(n));
+  const overdue=!data.worker||!data.settings.heartbeat||data.now-data.settings.heartbeat>180000;
+  const issues=counts.filter(([, ,n])=>n!=null&&n>0);
+  const unavailable=failed||unknown.length||!data.settings.completed;
+  const attention=issues.length||overdue||data.settings.last_failure;
+  return <>
+    <h2>{unavailable?'Incomplete snapshot':attention?'Needs attention':'All clear · '+time(data.now)}</h2>
+    {failed && <p role="status">Refresh failed. Showing the last snapshot.</p>}
+    {!data.settings.completed && <p>Waiting for a completed worker cycle.</p>}
+    {unknown.map(([id,label])=><p key={id}>Unavailable · {label}</p>)}
+    {overdue&&<p>Worker heartbeat overdue or unavailable</p>}
+    <div className="actions">{issues.map(([id,label,n])=><a key={id} href={'#'+id}>{n} {label}</a>)}</div>
+  </>;
+}
+
 function PasskeyMigration({data}:{data:AdminOverview}) {
   const since=data.settings.passkey_tracking_since;
   const stats=migrationSummary(data.users);
@@ -191,13 +213,10 @@ function AdminView({request, retire}: ReturnType<typeof useAccess>) {
         {tab === 'reports' && !error && <Reports key={report} slug={report} request={request}/>}
         {tab === 'overview' && <>
           <section className="card card-body">
-            <h2>Needs attention</h2>
-            <div className="actions">
-              <a href="#fleet?missing">{data.servers.filter(s=>!s.seen||data.now-s.seen>90000).length} missing reports</a>
-              <a href="#monitoring?late">{data.settings.overdue??'—'} late checks</a>
-              <a href="#monitoring?failed">{(data.deliveries??[]).filter(row=>row.state==='failed').length} recent delivery failures</a>
-            </div>
+            <Attention data={data} failed={!!error}/>
+            <details><summary>Cycle details</summary>
             <p>Last completed cycle · {time(data.settings.completed)} · Oldest due notification · {data.settings.oldest_due?time(data.settings.oldest_due):'None'}</p>
+            </details>
             {!!data.settings.last_failure && <p role="status">Recent processing failure · {time(data.settings.last_failure)}</p>}
           </section>
           <div className={`grid grid-cols-[repeat(5,1fr)] gap-3 [&>div]:p-[1.2rem] [&>div]:rounded-[1rem] [&>div]:bg-surface [&>div]:text-[.875rem] [&>div]:text-muted

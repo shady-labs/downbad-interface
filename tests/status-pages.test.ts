@@ -9,7 +9,7 @@ import { historyPoints, percent, validBuckets } from '../src/ui/pages/radar/rada
 import { stateOf, timing } from '../src/ui/pages/radar/radarTime.ts';
 import { fixture } from './helpers.ts';
 
-const service = (fields: Partial<Service>) => fixture<Service>(fields);
+const service = (fields: Partial<Service>) => fixture<Service>({id:'fixture',...fields});
 const incident = (fields: Partial<Incident>) => fixture<Incident>(fields);
 const without = (html: string) => html.replaceAll('<!-- -->', '');
 
@@ -22,7 +22,7 @@ const page: StatusSnapshot = {title:'Public',theme:'graphite',updatedAt:new Date
 
 test('public renderer escapes titles and displays history only for monitored services', () => {
   const manual = statusHtml(page,'pilot');
-  assert.match(manual,/Affected component · Dashboard/);
+  assert.match(manual,/Affected service · Dashboard/);
   assert.match(manual,/Maintenance in progress/);
   assert.match(manual,/&lt;script&gt;/);
   assert.doesNotMatch(manual,/data-info=/);
@@ -72,7 +72,7 @@ test('public uptime identifies empty, single and sparse observation windows', ()
   })]},'pilot'));
   assert.match(render(0,0),/No check history/);
   assert.match(render(1,1),/1 of 1 check passed · Single reading/);
-  assert.match(render(10,9),/9 of 10 checks passed · 7h observed/);
+  assert.match(render(10,9),/9 of 10 checks passed · 7h history span/);
 });
 
 test('paused checks prevent an all-clear and empty pages stay neutral', () => {
@@ -211,13 +211,42 @@ test('both themes ship all ten frames and reduced motion has a static pose', () 
   assert.match(css,/prefers-reduced-motion:\s*no-preference\)\s*\{\.pixel-bot/);
 });
 
-test('AI setup prompt is readable before the controls become interactive', () => {
+test('task choices are visible before hydration and keep setup methods separate', () => {
   const section = homeHtml().split('id="ai"')[1]?.split('</section>')[0];
   assert.ok(section);
-  assert.ok(section.includes('Set up monitoring for me using'));
+  assert.ok(section.includes('Website') && section.includes('Project'));
+  assert.ok(!section.includes('Copy prompt'));
   const controls = section.match(/<button[^>]*>/g);
-  assert.ok(section.includes('Monitor this PC'));
+  assert.ok(section.includes('Computer or server'));
   assert.ok(controls);
-  assert.equal(controls.length,7);
+  assert.equal(controls.length,3);
   assert.ok(controls.every(button=>button.includes('disabled')));
+});
+
+test('public checks separate performance, passing observations and posted incidents',()=>{
+  const until=Date.UTC(2026,11,29),since=until-4*86400000;
+  const api=service({name:'Storefront',id:'sf',state:'degraded',monitoringSince:since,
+    windows:[{since,observed:until,until,days:90,total:24,passing:24,buckets:[{slot:86,total:12,passing:12,degraded:false},{slot:89,total:12,passing:12,degraded:true}]}]});
+  const html=without(statusHtml({...page,incidents:[],components:[api]},'lab'));
+  for(const text of ['No active incident posted','Some services are degraded','reason is unavailable','100% of recorded checks passed','4d 0h history span','86 intervals before monitoring','2 intervals without checks']) assert.ok(html.includes(text),text);
+});
+
+test('explicit external references remain visible outside service health',()=>{
+  const main=service({name:'Gateway',id:'gateway',state:'operational'});
+  const third=service({name:'GitHub Homepage',id:'test',state:'down',external:true});
+  const html=without(statusHtml({...page,incidents:[],components:[main,third]},'pilot'));
+  assert.match(html,/All services operational.*1 of 1 operational.*External references.*GitHub Homepage/s);
+  const issue=incident({state:'investigating',componentId:'test',impact:'major',title:'External disruption',updates:[]});
+  const externalHtml=without(statusHtml({...page,incidents:[issue],components:[main,third]},'pilot'));
+  assert.match(externalHtml,/All services operational.*External references.*External disruption/s);
+  assert.doesNotMatch(externalHtml,/>Active incidents</);
+  assert.match(statusHtml({...page,incidents:[],components:[main,{...third,external:false}]},'lab'),/Service disruption/);
+});
+
+test('the landing page separates private alerts, optional publishing and example data',()=>{
+  const html=homeHtml();
+  assert.match(html,/Get alerts privately.*Choose what customers see/);
+  assert.match(html,/Webhook delivered · example/);
+  assert.doesNotMatch(html,/just now|install preview|radar-mini/);
+  assert.match(html,/Full radar/);
 });

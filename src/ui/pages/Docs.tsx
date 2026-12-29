@@ -7,24 +7,13 @@ export function Documentation() {
 <p>{"Start with a website, a monitored machine, or a public status page. You can set up each one independently."}</p>
 <p><a href={"/demo"}>{"Try the demo without an account"}</a>{". Choose "}<strong>{"Simulate outage"}</strong>{", check Alerts and Status Pages, then choose "}<strong>{"Restore API"}</strong>{". The demo uses sample data and sends no requests to your endpoints. Reload to reset your changes."}</p>
 <p><a href="/radar">pninefive radar</a> shows live public checks from one region. The homepage gateway and radar share the same feed. Visible pages refresh every ten seconds. Each countdown shows the scheduled time. The next worker run can take up to another 30 seconds under normal conditions. Select a service to see response times and automatic outages. Uptime counts successful and slow checks divided by all completed checks in the selected window. Missing history stays blank. New monitors need time to build a full history.</p>
-<p>Live shows the latest 24 checks. Choose 24h for hourly averages, 7d for six-hour averages, or 30d and 90d for daily averages. These windows roll back from the snapshot time. Hover, tap or use arrow keys to inspect each interval. The worst result sets its color. Timeouts without a latency count toward availability but do not contribute to average response time. Blank slots have no data.</p>
+
 <p><strong>Assistant approvals.</strong> Before installing software or making changes, your assistant should show what will happen and offer Approve and Decline when supported. Otherwise, it asks in chat. Declining stops the request. You still handle device permissions and browser approvals yourself. A proposal only goes into effect after you approve it in pninefive.</p>
-<nav aria-label={"On this page"}>
-<a href={"#account"}>{"Account"}</a>
-<a href="#github">GitHub import</a>
-<a href={"#monitors"}>{"Monitors"}</a>
-<a href={"#servers"}>{"Infrastructure"}</a>
-<a href={"#private"}>{"Docker and private checks"}</a>
-<a href={"#alerts"}>{"Alerts"}</a>
-<a href={"#status"}>{"Status pages"}</a>
-<a href={"#mcp"}>{"MCP"}</a>
-<a href={"#api"}>{"REST API"}</a>
-<a href="#cli">CLI</a><a href="#skills">Skills</a><a href="#config">Configuration</a><a href="#deployments">Deployments</a>
-</nav>
+
 <section id={"account"}>
 <h2>{"Set up your workspace"}</h2>
 <p>{"Open pninefive, choose "}<strong>{"Create account"}</strong>{", enter a workspace name and username, and save your passkey. To return, choose "}<strong>{"Sign in"}</strong>{" with that passkey. Choose Workspace & account to switch projects. Advanced → Claim a legacy workspace needs the original key to an unclaimed workspace or one you already own."}</p>
-<p>New passkeys use <a href="https://pninefive.xyz/app?login">pninefive.xyz</a>. Joined before the move? Choose <strong>Can’t use your passkey? → Use my old passkey</strong> and confirm on overline-pilot.vercel.app. If prompted, choose <strong>Save passkey</strong> and wait for <strong>Passkey saved</strong>. Once you’ve saved one, your old key signs you in without another setup prompt. If pop-ups are blocked, choose “Try my old passkey on this page”.</p>
+<p>New passkeys use <a href="https://pninefive.xyz/app?login">pninefive.xyz</a>. Joined before the move? Choose <strong>Can’t use your passkey? → Use a passkey from the old site</strong> and confirm on overline-pilot.vercel.app. If prompted, choose <strong>Save passkey</strong> and wait for <strong>Passkey saved</strong>. Once you’ve saved one, your old key signs you in without another setup prompt. If pop-ups are blocked, choose “Try my old passkey on this page”.</p>
 <p>To finish later, open Workspace &amp; account → Passkeys → Add backup passkey. Choose to verify with your old passkey in a separate window, then save a key for pninefive.xyz. Your device or password manager stores it. There is no password or email reset if all passkeys are lost.</p>
 <p>Open Workspace &amp; account → Passkeys → Add backup passkey. Verify with a current passkey, then save another on a separate device or security key. Before replacing a device, test the backup in a private window while keeping this session open. Cancelling a prompt leaves you signed in. Under Saved passkeys, choose Edit label to distinguish devices.</p>
 <p>{"Press "}<kbd>{"⌘ K"}</kbd>{" or "}<kbd>{"Ctrl K"}</kbd>{" to find an action. On mobile, open Menu → Quick actions. Use Workspace & account to switch between Light and Graphite."}</p>
@@ -32,7 +21,7 @@ export function Documentation() {
 <section id="github">
 <h2>Import from GitHub</h2>
 <p>Sign in to your workspace and choose <a href="/app#monitors?github">Add monitoring → Import from GitHub</a>. Connect your own GitHub account. Choose <strong>Install GitHub App</strong> and select your repositories. Use <strong>Manage GitHub access</strong> to change them later. If your organization requires approval, ask an owner, then refresh.</p>
-<p>Select one repository and service. pninefive reads selected project files to find health routes. Confirm the public HTTPS production address you control. Keep previews, private URLs and secrets out. For a private service use <a href="#private">private checks</a>.</p>
+<p>Search Quick actions for GitHub to return here. Select one repository and service. Choose Continue for a single root service. Use another endpoint keeps your repository selected. Leave GitHub setup opens a standalone monitor. pninefive reads selected project files to find health routes. Confirm the public HTTPS production address you control. Keep previews, private URLs and secrets out. For a private service use <a href="#private">private checks</a>.</p>
 <p>Review the target, interval, region and alerts. Reuse a matching monitor or start a workspace check. For supported Next.js services, <strong>Open setup PR</strong> proposes the reviewed route and tests. Review and merge the PR. Your hosting provider deploys it.</p>
 <p>Review the suggested production URL or edit it. Pick a domain if several appear. Enter yours if none appear. We’ll add the health path and check the reviewed route after merge. No Vercel settings or tokens are needed. Avoid preview links. If a proxy strips the setup header, use <strong>Verify live endpoint</strong> only after confirming the release is live.</p>
 <p>Setup updates automatically. If you leave, choose <strong>Resume setup</strong> beside the repository. A failed first reading means the monitor exists and the check failed. Open the monitor for details. No deployment, machine agent, assistant grant or public status page is created by import.</p>
@@ -53,7 +42,8 @@ export function Documentation() {
 <p>Open a monitor by name for uptime, successful and failed checks and latency statistics. P95 and P99 show the response times that 95% and 99% of measured checks completed within. Choose Live or a historical interval up to 90 days.</p>
 <p>To investigate a slow HTTP check, expand <strong>HTTP timings</strong> on the latest result. DNS, TCP and TLS show individual durations. First byte includes the time since the check started, so don’t add those numbers together. A missing measurement may be unavailable or unnecessary for that request. Older results can lack timing details. Under Response history → Details, use <strong>Copy latest checks for AI</strong> to share measurements without the monitor name or URL.</p>
 <section><h2>Why is my check retrying?</h2><p>One failed attempt can leave a monitor pending or operational until it reaches the failure threshold. Your agent can still be online. Focus or tap the time for UTC. If the dashboard could not refresh, retry to see the latest results.</p></section>
-<section><h2>Who can see a monitor?</h2><p>Check the label under the monitor name. Private checks stay in your workspace. Public checks can appear on your status page, on radar or on both. Only selected pilot checks qualify for radar. Removing one from the status page can leave it on radar. Pause it to remove it from radar after the feed refreshes.</p></section>
+<section><h2>Who can see a monitor?</h2><p>Check the label under the monitor name. A workspace-only monitor can check a public URL. Private checks run inside your network through the agent. Published checks can appear on your status page, on radar or on both. Only selected pilot checks qualify for radar. Removing one from the status page can leave it on radar. Pause it to remove it from radar after the feed refreshes.</p></section>
+<details><summary>How uptime and history are calculated</summary><p>Live shows the latest 24 checks. Choose 24h for hourly averages, 7d for six-hour averages, or 30d and 90d for daily averages. These windows roll back from the snapshot time. Hover, tap or use arrow keys to inspect each interval. The worst result sets its color. Timeouts without a latency count toward availability but do not contribute to average response time. Blank slots have no data.</p></details>
 <section id={"servers"}>
 <h2>Connect a machine</h2>
 <nav aria-label="Machine setup"><a href="#local-setup">This computer</a><a href="#remote-setup">Remote server or cloud VM</a><a href="#server-recovery">Troubleshooting</a></nav>
@@ -88,13 +78,13 @@ export function Documentation() {
 <p>Wait for the first report. If interrupted, check the existing server in Infrastructure. For an expired unused setup, review the restart, clear that enrollment and start again. For a registered machine, check the service instead of adding a second server. The agent keeps running when you close the browser or assistant. Machine setup grants no assistant access. For assistant access, separately authorize a tool under <a href="/app#developers?mcp">Integrations → Assistants</a>.</p>
 <p>The installer connects one machine, starts the agent and verifies its first report. No MCP, CLI login or developer key is required. If confirmation is pending, check Infrastructure before retrying. Remove the server there to revoke reporting access. For custom private checks or Docker discovery use manual setup.</p>
 <h3 id="manual-setup">Manual setup</h3>
-<p>Choose <a href="/#ai">Monitor this PC</a> for guided manual setup. You control the browser and run the command yourself. Keep it out of chat. On Windows, confirm <code>DownBadAgent</code> is running in Services and look for a fresh report under this PC in Infrastructure. If interrupted, check for an existing server before trying again.</p>
+<p>Choose <a href="/#ai">Computer or server → Set up manually → Windows PC instructions</a> for guided manual setup. You control the browser and run the command yourself. Keep it out of chat. On Windows, confirm <strong>pninefive Agent</strong> is running in Services and look for a fresh report under this PC in Infrastructure. If interrupted, check for an existing server before trying again.</p>
 <p>In <a href="/app#infrastructure">Infrastructure → Add server</a>, choose <strong>Install manually</strong>, select the operating system of the machine you want to monitor and give it a name. You can add <a href="#private">private checks</a> on any platform and enable Docker discovery on Linux or macOS. Choose <strong>Get install command</strong> to continue.</p>
 <p>Copy the entire command into the matching terminal on that machine. Treat the command as a password. It works once for 15 minutes. If it expires before registration, review the expired setup in Infrastructure. Clear only the unused entry, then add the machine again. All agents use outbound HTTPS.</p>
 <nav aria-label="Agent maintenance"><a href="#agent-windows">Windows</a><a href="#agent-macos">macOS</a><a href="#agent-linux">Linux</a><a href="#agent-updates">Agent updates</a></nav>
 <h3 id="agent-windows">Windows · PowerShell</h3>
 <p>Use PowerShell 5.1 or newer on Windows x64 or ARM64. Choose <strong>Run as administrator</strong> to install the service. The command verifies the SHA-256 digest of the <a href={'/source/agent/releases/tag/'+agentRelease.version}>Windows release</a>. Follow your device policy for unsigned software.</p>
-<p>The installer registers <code>DownBadAgent</code> in Windows Services. It runs under the built-in Local Service account, starts at boot and continues after you sign out. A separate <code>DownBadAgentUpdates</code> task runs as SYSTEM when scheduled. The reporting service runs without a console window. Reports pause while the machine is asleep or offline.</p>
+<p>The installer registers <strong>pninefive Agent</strong> in Windows Services. PowerShell uses <code>DownBadAgent</code>. It runs under the built-in Local Service account, starts at boot and continues after you sign out. A separate <code>DownBadAgentUpdates</code> task runs as SYSTEM when scheduled. The reporting service runs without a console window. Reports pause while the machine is asleep or offline.</p>
 <p>The service sends CPU, memory, disk usage for the installation volume, aggregate network traffic, OS and kernel version, CPU architecture and core count, and uptime over outbound HTTPS about every 30 seconds. Optional private checks send labels, protocols, results, HTTP status and latency. Their targets stay in the local configuration and install command. The agent opens no inbound ports.</p>
 <p>Open <code>services.msc</code> to see the service and its startup settings. In Event Viewer, select <strong>Windows Logs → Application</strong> and filter by <code>DownBadAgent</code> for startup, shutdown and reporting errors. The agent and its private reporting token are in <code>{'%ProgramData%\\DownBadAgent'}</code>. The service has read and execute access there. Administrators can edit the adjacent <code>checks</code> file.</p>
 <p>Run the following commands individually in an elevated PowerShell window to inspect, stop, start or uninstall the service.</p>
@@ -151,8 +141,9 @@ export function Documentation() {
 </section>
 <section id={"alerts"}>
 <h2>Receive email or webhook alerts</h2>
+<p>Start with the source. Confirm a wider scope before switching to an all-server webhook. Editing a paused rule keeps it paused. If nobody can receive email, choose verified recipients. Respect opt-outs.</p>
 <h3>Email alerts</h3>
-<p>After your first report, choose <strong>Set up alerts</strong> on the server. Or open <a href="/app#alerts">Alerts</a> → <strong>Create alert</strong> → <strong>Email</strong>. Choose one server or monitor, all servers, or all monitors in this workspace. Monitoring and alerts are separate choices. If email is unavailable, you can still create a webhook.</p>
+<p>After your first report, choose <strong>Set up alerts</strong> on the server. Or open <a href="/app#alerts">Alerts</a> → <strong>Create alert</strong>. Choose one server or monitor, all servers, or all monitors in this workspace, then choose <strong>Email</strong>. Monitoring and alerts are separate choices. If email is unavailable, you can still create a webhook.</p>
 <ol>
 <li>Enter an address for someone expecting an invitation and choose <strong>Send verification</strong>. In <strong>pninefive · Confirm email alerts</strong>, the recipient checks the workspace and UTC expiry, then chooses <strong>Review request</strong> and <strong>Verify email</strong> within 30 minutes. Only the latest invitation works. If images are blocked, the button and plain-text link still work. No dashboard login is required. Keep the link private. Use <strong>Recipients</strong> to resend an expired invitation.</li>
 <li>Return to the rule and select one or more verified recipients. Use <strong>Add recipient</strong> for additional addresses. Each selected address receives a separate message.</li>
@@ -172,11 +163,12 @@ export function Documentation() {
 </section>
 <section id={"status"}>
 <h2>{"Publish a status page"}</h2>
+<p>Open View timeline for automated outages or Update incident for manual ones. Keep a draft for this workspace session or discard it before leaving. Removing a service from the page leaves its monitor intact.</p>
 <p>Active incidents appear above services with the latest update first. Select an incident title and copy the address to share it. Expand a resolved incident to read its timeline. Refresh the page for a new snapshot.</p>
 <ol>
 <li>Open <a href="/app#status">Status Pages</a> and choose <strong>Add service</strong>. Use an existing monitor for automatic updates or <strong>Set status manually</strong> for a standalone service.</li>
 <li>Save the title, description and Light or Graphite theme in <strong>Page settings</strong>. Review the saved services, incident history and public URL before you confirm <strong>Publish page</strong>.</li>
-<li>Choose <strong>Post status</strong> to report an outage or maintenance. Review who will see it and select a service. For manual incidents, use <strong>Post update</strong> to add updates and resolve. Automatic incidents have a read-only timeline.</li>
+<li>Choose <strong>New incident</strong> to report an outage or maintenance. Review who will see it and select a service. For manual incidents, use <strong>Post update</strong> to add updates and resolve. Automatic incidents have a read-only timeline.</li>
 </ol>
 <p>Select 24h, 7d, 30d or 90d on the public page. Each stack shows an hourly, six-hour or daily interval in UTC. Yellow means healthy, purple means degraded and coral marks failed checks. Empty intervals have no readings. Inspect a stack for check counts and uptime. The page refreshes every 30 seconds and marks stale snapshots.</p>
 </section>

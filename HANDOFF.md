@@ -1,5 +1,15 @@
 # pninefive web handoff
 
+## Product cleanup · 29 Dec 2026 UTC
+
+Agent v1.6.1 and CLI v1.1.6 are signed. Match both the Windows and shell bootstrap hashes to the agent release manifest. Keep the Delhi guide artwork and all three optional timing checks visible. Only the private invite enrolls a volunteer. Reviewed the public guide, OS tabs and pilot link in both themes at desktop and phone widths including 320px with enlarged text.
+
+[49 changes and repeatable checks](docs/workspace-review/cleanup-49.md) for [#150](https://github.com/shady-labs/downbad-interface/issues/150). Deploy after [API #185](https://github.com/shady-labs/downbad-infra/pull/185) and migration 037. Companions are [agent #58](https://github.com/shady-labs/downbad-agent/pull/58) and [skills #45](https://github.com/shady-labs/downbad-skills/pull/45). Keep the API compatible with the earlier client. Roll back the web deployment first if needed.
+
+Local checks cover both themes, desktop, narrow screens, enlarged text, history navigation, source switches, paused alerts and missing pages. Browser tests use isolated fixtures. Do not infer physical-device, inbox or authenticated production coverage from them. Manual coverage reminders are tab-local. GitHub Back restores in-memory steps while rechecking access. No secrets belong in history or screenshots.
+
+Release owner should verify the live routes, installer hashes and public status after merge. Keep the private design comparison out of Git and record separately gated checks on the epic.
+
 ## Automatic GitHub setup progress · 29 Dec 2026 UTC
 
 [Web #122](https://github.com/shady-labs/downbad-interface/issues/122) · [Guide](docs/github-import/README.md#read-setup-progress). Web only. The progress view defers the first poll after a fresh snapshot, resumes immediately on tab return and polls every five seconds while awaiting the first reading. Brief failures back off up to one minute. Keep access checks, explicit verification, retry after failed deploy and cancellation separate. Only confirmed steps fill. Other resource consumers retain immediate loading.

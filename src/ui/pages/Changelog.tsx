@@ -2,6 +2,12 @@ export function Changelog() {
   return <>
 <p>{"What’s new in pninefive"}</p>
 <section>
+<h2>29 Dec 2026 · Monitoring and setup</h2>
+<p>Review the endpoint and scope before saving. GitHub import shows the production URL and updates progress automatically. No Vercel token is needed.</p>
+<p>Server owners can see the latest metrics above linked checks. Paused alert rules stay paused during edits.</p>
+</section>
+<details><summary>Monitoring changes · 29 Dec 2026</summary>
+<section>
 <h2>See traffic by network interface</h2>
 <p>Choose up to eight adapters on your server. Open Network interfaces in Infrastructure to see traffic in each direction. Add a known link speed to see how much you’re using. Adapter names stay on your machine. <a href="/docs#network-interfaces">Set up an interface</a>.</p>
 </section>
@@ -10,6 +16,10 @@ export function Changelog() {
 <h2>See what radar checks</h2>
 <p>Open a pninefive monitor on <a href="/radar">radar</a> to see the address being checked. Each address has its own history.</p>
 </section>
+</details>
+<section><h2>27 Dec 2026 · Moving to pninefive.xyz</h2>
+<p>Returning users can use their original passkey under Can’t use your passkey? Save a new passkey if prompted. Existing agents keep reporting.</p>
+<details><summary>Earlier sign-in and release notes</summary>
 <section>
 <h2>Sign in directly on pninefive.xyz</h2>
 <p>Once you save a pninefive.xyz passkey, signing in with your old key skips setup on every device. You can still add another key under Workspace &amp; account → Passkeys.</p>
@@ -22,6 +32,8 @@ export function Changelog() {
 <h2>down bad is now pninefive</h2>
 <p>Our new home is <a href="/">pninefive.xyz</a>. Your monitors, alerts and installed agents keep working. You can still use your existing passkey on the original sign-in page.</p>
 </section>
+</details></section>
+<details><summary>Previous releases</summary>
 <section>
 <h2>Check the right service</h2>
 <p>New checks use your server name. You can rename one later in Monitors. Review a matching endpoint before linking, keep your custom port when switching protocols and see retry progress separately from downtime.</p>
@@ -142,5 +154,6 @@ export function Changelog() {
 <p>{"Publish manual components, incidents and maintenance updates. You can also link monitors to automate status changes. Choose Light or Graphite independently for your workspace and public page. "}<a href={"/docs#status"}>{"Set up a page →"}</a></p>
 </section>
 
+</details>
   </>;
 }
