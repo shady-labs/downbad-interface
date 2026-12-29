@@ -1,10 +1,10 @@
 # Product ideas
 
-## P1 · GitHub monitoring pilot
+## GitHub import · public rollout
 
-[GitHub import #122](https://github.com/shady-labs/downbad-interface/issues/122) · [Screens and manual fallback](docs/github-import/README.md) · [Operator guide](https://github.com/shady-labs/downbad-infra/blob/master/docs/github-import.md)
+[GitHub import #122](https://github.com/shady-labs/downbad-interface/issues/122) · [Guide](docs/github-import/README.md) · [API #181](https://github.com/shady-labs/downbad-infra/pull/181) · [No-settings fixture](https://github.com/shady-labs/pninefive-import-fixture/pull/4)
 
-Start with an existing production endpoint or one reviewed Next.js App Router PR. The [fixture](https://github.com/shady-labs/pninefive-import-fixture/pull/1) produced one private monitor and a scheduled HTTP 200 result. [Web #148](https://github.com/shady-labs/downbad-interface/pull/148) shipped the pilot. [Vercel production detection](docs/github-import/README.md#vercel-setup) now matches the reviewed URL to the deployed build. [Fixture #3](https://github.com/shady-labs/pninefive-import-fixture/pull/3) tested native deployment reporting. Review the remaining rollout evidence on #122. Compare time to first reading, missing access, accepted PRs, duplicate attempts and GitHub requests per completed import. Keep broader rollout gated on that evidence. Consider Express and Go templates after fixture coverage. AI investigation and repair need separate scope, consent and cost review.
+Members can connect their own GitHub account, select repositories and review a service. New Next.js setup PRs work without Vercel settings. Track first external installs, empty pickers, time to first reading, quota usage and duplicate attempts. Evaluate Express and Go route templates separately.
 
 Start with the problem a visitor or operator has. This is a working list, not a release schedule. When a change ships, move it to Shipped with a PR link. Add any open follow-up as a separate item.
 

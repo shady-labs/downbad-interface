@@ -2,6 +2,8 @@
 
 ## GitHub service imports
 
+Test public enrollment with an ordinary member, a nonmember and two separate workspaces. A public installation never grants pninefive account or workspace access. Exercise generated routes with both Vercel system variables and GitHub deployment records absent. Preserve earlier approved template bytes, reject temporary targets and verify the first scheduled reading separately.
+
 Keep authorization in the signed-in dashboard. Clear callback codes before rendering, preserve manual setup and require an explicit service and production target. Exercise keyboard, touch, 320px and 200% text in both themes using the [synthetic rehearsal](docs/github-import/README.md). Use disposable fixtures. Never publish private project data, tokens or callback URLs as evidence.
 
 Keep machine setup separate from assistant authorization. Test /connect, login, local verification, code fallback, denial, progress, first report and optional MCP links. Never log a grant, code, proof or URL fragment. Preserve legacy #developers links and match downloads to the signed agent release.

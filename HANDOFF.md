@@ -1,10 +1,12 @@
 # pninefive web handoff
 
-## Vercel detection · 29 Dec 2026 UTC
+## Public GitHub import · 29 Dec 2026 UTC
 
-[GitHub import #122](https://github.com/shady-labs/downbad-interface/issues/122) · [Fixture #2](https://github.com/shady-labs/pninefive-import-fixture/pull/2) confirmed native Vercel reporting. [Fixture #3](https://github.com/shady-labs/pninefive-import-fixture/pull/3) served the new build fingerprint. Replaying the real deployment records in disposable TLS Postgres rejected the preview, verified the live production URL and produced a first worker HTTP 200. The existing hosted monitor stayed in place. No manual deployment record or second project was needed for this rehearsal. The build, 144 web tests and six isolated Chrome runs passed across light, graphite, desktop, touch and 200% text.
+[Interface #122](https://github.com/shady-labs/downbad-interface/issues/122) · [GitHub App](https://github.com/apps/pninefive-monitoring) is publicly listed. Existing installation scope stays selected. Each member authorizes their own GitHub account and approves a production target and any diff. Earlier pilot limits below are historical.
 
-Ship after the API. Verify the production guide and import bundle on #122. The dashboard keeps polling for late signals and never submits manual confirmation on its own. The [walkthrough](docs/github-import/README.md#vercel-setup) covers provider settings. Keep broader rollout gated on a fresh user-approved import and quota review. Revert the interface PR independently to restore previous polling.
+[Fixture #4](https://github.com/shady-labs/pninefive-import-fixture/pull/4) served the reviewed bytes without GitHub deployment records. Rehearsed with system variables off and on, then restored the fixture settings. In disposable TLS Postgres, simulated GitHub consent and PR state, matched the live route and recorded a real worker HTTP 200 twice in separate runs. No second production monitor or external account was created. Watch first external installs for organization approval delays, GitHub quota, duplicate jobs and time to first reading.
+
+Deploy after the API. [Walkthrough](docs/github-import/README.md) covers installation, a permanent site URL, the reviewed endpoint and manual fallback. Check /docs and the served GitHub import bundle. Keep OAuth consent with the user. Revert this web PR independently if needed.
 
 ## GitHub setup progress · 29 Dec 2026 UTC
 
