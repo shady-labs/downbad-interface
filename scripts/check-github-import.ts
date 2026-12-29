@@ -27,6 +27,8 @@ try {
       const touch=width<500;
       const page=await browser.newPage({viewport:{width,height:820}, reducedMotion:'reduce', hasTouch:touch});
       page.setDefaultTimeout(4000);
+      const auto=width===1366;
+      if(auto) await page.clock.install();
       await page.addInitScript(({theme,scale}:{theme:string;scale:number})=>{
         localStorage.setItem('overline.theme',theme);
         document.addEventListener('DOMContentLoaded',()=>document.documentElement.style.fontSize=scale+'%');
@@ -74,7 +76,16 @@ try {
               jobs.unshift({id:'job',repo:12,state:commits===1?'opening':'review',root:'apps/shop',target,updated:Date.UTC(2026,11,1),pr:'https://github.com/orbit-labs/platform/pull/12'});
               return reply(jobs[0]);
             case 'cancel': assert.ok(job);jobs.length=0;return reply({...job,state:'cancelled'});
-            case 'refresh': assert.ok(job);job.state=job.state==='opening'?'review':'failed';return reply(job);
+            case 'refresh':
+              assert.ok(job);
+              if(auto && commits===2){
+                if(job.state==='review')job.state='deployment';
+                else if(job.state==='deployment')job.state='manual';
+                else if(job.state==='manual'){job.state='checking';job.monitor='uptime';}
+                else if(job.state==='checking'){job.state='ready';job.result={time:job.updated,status:'Operational',code:200,region:'iad1'};}
+                else errors.push('unexpected refresh');
+              }else job.state=job.state==='opening'?'review':'failed';
+              return reply(job);
             case 'retry': assert.ok(job);assert.equal(job.state,'failed');job.state='manual';return reply(job);
             case 'verify': assert.ok(job);job.state='ready';job.monitor='uptime';job.result={time:job.updated,status:'Failed',code:503,region:'iad1'};return reply(job);
             case 'disconnect':connected=false;return status();
@@ -153,21 +164,30 @@ try {
           await action('Choose repository');
         }
       }
-      await action('Refresh progress');
-      await section.getByText('Setup stopped').waitFor();
-      assert.equal(await section.getByRole('progressbar').getAttribute('aria-valuetext'),'Step 3 of 5 · Setup stopped');
-      await widthCheck('stopped');
-      await action('← Back');
-      await action('View stopped setup');
-      await action('Retry after redeploy');
-      await action('Verify live endpoint');
-      await section.getByText(/Failed · HTTP 503/).waitFor();
+      if(auto){
+        for(const [delay,label] of [[61000,'Waiting for production deployment'],[21000,'Confirm production deployment'],[61000,'Checking endpoint'],[21000,'Operational · HTTP 200']] as const){
+          await page.clock.fastForward(delay);
+          await section.getByText(label,{exact:true}).waitFor();
+        }
+        await page.clock.fastForward(61000);
+      }else{
+        await action('Refresh progress');
+        await section.getByText('Setup stopped').waitFor();
+        assert.equal(await section.getByRole('progressbar').getAttribute('aria-valuetext'),'Step 3 of 5 · Setup stopped');
+        await widthCheck('stopped');
+        await action('← Back');
+        await action('View stopped setup');
+        await action('Retry after redeploy');
+        await action('Verify live endpoint');
+      }
+      const reading=auto?/Operational · HTTP 200/:/Failed · HTTP 503/;
+      await section.getByText(reading).waitFor();
       assert.equal(await section.getByRole('progressbar').getAttribute('aria-valuenow'),'5');
       await widthCheck('result');
       await action('← Back');
       await section.getByText(/View monitor · apps\/shop/).waitFor();
       await action('View first result · apps/shop');
-      await section.getByText(/Failed · HTTP 503/).waitFor();
+      await section.getByText(reading).waitFor();
       await action('← Back');
       await section.getByText(/View monitor · apps\/shop/).waitFor();
       mode='rate';

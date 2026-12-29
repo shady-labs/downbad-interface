@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep GitHub setup progress live during Vercel deployment and late production events, including while manual verification is available.
+
 - Show actual GitHub setup milestones. Direct imports skip pull request stages. Pauses, failures and the first reading have separate labels.
 
 - Add the GitHub import pilot with repository search, per-service setup, PR review, resumable progress and the first production reading.

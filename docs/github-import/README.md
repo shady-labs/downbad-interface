@@ -10,6 +10,12 @@ Open **Add monitoring → Import from GitHub** in a direct workspace session. Th
 
 The dashboard strips callback parameters before rendering. The callback is consumed once through the workspace-scoped API. Keep tokens, OAuth codes, private repository data, diffs and URLs out of logs, analytics, screenshots and Git. The web gateway has no GitHub credentials. Deploy the API first and keep the pilot limited to explicitly authorized workspaces.
 
+## Vercel setup
+
+Connect the default branch to production. Enable GitHub deployments in Vercel’s Git integration and [system environment variables](https://vercel.com/docs/environment-variables/system-environment-variables). Enter the permanent production URL. Keep preview and build URLs out of your monitor.
+
+Merge the reviewed Next.js PR. Setup waits for the production deployment and checks that its build fingerprint is live at your URL. You can leave and resume later. If reporting is delayed the dashboard keeps watching, even when **Verify live endpoint** appears. Use that button only after confirming the reviewed release is live. If setup stays on Deploy, check the production alias, system variables and whether another project deployed the same revision. [Operator guide](https://github.com/shady-labs/downbad-infra/blob/master/docs/github-import.md#vercel-production-detection).
+
 ## Read setup progress
 
 Each yellow segment is a completed step. The striped segment and step label show the current stage. A stopped deployment waits for an explicit retry. For an existing endpoint, the bar shows only Check and Result. A completed check can still report downtime. Review the HTTP status or error before treating the service as healthy.

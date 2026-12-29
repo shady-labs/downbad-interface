@@ -1,5 +1,11 @@
 # pninefive web handoff
 
+## Vercel detection · 29 Dec 2026 UTC
+
+[GitHub import #122](https://github.com/shady-labs/downbad-interface/issues/122) · [Fixture #2](https://github.com/shady-labs/pninefive-import-fixture/pull/2) confirmed native Vercel reporting. [Fixture #3](https://github.com/shady-labs/pninefive-import-fixture/pull/3) served the new build fingerprint. Replaying the real deployment records in disposable TLS Postgres rejected the preview, verified the live production URL and produced a first worker HTTP 200. The existing hosted monitor stayed in place. No manual deployment record or second project was needed for this rehearsal. The build, 144 web tests and six isolated Chrome runs passed across light, graphite, desktop, touch and 200% text.
+
+Ship after the API. Verify the production guide and import bundle on #122. The dashboard keeps polling for late signals and never submits manual confirmation on its own. The [walkthrough](docs/github-import/README.md#vercel-setup) covers provider settings. Keep broader rollout gated on a fresh user-approved import and quota review. Revert the interface PR independently to restore previous polling.
+
 ## GitHub setup progress · 29 Dec 2026 UTC
 
 [Interface #122](https://github.com/shady-labs/downbad-interface/issues/122) · [API #179](https://github.com/shady-labs/downbad-infra/pull/179), [web #148](https://github.com/shady-labs/downbad-interface/pull/148) and [skills #44](https://github.com/shady-labs/downbad-skills/pull/44) shipped. The pilot is limited to the owner's test workspace. The [fixture PR](https://github.com/shady-labs/pninefive-import-fixture/pull/1) produced one monitor. Its first scheduled probe returned HTTP 200 from iad1. The operator registered the verified production release on GitHub because the fixture host supplied no deployment record.
@@ -10,7 +16,7 @@ Progress is derived from the saved job. Only a recorded result completes the las
 
 [GitHub import #122](https://github.com/shady-labs/downbad-interface/issues/122) · Roll out after the API and migration 033, then publish the skills guidance. [Synthetic Chrome captures](docs/github-import/README.md) cover Light and Graphite, keyboard, touch, narrow screens and enlarged text. Browser fixtures simulate GitHub. Reverting the entry point leaves previously created monitors intact.
 
-The release owner should record hosted checks and deployment on #122. The pilot operator must confirm the private app, selected disposable repository, workspace allowlist and one real deployed reading before wider access. Keep existing URL and host flows. No agent or CLI release.
+The initial pilot verified one selected fixture repository and one real deployed reading. Keep the workspace allowlist in place. Keep existing URL and host flows. No agent or CLI release.
 
 ## Monitoring polish · 29 Dec 2026 UTC
 

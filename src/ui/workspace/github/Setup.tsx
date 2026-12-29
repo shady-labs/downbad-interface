@@ -44,7 +44,7 @@ export function Review({plan, service, busy, commit}: {
     <small>{plan.alerts} matching alert {plan.alerts === 1 ? 'rule' : 'rules'} · Checks basic availability.</small>
     {reuse && <p>Link this service to the existing check. Keep its settings, alerts and history.</p>}
     {pr && <>
-      <p>Create a branch with a health route and tests. Review and deploy it yourself. Checks start after production returns HTTP 200 with <code>{'{"ok":true}'}</code>.</p>
+      <p>Review and merge the health route and tests. Monitoring starts once we verify the production release.</p>
       <pre className="whitespace-pre-wrap text-[.8rem] bg-surface p-3 [overflow-wrap:anywhere]">{plan.diff}</pre>
     </>}
     <div className="actions">
@@ -99,9 +99,9 @@ export function Progress({job, busy, update, back}: {
     <b>{job.root} · {job.target}</b>
     <small>Updated {stamp(job.updated)}</small>
     {job.state === 'review' && <p>Review the changes in GitHub. Merge only after tests pass.</p>}
-    {job.state === 'deployment' && <p>Deploy the merged revision to production, then refresh.</p>}
-    {job.state === 'manual' && <p>Production couldn’t be verified. Confirm the merged route is live before retrying.</p>}
-    {job.state === 'checking' && <p>Waiting for the first reading. Refresh to check again.</p>}
+    {job.state === 'deployment' && <p>We’ll check the production URL automatically. Previews don’t count.</p>}
+    {job.state === 'manual' && <p>Still watching for deployment. Verify manually only if the merged route is live.</p>}
+    {job.state === 'checking' && <p>Your monitor is running. The first result will appear here.</p>}
     {job.state === 'failed' && <p>The production deployment failed. Redeploy the same revision, then retry.</p>}
     {job.state === 'changed' && <p>Open the repository again and review the latest service and target.</p>}
     {job.state === 'ready' && result && <div>

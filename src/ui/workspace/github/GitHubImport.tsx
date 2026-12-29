@@ -232,7 +232,7 @@ export default function GitHubImport({api, workspace}: {api: Request; workspace:
       }}/>}
     {screen.step === 'review' && screen.plan && <Review plan={screen.plan} service={screen.service} busy={!!busy}
       commit={()=>void run<GitHubJob>('Starting setup…', {action:'commit',id:screen.plan?.id}, progress)}/>}
-    {screen.step === 'progress' && !issue && !busy && active(screen.job) && screen.job.state !== 'manual' &&
+    {screen.step === 'progress' && !issue && !busy && active(screen.job) &&
       <Poll key={screen.job.state} api={api} job={screen.job} result={next=>show({step:'progress',job:next})}
         problem={error=>{if (['expired','access','changed','disabled','conflict'].includes(error.kind)) back();report(error);}}/>}
     {screen.step === 'progress' && <Progress job={screen.job} busy={!!busy} update={action=>void run<GitHubJob>('Updating setup…',{action,id:screen.job.id},progress)} back={back}/>}
@@ -247,7 +247,7 @@ function Poll({api, job, result, problem}: {
 }) {
   const deliver = useEffectEvent(result);
   const fail = useEffectEvent(problem);
-  const delay = job.state === 'opening' ? 4000 : job.state === 'checking' ? 20000 : 60000;
+  const delay = job.state === 'opening' ? 4000 : job.state === 'checking' || job.state === 'deployment' ? 20000 : 60000;
   const load = useCallback(async (signal: AbortSignal) => {
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(resolve, delay);
