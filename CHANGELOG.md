@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show fresh traffic for configured network interfaces and separate unavailable readings from idle links. Clarify Windows browser ownership and reduce requests on radar, status and Monitors.
+
 - Restore the pninefive wordmark in the top-left corner of the sign-in and create-account screens. It links back to the homepage by click, tap or keyboard.
 
 - Skip documentation and test deployments before requesting a production build. Check production before manual retries and test deployment decisions on every PR.

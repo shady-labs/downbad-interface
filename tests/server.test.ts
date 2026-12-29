@@ -329,6 +329,25 @@ test('only the running agent report forwards its build identifier', async t => {
   }
 });
 
+test('only successful agent reports can negotiate optional interface readings',async t=>{
+  const upstream=await listen(t,(req,res)=>{
+    assert.equal(req.headers['pninefive-interfaces'],undefined);
+    const url=new URL(req.url!,'http://localhost');
+    res.statusCode=Number(url.searchParams.get('status')||204);
+    res.setHeader('Pninefive-Interfaces',url.searchParams.get('capability')??'1');
+    res.end();
+  });
+  const base=await listen(t,createSite(upstream));
+  const capability=async(path:string,method='POST')=>(await fetch(base+'/v1/agent/'+path,{
+    method,headers:{'Pninefive-Interfaces':'1'},
+  })).headers.get('pninefive-interfaces');
+  assert.equal(await capability('report'),'1');
+  assert.equal(await capability('report','GET'),null);
+  for(const path of ['report?status=200','report?status=403','report?status=503','report?capability=2','claim','updates']){
+    assert.equal(await capability(path),null);
+  }
+});
+
 test('report links and screenshots require the upstream admin session and stay private', async t => {
   const image = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 255]);
   const api = await listen(t, (req, res) => {
@@ -444,10 +463,12 @@ test('PC setup hands enrollment to the user without granting browser control', a
   assert.ok(computerPrompt.includes('/get-started.md#monitor-this-pc'));
   assert.ok(computerPrompt.includes('/app#infrastructure'));
   assert.ok(computerPrompt.includes('keep the enrollment command out of chat'));
+  assert.ok(computerPrompt.includes('Don’t control my browser'));
   const start = await (await fetch(base+'/get-started.md')).text();
   const pc = start.split('## Monitor this PC\n')[1]?.split('## Install on the confirmed host')[0];
   assert.ok(pc);
   for (const phrase of ['open [Infrastructure]', 'Add server → Install manually', 'Get install command', 'administrator PowerShell', 'wait for explicit permission',
+      'Never take over an existing window', 'Get-Service -Name DownBadAgent', 'Last agent report',
       'first accepted report', 'last confirmed step', 'never reinstall or enroll a duplicate']) {
     assert.ok(pc.includes(phrase), phrase);
   }
@@ -483,7 +504,7 @@ test('public onboarding uses the new host and fixed source destinations', async 
     assert.ok(text.includes('https://pninefive.xyz'),path);
     assert.doesNotMatch(text,/https?:\/\/(?:cockblock(?:-api)?|overline-pilot)\.vercel\.app/i,path);
   }
-  for (const version of ['v1.5.1',release.version]) {
+  for (const version of ['v1.5.1','v1.5.2',release.version]) {
     const tag = '/releases/tag/'+version;
     const link = await fetch(base+'/source/agent'+tag,{redirect:'manual'});
     assert.equal(link.headers.get('location'),'https://github.com/shady-labs/downbad-agent'+tag);

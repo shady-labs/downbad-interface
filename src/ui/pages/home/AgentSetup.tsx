@@ -22,7 +22,7 @@ const flows: [Flow, ...Flow[]] = [
       'Open Infrastructure yourself and choose the intended workspace.',
       'Choose Add server → Install manually. Select this PC’s OS, name it and choose Get install command.',
       'Run the one-time command privately on this computer. Windows needs administrator PowerShell.',
-      'Check the local service and wait for the first dashboard report.',
+      'On Windows, check DownBadAgent in Services. Confirm the first report for this PC in Infrastructure.',
       'If interrupted, report the last confirmed step and check for an existing server before retrying.',
     ],
   },
@@ -47,7 +47,7 @@ export function AgentSetup() {
         aria-pressed={i === index} onClick={() => {select(i); advance(0); announce('');}}>{item.label}</button>)}</div>
       {flow.prompt === machinePrompt ?
         <p>Choose a local or remote target. For server metrics, confirm the host, then approve in your browser. The agent installs signed stable updates automatically. No MCP needed. <a href="/docs#servers">How it works ↗</a></p> :
-        flow.prompt === computerPrompt ? <p>Open <a href="/app#infrastructure">Infrastructure ↗</a> yourself. Check your workspace, then choose <strong>Add server → Install manually</strong>. Select this PC’s OS, name it and choose Get install command. Run it privately on this PC. Windows needs administrator PowerShell. Your assistant must ask before controlling a browser. <a href="/docs#manual-setup">Manual setup ↗</a></p> :
+        flow.prompt === computerPrompt ? <p>You control the browser. Open <a href="/app#infrastructure">Infrastructure ↗</a>, choose your workspace and check for this PC. New here? Select <strong>Add server → Install manually</strong>. Run the command privately in administrator PowerShell on Windows. <a href="/docs#manual-setup">Manual setup ↗</a></p> :
         flow.label === 'Monitor a project' ? <p>Use the CLI to validate the project and review the plan before applying changes. <a href="/docs#config">Project setup ↗</a></p> :
         <p><a href="/docs#mcp">Connect MCP ↗</a> · <a href="/demo#developers">Try Integrations ↗</a></p>}
     </div>

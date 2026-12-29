@@ -4,6 +4,7 @@ import { Chart, Ranges, type Point } from '../../shared/charts/Chart.tsx';
 import { chartTime } from '../../shared/charts/time.ts';
 import { usePreferences } from '../../shared/preferences.tsx';
 import { useResource } from '../../shared/useResource.ts';
+import { InterfaceReadings } from './InterfaceReadings.tsx';
 import { systems } from './installation.ts';
 import { useCallback, useState } from 'react';
 import type { ServerSample, MetricHistory } from '../../shared/contracts.ts';
@@ -107,6 +108,7 @@ export function ServerMetrics({ sample,history,live,api,server }: {
         </section>;
       })}
     </div>}
+    <InterfaceReadings key={'interfaces-'+server} sample={sample} live={live}/>
     {services && (showDocker||showChecks) ? <div className="service-stack" key={server}>
       {showDocker && <details>
         <summary><strong>Docker</strong><span>{coverageLabel(docker,services.containers.length,'container')}</span></summary>

@@ -22,6 +22,10 @@ try {
         localStorage.setItem('overline.theme',theme);
         document.addEventListener('DOMContentLoaded',()=>document.documentElement.style.fontSize=scale+'%');
       },{theme,scale});
+      const capture=async(name:string,selector:string)=>{
+        if(!process.env.MONITORING_SCREENSHOTS || scale!==100 || width===320)return;
+        await page.locator(selector).screenshot({path:process.env.MONITORING_SCREENSHOTS+'/'+name+'-'+theme+'-'+width+'.png'});
+      };
       const unexpected:string[]=[];
       await page.route('**/*',(route:{request():{url():string;method():string};fulfill(reply:{json:unknown}):Promise<void>;abort():Promise<void>;continue():Promise<void>})=>{
         const req=route.request(),url=new URL(req.url());
@@ -50,7 +54,9 @@ try {
       const link=page.locator('#ai a[href="/app#infrastructure"]');
       await link.waitFor();
       assert.match(await page.locator('#ai').innerText(),/Add server → Install manually/);
+      assert.match(await page.locator('#ai code').innerText(),/Don’t control my browser.*keep the enrollment command out of chat/);
       await checkWidth();
+      await capture('pc-handoff','#ai');
       await link.press('Enter');
       await button('Add server').first().press('Enter');
       await button('Install manually').press('Enter');
@@ -67,6 +73,16 @@ try {
       await page.goto(origin+'/demo#infrastructure');
       await page.getByText(/Last agent report/).first().waitFor();
       await checkWidth();
+      const interfaces=page.locator('details').filter({has:page.getByText('Network interfaces',{exact:true})});
+      await interfaces.locator('summary').press('Enter');
+      await interfaces.getByText('Slot 2',{exact:true}).waitFor();
+      const traffic=await interfaces.innerText();
+      assert.match(traffic,/Slot 1[\s\S]*25 Mbit\/s capacity[\s\S]*% used[\s\S]*% used[\s\S]*Slot 2[\s\S]*Capacity unknown/);
+      assert.doesNotMatch(traffic.split('Slot 2')[1],/% used/);
+      await checkWidth();
+      assert.equal(await interfaces.evaluate((el:HTMLElement)=>el.scrollWidth>el.clientWidth+1),false);
+      await capture('interfaces','.service-stack:has(summary:has-text("Network interfaces"))');
+      await interfaces.locator('summary').press('Enter');
       const cpu=page.getByRole('slider',{name:/CPU/}).first();
       await cpu.press('Home');
       const first=await cpu.getAttribute('aria-valuetext');

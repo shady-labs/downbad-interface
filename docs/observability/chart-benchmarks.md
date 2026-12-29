@@ -21,8 +21,18 @@ Use disposable checkouts on the same machine. Copy the same `scripts/benchmark-r
 npm ci --ignore-scripts
 npm run build
 npm install --no-save --package-lock=false --ignore-scripts playwright@1.61.1
-node scripts/benchmark-radar.ts
+node scripts/benchmark-radar.ts --poll
 ```
+
+Omit `--poll` for just the range benchmark and touch check. Both lab scripts also accept `PLAYWRIGHT_MODULE` with the absolute path of an existing Playwright `index.mjs`. External DNS is disabled in these Chrome sessions.
+
+### Repeatable polling check
+
+The optional run uses the normal ten-second timer and synthetic responses. It focuses the last 90d column, simulates a hidden page for eleven seconds and fails if another request starts while hidden. On resume, a 503 must display an alert and retain the 102 ms reading. The next scheduled response must clear the alert, show 117 ms in the accessible chart value and preserve keyboard focus. The script reports request count, resume delay and retry interval. It simulates document visibility in a disposable tab, so physical background throttling still needs a separate check.
+
+The [29 December 2026 builds](route-budgets.md#monitoring-polish-recheck--29-december-2026) both made three requests. Each resumed within 3 ms and retried after 10 seconds (10,002 and 10,000 ms). The Live → 90d median held at 50 ms at 4× and 33 ms at 1× on both builds. No long tasks were observed during the measured switches. Both touch smoke checks passed. This short test does not repeat the ten-minute memory profile.
+
+### Original range benchmark environment
 
 - Node 24.24.0, Chrome 159.0.8154.113 headless, Playwright 1.61.1, Apple M5 on macOS ARM64. Baseline `d2dc77b` versus the isolated chart changes on that revision. The SHA-256 prefixes of `main.js` were `025d1a93df58` and `4860d5d57eba` respectively. An idle radar soak shared the host.
 - The runner starts an Express site on loopback and intercepts the radar feed. It waits for the chart and fonts, then runs four Live → 90d switches in each of three new browser contexts per CPU setting. All 12 switches count, including the first. It checks column counts and counts long tasks starting during the measured interval.

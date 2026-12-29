@@ -25,16 +25,27 @@ const tailwind: Plugin = {
 await Promise.all([
   // The pre-paint theme script must run synchronously without module imports.
   build({ ...shared, entryPoints: ['src/ui/entries/theme-init.ts'], outfile: 'public/assets/theme-init.js', format: 'iife', minify: true }),
+  // Keep tiny standalone scripts out of React's split graph. Otherwise even a
+  // shared constant can add a network request to every dashboard load.
+  build({
+    ...shared,
+    entryPoints: {
+      guide: 'src/ui/entries/guide.ts',
+      delhi: 'src/ui/entries/delhi.ts',
+      analytics: 'src/ui/entries/analytics.ts',
+    },
+    outdir: 'public/assets',
+    format: 'esm',
+    minify: true,
+    define: { 'process.env.NODE_ENV': '"production"' },
+  }),
   build({
     ...shared,
     entryPoints: {
       main: 'src/ui/entries/main.tsx',
-      guide: 'src/ui/entries/guide.ts',
-      delhi: 'src/ui/entries/delhi.ts',
       'delhi-pilot': 'src/ui/entries/delhi-pilot.tsx',
       'delhi-pilot-style': 'src/ui/styles/delhi-pilot.css',
       'delhi-style': 'src/ui/styles/delhi.css',
-      analytics: 'src/ui/entries/analytics.ts',
       'status-history': 'src/ui/entries/status-history.tsx',
       theme: 'src/ui/styles/theme.css',
       app: 'src/ui/styles/app.css',

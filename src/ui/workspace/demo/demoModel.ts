@@ -87,10 +87,15 @@ export function createDemo(initialOutage = false) {
     server.state=high?'warning':'online';
     server.agent ??= {managed:true,kind:'docker',version:agentRelease.version,state:'current',checkedAt:time,updatedAt:time};
     server.updatePolicy ??= {automatic:true,pin:'',windowUTC:'',checkId:0};
+    const rx=Math.round(2380000+710000*wave),tx=Math.round(1200000+320000*Math.sin(x));
     server.history.push({
       time, cpu, kernel:'6.8.0', arch:'amd64', cores:8, uptime:299040+Math.floor((time-start)/1000),
       memory:16*GiB,memoryUsed:Math.round((8+wave*.6)*GiB),disk:160*GiB,diskUsed:Math.round((49+2*Math.cos(x*.13))*GiB),
-      rx:Math.round(2380000+710000*wave),tx:Math.round(1200000+320000*Math.sin(x)),
+      rx,tx,
+      interfaces:[
+        {slot:1,state:'ok',rxBps:rx*6,txBps:tx*6,capacityBps:25000000},
+        {slot:2,state:'ok',rxBps:rx*2,txBps:tx*2},
+      ],
       services:{docker:'ok',config:'ok',dockerComplete:true,checksComplete:true,checksObservedAt:time,dockerObservedAt:time,dockerLimit:50,containers:['api','redis','worker'].map((name,n)=>({
         name,state:'running',health:n===0 && high?'unhealthy':'healthy'
       })),checks:[

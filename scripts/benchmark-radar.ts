@@ -11,7 +11,7 @@ import { createSite } from '../src/server/site.ts';
 import type { RadarItem } from '../src/ui/shared/contracts.ts';
 import { slots } from '../src/ui/pages/radar/radarHistory.ts';
 
-const playwright: string = 'playwright'; // Optional, outside the app dependency tree.
+const playwright: string = process.env.PLAYWRIGHT_MODULE || 'playwright';
 const { chromium } = await import(playwright);
 const until = Date.UTC(2026,10,1,7);
 const items: RadarItem[] = Array.from({length:10}, (_,i)=>({
@@ -55,8 +55,49 @@ async function measure({count,cycles}:{count:number;cycles:number}): Promise<Tim
   return times;
 }
 
-const browser = await chromium.launch({channel:'chrome'});
+const browser = await chromium.launch({channel:'chrome',args:[
+  '--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
+]});
 const server = createSite('http://127.0.0.1:1',undefined,'').listen(0,'127.0.0.1');
+
+// Use real timers. Only the local fixture and visibility events are simulated.
+async function poll(url:string) {
+  const page = await browser.newPage({locale:'en-US'});
+  const requests:number[] = [];
+  const changed = structuredClone(items);
+  changed[0]!.windows!.at(-1)!.buckets!.at(-1)!.latency = 117;
+  await page.route('**/v1/radar',(route:{fulfill(options:{status?:number; json:unknown}):Promise<void>})=>{
+    const n = requests.push(performance.now());
+    return n===2 ? route.fulfill({status:503,json:{}}) : route.fulfill({json:{
+      items:n===1?items:changed,serverTime:until,
+    }});
+  });
+  await page.goto(url+'/radar?range=90d');
+  const chart = page.locator('.radar-chart').first();
+  await chart.press('End');
+  const reading = () => chart.getAttribute('aria-valuetext');
+  const original = await reading();
+  assert.match(original,/Avg latency 102 ms/);
+  const hide = (hidden:boolean) => page.evaluate((hidden:boolean)=>{
+    Object.defineProperty(document,'hidden',{configurable:true,value:hidden});
+    document.dispatchEvent(new Event('visibilitychange'));
+  },hidden);
+  await hide(true);
+  await page.waitForTimeout(11000);
+  assert.equal(requests.length,1,'unexpected background poll');
+  const resumed = performance.now();
+  await hide(false);
+  const alert = page.getByRole('alert');
+  await alert.waitFor({timeout:5000});
+  assert.equal(await reading(),original,'failed refresh lost the snapshot');
+  await alert.waitFor({state:'hidden',timeout:15000});
+  assert.match(await reading(),/Avg latency 117 ms/);
+  assert(await chart.evaluate((el:Element)=>document.activeElement===el),'refresh stole focus');
+  assert.equal(requests.length,3);
+  console.log('Polling',{requests:requests.length,resumeMs:Math.round(requests[1]!-resumed),
+    retryMs:Math.round(requests[2]!-requests[1]!)});
+  await page.close();
+}
 async function session(url:string, rate:number, mobile:boolean): Promise<Timing[]> {
   const page = await browser.newPage({
     locale:mobile?'fr-FR':'en-US', timeZoneId:mobile?'Europe/Paris':'America/New_York',
@@ -112,6 +153,7 @@ try {
     if (rate===4 && medianMs>=60) console.warn('Review radar 90d latency against the 60 ms lab budget');
   }
   console.log('Light touch smoke',await session(url,1,true));
+  if (process.argv.includes('--poll')) await poll(url);
 } finally {
   await browser.close();
   server.close();

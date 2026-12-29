@@ -62,6 +62,7 @@ export function createSite(api = process.env.OVERLINE_API_ORIGIN, app: Express =
     ['interface','downbad-interface'], ['infra','downbad-infra'], ['skills','downbad-skills'],
     ['agent','downbad-agent'], ['agent/releases','downbad-agent/releases'],
     ['agent/releases/tag/v1.5.1','downbad-agent/releases/tag/v1.5.1'],
+    ['agent/releases/tag/v1.5.2','downbad-agent/releases/tag/v1.5.2'],
     ['agent/releases/tag/'+release.version,'downbad-agent/releases/tag/'+release.version],
     ['cli/releases','downbad-infra/releases'], ['cli/guide','downbad-infra/blob/master/docs/cli.md'],
   ]);

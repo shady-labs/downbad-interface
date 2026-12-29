@@ -22,7 +22,23 @@ Compare two local checkouts on the same hardware. Build each separately. Copy th
 - Input timing runs from the click event timestamp to the second animation frame, using a mouse or tap. Radar switches from Live to 24h, status switches from 90d to 24h, and Monitors opens New monitor without submitting. The script also asserts the selected timeframe or destination. The frame measurement excludes time before the click and may end before the destination loads. It cannot establish field INP.
 - Heap samples reflect used JS heap before input, without forced collection. Retained documents and collection timing affect warm readings. Use a long-running profile before drawing conclusions about leaks.
 
-## Matched lab
+## Monitoring polish recheck · 29 December 2026
+
+Each measured route loaded three fewer assets after moving the small guide, analytics and local Delhi scripts out of the React split build. The scripts retain their URLs and each now loads in one request. Previously, shared constants and helpers created extra imports. React routes still share their runtime and feature chunks. Cache policy and polling intervals are unchanged.
+
+The table compares the monitoring polish working tree before and after the build change (`main.js` SHA-256 prefixes `0a0b030e2f53` and `816ffe5a9fdd`). The two builds ran separately with the default schedule above on the same Apple M5, Chrome 159.0.8154.113 and Node 24.24.0. Each completed 90 navigations. An independent baseline on `5cc8ac2` also reproduced the original request counts. The local machine was shared, with no simultaneous chart soak during these two route runs. Background work and parallel edits to copy prevent attributing small timing differences to bundling.
+
+| Route | Requests | Cold asset bytes | Warm asset bytes | 4× FCP ms, desktop / touch | 4× LCP ms, desktop / touch | 4× input ms, desktop / touch |
+|---|---|---|---|---|---|---|
+| radar | 25 → 22 | 408776 → 407150 | 91197 → 91082 | 96 / 96 → 96 / 60 | 96 / 96 → 96 / 60 | 49 / 46 → 49 / 57 |
+| Public status | 19 → 16 | 329069 → 327532 | 56053 → 55938 | 100 / 144 → 100 / 136 | 100 / 144 → 100 / 136 | 49 / 52 → 44 / 54 |
+| Monitors | 39 → 36 | 490209 → 487999 | 94548 → 94433 | 500 / 488 → 500 / 400 | 748 / 760 → 724 / 756 | 96 / 81 → 95 / 82 |
+
+Cold full-history medians stayed inside the timing, layout and byte budgets. Maximum median layout shift was 0.0327 and each route had at most one median long task. Warm asset transfers held at 7, 6 and 7. The repeatable benefit is fewer requests. Desktop first paint stayed flat. Monitors still records **36 requests against 35 advisory**. Keep the threshold and check a real network waterfall before trading away shared code or lazy loading. To roll back the build change, restore the former entry grouping and update the standalone bundle regression in `tests/architecture.test.ts` together.
+
+An additional standalone 90-navigation run with no parallel local builds confirmed the same counts. During the run the machine had a median 78.65% CPU idle across 39 samples. At 4× slowdown the cold desktop / touch median first paints were 64 / 92 ms on radar, 92 / 132 ms on status and 392 / 396 ms on Monitors. The Monitors waterfall includes separate workspace and monitor modules, the session check, the approval count and the monitor list. No duplicate data request appeared. Keep the 35-request target advisory. These are loopback measurements.
+
+## Original matched lab
 
 Node 24.24.0, Playwright 1.61.1, Chrome 159.0.8154.113 headless, Apple M5, macOS ARM64. Light theme, en-US, UTC, 1440 × 900 desktop and 390 × 900 touch. No network throttle. The production builds compare `d2dc77b` against the working tree built on 27 December 2026 at 13:10:09 UTC. SHA-256 prefixes for `main.js` were `025d1a93df58` and `b7a7b9073265`. A separate radar idle test shared the host. Treat small differences as noise and rerun in isolation before acting on a regression.
 
