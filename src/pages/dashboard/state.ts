@@ -81,7 +81,6 @@ export function dashboardReducer(
     case 'monitoring-opened':
       return {
         ...state,
-        menu: false,
         dialog: 'monitoring',
         initialStep: action.step,
       };

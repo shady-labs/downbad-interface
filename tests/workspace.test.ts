@@ -1258,7 +1258,7 @@ test('deployment tooltip compares measured checks on both sides of the selected 
   );
 });
 
-test('dashboard transitions close the initiating UI and preserve the exact command through navigation', () => {
+test('dashboard keeps the opener available until a command is selected and preserves that command through navigation', () => {
   const initial = Object.freeze(
     createDashboardState({ section: 'monitors', github: false }),
   );
@@ -1274,7 +1274,8 @@ test('dashboard transitions close the initiating UI and preserve the exact comma
     type: 'monitoring-opened',
     step: 'cloud',
   });
-  assert.equal(setup.menu, false);
+  assert.equal(setup.menu, true);
+  assert.equal(dashboardReducer(setup, { type: 'dialog-closed' }).menu, true);
   assert.equal(setup.initialStep, 'cloud');
   const command = {
     section: 'infrastructure' as const,

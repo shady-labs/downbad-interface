@@ -2,12 +2,12 @@
 
 ## Unreleased
 
-- Prepare a local logic overhaul with acyclic imports, shared data contracts,
-  one dashboard transition model, explicit resource snapshot states and
-  independent alert/CLI leaf components. Require a full
-  formatting/typecheck/build/architecture/test gate and purpose and reuse
-  justifications for added files and folders before future pushes. The current
-  work remains local and unpublished.
+- Keep the mobile workspace menu open when you dismiss a dialog. Escape returns
+  focus to the button that opened it. Press Escape again to close the menu.
+- When a repository changes while you navigate back through GitHub setup, ask
+  for a fresh review. Explain which checks keep running after disconnect.
+- Keep dashboard navigation in one transition model and track stale snapshots
+  separately from empty results. Check module boundaries before pushing.
 
 - Organize screens under landing, login, dashboard and guard-mode, with reusable
   components and small UI controls separate from domain logic. Consolidate CSS,

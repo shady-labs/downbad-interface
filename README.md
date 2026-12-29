@@ -44,6 +44,21 @@ output; the build clears stale output before regenerating it. `npm test` already
 builds and typechecks, so a local check does not need all three commands
 repeated.
 
+## Dashboard checks
+
+After the build, run the relevant rehearsal with Chrome and Playwright
+available. Set `PLAYWRIGHT_MODULE` to the installed module path if it is outside
+this checkout.
+
+- `node scripts/check-monitoring.ts` checks monitoring setup, mobile menu focus
+  and alert creation with disposable data.
+- `node scripts/check-github-import.ts` checks repository access, revision
+  changes, review, reload and the first result with a simulated provider.
+
+Both use local fixtures. Keep real account consent and physical phone checks
+separate. See [the import guide](https://pninefive.xyz/docs#github) for the
+signed-in flow.
+
 ## Formatting and checks
 
 `npm run format` formats source, CSS, Markdown and configuration with the pinned
