@@ -7,6 +7,9 @@ gateway; the monitoring API and database run separately.
 [Security roadmap](IDEAS.md) · Proposed private intrusion detection for Linux
 and Docker, separate from website checks.
 
+[Regional monitoring roadmap](ai/roadmap.md#current-questions) · Managed primary
+selection, per-region views and a separate opt-in New Delhi beta.
+
 ## Run locally
 
 Use Node 24:
