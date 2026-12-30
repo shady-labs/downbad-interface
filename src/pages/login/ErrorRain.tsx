@@ -275,39 +275,19 @@ export function ErrorRain() {
     (p) => p.y >= size.copyTop && p.y < size.copyBottom && p.x < size.copyRight,
   );
   function block(p: Point, key: string, className: string, code?: number) {
-    const x = p.x * cw,
-      y = top(p.y);
     return (
-      <g key={key} className={className} data-x={p.x} data-row={p.y}>
-        <rect
-          x={x + 1.5}
-          y={y + 1.5}
-          width={cw - 3}
-          height={ch - 3}
-          className={
-            code === undefined ? 'error-cell' : 'error-cell error-core'
-          }
-        />
-        <path
-          d={`M${x + 3.5} ${y + ch - 3.5}V${y + 3.5}H${x + cw - 3.5}`}
-          className="error-cell-shine"
-        />
-        <path
-          d={`M${x + 3.5} ${y + ch - 3.5}H${x + cw - 3.5}V${y + 3.5}`}
-          className="error-cell-shadow"
-        />
-        {code !== undefined && (
-          <text
-            x={x + cw / 2}
-            y={y + ch / 2}
-            textAnchor="middle"
-            dominantBaseline="central"
-            style={{ fontSize: font }}
-          >
-            {code}
-          </text>
-        )}
-      </g>
+      <ErrorTile
+        key={key}
+        x={p.x * cw}
+        y={top(p.y)}
+        width={cw}
+        height={ch}
+        className={className}
+        code={code}
+        fontSize={font}
+        column={p.x}
+        row={p.y}
+      />
     );
   }
   const same = (a: Point, b?: Point) => !!b && a.x === b.x && a.y === b.y;
@@ -404,5 +384,59 @@ export function ErrorRain() {
         </button>
       )}
     </>
+  );
+}
+
+/** One bevelled grid tile, optionally carrying its status code. */
+export function ErrorTile({
+  x,
+  y,
+  width,
+  height,
+  className,
+  code,
+  fontSize,
+  column,
+  row,
+}: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  className: string;
+  code: number | undefined;
+  fontSize: number;
+  column: number;
+  row: number;
+}) {
+  return (
+    <g className={className} data-x={column} data-row={row}>
+      <rect
+        x={x + 1.5}
+        y={y + 1.5}
+        width={width - 3}
+        height={height - 3}
+        className={code === undefined ? 'error-cell' : 'error-cell error-core'}
+      />
+      <path
+        d={`M${x + 3.5} ${y + height - 3.5}V${y + 3.5}H${x + width - 3.5}`}
+        className="error-cell-shine"
+      />
+      <path
+        d={`M${x + 3.5} ${y + height - 3.5}H${x + width - 3.5}V${y + 3.5}`}
+        className="error-cell-shadow"
+      />
+      {code !== undefined && (
+        <text
+          x={x + width / 2}
+          y={y + height / 2}
+          textAnchor="middle"
+          dominantBaseline="central"
+          style={{ fontSize }}
+        >
+          {code}
+        </text>
+      )}
+    </g>
   );
 }

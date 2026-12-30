@@ -264,17 +264,15 @@ Build first (`node scripts/build.ts`) when the test reads built assets.
   partial issues and epics open until their full scope is verified. Never put
   private project data in public updates.
 
-## Current work · Test workflow · 30 Dec 2026
+## Current work · UX revamp · 30 Dec 2026
 
-Interface part of
-[contributor cleanup #157](https://github.com/shady-labs/downbad-interface/issues/157).
-Choosing a test maps each area to its file and shows a filtered run that proves
-a test ran. The architecture test now names an untracked file as untracked and,
-on an unpushed branch, reviews every commit since master instead of only the
-last. Machine-specific desktop app settings are ignored. Test records come from
-the typed `fixtures` builders in `tests/helpers.ts`: each fills every required
-field, so a new required contract field fails the typecheck in one place instead
-of reaching tests as `undefined`. Rollback: revert the PR.
+[UX revamp epic #175](https://github.com/shady-labs/downbad-interface/issues/175)
+takes the useful parts of the 29-screen Light comparison in three PRs: public
+pages, dashboard lists, then forms and state. No generated illustrations; the
+homepage keeps its live check. Public pages: radar blips mean bearing and
+response time and ping under the sweep, whose rotation origin is fixed; missing
+pages reuse the sign-in error tiles. Organization and project support is a
+separate API-first epic (#173). Rollback: revert each PR.
 
 ## File additions for this change
 

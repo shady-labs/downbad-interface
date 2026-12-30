@@ -287,12 +287,32 @@ footer .brand {
 .scope {
   width: clamp(11rem, 21vw, 16rem);
 }
+/* The scope's centre is the SVG origin, not the centre of the view box. */
 .sweep {
+  transform-origin: 0 0;
+}
+/* Blips flash as the beam crosses; the delay comes from each bearing. */
+.blip {
+  transform-box: fill-box;
   transform-origin: center;
 }
 @media (prefers-reduced-motion: no-preference) {
   .sweep {
     animation: radar-turn 14s linear infinite;
+  }
+  .blip {
+    animation: radar-ping 14s linear infinite;
+  }
+}
+@keyframes radar-ping {
+  0% {
+    transform: scale(1.7);
+    filter: brightness(1.5);
+  }
+  7%,
+  100% {
+    transform: none;
+    filter: none;
   }
 }
 @keyframes radar-turn {

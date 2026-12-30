@@ -329,7 +329,8 @@ body:is(
   [data-surface='demo'],
   [data-surface='admin'],
   [data-surface='status'],
-  [data-surface='guide']
+  [data-surface='guide'],
+  [data-surface='recovery']
 ) {
   background-image: radial-gradient(var(--grid-pixel) 1px, transparent 1px);
   background-size: 16px 16px;

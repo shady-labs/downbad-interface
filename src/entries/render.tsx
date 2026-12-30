@@ -14,6 +14,7 @@ import Landing from '../landing/Landing.tsx';
 import { Documentation } from '../landing/docs/Docs.tsx';
 import { Changelog } from '../landing/Changelog.tsx';
 import { Status } from '../pages/status/Status.tsx';
+import { ErrorTile } from '../pages/login/ErrorRain.tsx';
 import { asset, pageChunks } from '../shared/assets.ts';
 
 export type { StatusSnapshot };
@@ -68,6 +69,8 @@ function documentPage(
     guide?: boolean;
     status?: boolean;
     appOrigin?: string;
+    // Pages without a hydrated entry that still want the dotted surface.
+    surface?: 'recovery';
     // Search and link-preview summary; null for private or error pages.
     description: string | null;
   },
@@ -179,7 +182,8 @@ function documentPage(
         <body
           data-app-origin={options.appOrigin}
           data-surface={
-            options.status ? 'status' : options.guide ? 'guide' : options.page
+            options.surface ??
+            (options.status ? 'status' : options.guide ? 'guide' : options.page)
           }
           className={
             options.guide
@@ -241,6 +245,55 @@ export function appHtml(page: Exclude<PageKind, 'home'>, appOrigin?: string) {
   );
 }
 
+// A small landed stack for the error page, drawn with the sign-in tiles.
+const recoveryTiles = [
+  { x: 0, y: 1, tone: 'purple', code: undefined },
+  { x: 1, y: 1, tone: 'purple', code: 422 },
+  { x: 1, y: 0, tone: 'purple', code: undefined },
+  { x: 2, y: 1, tone: 'red', code: undefined },
+  { x: 3, y: 1, tone: 'red', code: undefined },
+  { x: 3, y: 0, tone: 'red', code: undefined },
+  { x: 4, y: 1, tone: 'yellow', code: 429 },
+] as const;
+
+function RecoveryStack({ code }: { code: number }) {
+  const size = 44;
+  return (
+    <svg
+      className="tetris-board w-[min(15rem,70%)] h-auto overflow-visible"
+      viewBox={`0 ${-size * 1.5} ${size * 5} ${size * 3.5}`}
+      aria-hidden="true"
+    >
+      {/* The page's own status falls into the gap above the stack. */}
+      <ErrorTile
+        x={size * 2}
+        y={-size * 1.2}
+        width={size}
+        height={size}
+        className="tetris-piece red"
+        code={code}
+        fontSize={13}
+        column={2}
+        row={-1}
+      />
+      {recoveryTiles.map((tile) => (
+        <ErrorTile
+          key={tile.x + ',' + tile.y}
+          x={tile.x * size}
+          y={tile.y * size}
+          width={size}
+          height={size}
+          className={'tetris-cell ' + tile.tone}
+          code={tile.code}
+          fontSize={13}
+          column={tile.x}
+          row={tile.y}
+        />
+      ))}
+    </svg>
+  );
+}
+
 export function recoveryHtml(
   kind: 'status' | 'radar' | 'page',
   unavailable = false,
@@ -252,35 +305,82 @@ export function recoveryHtml(
       : kind === 'radar'
         ? 'Monitor not found'
         : 'Page not found';
+  // A customer's status page is theirs: no pninefive navigation or artwork.
+  const site = kind !== 'status';
+  const link = 'hover:underline hover:underline-offset-[.3em]';
+  // Same measure as the public site's .wrap, without loading its stylesheet.
+  const wrap = 'w-[min(76rem,91%)] mx-auto below-40rem:w-[90%]';
   return documentPage(
     title + ' · ' + brandName,
     <>
-      <header>
-        <Brand />
-      </header>
-      <main>
-        <h1 className="page-heading">{title}</h1>
-        <p>
-          {unavailable
-            ? 'We couldn’t load fresh data. Try again shortly.'
-            : 'This link may be out of date.'}
-        </p>
-        <div className="actions">
-          {unavailable && (
-            <a className="button primary" href="">
-              Retry
-            </a>
+      <header className="border-b border-line">
+        <nav
+          className={`${wrap} flex items-center justify-between gap-4 h-[4.2rem]`}
+          aria-label="Main"
+        >
+          <Brand />
+          {site && (
+            <div className="flex items-center gap-[1.4rem] text-[.82rem] text-muted [&_a:hover]:text-text">
+              <a className={link} href="/radar">
+                radar
+              </a>
+              <a className={link} href="/docs">
+                docs
+              </a>
+              <a className={`${link} below-40rem:hidden`} href="/changelog">
+                changelog
+              </a>
+            </div>
           )}
-          <a
-            className="button secondary"
-            href={kind === 'radar' ? '/radar' : '/'}
-          >
-            {kind === 'radar' ? 'View radar' : 'Go to pninefive'}
-          </a>
+        </nav>
+      </header>
+      <main
+        className={`${wrap} grid grid-cols-[minmax(0,1fr)_auto] items-center gap-12 py-[clamp(3rem,9vw,7rem)] below-44rem:grid-cols-[minmax(0,1fr)]`}
+      >
+        <div>
+          <p className="mb-4 text-[.72rem] uppercase tracking-[.12em] font-[700] text-(--console-purple)">
+            HTTP {unavailable ? 503 : 404}
+          </p>
+          <h1 className="page-heading">{title}</h1>
+          <p className="max-w-[34rem] mt-4 text-muted">
+            {unavailable
+              ? 'We couldn’t load fresh data. Try again shortly.'
+              : kind === 'radar'
+                ? 'This monitor isn’t on radar any more, or the link is out of date.'
+                : 'This link may be out of date. Check the address or go back to a page that exists.'}
+          </p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3 mt-8">
+            {unavailable && (
+              <a className="button primary" href="">
+                Retry
+              </a>
+            )}
+            <a
+              className={unavailable ? 'button secondary' : 'button primary'}
+              href={kind === 'radar' ? '/radar' : '/'}
+            >
+              {kind === 'radar' ? 'View radar' : 'Go to pninefive'}
+            </a>
+            {site && kind !== 'radar' && !unavailable && (
+              <a className={`text-[.82rem] ${link}`} href="/radar">
+                See what’s down →
+              </a>
+            )}
+          </div>
         </div>
+        {site && (
+          <div className="flex justify-center below-44rem:justify-start">
+            <RecoveryStack code={unavailable ? 503 : 404} />
+          </div>
+        )}
       </main>
     </>,
-    { noindex: true, styles: ['app'], description: null },
+    {
+      noindex: true,
+      styles: ['app'],
+      description: null,
+      surface: 'recovery',
+    },
   );
 }
 
