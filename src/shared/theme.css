@@ -224,6 +224,18 @@
 [data-theme='light'] .block-graph .block-lit {
   fill: var(--plot-ink);
 }
+/* Line charts share the block graph's tones on every page that draws one. */
+.metric-line line {
+  stroke: var(--plot);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.metric-line circle {
+  fill: var(--plot);
+}
+[data-theme='light'] .metric-line line {
+  stroke: var(--plot-ink);
+}
 .block-graph [data-tone='down'] .block-lit,
 .metric-line [data-tone='down'] {
   filter: drop-shadow(0 0 2px #ff656544);

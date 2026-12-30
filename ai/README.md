@@ -321,15 +321,39 @@ Theme names and saved preferences are unchanged. Signals: yellow healthy, purple
 attention, coral down on every pill and chart; healthy Monitors rows carry no
 pill and open as a whole row. Rollback: revert each PR.
 
+## Current work · Embeddable stats widget · 31 Dec 2026
+
+[Widget #202](https://github.com/shady-labs/downbad-interface/issues/202) is the
+web half of
+[downbad-infra #210](https://github.com/shady-labs/downbad-infra/issues/210)
+(API PR downbad-infra#211). A workspace publishes one server's chosen readings
+for other sites to frame at `/widget/<id>`. The API owns the stored widget, its
+unguessable public ID and the filtered `/widget/{id}/data` read; the page holds
+no API key, host name, IP or other server. Only that route may be framed: its
+`frame-ancestors` comes from the widget's allowed origins (or `*` for any site),
+and every other route still sends `frame-ancestors 'none'` and
+`X-Frame-Options: DENY`. The builder is a lazy dialog under Infrastructure →
+Embed and previews from the server's latest reports; the demo keeps sample
+widgets in memory and sends nothing. Docs add `#widgets`, which also feeds
+`/docs/widgets.md` and `/llms.txt`. Release after the API PR is deployed; the
+first embed is the owner's portfolio. Rollback: revert this PR; the API keeps
+working without it.
+
 ## File additions for this change
 
-| Path                                         | Purpose                                                | Why an existing owner cannot hold it                                    |
-| -------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------- |
-| `IDEAS.md`                                   | Cross-repository security research and pilot decisions | The short web roadmap omits source reviews and experiment details       |
-| `src/pages/dashboard/members/`               | Organization members, invitations and history (#174)   | A new dashboard feature; no existing section owns people or roles       |
-| `src/pages/dashboard/members/Members.tsx`    | Members section: roles, projects, invitations, history | Lazy section chunk at `#members`, off the first screen                  |
-| `src/pages/dashboard/members/Invitation.tsx` | Invitation review and accept page                      | Shown before sign-in from `#invite=`; separate chunk from the dashboard |
-| `src/pages/dashboard/members/model.ts`       | Pure role permissions, history lines and token parsing | Shared by both views and tested without rendering                       |
+| Path                                           | Purpose                                                | Why an existing owner cannot hold it                                         |
+| ---------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `IDEAS.md`                                     | Cross-repository security research and pilot decisions | The short web roadmap omits source reviews and experiment details            |
+| `src/pages/dashboard/members/`                 | Organization members, invitations and history (#174)   | A new dashboard feature; no existing section owns people or roles            |
+| `src/pages/dashboard/members/Members.tsx`      | Members section: roles, projects, invitations, history | Lazy section chunk at `#members`, off the first screen                       |
+| `src/pages/dashboard/members/Invitation.tsx`   | Invitation review and accept page                      | Shown before sign-in from `#invite=`; separate chunk from the dashboard      |
+| `src/pages/dashboard/members/model.ts`         | Pure role permissions, history lines and token parsing | Shared by both views and tested without rendering                            |
+| `src/pages/widget/`                            | Framed system stats widget page (#202)                 | The only page other sites may frame; no existing screen is public and framed |
+| `src/pages/widget/Widget.tsx`                  | Widget page: refreshes one widget, shows unavailable   | Owns the framed page's polling and revoked state                             |
+| `src/entries/widget.tsx`                       | Standalone entry for the framed widget                 | Keeps main.js and the dashboard out of other sites' frames                   |
+| `src/components/WidgetCard.tsx`                | Renders a widget's readings and charts                 | Reused by the framed page and the dashboard builder preview                  |
+| `src/shared/widget.ts`                         | Widget validation, embed code and frame-ancestors      | Shared by the server route, the framed page and the builder                  |
+| `src/pages/dashboard/infrastructure/Embed.tsx` | Widget builder: create, edit, embed code, delete       | Lazy dialog opened from a selected server, off the first screen              |
 
 ## Current work · Linux signed probe updates · 30 Dec 2026
 

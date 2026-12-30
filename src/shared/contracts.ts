@@ -775,3 +775,45 @@ export type ChartPoint = {
   stamp: string;
   rows: [string, string | number][];
 };
+
+// System stats widget (downbad-infra#210). Values are percentages for cpu,
+// memory and disk and kB/s for rx and tx; null when not chosen or not reported.
+export type WidgetMetric = 'cpu' | 'memory' | 'disk' | 'network';
+export type WidgetRange = '1h' | '24h' | '7d';
+export interface WidgetReading {
+  time: number;
+  cpu: number | null;
+  memory: number | null;
+  disk: number | null;
+  rx: number | null;
+  tx: number | null;
+}
+export interface WidgetSnapshot {
+  name: string;
+  range: WidgetRange;
+  metrics: WidgetMetric[];
+  anySite: boolean;
+  origins: string[];
+  current: WidgetReading | null;
+  history: {
+    until: number;
+    width: number;
+    slots: number;
+    items: WidgetReading[];
+  };
+}
+export interface WidgetSettings {
+  name: string;
+  metrics: WidgetMetric[];
+  range: WidgetRange;
+  anySite: boolean;
+  origins: string[];
+  enabled: boolean;
+}
+export interface ServerWidget extends WidgetSettings {
+  id: string;
+  serverId: string;
+  version: string;
+  created: number;
+  updated: number;
+}

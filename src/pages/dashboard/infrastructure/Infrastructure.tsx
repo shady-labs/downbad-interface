@@ -15,7 +15,7 @@ import { MachineSetup, ServerProgress } from './MachineSetup.tsx';
 import { DiagnosticCopy } from '../../../components/DiagnosticCopy.tsx';
 import { serverReport } from '../../../shared/diagnostics.ts';
 import { Input, Textarea } from '../../../ui/controls.tsx';
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
 import { Heading } from '../../../components/layout.tsx';
 import { Loading, Modal, ProblemPill } from '../../../ui/feedback.tsx';
@@ -33,6 +33,8 @@ import { useResource } from '../../../shared/useResource.ts';
 import type { FeatureProps } from '../contracts.ts';
 
 type Dialog = 'add' | { name: string; command: string; system: System };
+// The embed builder is off the first screen, so it loads when opened.
+const Embed = lazy(() => import('./Embed.tsx'));
 
 export default function Infrastructure({
   api,
@@ -160,6 +162,7 @@ export default function Infrastructure({
     name: string;
   }>();
   const [search, find] = useState('');
+  const [embedding, embed] = useState<string | null>(null);
   const close = () => {
     if (dialog === 'add' && origin) location.hash = monitorRoute(origin);
     else if (dialog === 'add' && query().has('new'))
@@ -167,6 +170,7 @@ export default function Infrastructure({
     setDialog(undefined);
     confirm(undefined);
     manage(undefined);
+    embed(null);
   };
   const servers = data?.items ?? [];
   const selected = choosing
@@ -389,6 +393,15 @@ export default function Infrastructure({
                 >
                   Review alerts
                 </a>
+              )}
+              {sample && (
+                <button
+                  className="button secondary compact"
+                  disabled={!!error}
+                  onClick={() => embed(selected.id)}
+                >
+                  Embed
+                </button>
               )}
               {(sample || selected.agent) && (
                 <button
@@ -715,6 +728,11 @@ export default function Infrastructure({
             </a>
           </p>
         </Modal>
+      )}
+      {selected && embedding === selected.id && (
+        <Suspense fallback={<Loading inline label="Loading widgets…" />}>
+          <Embed api={api} server={selected} demo={demo} close={close} />
+        </Suspense>
       )}
       {match && (
         <AgentUpdates

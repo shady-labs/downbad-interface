@@ -32,6 +32,15 @@ import {
   type Provider,
 } from '../src/pages/dashboard/infrastructure/cloud.ts';
 import { createDemo } from '../src/pages/dashboard/demo/demoModel.ts';
+import {
+  embedCode,
+  frameAncestors,
+  normalizeOrigin,
+  parseWidgetSnapshot,
+  previewSnapshot,
+  widgetId,
+} from '../src/shared/widget.ts';
+import type { ServerWidget } from '../src/shared/contracts.ts';
 import { usePreferences } from '../src/shared/preferences.ts';
 import { dayLabel, exactTime, time } from '../src/shared/time.ts';
 import {
@@ -1522,4 +1531,152 @@ test('the times preference renders dates and exact times in UTC by default or th
     if (zone === undefined) delete process.env.TZ;
     else process.env.TZ = zone;
   }
+});
+
+test('widget data is validated at the boundary and never widens its frame list', () => {
+  const now = Date.now();
+  const wire = {
+    name: 'Legion',
+    range: '24h',
+    metrics: ['cpu', 'gpu', 'network'],
+    anySite: false,
+    origins: [
+      'https://portfolio.example',
+      'https://x.example; script-src *',
+      7,
+    ],
+    current: { time: now, cpu: 41, memory: null, disk: null, rx: 3, tx: 'x' },
+    history: {
+      until: now,
+      width: 3600000,
+      slots: 24,
+      items: [{ time: 'bad' }],
+    },
+    host: 'legion.local',
+  };
+  const snapshot = parseWidgetSnapshot(wire);
+  assert.ok(snapshot);
+  assert.deepEqual(snapshot.metrics, ['cpu', 'network']);
+  assert.deepEqual(snapshot.origins, ['https://portfolio.example']);
+  assert.equal(snapshot.current?.tx, null);
+  assert.equal(snapshot.history.items.length, 0);
+  assert.ok(!('host' in snapshot));
+  for (const junk of [
+    null,
+    [],
+    { ...wire, range: '90d' },
+    { ...wire, history: null },
+  ])
+    assert.equal(parseWidgetSnapshot(junk), null);
+
+  assert.equal(frameAncestors(snapshot), "'self' https://portfolio.example");
+  assert.equal(frameAncestors({ anySite: true, origins: [] }), '*');
+  assert.equal(
+    frameAncestors({ anySite: false, origins: ['https://a.example b'] }),
+    "'self'",
+  );
+
+  assert.equal(
+    normalizeOrigin(' Portfolio.Example/about '),
+    'https://portfolio.example',
+  );
+  assert.equal(
+    normalizeOrigin('http://localhost:3000/'),
+    'http://localhost:3000',
+  );
+  for (const bad of [
+    'http://portfolio.example',
+    'javascript:alert(1)',
+    '',
+    'ftp://a.example',
+  ])
+    assert.equal(normalizeOrigin(bad), null, bad);
+
+  const code = embedCode(
+    'https://pninefive.xyz',
+    'a'.repeat(26),
+    { name: 'My "PC" <b>', metrics: ['cpu', 'memory'] },
+    'light',
+  );
+  assert.match(
+    code,
+    /^<iframe src="https:\/\/pninefive\.xyz\/widget\/a{26}\?theme=light" title="My PC b" /,
+  );
+});
+
+test('the widget preview shows only chosen readings and leaves a stale reading blank', async () => {
+  const { WidgetCard } = await importBundle<
+    typeof import('../src/components/WidgetCard.tsx')
+  >(`export { WidgetCard } from './src/components/WidgetCard.tsx';`, {
+    external: true,
+  });
+  const now = Date.now();
+  const sample = (time: number) =>
+    fixtures.serverSample({ time, cpu: 55, memory: 100, memoryUsed: 25 });
+  const settings = {
+    name: 'Legion',
+    metrics: ['memory' as const],
+    range: '1h' as const,
+    anySite: false,
+    origins: [],
+    enabled: true,
+  };
+  const fresh = previewSnapshot(settings, [sample(now - 1000)], now);
+  assert.equal(fresh.current?.memory, 25);
+  assert.equal(fresh.current?.cpu, null);
+  const stale = previewSnapshot(settings, [sample(now - 600000)], now);
+  assert.equal(stale.current, null);
+  const html = renderToStaticMarkup(
+    createElement(WidgetCard, { snapshot: stale, linkOut: false }),
+  );
+  assert.match(html, /No recent report/);
+  assert.match(html, />—</);
+  assert.doesNotMatch(html, /CPU/);
+});
+
+test('demo widgets stay local, use public-style IDs and reject a stale edit', () => {
+  const demo = createDemo();
+  const listed = call<{ items: ServerWidget[] }>(
+    demo,
+    '/app/api/widgets',
+  ).items;
+  assert.equal(listed.length, 1);
+  const serverId = listed[0]?.serverId ?? '';
+  const created = call<ServerWidget>(demo, '/app/api/widgets', 'POST', {
+    serverId,
+    name: 'Legion',
+    metrics: ['cpu'],
+    range: '7d',
+    anySite: true,
+    origins: [],
+    enabled: true,
+  });
+  assert.match(created.id, widgetId);
+  assert.notEqual(created.id, listed[0]?.id);
+  const first = created.version;
+  const edited = call<ServerWidget>(
+    demo,
+    '/app/api/widgets/' + created.id,
+    'PATCH',
+    { ...created, version: first, enabled: false },
+  );
+  assert.equal(edited.enabled, false);
+  assert.notEqual(edited.version, first);
+  assert.throws(() =>
+    call(demo, '/app/api/widgets/' + created.id, 'PATCH', {
+      ...created,
+      version: first,
+    }),
+  );
+  call(demo, '/app/api/widgets/' + created.id, 'DELETE');
+  assert.equal(
+    call<{ items: ServerWidget[] }>(demo, '/app/api/widgets').items.length,
+    1,
+  );
+  assert.throws(() =>
+    call(demo, '/app/api/widgets', 'POST', {
+      ...created,
+      serverId: 'elsewhere',
+    }),
+  );
 });
