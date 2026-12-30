@@ -38,24 +38,17 @@ it is not a sprint schedule or a shipped-work archive.
 - Finish real Windows sign-out/reboot and native device checks where linked
   issues require them. Browser fixtures do not establish those results.
 
+## Security priority
+
+[Security research and sequencing](../IDEAS.md) explains why host intrusion
+detection and a private inbox come next. Website checks stay independent.
+Validate the signal, consent, coverage and deletion before any live trial. AWS
+evidence follows separately. Later investigation and response tools must
+preserve those boundaries. Use the
+[security board](https://github.com/orgs/shady-labs/projects/1/views/5) for
+dependencies, owners and delivery state.
+
 ## Deferred proposals
-
-The earlier roadmap proposed the following sequence. These are ideas, not
-implementation commitments; select a customer problem and verify a small outcome
-before expanding.
-
-| Area                                   | First useful outcome                                           |
-| -------------------------------------- | -------------------------------------------------------------- |
-| Asset inventory and security findings  | Identify one asset, explain coverage and verify a fix.         |
-| Host, Docker and configuration changes | Review recorded changes with explicit collection consent.      |
-| Incidents and communication            | Coordinate responders and approve public updates.              |
-| Vulnerability integrations             | Match advisory data to inventory and prioritize remediation.   |
-| Identity and investigations            | Link access changes, findings and deployments with evidence.   |
-| Assistant governance                   | Review tool scope, approvals, revocation and audit history.    |
-| Cloud and Kubernetes                   | Compare posture and missing coverage within authorized scopes. |
-| Preventive policies and MCP gateway    | Preview bounded policies with recovery controls.               |
-| Recovery and reporting                 | Verify a recovery exercise and export evidence with gaps.      |
-| Infrastructure management              | Preview, approve and verify one bounded operational change.    |
 
 Other proposals remain unscheduled: custom status domains, service groups,
 reliability reports, status badges, explicit network capacity and improved agent

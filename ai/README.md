@@ -266,6 +266,20 @@ Build first (`node scripts/build.ts`) when the test reads built assets.
   partial issues and epics open until their full scope is verified. Never put
   private project data in public updates.
 
+## Current work · Intrusion detection planning · 30 Dec 2026
+
+[Security decisions](../IDEAS.md) records the evidence behind the
+[security board](https://github.com/orgs/shady-labs/projects/1/views/5). Start
+with API consent and synthetic budgets. Pair the
+[private inbox](https://github.com/shady-labs/downbad-interface/issues/54) with
+the
+[Linux and Docker pilot](https://github.com/shady-labs/downbad-agent/issues/17).
+The web owner should prototype one case and one gap after the contract is
+agreed. Keep website findings separate. No new collection, route or release in
+this change.
+[Independent review](https://github.com/shady-labs/downbad-infra/issues/201) and
+approval are pending before any live trial.
+
 ## Current work · Organizations · 30 Dec 2026
 
 [Teams #174](https://github.com/shady-labs/downbad-interface/issues/174) is the
@@ -302,6 +316,7 @@ pill and open as a whole row. Rollback: revert each PR.
 
 | Path                                         | Purpose                                                | Why an existing owner cannot hold it                                    |
 | -------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------- |
+| `IDEAS.md`                                   | Cross-repository security research and pilot decisions | The short web roadmap omits source reviews and experiment details       |
 | `src/pages/dashboard/members/`               | Organization members, invitations and history (#174)   | A new dashboard feature; no existing section owns people or roles       |
 | `src/pages/dashboard/members/Members.tsx`    | Members section: roles, projects, invitations, history | Lazy section chunk at `#members`, off the first screen                  |
 | `src/pages/dashboard/members/Invitation.tsx` | Invitation review and accept page                      | Shown before sign-in from `#invite=`; separate chunk from the dashboard |

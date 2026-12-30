@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Document the private intrusion detection pilot and its review criteria. No new
+  collection, permissions or notifications.
+
 - Members is a full dashboard page instead of a narrow dialog. Members &
   invitations in the sidebar opens it and stays highlighted while you are there,
   Workspace & account links to it, and it has one Members heading with Invite
