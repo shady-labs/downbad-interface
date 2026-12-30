@@ -286,9 +286,14 @@ async function run(
       const input = page.locator(route.input).first();
       if (width < 600) await input.tap();
       else await input.click();
-      await page.waitForFunction(() => window.lab.inputMs > 0);
+      // waitForFunction evaluates a string, which the site's CSP forbids. Poll instead.
+      for (let i = 0; i < 100; i++) {
+        if (await page.evaluate(() => window.lab.inputMs > 0)) break;
+        await page.waitForTimeout(20);
+      }
       if (route.input === '#new-monitor')
-        await page.waitForURL('**#monitors?new=1');
+        // A glob with '?' never matched this hash; compare the hash itself.
+        await page.waitForURL((url: URL) => url.hash === '#monitors?new=1');
       else
         await page
           .locator(route.input + '[aria-pressed=true]')
