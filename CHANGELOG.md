@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Monitors opens with the check that needs attention first: what is down, then
+  slow, then overdue, with its latest evidence and a link to inspect it. Filter
+  the list by status, and see each check's probe region and column names on
+  wider screens.
 - radar's scope now turns around its centre. Each monitor sits on its own
   bearing, nearer the centre when it answers faster, and flashes as the beam
   passes. Hover a square for its name and latest response time.

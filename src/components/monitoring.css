@@ -13,6 +13,12 @@
 .monitor-line + .monitor-line {
   border-top: 0;
 }
+/* Column names over the check rows; dropped when rows stack. */
+.monitor-labels {
+  padding-block: 0.3rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
 .monitor-line small {
   display: block;
   color: var(--muted);
@@ -114,6 +120,9 @@ details[open] > summary {
     grid-area: 3/1/4/3;
   }
   .monitor-line > button:last-child {
+    display: none;
+  }
+  .monitor-line.monitor-labels {
     display: none;
   }
 }
