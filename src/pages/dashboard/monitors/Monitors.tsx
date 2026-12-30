@@ -1128,7 +1128,6 @@ export default function Monitors({
               <div className="monitor-line monitor-labels" aria-hidden="true">
                 <span>Service</span>
                 <span>Last 24 checks</span>
-                <span>Status</span>
                 <span className="text-right">Latest</span>
               </div>
               {shown.map((item) => {
@@ -1183,14 +1182,14 @@ export default function Monitors({
                       type={item.type}
                       checks={item.recentChecks ?? []}
                     />
-                    <span className="monitor-state">
+                    <div className="monitor-reading text-right tabular-nums [&_button]:relative [&_button]:z-1">
                       {state === 'operational' ? (
                         <span className="sr-only">{stateNames[state]}</span>
                       ) : (
-                        <Pill state={state} />
+                        <span className="monitor-state">
+                          <Pill state={state} />
+                        </span>
                       )}
-                    </span>
-                    <div className="monitor-reading text-right tabular-nums [&_button]:relative [&_button]:z-1">
                       {item.type !== 'heartbeat' && latency != null && (
                         <strong>{latency} ms</strong>
                       )}

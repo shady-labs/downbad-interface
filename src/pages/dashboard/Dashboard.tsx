@@ -868,6 +868,14 @@ function DashboardLayout({
           <section className="demo-tools" aria-label="Demo controls">
             <strong>Simulated data</strong>
             <small>Changes reset on reload.</small>
+            <button
+              className="button quiet compact"
+              onClick={() =>
+                dispatch({ type: 'dialog-opened', dialog: 'demo' })
+              }
+            >
+              Options
+            </button>
             <a className="button secondary compact" href="/app?signup">
               Create a workspace
             </a>
@@ -885,14 +893,6 @@ function DashboardLayout({
               }}
             >
               {demo.outage ? 'Restore API' : 'Simulate outage'}
-            </button>
-            <button
-              className="button quiet compact"
-              onClick={() =>
-                dispatch({ type: 'dialog-opened', dialog: 'demo' })
-              }
-            >
-              Options
             </button>
           </section>
         )}

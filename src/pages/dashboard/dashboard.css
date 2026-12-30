@@ -630,6 +630,24 @@
     padding: 0.45rem;
   }
 }
+/* Phones: the label and Options share one line, the two actions the next; the reload note lives in Options. */
+@media (max-width: 40rem) {
+  .react-dashboard .demo-tools {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .react-dashboard .demo-tools small {
+    display: none;
+  }
+  .react-dashboard .demo-tools .quiet {
+    justify-self: end;
+  }
+  .react-dashboard .demo-tools .button {
+    justify-content: center;
+    white-space: normal;
+  }
+}
 @media (max-width: 26rem) {
   .open-nav .react-nav {
     grid-template-columns: 1fr;

@@ -1,10 +1,8 @@
 .monitor-line {
   min-width: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.25fr) 7.8rem minmax(
-      0,
-      1fr
-    );
+  /* Healthy rows carry no pill, so the status word sits in the reading column instead of its own. */
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.6fr) minmax(0, 1fr);
   align-items: center;
   gap: 1rem;
   padding: 1.2rem 0;
@@ -94,8 +92,9 @@ details[open] > summary {
 .monitor-line > * {
   min-width: 0;
 }
-.monitor-line > .monitor-state {
-  justify-self: start;
+.monitor-reading > .monitor-state {
+  display: block;
+  margin-bottom: 0.35rem;
 }
 @media (max-width: 62.5rem) {
   .react-dashboard .page-title {
@@ -111,14 +110,17 @@ details[open] > summary {
   .monitor-line > :first-child {
     grid-column: 1/-1;
   }
-  .monitor-line > .monitor-state {
-    grid-area: 2/1;
-    justify-self: start;
-  }
   .monitor-line > .monitor-reading {
-    grid-area: 2/2;
-    justify-self: end;
+    grid-area: 2/1/3/3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.6rem;
+    text-align: left;
     font-size: 0.8rem;
+  }
+  .monitor-reading > .monitor-state {
+    margin: 0;
   }
   .monitor-line > .console-checks {
     grid-area: 3/1/4/3;

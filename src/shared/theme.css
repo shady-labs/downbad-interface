@@ -217,10 +217,12 @@
 .block-graph .block-lit {
   fill: var(--plot);
 }
+/* Paper: solid ink-weight blocks read cleaner than pale yellow with an outline. */
+[data-theme='light'] .block-graph .block-idle {
+  fill: var(--signal-empty);
+}
 [data-theme='light'] .block-graph .block-lit {
-  stroke: var(--plot-ink);
-  stroke-width: 0.55;
-  vector-effect: non-scaling-stroke;
+  fill: var(--plot-ink);
 }
 .block-graph [data-tone='down'] .block-lit,
 .metric-line [data-tone='down'] {

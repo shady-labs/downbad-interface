@@ -121,6 +121,17 @@
   stroke: color-mix(in srgb, var(--console-purple) 23%, transparent);
   stroke-width: 1;
 }
+/* Paper ink is darker than Graphite's purple, so the same mix reads louder. */
+[data-theme='light'] .auth-console-grid path {
+  stroke: color-mix(in srgb, var(--console-purple) 10%, transparent);
+}
+/* The panel's scanlines are black at 4%, which reads as ruled paper; plum ink at half that keeps the texture. */
+[data-theme='light'] section:has(> .auth-copy)::after {
+  background: repeating-linear-gradient(
+    transparent 0 3px,
+    color-mix(in srgb, var(--text) 2%, transparent) 3px 4px
+  );
+}
 .tetris-cell,
 .tetris-piece {
   color: var(--text);

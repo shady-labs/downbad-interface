@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Crisper history bars in the light theme: solid gold blocks on paper instead of
+  pale yellow with an outline, with empty cells still visible. Monitors drops
+  its mostly empty Status column; a check that is down, slow or overdue shows
+  its status above the latest reading. The demo banner takes two lines on
+  phones, and the light sign-in panel's grid is quieter.
 - Every public page shares the home header: docs, changelog and the missing-page
   screen now have radar, docs and changelog links, the theme switch and sign in.
   The docs index groups its guides into Start and Automate, includes Work as a
