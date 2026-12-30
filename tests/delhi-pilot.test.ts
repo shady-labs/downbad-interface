@@ -404,7 +404,7 @@ test('Linux SSH target uses terminal pairing independently of the browser OS and
       createElement(Download, { platform, ongoing: true }),
     );
     assert.match(ongoing, /systemd user service/);
-    assert.match(ongoing, /Updates are manual/);
+    assert.match(ongoing, /updates-off/);
     assert.match(ongoing, /connect --headless/);
     const invite = renderToStaticMarkup(
       createElement(Invite, {
@@ -432,6 +432,8 @@ test('Linux SSH target uses terminal pairing independently of the browser OS and
       createElement(Activity, { host, platform, send() {} }),
     );
     assert.match(activity, /stop it persistently/);
+    assert.match(activity, /updates-on/);
+    assert.match(activity, /updates-off/);
     assert.match(activity, /disable and uninstall it locally/);
     assert.doesNotMatch(
       activity,

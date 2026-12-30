@@ -294,3 +294,21 @@ reading, local pause/resume preserved identity and budget, and the systemd user
 unit is enabled with user-approved lingering. Enrollment and worker health were
 checked separately. Keep host details and invitation material out of this
 record.
+
+## Current work · Linux signed probe updates · 30 Dec 2026
+
+Companion agent work adds a separate architecture-bound Linux release feed,
+fixed supervisor, daily check reservation and rollback. Existing services remain
+opted out until local upgrade and updates-on. New-host terms disclose GitHub IP
+visibility and the separate 1 MiB discovery/12 MiB download allowance. The pilot
+retains its existing terms and device-proof contract, while local opt-in
+authorizes the additional update behavior for existing hosts. No API, storage
+schema or credential changes.
+
+Web checks pass all 173 tests. Agent synthetic tests cover downloads, tampering,
+downgrade refusal, process swap, cached restart, rollback and update
+cancellation. Live host verification and protected Linux publication remain
+pending. The existing master-only signing environment and required reviewer
+remain unchanged. Owner: PR author for hosted checks, authorized deployment and
+the protected release handoff. Project board read remains unavailable due to
+read:project scope.

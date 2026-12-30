@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Explain Linux signed automatic worker updates, GitHub transfer limits and
+  local updates-on/updates-off controls. Keep existing installations opted out
+  until the supervisor is upgraded and updates are explicitly enabled.
+
 - Keep Linux ongoing service controls separate from foreground trial
   instructions: pause persists, resume starts the service, and removal disables
   it. Avoid suggesting Ctrl+C stops a background service.

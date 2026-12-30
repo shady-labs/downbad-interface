@@ -22,9 +22,9 @@ it is not a sprint schedule or a shipped-work archive.
 - [Community probes #132](https://github.com/shady-labs/downbad-interface/issues/132):
   remain invite-only until consent, device behavior, matched readings, costs and
   removal are verified. Linux source builds and explicitly confirmed systemd
-  user services extend the consenting-host pilot; manual Linux updates and
-  signed public distribution remain separate. Broader participation is
-  unscheduled.
+  user services extend the consenting-host pilot. Signed Linux worker updates
+  use a separate protected release feed and explicit opt-in for existing hosts.
+  Broader participation is unscheduled.
 - [Regional monitoring](https://github.com/shady-labs/downbad-infra/issues/125):
   recheck outstanding coverage and policy decisions. Missing probes remain gaps.
 - Observe GitHub import friction: empty pickers, rejected suggestions, duplicate

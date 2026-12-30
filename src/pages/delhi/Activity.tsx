@@ -174,7 +174,8 @@ export function Activity({
           <p>
             After pairing, type yes at the local Linux installation prompt. Use{' '}
             <code>{command} status</code> to check the systemd user service. It
-            runs while your user manager is active; updates are manual. A fresh
+            runs while your user manager is active. Use updates-on or
+            updates-off locally to control signed worker updates. A fresh
             accepted reading confirms contribution.
           </p>
         )}
@@ -272,7 +273,10 @@ export function Activity({
               <code>resume</code> to start it, and <code>remove</code> to
               disable and uninstall it locally. Revoke or delete the pairing
               separately here. Configure quiet hours or the budget while
-              stopped. Linux updates are manual and preserve the identity.
+              stopped. Use updates-on or updates-off locally to control signed
+              worker updates. Existing installations require a supervisor
+              upgrade and updates-on; new installations enable updates after
+              local approval. Updates preserve the identity, cadence and budget.
             </p>
           ) : host.ongoing ? (
             <>

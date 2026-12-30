@@ -99,8 +99,9 @@ of the browser OS. Linux uses a coordinator-reviewed source build and an
 interactive terminal (`connect --headless` over SSH), matching the same browser
 consent and signed proof. Trials stay in the foreground for up to 24 hours.
 Explicit ongoing consent and a local confirmation can install a systemd user
-service; Linux updates are manual. Public signed downloads remain Windows-only.
-The coordinator protocol and database do not change.
+service; Linux signed worker updates use local updates-on/updates-off controls.
+Linux and Windows distribution use separate protected release workflows. The
+coordinator protocol and database do not change.
 
 For an ongoing Linux probe, use `status`, `pause`, `resume` and `remove` on the
 paired host. Closing the enrollment terminal after installation leaves the user
