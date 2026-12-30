@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The radar scope sweeps like a real one: a single beam with a fading trail,
+  round pings that ripple as it passes, and each check's latest reading, or
+  "down", rising in its signal color.
 - A calmer cartridge palette: the dark theme is a plum-tinted night instead of
   black and grey, the light theme is warm paper with plum ink, and the page dots
   fade to a quiet whisper. The loader is now a small pixel heartbeat.
