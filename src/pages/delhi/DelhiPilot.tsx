@@ -5,7 +5,7 @@ import { Brand } from '../../components/Brand.tsx';
 import { DelhiSkyline } from './DelhiSkyline.tsx';
 import { Consent, Invite } from './Consent.tsx';
 import { Setup } from './Setup.tsx';
-import { stage, type Link } from './flow.ts';
+import { stage, type Link, type ProbePlatform } from './flow.ts';
 import { Activity } from './Activity.tsx';
 import { updatePilot, type Send } from './pilot.ts';
 
@@ -13,7 +13,7 @@ const unavailable =
   'The pilot is unavailable. No invitation can be accepted right now. If you expect access, check with the coordinator.';
 const done = {
   deleted:
-    'Device and active readings deleted. Uninstall the Windows service or stop the portable probe and run .\\pninefive-probe-windows-amd64.exe remove.',
+    'Device and active readings deleted. Uninstall any Windows service or stop the foreground probe and run its remove command on the paired computer.',
   signed_out: 'Signed out. Stop the probe locally if still running.',
   denied:
     'Invitation declined. No device was paired. Remove the local identity if you created one.',
@@ -21,6 +21,7 @@ const done = {
 type Screen =
   PilotSession | { state: 'loading' | 'login' | 'unavailable' | 'finished' };
 export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
+  const [platform, setPlatform] = useState<ProbePlatform>('windows');
   const [link, setLink] = useState<Link>(takeLink);
   const [screen, show] = useState<Screen>({ state: 'loading' });
   const [busy, setBusy] = useState(false);
@@ -267,18 +268,45 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
               </p>
             )}
             <fieldset disabled={busy}>
+              <label className="grid gap-2 mb-4">
+                Computer running the probe
+                <select
+                  value={platform}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    if (
+                      value === 'windows' ||
+                      value === 'linux-amd64' ||
+                      value === 'linux-arm64'
+                    )
+                      setPlatform(value);
+                  }}
+                >
+                  <option value="windows">Windows x64</option>
+                  <option value="linux-amd64">Linux x64 (including SSH)</option>
+                  <option value="linux-arm64">
+                    Linux ARM64 (including SSH)
+                  </option>
+                </select>
+              </label>
               {screen.state === 'loading' ? (
                 <p role="status">Checking availability…</p>
               ) : screen.state === 'login' ? (
-                <Invite send={send} link={link} />
+                <Invite send={send} link={link} platform={platform} />
               ) : screen.state === 'invited' ? (
                 <Consent
                   key={screen.ongoing ? 'ongoing' : 'trial'}
                   host={screen}
+                  platform={platform}
                   send={send}
                 />
               ) : screen.state === 'setup' || screen.state === 'pairing' ? (
-                <Setup host={screen} send={send} link={link} />
+                <Setup
+                  host={screen}
+                  send={send}
+                  link={link}
+                  platform={platform}
+                />
               ) : screen.state === 'unavailable' ? (
                 <div className="grid gap-4">
                   <a className="justify-self-start" href="/delhi">
@@ -292,7 +320,7 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
                   </button>
                 </div>
               ) : 'session' in screen ? (
-                <Activity host={screen} send={send} />
+                <Activity host={screen} send={send} platform={platform} />
               ) : null}
             </fieldset>
           </section>

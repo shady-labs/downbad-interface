@@ -108,8 +108,9 @@ export function DelhiGuide() {
                     <b>.</b>
                   </h1>
                   <p>
-                    Invited to host? Open your private invite on the Windows PC.
-                    The three timing checks below are optional.
+                    Invited to host? Open your private invite in a trusted
+                    browser and choose Windows or Linux. The three timing checks
+                    below are optional.
                   </p>
                   <a className="pilot-link" href="/delhi/pilot">
                     Pilot information →
@@ -337,12 +338,12 @@ export function DelhiGuide() {
                     'Check the hosting terms, network cost and privacy with the team. Keep the invitation private. You can decline.',
                   ],
                   [
-                    'Download on Windows x64',
-                    'Once you accept, download and verify the signed program here. Open it as a regular user on the invited PC.',
+                    'Choose Windows x64 or Linux',
+                    'Once you accept, verify the signed Windows program or obtain a reviewed Linux build from the coordinator. Open it as a regular user on the invited computer.',
                   ],
                   [
                     'Connect your PC',
-                    'The program opens your browser. Check that both codes match, then confirm that PC. Keep a trial open. For ongoing hosting, approve the Windows installation.',
+                    'Check that the browser and terminal codes match, then confirm your computer. Linux over SSH shows a private address for your trusted browser. Keep the trial open. Ongoing hosting requires a separate local service installation decision.',
                   ],
                   [
                     'Check your contribution',

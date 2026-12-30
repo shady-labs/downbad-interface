@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PilotSession } from '../../shared/contracts.ts';
 import { localTime, type Send } from './pilot.ts';
-import { matchesRelease, windowsSupport, type Link } from './flow.ts';
+import {
+  matchesRelease,
+  windowsSupport,
+  probeCommand,
+  type Link,
+  type ProbePlatform,
+} from './flow.ts';
 
 const executable = 'pninefive-probe-windows-amd64.exe';
 const downloads =
@@ -132,12 +138,16 @@ export function useWindowsSupport() {
 export function Download({
   ongoing,
   upgrade = false,
+  platform = 'windows',
 }: {
   ongoing?: boolean;
   upgrade?: boolean;
+  platform?: ProbePlatform;
 }) {
   const support = useWindowsSupport();
   const [confirmed, setConfirmed] = useState(false);
+  if (platform !== 'windows')
+    return <LinuxSetup platform={platform} ongoing={Boolean(ongoing)} />;
   if (support === 'checking') return <p>Checking Windows compatibility…</p>;
   if (support === 'unsupported')
     return (
@@ -207,10 +217,12 @@ export function Setup({
   host,
   link,
   send,
+  platform,
 }: {
   host: PilotSession;
   link: Link;
   send: Send;
+  platform: ProbePlatform;
 }) {
   const pairedElsewhere = host.state === 'pairing';
   return (
@@ -220,7 +232,8 @@ export function Setup({
           <h2>Is this your PC?</h2>
           <p>
             Compare all eight characters with the code in the program you just
-            opened on this PC.
+            opened on the invited computer. For SSH, compare with your own
+            authenticated terminal.
           </p>
           <code className="match-code">{link.value.slice(0, 8)}</code>
           <p>
@@ -247,13 +260,75 @@ export function Setup({
           </p>
         </div>
       ) : (
-        <Download ongoing={host.ongoing} />
+        <Download ongoing={host.ongoing} platform={platform} />
       )}
       <p>Complete setup before {localTime(host.expires)}.</p>
       <div className="flex flex-wrap gap-2">
         <button onClick={() => send({ action: 'status' })}>Refresh</button>
         <button onClick={() => send({ action: 'deny' })}>Decline</button>
       </div>
+    </div>
+  );
+}
+
+function LinuxSetup({
+  platform,
+  ongoing,
+}: {
+  platform: ProbePlatform;
+  ongoing: boolean;
+}) {
+  const command = probeCommand(platform);
+  return (
+    <div className="grid gap-3 min-w-0">
+      <h2>Run the Linux foreground probe</h2>
+      <p>
+        Use a regular account on the invited Linux computer. Run{' '}
+        <code>uname -m</code>: x86_64 needs Linux x64; aarch64 needs Linux
+        ARM64. No root access is needed.{' '}
+        {ongoing
+          ? 'Ongoing hosting uses your systemd user manager and manual updates.'
+          : 'Keep the terminal open during the trial. No service or automatic updates.'}
+      </p>
+      <p>
+        Obtain a reviewed build and its checksum from the coordinator through a
+        trusted channel. Public signed Linux downloads are not available yet. Do
+        not use the monitoring agent or the Windows executable.
+      </p>
+      <details>
+        <summary>Build from reviewed source</summary>
+        <p>
+          From the coordinator’s reviewed pninefive agent checkout, with the Go
+          version in go.mod, run{' '}
+          <code>bash scripts/build-probe.sh /tmp/pninefive-probe linux</code>.
+          This embeds the coordinator public key and produces both Linux
+          architectures and SHA256SUMS. On the Linux computer, run{' '}
+          <code>sha256sum -c SHA256SUMS</code> in the build folder before
+          launching. Compare the checksum through the trusted channel too.
+        </p>
+      </details>
+      <h3>Connect from your terminal</h3>
+      <pre
+        className="bg-background p-3 overflow-x-auto"
+        tabIndex={0}
+      >{`chmod 700 ${command}\n${command} connect --headless`}</pre>
+      <p>
+        Keep stdin and stdout attached to the terminal; do not pipe or log
+        pairing output. Open the displayed pninefive.xyz address in this trusted
+        browser, compare all eight characters with your terminal, then confirm.
+        The address expires in five minutes. Never use an address someone else
+        sent you.
+      </p>
+      <p>
+        {ongoing
+          ? 'After matching, type yes at the local installation prompt to install the systemd user service. It runs while the user manager is active; boot without login needs administrator-configured lingering. Use status to check the service, pause to stop and remove to uninstall. Updates are manual.'
+          : 'Ctrl+C stops checks.'}{' '}
+        Reopen the same build with <code>{command} run</code> after pairing.
+        Local state stays in your private Linux configuration directory.{' '}
+        {ongoing
+          ? 'The budget renews daily; reconnecting does not reset cadence.'
+          : 'Reconnecting does not reset the 24-hour deadline or budget.'}
+      </p>
     </div>
   );
 }

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add explicit Linux x64/ARM64 target selection to Delhi enrollment, SSH pairing
+  instructions and Linux local controls. Explain explicitly approved systemd
+  user services and manual Linux updates; reviewed source builds stay separate
+  from signed public downloads.
+
 - Load pages faster. Each page now lists every script it needs up front, so the
   browser fetches them together instead of discovering them one round trip at a
   time. The edge shares the public radar snapshot for five seconds instead of

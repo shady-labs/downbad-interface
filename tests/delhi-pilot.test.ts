@@ -372,3 +372,40 @@ test('ongoing terms are explicit and bound to a host session, with separate decl
     body: { session: host.session },
   });
 });
+
+test('Linux SSH target uses terminal pairing independently of the browser OS and explains Linux ongoing installation', async () => {
+  const { createElement } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { importBundle } = await import('./helpers.ts');
+  const { Download } = await importBundle<
+    typeof import('../src/pages/delhi/Setup.tsx')
+  >("export {Download} from './src/pages/delhi/Setup.tsx';", {
+    external: true,
+  });
+  const { Invite } = await importBundle<
+    typeof import('../src/pages/delhi/Consent.tsx')
+  >("export {Invite} from './src/pages/delhi/Consent.tsx';", {
+    external: true,
+  });
+  const { probeCommand } = await import('../src/pages/delhi/flow.ts');
+  for (const platform of ['linux-amd64', 'linux-arm64'] as const) {
+    const setup = renderToStaticMarkup(createElement(Download, { platform }));
+    assert.ok(setup.includes(probeCommand(platform) + ' connect --headless'));
+    assert.doesNotMatch(setup, /href=.*\.exe|Download Windows/);
+    const ongoing = renderToStaticMarkup(
+      createElement(Download, { platform, ongoing: true }),
+    );
+    assert.match(ongoing, /systemd user service/);
+    assert.match(ongoing, /Updates are manual/);
+    assert.match(ongoing, /connect --headless/);
+    const invite = renderToStaticMarkup(
+      createElement(Invite, {
+        platform,
+        link: { kind: 'invite', value: 'A'.repeat(43) },
+        send() {},
+      }),
+    );
+    assert.match(invite, /Review invite/);
+    assert.doesNotMatch(invite, /disabled|isn’t supported/);
+  }
+});
