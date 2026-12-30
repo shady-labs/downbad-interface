@@ -288,3 +288,9 @@ and health reported both services online. Keep ongoing service stop/removal
 instructions separate from foreground Ctrl+C guidance. A synthetic rendering
 regression now checks this distinction. Live pairing remains pending fresh
 consent.
+
+Live Linux verification: a consenting ongoing host returned an accepted HTTP 200
+reading, local pause/resume preserved identity and budget, and the systemd user
+unit is enabled with user-approved lingering. Enrollment and worker health were
+checked separately. Keep host details and invitation material out of this
+record.

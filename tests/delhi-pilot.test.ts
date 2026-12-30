@@ -435,7 +435,7 @@ test('Linux SSH target uses terminal pairing independently of the browser OS and
     assert.match(activity, /disable and uninstall it locally/);
     assert.doesNotMatch(
       activity,
-      /stop the foreground probe|approve Windows|PowerShell/,
+      /stop the foreground probe|Stop with Ctrl\+C|approve Windows|PowerShell/,
     );
     assert.match(invite, /Review invite/);
     assert.doesNotMatch(invite, /disabled|isn’t supported/);

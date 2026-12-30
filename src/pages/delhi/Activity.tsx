@@ -291,8 +291,6 @@ export function Activity({
             </>
           ) : (
             <p>
-              {host.ongoing &&
-                'Linux ongoing hosting uses the same status, pause, resume and remove commands. Updates are manual. '}
               In {platform === 'windows' ? 'PowerShell' : 'your Linux terminal'}
               , from the verified build folder, use{' '}
               <code>{command} status</code>. Use <code>pause</code> to stop the
@@ -308,14 +306,12 @@ export function Activity({
         <h2>Leave the pilot</h2>
         <p>
           {host.ongoing && platform !== 'windows' ? (
-            <p>
-              Use <code>{command} status</code> to check the systemd user
-              service, <code>pause</code> to stop it persistently,{' '}
-              <code>resume</code> to start it, and <code>remove</code> to
-              disable and uninstall it locally. Revoke or delete the pairing
-              separately here. Configure quiet hours or the budget while
-              stopped. Linux updates are manual and preserve the identity.
-            </p>
+            <>
+              Use <code>{command} pause</code> to stop the service. To leave
+              permanently, run <code>{command} remove</code> on the paired
+              computer to disable and uninstall it. Revoke or delete the pairing
+              here too.
+            </>
           ) : host.ongoing ? (
             'Revoke access or delete data here, then reopen the verified program and confirm removal.'
           ) : (
