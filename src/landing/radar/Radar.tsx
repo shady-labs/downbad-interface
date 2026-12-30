@@ -419,9 +419,24 @@ const sweepSeconds = 14;
 // The beam is drawn pointing 30° above the x axis before it turns.
 const sweepStart = -Math.PI / 6;
 
+// The trail fades behind the beam in pixel steps, so it has one edge: the beam.
+const trailSlices = Array.from({ length: 10 }, (_, k) => {
+  const from = sweepStart - ((10 - k) * Math.PI) / 30;
+  const to = from + Math.PI / 30;
+  const point = (angle: number) =>
+    (88 * Math.cos(angle)).toFixed(2) + ' ' + (88 * Math.sin(angle)).toFixed(2);
+  return {
+    d: `M0 0L${point(from)}A88 88 0 0 1 ${point(to)}Z`,
+    opacity: (0.015 + 0.02 * k).toFixed(3),
+  };
+});
+const beamEnd = { x: 88 * Math.cos(sweepStart), y: 88 * Math.sin(sweepStart) };
+
 interface Blip {
   slug: string;
   label: string;
+  /** What floats up when the beam crosses it; blank when there is no reading. */
+  reading: string | null;
   x: number;
   y: number;
   delay: number;
@@ -445,6 +460,12 @@ function scopeBlips(items: RadarItem[], now: number): Blip[] {
     return {
       slug: item.slug,
       label: item.name + ' · ' + (reading === null ? state : ms(reading)),
+      reading:
+        state === 'down'
+          ? 'down'
+          : state === 'pending' || state === 'stale' || reading === null
+            ? null
+            : ms(reading),
       x: Math.cos(angle) * radius,
       y: Math.sin(angle) * radius,
       delay: (turn / (2 * Math.PI)) * sweepSeconds,
@@ -479,29 +500,42 @@ function Scope({ items, now }: { items: RadarItem[]; now: number }) {
       ))}
       <path d="M-100 0H100M0 -100V100" stroke="var(--line-strong)" />
       <g className="sweep">
+        {trailSlices.map((slice) => (
+          <path
+            key={slice.d}
+            d={slice.d}
+            fill="var(--graph)"
+            opacity={slice.opacity}
+          />
+        ))}
         <path
-          d="M0 0L0 -88A88 88 0 0 1 76 -44Z"
-          fill="var(--graph)"
-          opacity=".12"
+          d={`M0 0L${beamEnd.x.toFixed(2)} ${beamEnd.y.toFixed(2)}`}
+          stroke="var(--graph)"
+          strokeWidth="1.5"
+          strokeLinecap="round"
         />
-        <path d="M0 0L76 -44" stroke="var(--graph)" strokeWidth="2" />
       </g>
       {scopeBlips(items, now).map((blip) => (
-        <rect
+        <g
           key={blip.slug}
           className="blip"
-          x={blip.x - 4}
-          y={blip.y - 4}
-          width="8"
-          height="8"
-          stroke="var(--text)"
-          strokeWidth=".5"
           data-tone={blip.tone}
-          fill="var(--plot)"
           style={{ animationDelay: blip.delay.toFixed(2) + 's' }}
         >
           <title>{blip.label}</title>
-        </rect>
+          <circle className="blip-ring" cx={blip.x} cy={blip.y} r="3.5" />
+          <circle className="blip-dot" cx={blip.x} cy={blip.y} r="3.5" />
+          {blip.reading && (
+            <text
+              className="blip-reading"
+              x={blip.x}
+              y={blip.y - 8}
+              textAnchor="middle"
+            >
+              {blip.reading}
+            </text>
+          )}
+        </g>
       ))}
     </svg>
   );
