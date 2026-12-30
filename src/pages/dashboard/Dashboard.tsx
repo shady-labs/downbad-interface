@@ -31,7 +31,7 @@ import type { Account, Session } from '../../shared/contracts.ts';
 import { HttpError, errorMessage, makeRequest } from '../../shared/http.ts';
 import type { Request } from '../../shared/http.ts';
 import { usePreferences } from '../../shared/preferences.ts';
-import { ThemeButton } from '../../components/ThemeToggle.tsx';
+import { ThemeButton, TimesSwitch } from '../../components/ThemeToggle.tsx';
 import type { createDemo } from './demo/demoModel.ts';
 import Login from '../login/Login.tsx';
 import { ActivityFeed, ApprovalLink } from './integrations/ActivityFeed.tsx';
@@ -606,6 +606,7 @@ function DashboardLayout({
         </button>
       )}
       <ThemeButton />
+      <TimesSwitch />
       {account.admin && !visit && (
         <a className="button quiet compact" href="/admin">
           God Mode

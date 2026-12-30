@@ -6,11 +6,10 @@ import type {
 import { errorMessage, type Request } from '../../../shared/http.ts';
 import { announceChange } from '../../../shared/access.ts';
 import { useResource } from '../../../shared/useResource.ts';
+import { dayLabel } from '../../../shared/time.ts';
 import { Brand } from '../../../components/Brand.tsx';
 import { Loading } from '../../../ui/feedback.tsx';
 import { roleNames, roleScope } from './model.ts';
-
-const day = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
 /**
  * Review an invitation before anything is shared. The token lives only in
@@ -105,7 +104,7 @@ export default function Invitation({
                 </>
               )}
               <dt className="text-muted">Expires</dt>
-              <dd className="m-0">{day.format(data.expires)}</dd>
+              <dd className="m-0">{dayLabel(data.expires)}</dd>
             </dl>
             <p className="hint m-0">
               Joining shares these projects’ monitors, servers and alerts with

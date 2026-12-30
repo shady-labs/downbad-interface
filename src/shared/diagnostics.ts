@@ -1,4 +1,4 @@
-import { utcTime } from './time.ts';
+import { formatExact } from './time.ts';
 import type {
   Check,
   Deployment,
@@ -83,7 +83,7 @@ export function markDeployments(
             event.commit.slice(0, 8) +
             count,
         ],
-        ['Recorded', utcTime(event.created)],
+        ['Recorded', formatExact(event.created, 'utc')],
         ...detail,
       ],
     };
