@@ -13,15 +13,13 @@ const rule = 'ps-4 [border-inline-start:2px_solid_var(--console-purple)]';
 const panelSplit =
   'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[clamp(2rem,5vw,5rem)] below-58rem:grid-cols-[minmax(0,1fr)] below-58rem:gap-12';
 const section = 'wrap py-[clamp(3.5rem,6vw,6rem)]';
-const label =
-  'block mb-5 text-[.72rem] uppercase tracking-[.12em] text-(--console-purple) font-[700]';
 const navLink = 'hover:underline hover:underline-offset-[.3em]';
 
 const tile =
   'group flex flex-col gap-4 p-6 border-r border-b border-line bg-panel hover:bg-surface focus-visible:[outline:2px_solid_var(--focus)] focus-visible:[outline-offset:-2px]';
 const tileTitle =
   'flex items-baseline justify-between gap-2 text-[1.05rem]/[1.3] tracking-[-.05em] font-[650]';
-const tileText = 'text-[.8rem]/[1.7] text-muted';
+const tileText = 'text-[.9375rem]/[1.65] text-muted';
 const art =
   'grid grid-cols-[minmax(0,1fr)] content-center min-h-[6.5rem] [overflow-wrap:anywhere]';
 const toast =
@@ -49,7 +47,7 @@ export default function Landing({ radar }: { radar?: string }) {
           aria-label="Main"
         >
           <Brand />
-          <div className="flex items-center gap-[1.7rem] text-[.82rem] text-muted below-70rem:gap-[.9rem] below-58rem:hidden [&_a:hover]:text-text">
+          <div className="flex items-center gap-[1.7rem] text-[.875rem] text-muted below-70rem:gap-[.9rem] below-58rem:hidden [&_a:hover]:text-text">
             <a className={navLink} href="/radar">
               radar
             </a>
@@ -60,7 +58,7 @@ export default function Landing({ radar }: { radar?: string }) {
               changelog
             </a>
           </div>
-          <div className="flex items-center gap-3 text-[.82rem]">
+          <div className="flex items-center gap-3 text-[.875rem]">
             <a
               className={`hidden below-58rem:inline text-muted ${navLink}`}
               href="/docs"
@@ -90,17 +88,16 @@ export default function Landing({ radar }: { radar?: string }) {
                   below-58rem:pt-14 below-58rem:pb-20 below-40rem:pt-10 below-40rem:gap-10`}
               >
                 <div>
-                  <h1 className="m-0 text-[length:clamp(2.8rem,5.1vw,4.9rem)] font-[750] tracking-[-.065em] leading-[1.1] [text-shadow:3px_3px_0_var(--background)] below-58rem:text-[length:clamp(2.8rem,10vw,4.6rem)] below-40rem:text-[12.5vw]">
+                  <h1 className="m-0 text-[length:clamp(2.6rem,4.3vw,4.4rem)] font-[750] tracking-[-.065em] leading-[1.1] [text-shadow:3px_3px_0_var(--background)] below-58rem:text-[length:clamp(2.8rem,10vw,4.6rem)] below-40rem:text-[12.5vw]">
                     <em className={`not-italic ${yellow}`}>Know</em> when
                     <br />
-                    things go
-                    <br />
-                    <em className={`not-italic whitespace-nowrap ${purple}`}>
-                      down.
+                    <em className="not-italic whitespace-nowrap">
+                      things go <br className="hidden below-58rem:inline" />
+                      <em className={`not-italic ${purple}`}>down.</em>
                     </em>
                   </h1>
                   <p
-                    className={`max-w-[38ch] mt-8 text-[.88rem]/[1.8] text-muted ${rule} below-40rem:text-[.8rem]`}
+                    className={`max-w-[40ch] mt-8 text-[1rem]/[1.7] text-muted ${rule} below-40rem:text-[.9375rem]`}
                   >
                     Check websites and servers. Get alerts privately. Choose
                     what customers see on your status page.
@@ -113,7 +110,7 @@ export default function Landing({ radar }: { radar?: string }) {
                       Try the demo
                     </a>
                   </div>
-                  <p className="mt-5 text-[.74rem] text-muted">
+                  <p className="mt-5 text-[.875rem] text-muted">
                     No signup for the demo.{' '}
                     <a
                       className="inline-block text-text font-[650] underline underline-offset-[.24em]"
@@ -128,10 +125,10 @@ export default function Landing({ radar }: { radar?: string }) {
             </section>
             <AgentSetup />
             <section className={section} id="product">
-              <span className={label}>Example workspace · Simulated data</span>
-              <h2>
-                Explore the demo<span>.</span>
-              </h2>
+              <h2>Explore the demo</h2>
+              <p className="max-w-[48ch] mt-4 text-[1rem]/[1.7] text-muted">
+                A demo workspace with simulated data. Open any part to try it.
+              </p>
               <div className="grid grid-cols-[repeat(4,minmax(0,1fr))] mt-10 border-t border-l border-line below-70rem:grid-cols-[repeat(2,minmax(0,1fr))] below-40rem:grid-cols-[minmax(0,1fr)]">
                 <a className={tile} href="/demo#monitors">
                   <div className={art}>
