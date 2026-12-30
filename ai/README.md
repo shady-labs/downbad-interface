@@ -282,3 +282,15 @@ live enrollment uses the coordinator-provided private invitation. The project
 board was unavailable because the token lacks read:project. Accessible issues
 and open PRs were checked. Next owner: PR author for CI/deployment and the
 coordinator for browser sign-in and a live accepted reading.
+
+Linux controls follow-up: the live enrollment bundle matched the tested build
+and health reported both services online. Keep ongoing service stop/removal
+instructions separate from foreground Ctrl+C guidance. A synthetic rendering
+regression now checks this distinction. Live pairing remains pending fresh
+consent.
+
+Live Linux verification: a consenting ongoing host returned an accepted HTTP 200
+reading, local pause/resume preserved identity and budget, and the systemd user
+unit is enabled with user-approved lingering. Enrollment and worker health were
+checked separately. Keep host details and invitation material out of this
+record.

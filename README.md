@@ -101,3 +101,7 @@ consent and signed proof. Trials stay in the foreground for up to 24 hours.
 Explicit ongoing consent and a local confirmation can install a systemd user
 service; Linux updates are manual. Public signed downloads remain Windows-only.
 The coordinator protocol and database do not change.
+
+For an ongoing Linux probe, use `status`, `pause`, `resume` and `remove` on the
+paired host. Closing the enrollment terminal after installation leaves the user
+service running.

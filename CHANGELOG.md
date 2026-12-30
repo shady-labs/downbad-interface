@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Keep Linux ongoing service controls separate from foreground trial
+  instructions: pause persists, resume starts the service, and removal disables
+  it. Avoid suggesting Ctrl+C stops a background service.
+
 - Add explicit Linux x64/ARM64 target selection to Delhi enrollment, SSH pairing
   instructions and Linux local controls. Explain explicitly approved systemd
   user services and manual Linux updates; reviewed source builds stay separate
