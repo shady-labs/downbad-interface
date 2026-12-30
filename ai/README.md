@@ -76,8 +76,9 @@ before and after a change that touches loading; do not guess.
   client's fetch exactly or the browser fetches twice.
 - **Lazy by section, eager by intent.** Dashboard sections are lazy chunks made
   with `section()` in `Dashboard.tsx`. The open section starts loading with the
-  session check; the rest load when the browser is idle. Lazy-load a dialog or
-  heavy view only when it is off the first screen.
+  session check; the rest load when the browser is idle, except on Save-Data or
+  3G-or-slower links, where they load when opened. Lazy-load a dialog or heavy
+  view only when it is off the first screen.
 - **One read per resource.** Always read through the workspace request client:
   identical GETs share one network request and a write starts fresh reads. Never
   add a component-level cache, a second fetch for data a parent already has, or
@@ -242,7 +243,8 @@ Neither is complete.
   countdowns.
 - **Dashboard:** the request client shares identical GETs (in flight or within 2
   seconds) and clears them on any write. Sections preload with the session check
-  and the rest at idle. Polling backs off after failures (up to a minute);
+  and the rest at idle, skipped on Save-Data or 3G-or-slower links (35 instead
+  of 43 scripts on the demo). Polling backs off after failures (up to a minute);
   servers poll every 10 seconds instead of 5. Unchanged polls keep their
   previous object and `Chart` skips unchanged redraws. On a 150 ms, 1.6 Mbps
   profile with a fixture API, Monitors renders in about 3.6 s instead of 4.1 s.

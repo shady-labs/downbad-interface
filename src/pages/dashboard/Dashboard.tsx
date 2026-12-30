@@ -329,11 +329,24 @@ function currentSection(): Section {
 }
 
 // Fetch the open section alongside the session check, then the rest when the
-// browser is idle: a dashboard visit usually moves between sections.
+// browser is idle: a dashboard visit usually moves between sections. Slow or
+// data-saving links skip the idle step and load a section when it is opened.
 if (typeof location !== 'undefined') void sections[currentSection()].preload();
 function preloadSections() {
+  if (slowLink()) return;
   for (const key of Object.keys(sections) as Section[])
     void sections[key].preload();
+}
+
+// Network Information is Chromium-only and untyped; read it as unknown.
+function slowLink(connection: unknown = Reflect.get(navigator, 'connection')) {
+  if (typeof connection !== 'object' || connection === null) return false;
+  const saveData: unknown = Reflect.get(connection, 'saveData');
+  const type: unknown = Reflect.get(connection, 'effectiveType');
+  return (
+    saveData === true ||
+    (typeof type === 'string' && ['slow-2g', '2g', '3g'].includes(type))
+  );
 }
 
 function DashboardLayout({
