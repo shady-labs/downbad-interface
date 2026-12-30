@@ -3,6 +3,23 @@ export function Changelog() {
     <>
       <p>{'What’s new in pninefive'}</p>
       <section>
+        <h2>30 Dec 2026 · Work as a team</h2>
+        <p>
+          Invite teammates to your organization. Open Members &amp; invitations
+          in the sidebar, choose Invite, enter their email and pick Admin or
+          Member. Members open only the projects you choose. Each link works
+          once, expires in 7 days and shares nothing until they accept with a
+          passkey.
+        </p>
+        <p>
+          Existing workspaces already belong to your own organization, with you
+          as owner, so there is nothing to claim. Owners change roles; owners
+          and admins choose a member’s projects and see recent history. Removing
+          someone ends their sessions and keys there; monitors and history stay.{' '}
+          <a href="/docs#teams">Work as a team</a>.
+        </p>
+      </section>
+      <section>
         <h2>29 Dec 2026 · Monitoring and setup</h2>
         <p>
           Review the endpoint and scope before saving. GitHub import shows the
