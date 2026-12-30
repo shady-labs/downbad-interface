@@ -1044,6 +1044,8 @@ test('missing page recovery keeps API bodies separate and distinguishes temporar
     const html = await r.text();
     assert.match(html, /<title>.*pninefive/);
     assert.doesNotMatch(html, /private diagnostic/);
+    // The CSP drops style attributes, and these pages run no script.
+    assert.doesNotMatch(html, /\sstyle="/);
     assert.match(
       html,
       route.endsWith('busy') ? /Temporarily unavailable/ : /not found/,

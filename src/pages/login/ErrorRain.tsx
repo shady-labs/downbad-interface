@@ -432,7 +432,7 @@ export function ErrorTile({
           y={y + height / 2}
           textAnchor="middle"
           dominantBaseline="central"
-          style={{ fontSize }}
+          fontSize={fontSize}
         >
           {code}
         </text>
