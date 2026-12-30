@@ -27,6 +27,11 @@ it is not a sprint schedule or a shipped-work archive.
   Broader participation is unscheduled.
 - [Regional monitoring](https://github.com/shady-labs/downbad-infra/issues/125):
   recheck outstanding coverage and policy decisions. Missing probes remain gaps.
+- [Organizations #173](https://github.com/shady-labs/downbad-interface/issues/173):
+  the API and web halves are built. Later stays unscheduled: viewer role, SSO,
+  per-project roles beyond membership, moving a project between organizations
+  and billing. Binding invitation acceptance to a verified email needs account
+  email addresses first; today a live link is the proof.
 - Observe GitHub import friction: empty pickers, rejected suggestions, duplicate
   attempts, quota and time to first reading. Additional framework templates need
   their own decision.

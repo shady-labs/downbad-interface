@@ -50,7 +50,7 @@ export function Documentation() {
           }
           <strong>{'Sign in'}</strong>
           {
-            ' with that passkey. Choose Workspace & account to switch projects. Advanced → Claim a legacy workspace needs the original key to an unclaimed workspace or one you already own.'
+            ' with that passkey. Choose Workspace & account to switch projects or see who is in your organization. Advanced → Claim a legacy workspace needs the original key to an unclaimed workspace or one you already own.'
           }
         </p>
         <p>
@@ -89,6 +89,60 @@ export function Documentation() {
           {
             ' to find an action. On mobile, open Menu → Quick actions. Use Workspace & account to switch between Light and Graphite.'
           }
+        </p>
+      </section>
+      <section id="teams">
+        <h2>Work as a team</h2>
+        <p>
+          An organization holds people. Each workspace is a project in one
+          organization, with its own monitors, servers, alerts, status pages,
+          keys and assistant grants. Every account starts with a personal
+          organization for each workspace it already had; slugs, links and
+          agents stay the same.
+        </p>
+        <ul>
+          <li>
+            <strong>Owner</strong> · every project, invitations, roles and
+            removals. An organization always keeps at least one owner.
+          </li>
+          <li>
+            <strong>Admin</strong> · every project, invitations, and choosing or
+            removing members.
+          </li>
+          <li>
+            <strong>Member</strong> · only the projects they were given.
+          </li>
+        </ul>
+        <h3 id="team-invite">Invite someone</h3>
+        <p>
+          Open Workspace &amp; account → Members → Invite. Enter their email,
+          choose Admin or Member and, for a member, the projects to share.
+          pninefive shows the link once and also emails it when email is
+          available. Each link works once and expires in 7 days. Nothing is
+          shared until they open it, sign in or create an account with a
+          passkey, review the organization, inviter and role, and choose{' '}
+          <strong>Accept and join</strong>. Anyone holding a live link can
+          accept it, so send it only to that person. Resend replaces the link;
+          Revoke stops it.
+        </p>
+        <h3 id="team-members">Change roles and projects</h3>
+        <p>
+          Owners change roles. Owners and admins choose which projects a member
+          opens; taking a project away ends that person’s sessions and revokes
+          their keys and assistant grants there. Use the organization switcher
+          under the workspace name to move between organizations and projects.
+          Switching reloads the dashboard, so nothing from the previous project
+          stays on screen.
+        </p>
+        <h3 id="team-remove">Remove someone or leave</h3>
+        <p>
+          Owners remove anyone; admins remove members; anyone can leave. Their
+          sessions and keys for that organization’s projects stop working.
+          Monitors, servers, alerts and history stay. Membership never
+          subscribes anyone to alert emails: recipients are managed separately
+          under Alerts. Only the person who granted an assistant can approve its
+          proposals. History in the Members screen lists the last 90 days of
+          invitations, removals, role and project changes for owners and admins.
         </p>
       </section>
       <section id="github">

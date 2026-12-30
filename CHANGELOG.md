@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Work as a team. Workspace & account → Members lists who is in your
+  organization with their role, and owners and admins invite people by email,
+  resend or revoke invitations, choose a member's projects, change roles and
+  remove people. Removing someone ends their sessions and keys for those
+  projects; monitors and history stay. Invitation links open a review page that
+  shows the organization, inviter and role before anything is shared, and keep
+  working through sign-in. The workspace switcher groups projects by
+  organization, and the docs have a new Work as a team guide.
 - Signal colors mean one thing everywhere: yellow is healthy, purple needs
   attention and coral is down, on status pills too. Monitors shows a status word
   only when a check is not healthy, and the whole row opens the check. Missing

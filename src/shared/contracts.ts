@@ -11,14 +11,85 @@ export interface Workspace {
   slug: string;
   name: string;
   pilot?: boolean;
+  /** Organization slug; absent from APIs before organizations. */
+  organization?: string;
+}
+
+export type OrganizationRole = 'owner' | 'admin' | 'member';
+export interface Organization {
+  slug: string;
+  name: string;
+  role: OrganizationRole;
 }
 
 export interface Account {
-  user: { name: string };
+  user: { name: string; handle?: string };
   workspace: Workspace;
   workspaces: Workspace[];
+  /** Organization fields; absent from older APIs and admin visits. */
+  organization?: Organization;
+  organizations?: Organization[];
   admin?: boolean;
   expires?: number;
+}
+
+export interface OrganizationMember {
+  name: string;
+  handle: string;
+  role: OrganizationRole;
+  joined: number;
+  /** A member's project slugs, shown to owners and admins only. */
+  projects?: string[] | null;
+}
+
+export type InvitationState = 'pending' | 'expired' | 'accepted' | 'revoked';
+export interface OrganizationInvitation {
+  id: string;
+  email: string;
+  role: 'admin' | 'member';
+  projects: string[];
+  created: number;
+  sent: number;
+  expires: number;
+  state: InvitationState;
+  delivery: 'queued' | 'accepted' | 'failed' | 'cancelled' | 'unavailable';
+}
+
+export type OrganizationAction =
+  | 'invite'
+  | 'resend'
+  | 'revoke'
+  | 'accept'
+  | 'remove'
+  | 'leave'
+  | 'role'
+  | 'projects';
+export interface OrganizationEvent {
+  id: string;
+  action: OrganizationAction;
+  detail: string;
+  created: number;
+  actor: { name: string; handle: string } | null;
+  target: { name?: string; handle?: string; email?: string } | null;
+}
+
+export interface OrganizationView {
+  slug: string;
+  name: string;
+  role: OrganizationRole;
+  members: OrganizationMember[];
+  projects: Workspace[];
+  /** Owners and admins only. */
+  invitations?: OrganizationInvitation[];
+  audit?: OrganizationEvent[];
+}
+
+export interface InvitationPreview {
+  organization: string;
+  role: 'admin' | 'member';
+  inviter: string;
+  expires: number;
+  projects: string[] | null;
 }
 
 export type Session = Account | { user: null };

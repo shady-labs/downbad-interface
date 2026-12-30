@@ -9,6 +9,7 @@ type Dialog =
   | 'switch'
   | 'account'
   | 'passkeys'
+  | 'members'
   | 'backup'
   | 'demo'
   | 'monitoring';

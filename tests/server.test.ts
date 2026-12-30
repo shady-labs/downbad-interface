@@ -884,6 +884,7 @@ test('agent index points to live guides derived from documentation', async (t) =
   assert.ok(!home.includes(machinePrompt));
   for (const id of [
     'account',
+    'teams',
     'monitors',
     'servers',
     'private',
