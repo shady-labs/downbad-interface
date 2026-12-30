@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add explicit Linux x64/ARM64 target selection to Delhi enrollment, SSH pairing
+  instructions and Linux local controls. Explain explicitly approved systemd
+  user services and manual Linux updates; reviewed source builds stay separate
+  from signed public downloads.
+
 - Make repeat visits nearly free. Every script and stylesheet now has a content
   hash in its name, so browsers keep it instead of downloading 60–97 KB again on
   each visit; a repeat visit on a slow phone paints three to four times sooner.

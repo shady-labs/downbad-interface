@@ -71,3 +71,11 @@ export async function matchesRelease(file: Blob) {
     ).join('') === windowsDigest
   );
 }
+
+// The browser may be on a different machine from the probe (for example SSH).
+// Keep the explicit target local to this screen; it never changes the wire grant.
+export type ProbePlatform = 'windows' | 'linux-amd64' | 'linux-arm64';
+export const probeCommand = (platform: ProbePlatform) =>
+  platform === 'windows'
+    ? '.\\pninefive-probe-windows-amd64.exe'
+    : './pninefive-probe-' + platform;

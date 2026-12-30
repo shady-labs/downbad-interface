@@ -91,3 +91,13 @@ Zustand owns shared preferences. A scoped reducer owns coordinated dashboard
 transitions; local controls keep transient React state. Server snapshots stay
 with the cancellable resource hook. Each flow has one owner rather than a second
 global copy of the same data.
+
+### Linux Delhi hosting
+
+The private Delhi pilot can select Windows x64 or Linux x64/ARM64 independently
+of the browser OS. Linux uses a coordinator-reviewed source build and an
+interactive terminal (`connect --headless` over SSH), matching the same browser
+consent and signed proof. Trials stay in the foreground for up to 24 hours.
+Explicit ongoing consent and a local confirmation can install a systemd user
+service; Linux updates are manual. Public signed downloads remain Windows-only.
+The coordinator protocol and database do not change.

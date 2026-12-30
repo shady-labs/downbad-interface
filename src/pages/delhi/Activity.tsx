@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { PilotSession } from '../../shared/contracts.ts';
 import { Promotion } from './Consent.tsx';
 import { Download } from './Setup.tsx';
+import { probeCommand, type ProbePlatform } from './flow.ts';
 import { validHours, localTime, type Send } from './pilot.ts';
 
 const labels = {
@@ -87,7 +88,16 @@ function Hours({ host, send }: { host: PilotSession; send: Send }) {
   );
 }
 
-export function Activity({ host, send }: { host: PilotSession; send: Send }) {
+export function Activity({
+  host,
+  send,
+  platform,
+}: {
+  host: PilotSession;
+  send: Send;
+  platform: ProbePlatform;
+}) {
+  const command = probeCommand(platform);
   const [confirm, setConfirm] = useState<'delete' | 'revoke' | 'logout'>();
   const stopped = !host.ongoing && Date.now() >= host.stop * 1000;
   const available =
@@ -100,7 +110,7 @@ export function Activity({ host, send }: { host: PilotSession; send: Send }) {
         !host.ongoing &&
         host.promotionPending &&
         (available || host.state === 'held') && (
-          <Promotion host={host} send={send} />
+          <Promotion host={host} send={send} platform={platform} />
         )}
       <h2>
         {ended
@@ -128,8 +138,7 @@ export function Activity({ host, send }: { host: PilotSession; send: Send }) {
           </p>
         ) : (
           <p>
-            Pairing is complete. Run{' '}
-            <code>.\pninefive-probe-windows-amd64.exe run</code> on the invited
+            Pairing is complete. Run <code>{command} run</code> on the invited
             PC and leave it open.
           </p>
         )
@@ -142,21 +151,33 @@ export function Activity({ host, send }: { host: PilotSession; send: Send }) {
               : instructions[host.state]}
         </p>
       )}
-      {host.ongoing && (available || host.state === 'held') && (
-        <div className="grid gap-2">
+      {platform === 'windows' &&
+        host.ongoing &&
+        (available || host.state === 'held') && (
+          <div className="grid gap-2">
+            <p>
+              If the service isn’t installed, leave v0.3.0 open for up to five
+              minutes. Choose <strong>Yes</strong> at “Install background
+              probe?” and approve Windows with the same administrator account.
+            </p>
+            <details>
+              <summary>Still running the v0.2.0 trial?</summary>
+              <div className="grid gap-3 mt-3">
+                <Download ongoing upgrade />
+              </div>
+            </details>
+          </div>
+        )}
+      {platform !== 'windows' &&
+        host.ongoing &&
+        (available || host.state === 'held') && (
           <p>
-            If the service isn’t installed, leave v0.3.0 open for up to five
-            minutes. Choose <strong>Yes</strong> at “Install background probe?”
-            and approve Windows with the same administrator account.
+            After pairing, type yes at the local Linux installation prompt. Use{' '}
+            <code>{command} status</code> to check the systemd user service. It
+            runs while your user manager is active; updates are manual. A fresh
+            accepted reading confirms contribution.
           </p>
-          <details>
-            <summary>Still running the v0.2.0 trial?</summary>
-            <div className="grid gap-3 mt-3">
-              <Download ongoing upgrade />
-            </div>
-          </details>
-        </div>
-      )}
+        )}
       {host.guided && (
         <div className="grid gap-3 grid-cols-2 below-34rem:grid-cols-1">
           <div className="bg-surface p-3">
@@ -241,8 +262,10 @@ export function Activity({ host, send }: { host: PilotSession; send: Send }) {
       )}
       {available && (
         <details>
-          <summary>Local controls on Windows</summary>
-          {host.ongoing ? (
+          <summary>
+            Local controls on {platform === 'windows' ? 'Windows' : 'Linux'}
+          </summary>
+          {host.ongoing && platform === 'windows' ? (
             <>
               <p>
                 Reopen the verified program on the same PC to pause, resume or
@@ -259,13 +282,15 @@ export function Activity({ host, send }: { host: PilotSession; send: Send }) {
             </>
           ) : (
             <p>
-              In PowerShell, from the verified download folder, use{' '}
-              <code>.\pninefive-probe-windows-amd64.exe status</code>. Use{' '}
-              <code>pause</code> to stop the foreground probe. Run{' '}
-              <code>resume</code> then <code>run</code> to restart it. Use{' '}
-              <code>quiet 23 7</code> for 11 pm to 7 am device time,{' '}
-              <code>quiet off</code> to clear, or <code>limit 32</code> for a 32
-              MiB budget.
+              {host.ongoing &&
+                'Linux ongoing hosting uses the same status, pause, resume and remove commands. Updates are manual. '}
+              In {platform === 'windows' ? 'PowerShell' : 'your Linux terminal'}
+              , from the verified build folder, use{' '}
+              <code>{command} status</code>. Use <code>pause</code> to stop the
+              foreground probe. Run <code>resume</code> then <code>run</code> to
+              restart it. Use <code>quiet 23 7</code> for 11 pm to 7 am device
+              time, <code>quiet off</code> to clear, or <code>limit 32</code>{' '}
+              for a 32 MiB budget.
             </p>
           )}
         </details>
@@ -273,13 +298,13 @@ export function Activity({ host, send }: { host: PilotSession; send: Send }) {
       <div className="grid gap-3">
         <h2>Leave the pilot</h2>
         <p>
-          {host.ongoing ? (
+          {host.ongoing && platform === 'windows' ? (
             'Revoke access or delete data here, then reopen the verified program and confirm removal.'
           ) : (
             <>
               Stop with Ctrl+C. To leave permanently, revoke or delete here and
-              run <code>.\pninefive-probe-windows-amd64.exe remove</code> in
-              PowerShell from the download folder.
+              run <code>{command} remove</code> on the paired computer from the
+              build folder.
             </>
           )}{' '}
           Delete the program afterward. A job already issued expires within 45

@@ -264,3 +264,21 @@ serves the preloads and `/v1/radar` returns `x-vercel-cache: HIT`.
 | ------------------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `src/shared/assets.ts`         | Built names of fingerprinted page files and preload chunks | The renderer and the Delhi page both need it; pages cannot import from `entries`, and `brand.ts` holds identity, not build output |
 | `tests/version-reload.test.ts` | Reload-once guard for tabs left open across a deploy       | Tests a component helper with its own `sessionStorage` and clock stubs; no existing test bundles `ErrorBoundary`                  |
+
+## Current work · Linux Delhi hosting · 30 Dec 2026
+
+Companion agent work adds Linux x64/ARM64 source builds and explicit interactive
+SSH pairing. The pilot screen owns the selected target; browser OS hints only
+gate Windows downloads. Consent, pairing and local controls show Linux commands,
+and Linux ongoing consent explains the separately confirmed systemd user service
+and manual updates. No API/schema change or new public binary pin. Source
+rollback preserves device identity.
+
+Typecheck, formatting, build and all 173 tests passed locally after reconciling
+current master (loopback fixture permissions required). Native Linux x64 probe
+tests and agent race checks passed in the companion change. Light/Graphite,
+keyboard and 320 px layout review passed. Production enrollment remains pending;
+live enrollment uses the coordinator-provided private invitation. The project
+board was unavailable because the token lacks read:project. Accessible issues
+and open PRs were checked. Next owner: PR author for CI/deployment and the
+coordinator for browser sign-in and a live accepted reading.
