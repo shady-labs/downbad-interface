@@ -401,7 +401,7 @@ try {
       longTasks: times.reduce((sum, t) => sum + t.longTasks, 0),
     });
     if (rate === 4 && medianMs >= 60)
-      console.warn('Review radar 90d latency against the 60 ms lab budget');
+      console.warn('Budget review radar 90d median', medianMs, 'ms (60 ms)');
   }
   console.log('Light touch smoke', await session(url, 1, true));
   if (process.argv.includes('--poll')) await poll(url);

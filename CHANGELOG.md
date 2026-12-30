@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Print advisory lab budgets from the route benchmark so a loading change is
+  checked against the numbers adopted in the performance review.
 - Keep large workspaces responsive: switching servers no longer reloads every
   server, and status pages with many services skip drawing rows that are off
   screen. Server switches stay at 50 ms with 100 servers on a slowed phone CPU.
