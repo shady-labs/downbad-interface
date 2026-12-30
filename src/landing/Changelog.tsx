@@ -9,7 +9,8 @@ export function Changelog() {
           readings on your own site. In Infrastructure, select the server,
           choose Embed and pick the readings, time range and the sites allowed
           to show it, then paste the code. The widget never shows the host name
-          or IP address, and turning it off stops it everywhere.{' '}
+          or IP address, and turning it off stops it everywhere. Tick Machine
+          specs to add the OS, CPU type, cores, memory and disk.{' '}
           <a href="/docs#widgets">Show server stats on your website</a>.
         </p>
       </section>

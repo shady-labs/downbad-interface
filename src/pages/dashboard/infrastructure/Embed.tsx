@@ -39,6 +39,7 @@ const fresh = (server: Server): WidgetSettings => ({
   anySite: false,
   origins: [],
   enabled: true,
+  specs: false,
 });
 
 /**
@@ -192,8 +193,8 @@ export default function Embed({
                     {!widget.enabled && ' · Off'}
                   </strong>
                   <small className="text-muted">
-                    {widget.metrics.map((m) => widgetMetricNames[m]).join(', ')}{' '}
-                    · {widget.range} ·{' '}
+                    {widget.metrics.map((m) => widgetMetricNames[m]).join(', ')}
+                    {widget.specs && ' + specs'} · {widget.range} ·{' '}
                     {widget.anySite
                       ? 'Any site'
                       : widget.origins.length
@@ -324,6 +325,7 @@ function WidgetForm({
     anySite: initial.anySite,
     origins: initial.origins,
     enabled: initial.enabled,
+    specs: initial.specs,
   }));
   const [sites, setSites] = useState(initial.origins.join('\n'));
   const parsed = useMemo(() => {
@@ -389,6 +391,14 @@ function WidgetForm({
             {widgetMetricNames[metric]}
           </label>
         ))}
+        <label className="checkbox">
+          <Input
+            type="checkbox"
+            checked={settings.specs}
+            onChange={(e) => update((s) => ({ ...s, specs: e.target.checked }))}
+          />
+          Machine specs · OS, CPU type, cores, total memory and disk
+        </label>
       </fieldset>
       <fieldset className="flex flex-wrap gap-3 min-w-0 p-3 border border-line">
         <legend>Time range</legend>

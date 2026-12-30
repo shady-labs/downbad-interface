@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Widgets can show machine specs (#202): an off-by-default Machine specs option
+  adds the OS family, CPU architecture, cores, total memory and total disk from
+  the latest report, and `/widget/{id}/data` carries them as `specs`. Kernel,
+  uptime and host name stay private. Needs the downbad-infra specs change.
+
 - Embed a live system stats widget for one server on any website (#202). In
   Infrastructure, choose Embed to pick readings, a time range and the sites
   allowed to show it, preview it and copy the iframe code. Only `/widget/<id>`
