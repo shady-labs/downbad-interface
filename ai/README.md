@@ -275,8 +275,9 @@ The API (downbad-infra #191–#195) owns roles, invitations, removal, member
 projects and history; the dashboard only shows what a role allows and sends the
 role it displayed, so a stale screen gets a conflict. The `#invite=` token is
 taken from the address bar when the dashboard module loads, kept in memory
-through sign-in and never stored. Members is a lazy dialog under Workspace &
-account; the demo shows a sample team and sends nothing. Docs add `#teams`,
+through sign-in and never stored. Members is a lazy dashboard section at
+`#members`, reached from Members & invitations in the sidebar and from Workspace
+& account; the demo shows a sample team and sends nothing. Docs add `#teams`,
 which also feeds `/docs/teams.md` and `/llms.txt`. Release after the API PR is
 deployed. Rollback: revert this PR; the API keeps working for older clients.
 
@@ -302,7 +303,7 @@ pill and open as a whole row. Rollback: revert each PR.
 | Path                                         | Purpose                                                | Why an existing owner cannot hold it                                    |
 | -------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------- |
 | `src/pages/dashboard/members/`               | Organization members, invitations and history (#174)   | A new dashboard feature; no existing section owns people or roles       |
-| `src/pages/dashboard/members/Members.tsx`    | Members dialog: roles, projects, invitations, history  | Lazy chunk opened from Workspace & account, off the first screen        |
+| `src/pages/dashboard/members/Members.tsx`    | Members section: roles, projects, invitations, history | Lazy section chunk at `#members`, off the first screen                  |
 | `src/pages/dashboard/members/Invitation.tsx` | Invitation review and accept page                      | Shown before sign-in from `#invite=`; separate chunk from the dashboard |
 | `src/pages/dashboard/members/model.ts`       | Pure role permissions, history lines and token parsing | Shared by both views and tested without rendering                       |
 

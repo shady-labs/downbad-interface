@@ -12,6 +12,7 @@ import { dayLabel, exactTime } from '../../../shared/time.ts';
 import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
 import { Input } from '../../../ui/controls.tsx';
 import { Loading } from '../../../ui/feedback.tsx';
+import { Heading } from '../../../components/layout.tsx';
 import { describeEvent, memberActions, roleNames, roleScope } from './model.ts';
 
 type Editing =
@@ -48,6 +49,7 @@ export default function Members({
   const [link, setLink] = useState<{ email: string; url: string } | null>(null);
   const [notice, setNotice] = useState('');
   const opener = useRef<HTMLElement | null>(null);
+  const page = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (editing) panel.current?.focus();
@@ -63,10 +65,7 @@ export default function Members({
     setNotice(message);
     // Return focus to the control that opened the panel when it still exists.
     requestAnimationFrame(() =>
-      (opener.current?.isConnected
-        ? opener.current
-        : panel.current?.closest('dialog')
-      )?.focus(),
+      (opener.current?.isConnected ? opener.current : page.current)?.focus(),
     );
   }
   async function write(
@@ -82,26 +81,56 @@ export default function Members({
     }
   }
 
-  if (!data) {
-    if (error) return <p role="alert">{error}</p>;
-    return <Loading inline label="Loading members…" />;
-  }
+  if (!data)
+    return (
+      <>
+        <Heading
+          title="Members"
+          description="People in this organization and their invitations"
+        />
+        {error ? (
+          <p role="alert">{error}</p>
+        ) : (
+          <Loading inline label="Loading members…" />
+        )}
+      </>
+    );
   const view = data;
   const manager = view.role === 'owner' || view.role === 'admin';
   const projectName = (slug: string) =>
     view.projects.find((p) => p.slug === slug)?.name ?? slug;
 
   return (
-    <div className="grid gap-4">
-      <p className="m-0">
-        <strong>{view.name}</strong> · Your role: {roleNames[view.role]}
-        <small className="block text-muted">{roleScope[view.role]}</small>
-      </p>
+    <div ref={page} tabIndex={-1} className="outline-none">
+      <Heading
+        title="Members"
+        description={
+          view.name +
+          ' · Your role: ' +
+          roleNames[view.role] +
+          ' (' +
+          roleScope[view.role].toLowerCase() +
+          ')'
+        }
+      >
+        {manager && (
+          <button
+            type="button"
+            className="button primary"
+            onClick={(event) => open({ kind: 'invite' }, event.currentTarget)}
+          >
+            Invite
+          </button>
+        )}
+      </Heading>
       <p role="status" className="m-0 empty:hidden">
         {notice}
       </p>
       {link && (
-        <section className="grid gap-2" aria-label="Invitation link">
+        <section
+          className="card card-body grid gap-2"
+          aria-label="Invitation link"
+        >
           <p className="m-0">
             Send this link to {link.email} yourself. It is shown once, works
             once and expires in 7 days.
@@ -121,7 +150,7 @@ export default function Members({
         <div
           ref={panel}
           tabIndex={-1}
-          className="grid gap-2 p-3 border border-line rounded-(--radius-control) focus-visible:[outline:2px_solid_var(--focus)]"
+          className="card card-body grid gap-2 focus-visible:[outline:2px_solid_var(--focus)]"
         >
           {editing.kind === 'remove' && (
             <RemoveMember
@@ -195,21 +224,13 @@ export default function Members({
         </div>
       )}
 
-      <section aria-labelledby="members-heading" className="grid gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <h3 id="members-heading" className="m-0">
-            Members
-          </h3>
-          {manager && (
-            <button
-              type="button"
-              className="button primary compact"
-              onClick={(event) => open({ kind: 'invite' }, event.currentTarget)}
-            >
-              Invite
-            </button>
-          )}
-        </div>
+      <section
+        aria-labelledby="people-heading"
+        className="card card-body grid gap-2"
+      >
+        <h2 id="people-heading" className="card-title m-0">
+          People
+        </h2>
         <ul className="list-none m-0 p-0 grid gap-2">
           {view.members.map((member) => {
             const can = memberActions(view, member, self);
@@ -295,7 +316,7 @@ export default function Members({
       )}
 
       {manager && view.audit && view.audit.length > 0 && (
-        <details>
+        <details className="card card-body">
           <summary>History</summary>
           <ul className="list-none m-0 p-0 grid gap-1">
             {view.audit.map((event) => (
@@ -562,10 +583,13 @@ function Invitations({
     }
   }
   return (
-    <section aria-labelledby="invitations-heading" className="grid gap-2">
-      <h3 id="invitations-heading" className="m-0">
+    <section
+      aria-labelledby="invitations-heading"
+      className="card card-body grid gap-2"
+    >
+      <h2 id="invitations-heading" className="card-title m-0">
         Invitations
-      </h3>
+      </h2>
       {failure && (
         <p className="error-message" role="alert">
           {failure}
