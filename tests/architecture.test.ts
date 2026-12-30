@@ -6,6 +6,7 @@ import { dirname, posix, sep } from 'node:path';
 import { format } from 'prettier';
 import { parsers } from 'prettier/plugins/typescript';
 import test from 'node:test';
+import { built } from './helpers.ts';
 
 const files = (root: string) =>
   readdirSync(root, { recursive: true, encoding: 'utf8' }).map((path) =>
@@ -345,14 +346,14 @@ test('every added file and folder has a concrete purpose and reuse justification
 });
 
 test('the theme initializer can run as a classic script before hydration', () => {
-  const source = readFileSync('public/assets/theme-init.js', 'utf8');
+  const source = readFileSync('public' + built('theme-init.js'), 'utf8');
   assert.doesNotMatch(source, /\b(import|export)\b/);
 });
 
 test('standalone scripts load without shared app chunks', () => {
   for (const name of ['guide', 'analytics', 'delhi']) {
     assert.doesNotMatch(
-      readFileSync(`public/assets/${name}.js`, 'utf8'),
+      readFileSync('public' + built(name + '.js'), 'utf8'),
       /\.\/chunks\//,
       name,
     );
@@ -375,7 +376,7 @@ test('interactive product charts share the same inspection controls', () => {
 test('Tailwind output never redefines design tokens', () => {
   // A theme key named like a token (e.g. --radius-panel) emits `--x: var(--x)` at :root and blanks the token.
   // Tailwind's own --tw-* registrations are fine.
-  const css = readFileSync('public/assets/tailwind.css', 'utf8');
+  const css = readFileSync('public' + built('tailwind.css'), 'utf8');
   assert.doesNotMatch(css, /:root/);
 });
 

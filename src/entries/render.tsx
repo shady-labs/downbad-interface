@@ -14,13 +14,9 @@ import Landing from '../landing/Landing.tsx';
 import { Documentation } from '../landing/docs/Docs.tsx';
 import { Changelog } from '../landing/Changelog.tsx';
 import { Status } from '../pages/status/Status.tsx';
+import { asset, pageChunks } from '../shared/assets.ts';
 
 export type { StatusSnapshot };
-
-// The build replaces this with the chunks each page imports. A renderer loaded
-// straight from source (in a test, say) has no build output to point at.
-declare const __PRELOAD__: Partial<Record<string, string[]>> | undefined;
-const preload = typeof __PRELOAD__ === 'undefined' ? {} : __PRELOAD__;
 
 // This static shell never contains the invitation or any host data. Keep the
 // manual guide independent from its consent screen and authenticated API.
@@ -35,11 +31,11 @@ export function delhiPilotHtml() {
           <meta name="robots" content="noindex,nofollow,noarchive" />
           <title>New Delhi pilot · pninefive</title>
           <link rel="icon" href="/assets/pninefive.svg" />
-          <link rel="stylesheet" href="/assets/delhi-style.css" />
-          <link rel="stylesheet" href="/assets/delhi-pilot-style.css" />
-          <link rel="stylesheet" href="/assets/tailwind.css" />
-          <script src="/assets/theme-init.js" />
-          <script type="module" src="/assets/delhi-pilot.js" />
+          <link rel="stylesheet" href={asset('delhi-style.css')} />
+          <link rel="stylesheet" href={asset('delhi-pilot-style.css')} />
+          <link rel="stylesheet" href={asset('tailwind.css')} />
+          <script src={asset('theme-init.js')} />
+          <script type="module" src={asset('delhi-pilot.js')} />
         </head>
         <body data-surface="guide" className="pilot">
           <div id="pilot-root">
@@ -140,28 +136,24 @@ function documentPage(
               crossOrigin="anonymous"
             />
           )}
-          <link rel="stylesheet" href="/assets/theme.css" />
+          <link rel="stylesheet" href={asset('theme.css')} />
           {(options.styles ?? []).map((style) => (
-            <link
-              key={style}
-              rel="stylesheet"
-              href={'/assets/' + style + '.css'}
-            />
+            <link key={style} rel="stylesheet" href={asset(style + '.css')} />
           ))}
-          <link rel="stylesheet" href="/assets/tailwind.css" />
-          {!options.status && <script src="/assets/theme-init.js" />}
+          <link rel="stylesheet" href={asset('tailwind.css')} />
+          {!options.status && <script src={asset('theme-init.js')} />}
           {options.status && (
-            <script type="module" src="/assets/status-history.js" />
+            <script type="module" src={asset('status-history.js')} />
           )}
-          {options.guide && <script type="module" src="/assets/guide.js" />}
-          {options.page && <script type="module" src="/assets/main.js" />}
+          {options.guide && <script type="module" src={asset('guide.js')} />}
+          {options.page && <script type="module" src={asset('main.js')} />}
           {options.page &&
-            preload[options.page]?.map((href) => (
+            pageChunks(options.page).map((href) => (
               <link key={href} rel="modulepreload" href={href} />
             ))}
           {process.env.VERCEL_ENV === 'production' &&
             (options.page === 'home' || options.guide) && (
-              <script type="module" src="/assets/analytics.js" />
+              <script type="module" src={asset('analytics.js')} />
             )}
         </head>
         <body

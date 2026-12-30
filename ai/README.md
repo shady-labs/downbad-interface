@@ -94,6 +94,12 @@ before and after a change that touches loading; do not guess.
   subtree with stable props, never by default.
 - **Cache what is public and shared.** The public radar snapshot may be shared
   at the edge for a few seconds. Workspace data is never cached outside the tab.
+- **Fingerprint every page file.** Each script and stylesheet a page links to
+  has a content hash and is cached for a year; HTML is `no-store`. Link files
+  with `asset('name.js')` from `src/shared/assets.ts`, never a literal
+  `/assets/` path. Only URLs other sites or mail clients hold (logo, email and
+  preview images, font licence) keep a fixed name. A tab left open across a
+  deploy reloads once when a chunk is gone (`reloadForNewVersion`).
 - **Keep bundles honest.** Shared modules stay small and free of feature code so
   a chunk does not drag in another section. No new dependency for something a
   few lines can do.
@@ -268,41 +274,6 @@ Neither is complete.
 
 ## File additions for this change
 
-Moves and renames from the layout cleanup. No new code owners.
-
-| Path                                      | Purpose                                              | Why an existing owner cannot hold it                                                             |
-| ----------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `src/landing/`                            | Public site: landing page, radar, docs and changelog | Separates the public site from app screens in `src/pages/`; routes unchanged                     |
-| `src/landing/radar/`                      | Public radar views and timing                        | Moved from `src/pages/radar/`; only the public site uses it                                      |
-| `src/landing/docs/`                       | React docs page and Markdown guides together         | Moved from `src/pages/Docs.tsx` and `src/server/guides.ts` so both docs sources sit side by side |
-| `src/landing/AgentSetup.tsx`              | Landing assistant prompts                            | Moved from `src/pages/landing/`                                                                  |
-| `src/landing/Changelog.tsx`               | Public changelog page                                | Moved from `src/pages/`                                                                          |
-| `src/landing/FeatureArt.tsx`              | Landing feature artwork                              | Moved from `src/pages/landing/`                                                                  |
-| `src/landing/Landing.tsx`                 | Landing page                                         | Moved from `src/pages/landing/`                                                                  |
-| `src/landing/SetupIcon.tsx`               | Landing setup icons                                  | Moved from `src/pages/landing/`                                                                  |
-| `src/landing/landing.css`                 | Landing styles                                       | Moved from `src/pages/landing/`                                                                  |
-| `src/landing/radar/Radar.tsx`             | Radar page and hero                                  | Moved from `src/pages/radar/`                                                                    |
-| `src/landing/radar/RadarChart.tsx`        | Radar chart                                          | Moved from `src/pages/radar/`                                                                    |
-| `src/landing/radar/radarHistory.ts`       | Radar history slots                                  | Moved from `src/pages/radar/`                                                                    |
-| `src/landing/radar/radarTime.ts`          | Radar timing                                         | Moved from `src/pages/radar/`                                                                    |
-| `src/landing/docs/Docs.tsx`               | React `/docs` page                                   | Moved from `src/pages/`                                                                          |
-| `src/landing/docs/guides.ts`              | Markdown guides for `/llms.txt`                      | Moved from `src/server/`; the server still serves them                                           |
-| `src/assets/email/`                       | Versioned email images                               | Groups the fixed-URL email artwork apart from runtime assets                                     |
-| `src/assets/email/email-bot-v1.png`       | Email header artwork                                 | Moved from `src/assets/`; URL unchanged                                                          |
-| `src/assets/email/email-logo-v1.png`      | Email logo                                           | Moved from `src/assets/`; URL unchanged                                                          |
-| `src/pages/delhi/delhi-guide.png`         | Delhi guide preview image                            | Moved from `src/assets/` beside its only page; URL unchanged                                     |
-| `scripts/rehearse/`                       | Opt-in browser and Windows rehearsals                | Groups the former `scripts/check-*` files                                                        |
-| `scripts/rehearse/monitoring.ts`          | Monitoring browser rehearsal                         | Renamed from `scripts/check-monitoring.ts`                                                       |
-| `scripts/rehearse/github-import.ts`       | GitHub import browser rehearsal                      | Renamed from `scripts/check-github-import.ts`                                                    |
-| `scripts/rehearse/windows-enrollment.ps1` | Windows enrollment CI check                          | Renamed from `scripts/check-machine.ps1`                                                         |
-| `scripts/bench/`                          | Opt-in benchmarks                                    | Groups the former `scripts/benchmark-*` files                                                    |
-| `scripts/bench/routes.ts`                 | Route benchmark                                      | Renamed from `scripts/benchmark-routes.ts`                                                       |
-| `scripts/bench/radar.ts`                  | Radar benchmark                                      | Renamed from `scripts/benchmark-radar.ts`                                                        |
-| `scripts/release/`                        | Production release checks                            | Groups release-only tools apart from build and rehearsals                                        |
-| `scripts/release/check-production.sh`     | Production preflight                                 | Moved from `scripts/`                                                                            |
-| `scripts/release/smoke.ts`                | Post-release smoke check                             | Moved from `scripts/`                                                                            |
-| `tests/fixtures/`                         | Fixed test inputs                                    | One home for fixtures instead of per-topic folders in `tests/`                                   |
-| `tests/fixtures/releases/`                | Signed release fixture                               | Moved from `tests/releases/`; bytes unchanged                                                    |
-| `tests/fixtures/releases/SHA256SUMS`      | Signed checksums fixture                             | Moved; bytes unchanged                                                                           |
-| `tests/fixtures/releases/SHA256SUMS.sig`  | Checksums signature fixture                          | Moved; bytes unchanged                                                                           |
-| `tests/report-health.test.ts`             | Report health tests                                  | Renamed from `reportHealth.test.ts` to match the other test names                                |
+| Path                   | Purpose                                                    | Why an existing owner cannot hold it                                                                                              |
+| ---------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `src/shared/assets.ts` | Built names of fingerprinted page files and preload chunks | The renderer and the Delhi page both need it; pages cannot import from `entries`, and `brand.ts` holds identity, not build output |

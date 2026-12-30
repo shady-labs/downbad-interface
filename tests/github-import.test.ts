@@ -121,7 +121,10 @@ test('gateway binds dashboard cookies and workspace to the GitHub API, callback 
   const callback = await fetch(web + '/app?code=synthetic&state=example');
   assert.equal(callback.headers.get('referrer-policy'), 'no-referrer');
   assert.equal(callback.headers.get('cache-control'), 'no-store');
-  assert.doesNotMatch(await callback.text(), /analytics.js|synthetic/);
+  assert.doesNotMatch(
+    await callback.text(),
+    /analytics-[A-Z0-9]{8}\.js|synthetic/,
+  );
   const result = await fetch(web + '/app/api/github', {
     method: 'POST',
     headers: {

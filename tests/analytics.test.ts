@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { BeforeSend } from '@vercel/analytics';
 import { appHtml, helpHtml, homeHtml, statusHtml } from '#render';
-import { setEnv } from './helpers.ts';
+import { setEnv, built } from './helpers.ts';
 
 test('only production marketing and guide pages load the analytics module once', (t) => {
   const pages = () => [
@@ -12,7 +12,8 @@ test('only production marketing and guide pages load the analytics module once',
     helpHtml('docs'),
     helpHtml('changelog'),
   ];
-  const loader = /<script type="module" src="\/assets\/analytics\.js"/g;
+  const loader =
+    /<script type="module" src="\/assets\/analytics-[A-Z0-9]{8}\.js"/g;
   setEnv(t, 'VERCEL_ENV', undefined);
   for (const html of pages()) assert.doesNotMatch(html, loader);
   for (const env of ['development', 'preview']) {
@@ -66,8 +67,10 @@ test('built browser entry starts the SDK and sends only allowlisted public page 
   const load = async (href: string) => {
     location.href = href;
     await import(
-      new URL('../public/assets/analytics.js?case=' + ++serial, import.meta.url)
-        .href
+      new URL(
+        '../public' + built('analytics.js') + '?case=' + ++serial,
+        import.meta.url,
+      ).href
     );
   };
   const excluded = [

@@ -19,7 +19,7 @@ test('manual checks have no API access, pilot has no analytics, login or URL cre
   );
   const manual = await guide.text();
   assert.match(manual, /href="\/delhi\/pilot"/);
-  assert.doesNotMatch(manual, /delhi-pilot\.js|probe-v0\.1\.0/);
+  assert.doesNotMatch(manual, /delhi-pilot-[A-Z0-9]{8}\.js|probe-v0\.1\.0/);
   const route = base + '/delhi/pilot';
   const shell = await fetch(route);
   assert.equal(shell.status, 200);
@@ -35,8 +35,11 @@ test('manual checks have no API access, pilot has no analytics, login or URL cre
   );
   const html = await shell.text();
   assert.match(html, /noindex,nofollow/);
-  assert.match(html, /delhi-pilot\.js/);
-  assert.doesNotMatch(html, /analytics|main\.js|<form|og:url|<input/);
+  assert.match(html, /delhi-pilot-[A-Z0-9]{8}\.js/);
+  assert.doesNotMatch(
+    html,
+    /analytics|main-[A-Z0-9]{8}\.js|<form|og:url|<input/,
+  );
   const redirect = await fetch(route + '?demo=invalid', { redirect: 'manual' });
   assert.equal(redirect.headers.get('location'), '/delhi/pilot');
 });
