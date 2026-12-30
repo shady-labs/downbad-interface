@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { utcTime } from '../shared/time.ts';
+import { exactTime } from '../shared/time.ts';
 import { ageLabel } from '../shared/monitoring.ts';
 
 // Keep the age in flow while the precision view floats above the card.
@@ -14,7 +14,7 @@ export function ObservedAt({
   const [open, show] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLDivElement>(null);
-  const exact = utcTime(at);
+  const exact = exactTime(at);
   useLayoutEffect(() => {
     const anchor = button.current,
       tip = popup.current;

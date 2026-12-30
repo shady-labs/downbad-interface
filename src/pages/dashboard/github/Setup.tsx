@@ -6,7 +6,7 @@ import type {
   GitHubService,
 } from '../../../shared/contracts.ts';
 import { Input } from '../../../ui/controls.tsx';
-import { utcTime } from '../../../shared/time.ts';
+import { exactTime } from '../../../shared/time.ts';
 import {
   active,
   domainChoices,
@@ -368,7 +368,7 @@ export function Progress({
           </>
         )}
       </b>
-      <small aria-live="off">Updated {utcTime(job.updated)}</small>
+      <small aria-live="off">Updated {exactTime(job.updated)}</small>
       {job.state === 'review' && (
         <p>Review the changes in GitHub. Merge only after tests pass.</p>
       )}
@@ -405,7 +405,7 @@ export function Progress({
             {result.error && ' · ' + result.error}
           </strong>
           <p>
-            {utcTime(result.time)} · {region(result.region)}
+            {exactTime(result.time)} · {region(result.region)}
           </p>
         </div>
       )}

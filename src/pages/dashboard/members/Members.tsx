@@ -8,7 +8,7 @@ import type {
 } from '../../../shared/contracts.ts';
 import { HttpError, type Request } from '../../../shared/http.ts';
 import { useResource } from '../../../shared/useResource.ts';
-import { dayLabel, utcTime } from '../../../shared/time.ts';
+import { dayLabel, exactTime } from '../../../shared/time.ts';
 import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
 import { Input } from '../../../ui/controls.tsx';
 import { Loading } from '../../../ui/feedback.tsx';
@@ -301,7 +301,9 @@ export default function Members({
             {view.audit.map((event) => (
               <li key={event.id}>
                 {describeEvent(event)}{' '}
-                <small className="text-muted">· {utcTime(event.created)}</small>
+                <small className="text-muted">
+                  · {exactTime(event.created)}
+                </small>
               </li>
             ))}
           </ul>
