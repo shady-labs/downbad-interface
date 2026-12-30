@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Crisper history bars in the light theme: solid gold blocks on paper instead of
+  pale yellow with an outline, with empty cells still visible. Monitors drops
+  its mostly empty Status column; a check that is down, slow or overdue shows
+  its status above the latest reading. The demo banner takes two lines on
+  phones, and the light sign-in panel's grid is quieter.
 - Clicking a Monitors row's check time shows the exact time again instead of
   opening the check. radar's scope no longer covers its counts on phones, the
   agent line in Infrastructure keeps "Last agent report" on one line, and the
