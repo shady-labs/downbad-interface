@@ -415,7 +415,7 @@ export function helpHtml(page: 'docs' | 'changelog') {
             >
               {docsIndex.map(({ group, links }) => (
                 <div key={group}>
-                  <h2 className="text-[.75rem] uppercase tracking-[.12em] font-[700] text-(--console-purple)">
+                  <h2 className="text-[.9375rem] font-[700] text-text">
                     {group}
                   </h2>
                   <ul className="m-0 mt-2 p-0 list-none border-t border-line below-34rem:flex below-34rem:flex-wrap below-34rem:gap-x-5 below-34rem:border-t-0">
