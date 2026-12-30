@@ -6,6 +6,11 @@
   browser fetches them together instead of discovering them one round trip at a
   time. The edge shares the public radar snapshot for five seconds instead of
   sending every visitor's poll to the API.
+- Open dashboard sections sooner. The section you land on loads alongside the
+  session check and the others load in the background, so switching is instant.
+  Panels reading the same list share one request, polling backs off while the
+  API is failing, server lists refresh every 10 seconds instead of every 5, and
+  charts redraw only when their readings change.
 - Give the public site its own folder, `src/landing/`, with the radar, docs and
   changelog. Group scripts into `rehearse/`, `bench/` and `release/`, keep test
   inputs in `tests/fixtures/` and keep images beside the page that uses them.

@@ -12,13 +12,16 @@ entry → feature/controller → validated model or request → resulting view. 
 sends a named action to its owner; it does not mutate another feature's state.
 One transition must not require coordinating several unrelated setters.
 
-Dependencies point downward: entries compose pages, pages use composed
-components, components use small UI, and shared logic owns data/state contracts.
-Shared logic imports no views; small UI imports no pages or composed components.
-Composition may choose a login screen or feature, but a leaf never imports its
-parent. No import cycles, barrel/re-export detours, duplicate sources of truth,
-or model types borrowed from rendering files. Put the exported entry before its
-private steps when that lets a reader follow the pipeline without jumping back.
+Dependencies point downward in one rendering hierarchy: `entries` → `landing` or
+`pages` → `components` → `ui` → `shared`. Entries pick and hydrate a page, pages
+own a screen's state, composed components render one reused piece, small UI
+holds controls, and shared logic owns data/state contracts.
+`tests/architecture.test.ts` enforces the order. Shared logic imports no views;
+small UI imports no pages or composed components. Composition may choose a login
+screen or feature, but a leaf never imports its parent. No import cycles,
+barrel/re-export detours, duplicate sources of truth, or model types borrowed
+from rendering files. Put the exported entry before its private steps when that
+lets a reader follow the pipeline without jumping back.
 
 State ownership is explicit: Zustand for genuinely shared app preferences, a
 scoped reducer for coordinated feature transitions, local React state for
@@ -59,6 +62,38 @@ and Codex both follow this file; neither gets a different implementation policy.
 - Delete superseded implementations and imports in the same change. Keep the
   diff scoped to the requested outcome. Do not add dependencies without a
   concrete need.
+
+## Loading and rendering
+
+The dashboard must feel instant on a slow phone with a large workspace. Measure
+before and after a change that touches loading; do not guess.
+
+- **Load in parallel, never in a chain.** Each page gets `modulepreload` links
+  for every chunk it hydrates with, generated from the build metafile. New
+  entries or lazy pages go in that map in `scripts/build.ts`, not in
+  hand-written tags.
+- **Lazy by section, eager by intent.** Dashboard sections are lazy chunks made
+  with `section()` in `Dashboard.tsx`. The open section starts loading with the
+  session check; the rest load when the browser is idle. Lazy-load a dialog or
+  heavy view only when it is off the first screen.
+- **One read per resource.** Always read through the workspace request client:
+  identical GETs share one network request and a write starts fresh reads. Never
+  add a component-level cache, a second fetch for data a parent already has, or
+  a raw `fetch`.
+- **Poll at the data's own pace.** Pick the interval from how often the source
+  changes (agents report every 30 seconds, so servers poll every 10). The
+  resource hook already pauses in hidden tabs, waits while a dialog is open when
+  asked, and backs off after failures. Never add `setInterval` polling or a
+  second timer for the same resource.
+- **Render only what changed.** An unchanged poll keeps its previous object;
+  derive with `useMemo` from it instead of copying into state. `Chart` skips
+  redraws when its points are unchanged. Use `memo` only for a measured, heavy
+  subtree with stable props, never by default.
+- **Cache what is public and shared.** The public radar snapshot may be shared
+  at the edge for a few seconds. Workspace data is never cached outside the tab.
+- **Keep bundles honest.** Shared modules stay small and free of feature code so
+  a chunk does not drag in another section. No new dependency for something a
+  few lines can do.
 
 ## Interface
 
@@ -203,9 +238,19 @@ Neither is complete.
   with credentials and responses with cookies stay `no-store`. The client
   ignores clock skew under 15 seconds so a shared snapshot doesn't shift
   countdowns.
-- **Checks:** formatting, Node 24 typecheck, build and 167 tests pass, including
-  new tests for preloads and radar caching. Browser check of landing, radar,
-  docs, changelog, Delhi and demo in Graphite and Light, desktop and 375px.
+- **Dashboard:** the request client shares identical GETs (in flight or within 2
+  seconds) and clears them on any write. Sections preload with the session check
+  and the rest at idle. Polling backs off after failures (up to a minute);
+  servers poll every 10 seconds instead of 5. Unchanged polls keep their
+  previous object and `Chart` skips unchanged redraws. On a 150 ms, 1.6 Mbps
+  profile with a fixture API, Monitors renders in about 3.6 s instead of 4.1 s.
+  The first-open journeys measured had no duplicate reads to remove; sharing
+  applies when panels overlap.
+- **Checks:** formatting, Node 24 typecheck, build and 169 tests pass, including
+  new tests for preloads, radar caching and shared reads. The monitoring
+  rehearsal passes in both themes at 1366, 390 and 320 px and 200% text. Browser
+  check of landing, radar, docs, changelog, Delhi and demo in Graphite and
+  Light, desktop and 375px.
 - **Not done:** edge caching is unverified until a Vercel deployment (check
   `x-vercel-cache: HIT` on `/v1/radar`). Radar payload size (#49), large
   dashboard stress tests (#51) and the testing audit in #157 remain open.

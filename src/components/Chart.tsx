@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { memo, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BlockGraph } from '../ui/BlockGraph.tsx';
 import type { ChartPoint as Point } from '../shared/contracts.ts';
@@ -52,19 +52,34 @@ export function Ranges<T extends string | number>({
   );
 }
 
-export function Chart({
-  points,
-  label,
-  className = '',
-  line = false,
-  animate = false,
-}: {
+type ChartProps = {
   points: Point[];
   label: string;
   className?: string;
   line?: boolean;
   animate?: boolean;
-}) {
+};
+
+// Callers rebuild points on every render and every poll. Redraw only when the
+// readings or options actually changed.
+export const Chart = memo(
+  ChartView,
+  (before, after) =>
+    before.label === after.label &&
+    before.className === after.className &&
+    before.line === after.line &&
+    before.animate === after.animate &&
+    (before.points === after.points ||
+      JSON.stringify(before.points) === JSON.stringify(after.points)),
+);
+
+function ChartView({
+  points,
+  label,
+  className = '',
+  line = false,
+  animate = false,
+}: ChartProps) {
   const root = useRef<HTMLDivElement>(null);
   const tip = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<number | null>(null);
