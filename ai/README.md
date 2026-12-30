@@ -266,6 +266,20 @@ Build first (`node scripts/build.ts`) when the test reads built assets.
   partial issues and epics open until their full scope is verified. Never put
   private project data in public updates.
 
+## Current work · Intrusion detection planning · 30 Dec 2026
+
+[Security decisions](../IDEAS.md) records the evidence behind the
+[security board](https://github.com/orgs/shady-labs/projects/1/views/5). Start
+with API consent and synthetic budgets. Pair the
+[private inbox](https://github.com/shady-labs/downbad-interface/issues/54) with
+the
+[Linux and Docker pilot](https://github.com/shady-labs/downbad-agent/issues/17).
+The web owner should prototype one case and one gap after the contract is
+agreed. Keep website findings separate. No new collection, route or release in
+this change.
+[Independent review](https://github.com/shady-labs/downbad-infra/issues/201) and
+approval are pending before any live trial.
+
 ## Current work · Organizations · 30 Dec 2026
 
 [Teams #174](https://github.com/shady-labs/downbad-interface/issues/174) is the
