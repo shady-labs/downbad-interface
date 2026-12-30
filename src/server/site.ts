@@ -11,6 +11,7 @@ import {
   helpHtml,
   homeHtml,
   statusHtml,
+  widgetHtml,
   type StatusSnapshot,
 } from '#render';
 import { apiOrigin, gateway, type Forward } from './apiGateway.ts';
@@ -18,6 +19,7 @@ import { publicOrigin, passkeyOrigin } from '../shared/brand.ts';
 import release from '../shared/agent-release.json' with { type: 'json' };
 import { statusHost } from './publicStatus.ts';
 import { guides } from '../landing/docs/guides.ts';
+import { frameAncestors, parseWidgetSnapshot } from '../shared/widget.ts';
 
 const assets = fileURLToPath(new URL('../../public/assets/', import.meta.url));
 const installer = (name: string) =>
@@ -207,6 +209,45 @@ export function createSite(
       res.send(statusHtml((await response.json()) as StatusSnapshot, slug));
     }),
   );
+
+  // The one page other sites may frame. Only the widget's own allowed origins
+  // may embed its readings. The unavailable page holds no data, so any site
+  // may show it in place of a revoked widget.
+  app.get(/^\/widget\/([a-z2-7]{26})\/?$/, async (req, res) => {
+    const id = req.params[0] ?? '';
+    const theme = req.query.theme === 'light' ? 'light' : 'graphite';
+    res.removeHeader('X-Frame-Options');
+    const unavailable = (status: number) => {
+      res.set(
+        'Content-Security-Policy',
+        policy.replace("frame-ancestors 'none'", 'frame-ancestors *'),
+      );
+      res.status(status).send(widgetHtml(id, null, theme));
+    };
+    try {
+      if (forward === noPreviewApi) throw new Error();
+      // A fixed public read: no cookies or browser headers leave this server.
+      const result = await fetch(apiOrigin(api) + '/widget/' + id + '/data', {
+        headers: { accept: 'application/json' },
+        redirect: 'error',
+        signal: AbortSignal.timeout(4500),
+      });
+      if (result.status === 404) return unavailable(404);
+      if (!result.ok) throw new Error();
+      const snapshot = parseWidgetSnapshot(await result.json());
+      if (!snapshot) throw new Error();
+      res.set(
+        'Content-Security-Policy',
+        policy.replace(
+          "frame-ancestors 'none'",
+          'frame-ancestors ' + frameAncestors(snapshot),
+        ),
+      );
+      res.send(widgetHtml(id, snapshot, theme));
+    } catch {
+      unavailable(503);
+    }
+  });
 
   // Fingerprinted assets are immutable; everything else in /assets is revalidated.
   app.use(

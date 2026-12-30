@@ -763,6 +763,35 @@ export function Documentation() {
           are ready to revoke the token and erase its history.
         </p>
       </section>
+      <section id="widgets">
+        <h2>Show server stats on your website</h2>
+        <p>
+          A widget shows one server’s CPU, memory, disk or network readings on
+          your own site and refreshes about every 30 seconds. Open
+          Infrastructure, select the server and choose <strong>Embed</strong>,
+          then <strong>New widget</strong>. Pick the readings, a time range of
+          1h, 24h or 7 days, the name shown on the widget and the sites allowed
+          to show it. The preview uses the server’s latest reports. Create the
+          widget, choose Graphite or Light and paste the{' '}
+          <code>&lt;iframe&gt;</code> code into your page.
+        </p>
+        <p>
+          Anyone who can see that page can see the readings you chose. A widget
+          never shows the host name, IP address, agent details or any other
+          server, and it holds no API key. With <strong>Only my sites</strong>,
+          browsers refuse to show it on any other site; list each address, such
+          as https://example.com and https://www.example.com.{' '}
+          <strong>Any site</strong> lets anyone who copies the code show it. A
+          reading older than the last few reports stays blank and the widget
+          says No recent report.
+        </p>
+        <p>
+          Edit a widget to change what it shows or where. Turn it off, or delete
+          it, and every site shows Widget unavailable from its next refresh. A
+          deleted widget’s code never works again. A workspace can have up to 20
+          widgets.
+        </p>
+      </section>
       <section id={'private'}>
         <h2>{'Monitor Docker and private services'}</h2>
         <p>

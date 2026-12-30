@@ -115,6 +115,14 @@ for (const [page, source] of Object.entries({
   preload[page] = files;
 }
 
+// The framed widget loads its own entry, not main.js. Preload the chunks it
+// shares with the rest of the site so a cold frame waits for one round trip.
+const widget = output('src/entries/widget.tsx');
+if (!widget) throw new Error('No output for the widget entry');
+preload.widget = [...closure(widget)]
+  .filter((file) => file !== widget)
+  .map((file) => file.replace(/^public/, ''));
+
 await build({
   ...shared,
   entryPoints: ['src/entries/render.tsx'],
@@ -139,6 +147,7 @@ async function client() {
       'delhi-pilot-style': 'src/pages/delhi/pilot.css',
       'delhi-style': 'src/pages/delhi/guide.css',
       'status-history': 'src/entries/status-history.tsx',
+      widget: 'src/entries/widget.tsx',
       theme: 'src/shared/theme.css',
       app: 'src/entries/app.css',
       home: 'src/landing/landing.css',

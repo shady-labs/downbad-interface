@@ -9,12 +9,18 @@ import {
 import { Brand } from '../components/Brand.tsx';
 import { PublicHeader, publicWrap } from '../components/layout.tsx';
 import { Loading } from '../ui/feedback.tsx';
-import type { StatusSnapshot, Theme } from '../shared/contracts.ts';
+import type {
+  StatusSnapshot,
+  Theme,
+  WidgetSnapshot,
+} from '../shared/contracts.ts';
 import { DelhiGuide } from '../pages/delhi/DelhiGuide.tsx';
 import Landing from '../landing/Landing.tsx';
 import { Documentation } from '../landing/docs/Docs.tsx';
 import { Changelog } from '../landing/Changelog.tsx';
 import { Status } from '../pages/status/Status.tsx';
+import { WidgetCard } from '../components/WidgetCard.tsx';
+import { WidgetUnavailable } from '../pages/widget/Widget.tsx';
 import { ErrorTile } from '../pages/login/ErrorRain.tsx';
 import { asset, pageChunks } from '../shared/assets.ts';
 
@@ -489,5 +495,56 @@ export function statusHtml(page: StatusSnapshot, slug: string) {
       styles: ['status'],
       status: true,
     },
+  );
+}
+
+/**
+ * A framed system stats widget. It carries only the readings its owner chose,
+ * no pninefive navigation, and a single small script that refreshes them.
+ */
+export function widgetHtml(
+  id: string,
+  snapshot: WidgetSnapshot | null,
+  theme: Theme,
+) {
+  return (
+    '<!doctype html>' +
+    renderToStaticMarkup(
+      <html lang="en" data-theme={theme} className="bg-panel">
+        <head>
+          <meta charSet="utf-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <meta
+            name="color-scheme"
+            content={theme === 'light' ? 'light' : 'dark'}
+          />
+          <meta name="robots" content="noindex,nofollow" />
+          <title>{(snapshot?.name ?? 'Widget') + ' · ' + brandName}</title>
+          <link rel="stylesheet" href={asset('theme.css')} />
+          <link rel="stylesheet" href={asset('tailwind.css')} />
+          {snapshot && (
+            <>
+              <script type="module" src={asset('widget.js')} />
+              {pageChunks('widget').map((href) => (
+                <link key={href} rel="modulepreload" href={href} />
+              ))}
+            </>
+          )}
+        </head>
+        <body className="m-0 bg-panel">
+          {snapshot ? (
+            <div
+              id="widget-root"
+              data-widget={id}
+              data-snapshot={JSON.stringify(snapshot)}
+            >
+              <WidgetCard snapshot={snapshot} />
+            </div>
+          ) : (
+            <WidgetUnavailable />
+          )}
+        </body>
+      </html>,
+    )
   );
 }

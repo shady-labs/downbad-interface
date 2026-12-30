@@ -228,17 +228,6 @@
   height: 6rem;
   margin: 0.65rem 0;
 }
-.metric-line line {
-  stroke: var(--plot);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
-.metric-line circle {
-  fill: var(--plot);
-}
-[data-theme='light'] .metric-line line {
-  stroke: var(--plot-ink);
-}
 .metric-key {
   display: flex;
   flex-wrap: wrap;

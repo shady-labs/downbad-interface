@@ -312,6 +312,107 @@ test('radar pages render without credentials and read through the public gateway
   });
 });
 
+test('only a widget page may be framed, and only by its own sites', async (t) => {
+  const mine = 'a'.repeat(26);
+  const open = 'b'.repeat(26);
+  const gone = 'c'.repeat(26);
+  const snapshot = (anySite: boolean, origins: string[]) => ({
+    name: 'Legion',
+    range: '24h',
+    metrics: ['cpu'],
+    anySite,
+    origins,
+    current: {
+      time: Date.now(),
+      cpu: 12,
+      memory: null,
+      disk: null,
+      rx: null,
+      tx: null,
+    },
+    history: { until: Date.now(), width: 3600000, slots: 24, items: [] },
+  });
+  const seen: (string | undefined)[] = [];
+  const api = await listen(t, (req, res) => {
+    seen.push(req.headers.cookie);
+    res.setHeader('Content-Type', 'application/json');
+    if (req.url === '/widget/' + mine + '/data')
+      return res.end(
+        JSON.stringify(
+          snapshot(false, [
+            'https://portfolio.example',
+            'https://x.example; script-src *',
+          ]),
+        ),
+      );
+    if (req.url === '/widget/' + open + '/data')
+      return res.end(JSON.stringify(snapshot(true, [])));
+    res.statusCode = 404;
+    res.end('{"error":"Not found"}');
+  });
+  const site = await listen(t, createSite(api));
+  const page = (id: string, base = site) =>
+    fetch(base + '/widget/' + id, {
+      headers: { accept: 'text/html', cookie: 'overline_session=secret' },
+    });
+
+  const framed = await page(mine);
+  assert.equal(framed.status, 200);
+  assert.equal(header(framed, 'x-frame-options'), '');
+  assert.match(
+    header(framed, 'content-security-policy'),
+    /frame-ancestors 'self' https:\/\/portfolio\.example;/,
+  );
+  assert.doesNotMatch(header(framed, 'content-security-policy'), /x\.example/);
+  assert.equal(header(framed, 'cache-control'), 'no-store');
+  const html = await framed.text();
+  assert.ok(html.includes('data-widget="' + mine + '"'));
+  assert.ok(html.includes('Legion'));
+  assert.match(html, /widget-[A-Z0-9]{8}\.js|\/assets\/widget\.js/);
+  assert.doesNotMatch(html, /main-[A-Z0-9]{8}\.js|\/assets\/main\.js/);
+  for (const [, href] of html.matchAll(
+    /<link rel="modulepreload" href="([^"]+)"/g,
+  ))
+    assert.equal((await fetch(site + href)).status, 200, href);
+  // The server reads the widget without the visitor's cookies.
+  assert.ok(seen.every((cookie) => cookie === undefined));
+
+  assert.match(
+    header(await page(open), 'content-security-policy'),
+    /frame-ancestors \*;/,
+  );
+  const missing = await page(gone);
+  assert.equal(missing.status, 404);
+  assert.match(
+    header(missing, 'content-security-policy'),
+    /frame-ancestors \*;/,
+  );
+  assert.ok((await missing.text()).includes('Widget unavailable'));
+  const down = await page(mine, await listen(t, createSite(offline)));
+  assert.equal(down.status, 503);
+  assert.ok((await down.text()).includes('Widget unavailable'));
+
+  // Every other page still refuses to be framed, including malformed widget IDs.
+  for (const path of ['/', '/app', '/demo', '/widget/' + mine.toUpperCase()]) {
+    const response = await fetch(site + path, {
+      headers: { accept: 'text/html' },
+    });
+    assert.equal(header(response, 'x-frame-options'), 'DENY', path);
+    assert.match(
+      header(response, 'content-security-policy'),
+      /frame-ancestors 'none'/,
+    );
+  }
+  // The page refreshes through the gateway; nothing else under /widget is forwarded.
+  assert.match(
+    await (await fetch(site + '/widget/' + mine + '/data')).text(),
+    /"name":"Legion"/,
+  );
+  const before = seen.length;
+  assert.equal((await fetch(site + '/widget/' + mine + '/admin')).status, 404);
+  assert.equal(seen.length, before);
+});
+
 // ── Same-origin gateway ───────────────────────────────────────────────────────
 
 const page: StatusSnapshot = {

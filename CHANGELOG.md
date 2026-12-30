@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Embed a live system stats widget for one server on any website (#202). In
+  Infrastructure, choose Embed to pick readings, a time range and the sites
+  allowed to show it, preview it and copy the iframe code. Only `/widget/<id>`
+  may be framed, and only by those sites; every other page still refuses. The
+  widget shows no host name, IP or API key. Needs downbad-infra#211 deployed.
+
 - Record the managed probe selection and opt-in Delhi customer beta plans.
 
 - Document the private intrusion detection pilot and its review criteria. No new

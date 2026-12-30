@@ -78,7 +78,7 @@ export function gateway(origin: string, appOrigin: string | null): Forward {
     if (
       target.origin !== origin ||
       target.pathname !== path.split('?')[0] ||
-      !/^\/(?:$|health$|mcp$|openapi\.json$|install\.sh$|v1\/|heartbeat\/|status\/|admin(?:\/|$)|app\/(?:auth|api)\/)/.test(
+      !/^\/(?:$|health$|mcp$|openapi\.json$|install\.sh$|v1\/|heartbeat\/|status\/|widget\/[a-z2-7]{26}\/data$|admin(?:\/|$)|app\/(?:auth|api)\/)/.test(
         target.pathname,
       )
     ) {

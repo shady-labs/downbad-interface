@@ -3,6 +3,17 @@ export function Changelog() {
     <>
       <p>{'What’s new in pninefive'}</p>
       <section>
+        <h2>31 Dec 2026 · Show server stats on your website</h2>
+        <p>
+          Embed a live widget with one server’s CPU, memory, disk or network
+          readings on your own site. In Infrastructure, select the server,
+          choose Embed and pick the readings, time range and the sites allowed
+          to show it, then paste the code. The widget never shows the host name
+          or IP address, and turning it off stops it everywhere.{' '}
+          <a href="/docs#widgets">Show server stats on your website</a>.
+        </p>
+      </section>
+      <section>
         <h2>30 Dec 2026 · Work as a team</h2>
         <p>
           Invite teammates to your organization. Open Members &amp; invitations

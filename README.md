@@ -36,8 +36,8 @@ through `OVERLINE_API_ORIGIN`.
   React page and the Markdown guides for `/llms.txt`) and the changelog. Routes
   are unchanged.
 - `src/pages/` owns the app screens: `login/`, `dashboard/`, `guard-mode/`,
-  customer `status/` pages and the Delhi pilot. A page's images and styles sit
-  in its folder.
+  customer `status/` pages, the framed `widget/` page and the Delhi pilot. A
+  page's images and styles sit in its folder.
 - `src/components/` holds reused composed components; `src/ui/` holds small
   controls and feedback. `src/shared/` holds contracts, state and domain
   helpers. Page styles stay with their owners; reused styles stay with shared

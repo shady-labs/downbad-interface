@@ -12,8 +12,10 @@ import type {
   OrganizationView,
   Page,
   Server,
+  ServerWidget,
   Service,
   Webhook,
+  WidgetSettings,
 } from '../../../shared/contracts.ts';
 
 type DemoMonitor = Monitor & { recentChecks: Check[] };
@@ -200,6 +202,27 @@ export function createDemo(initialOutage = false) {
     deliveries: [],
   };
   const primary = seeded(servers, 0);
+  // Demo widgets use the API's ID shape, but nothing is ever published.
+  const widgetCode = (n: number) =>
+    Array.from(
+      { length: 26 },
+      (_, i) => 'abcdefghijklmnopqrstuvwxyz234567'[(n * 7 + i * 11) % 32],
+    ).join('');
+  let widgets: ServerWidget[] = [
+    {
+      id: widgetCode(1),
+      serverId: primary.id,
+      name: 'api-mumbai',
+      metrics: ['cpu', 'memory'],
+      range: '24h',
+      anySite: false,
+      origins: ['https://orbit-labs.example'],
+      enabled: true,
+      version: 'initial',
+      created: start,
+      updated: start,
+    },
+  ];
   let links = [
     { monitorId: api.id, serverId: primary.id },
     { monitorId: seeded(monitors, 2).id, serverId: seeded(servers, 1).id },
@@ -503,6 +526,50 @@ export function createDemo(initialOutage = false) {
         suggestedIP:
           index === 0 ? '203.0.113.42' : index === 1 ? '198.51.100.29' : '',
       };
+    }
+    if (route === 'widgets' || route.startsWith('widgets/')) {
+      const key = route.split('/')[1];
+      const settings = payload as WidgetSettings & {
+        serverId: string;
+        version: string;
+      };
+      const pick = (): WidgetSettings => ({
+        name: settings.name,
+        metrics: settings.metrics,
+        range: settings.range,
+        anySite: settings.anySite,
+        origins: settings.origins,
+        enabled: settings.enabled,
+      });
+      if (!key && method === 'GET') return { items: widgets };
+      if (!key && method === 'POST') {
+        if (!servers.some((s) => s.id === settings.serverId))
+          throw new Error('Check the selected server.');
+        if (widgets.length >= 20) throw new Error('Use up to 20 widgets.');
+        const now = Date.now();
+        const widget: ServerWidget = {
+          ...pick(),
+          id: widgetCode(widgets.length + 2 + now),
+          serverId: settings.serverId,
+          version: id(),
+          created: now,
+          updated: now,
+        };
+        widgets.push(widget);
+        return widget;
+      }
+      const widget = widgets.find((w) => w.id === key);
+      if (!widget) throw new Error('This widget no longer exists.');
+      if (method === 'PATCH') {
+        if (settings.version !== widget.version)
+          throw new Error('This widget changed elsewhere.');
+        Object.assign(widget, pick(), { version: id(), updated: Date.now() });
+        return widget;
+      }
+      if (method === 'DELETE') {
+        widgets = widgets.filter((w) => w !== widget);
+        return null;
+      }
     }
     if (route === 'links') {
       if (method === 'GET') return { items: links };
