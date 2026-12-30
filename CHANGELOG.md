@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Members is a full dashboard page instead of a narrow dialog. Members &
+  invitations in the sidebar opens it and stays highlighted while you are there,
+  Workspace & account links to it, and it has one Members heading with Invite
+  beside it, then People, Invitations and History. Every action and role rule is
+  unchanged. Role choices show as normal radio buttons.
 - Crisper history bars in the light theme: solid gold blocks on paper instead of
   pale yellow with an outline, with empty cells still visible. Monitors drops
   its mostly empty Status column; a check that is down, slow or overdue shows

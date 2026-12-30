@@ -2,6 +2,7 @@ import {
   createDashboardState,
   dashboardReducer,
   type DashboardSection as Section,
+  type FeatureSection,
 } from './state.ts';
 import { requestID, validID } from '../../shared/connection.ts';
 import { SetupContext } from './monitors/FirstSteps.tsx';
@@ -52,7 +53,6 @@ function takeInvitation() {
     history.replaceState(null, '', location.pathname + location.search);
   return token;
 }
-const Members = lazy(() => import('./members/Members.tsx'));
 const GitHubImport = lazy(() => import('./github/GitHubImport.tsx'));
 const AddMonitoring = lazy(() => import('./infrastructure/AddMonitoring.tsx'));
 const Connect = lazy(() => import('./Connect.tsx'));
@@ -228,12 +228,14 @@ const sections = {
     ...section(() => import('./integrations/Developers.tsx')),
   },
 };
+// Its own sidebar entry under the navigation, shown with an organization.
+const members = section(() => import('./members/Members.tsx'));
 
 // Shown only by the compact rail (and the toggle on wide screens); the .compact-rail rules size them.
 const railButton = `hidden place-items-center min-w-8 min-h-8 border border-solid border-transparent rounded-(--radius-control) bg-transparent
   text-muted hover:bg-surface hover:text-text focus-visible:[outline:2px_solid_var(--focus)]`;
 type Task = {
-  section: Section;
+  section: FeatureSection;
   label: string;
   detail: string;
   aliases: string;
@@ -372,7 +374,11 @@ type Demo = ReturnType<typeof createDemo>;
 
 function currentSection(): Section {
   const hash = location.hash.slice(1).split('?')[0] ?? '';
+  if (hash === 'members') return hash;
   return Object.hasOwn(sections, hash) ? (hash as Section) : 'monitors';
+}
+function loader(key: Section) {
+  return key === 'members' ? members : sections[key];
 }
 
 // Fetch the open section alongside the session check, then the rest when the
@@ -381,11 +387,12 @@ function currentSection(): Section {
 // A failed early load surfaces when its section is opened, not here.
 const ignore = () => undefined;
 if (typeof location !== 'undefined')
-  sections[currentSection()].preload().catch(ignore);
+  loader(currentSection()).preload().catch(ignore);
 function preloadSections() {
   if (slowLink()) return;
-  for (const key of Object.keys(sections) as Section[])
+  for (const key of Object.keys(sections) as FeatureSection[])
     sections[key].preload().catch(ignore);
+  members.preload().catch(ignore);
 }
 
 // Network Information is Chromium-only and untyped; read it as unknown.
@@ -456,8 +463,8 @@ function DashboardLayout({
   }
   const compact = usePreferences((state) => state.compact);
   const toggleCompact = usePreferences((state) => state.toggleCompact);
-  const { Page } = sections[section];
-  const available = (Object.keys(sections) as Section[]).filter(
+  const Page = section === 'members' ? null : sections[section].Page;
+  const available = (Object.keys(sections) as FeatureSection[]).filter(
     (key) => !visit || key !== 'developers',
   );
   const main = useRef<HTMLElement>(null);
@@ -598,12 +605,14 @@ function DashboardLayout({
         </button>
       )}
       {organization && !visit && (
-        <button
+        <a
           className="button secondary compact"
-          onClick={() => dispatch({ type: 'dialog-opened', dialog: 'members' })}
+          href="#members"
+          aria-current={section === 'members' ? 'page' : undefined}
+          onClick={() => dispatch({ type: 'dialog-closed' })}
         >
           Members
-        </button>
+        </a>
       )}
       <ThemeButton />
       <TimesSwitch />
@@ -824,14 +833,13 @@ function DashboardLayout({
             </svg>
           </button>
           {organization && !visit && (
-            <button
-              className="button quiet compact account-menu"
-              onClick={() =>
-                dispatch({ type: 'dialog-opened', dialog: 'members' })
-              }
+            <a
+              className="button quiet compact account-menu aria-[current=page]:bg-surface aria-[current=page]:text-text aria-[current=page]:font-[650] aria-[current=page]:[box-shadow:inset_3px_0_var(--action-fill)]"
+              href="#members"
+              aria-current={section === 'members' ? 'page' : undefined}
             >
               Members &amp; invitations
-            </button>
+            </a>
           )}
           <button
             className="button quiet compact account-menu"
@@ -912,7 +920,29 @@ function DashboardLayout({
             )}
           </p>
         )}
-        {!available.includes(section) ? (
+        {section === 'members' ? (
+          organization && !visit ? (
+            <Suspense fallback={<Loading inline />}>
+              <members.Page
+                key={account.workspace.slug + ':members'}
+                api={api}
+                self={account.user.handle ?? null}
+                demo={Boolean(demo)}
+                leave={() => {
+                  if (!retire()) return;
+                  announceChange('session');
+                  location.replace('/app');
+                }}
+              />
+            </Suspense>
+          ) : (
+            <p role="alert">
+              {visit
+                ? 'Members requires a direct workspace session.'
+                : 'This workspace does not belong to an organization yet.'}
+            </p>
+          )
+        ) : !Page || !available.includes(section) ? (
           <p role="alert">
             Developer access requires a direct workspace session.
           </p>
@@ -1026,25 +1056,6 @@ function DashboardLayout({
           close={() => dispatch({ type: 'dialog-closed' })}
         >
           <Passkeys request={request} backup={dialog === 'backup'} />
-        </Modal>
-      )}
-      {dialog === 'members' && organization && !visit && (
-        <Modal
-          title="Members"
-          close={() => dispatch({ type: 'dialog-closed' })}
-        >
-          <Suspense fallback={<Loading inline />}>
-            <Members
-              api={api}
-              self={account.user.handle ?? null}
-              demo={Boolean(demo)}
-              leave={() => {
-                if (!retire()) return;
-                announceChange('session');
-                location.replace('/app');
-              }}
-            />
-          </Suspense>
         </Modal>
       )}
       {(dialog === 'switch' || dialog === 'account') && (

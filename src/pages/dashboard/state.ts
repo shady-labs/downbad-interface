@@ -1,7 +1,9 @@
 import type { FeatureCommand } from './contracts.ts';
 
-export type DashboardSection =
+export type FeatureSection =
   'monitors' | 'infrastructure' | 'alerts' | 'status' | 'developers';
+// Members is routed like a section but has its own sidebar entry and props.
+export type DashboardSection = FeatureSection | 'members';
 
 type Dialog =
   | 'link'
@@ -9,13 +11,12 @@ type Dialog =
   | 'switch'
   | 'account'
   | 'passkeys'
-  | 'members'
   | 'backup'
   | 'demo'
   | 'monitoring';
 
 type Command = {
-  section: DashboardSection;
+  section: FeatureSection;
   action: FeatureCommand;
   both: boolean;
   target: string | null;

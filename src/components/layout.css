@@ -24,7 +24,7 @@ input::placeholder {
   color: var(--muted);
   opacity: 0.88;
 }
-input[type='checkbox'] {
+input:is([type='checkbox'], [type='radio']) {
   width: 1rem;
   height: 1rem;
   min-height: 0;
