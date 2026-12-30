@@ -8,11 +8,11 @@
 - Give links to the home page, radar, docs and changelog a description and a
   preview image. Customers' status pages get a description but no pninefive
   artwork.
-- Put every grey in both themes on one warm hue, keeping each shade's lightness
-  so contrast is unchanged; Graphite now reads very slightly warm. Mobile pages
-  no longer resize when the browser toolbar moves, headings balance their lines,
-  short animations run at 25 fps or more and the Monitors summary names how many
-  checks are down.
+- Put every Light grey on one warm hue, keeping each shade's lightness so
+  contrast is unchanged. Graphite has a pure black background and untinted
+  greys. Mobile pages no longer resize when the browser toolbar moves, headings
+  balance their lines, short animations run at 25 fps or more and the Monitors
+  summary names how many checks are down.
 - Explain Linux signed automatic worker updates, GitHub transfer limits and
   local updates-on/updates-off controls. Keep existing installations opted out
   until the supervisor is upgraded and updates are explicitly enabled.
