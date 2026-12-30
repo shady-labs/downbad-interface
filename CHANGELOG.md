@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Map each area to its test file and show a filtered test run that proves the
+  test ran. The architecture check names untracked files and reviews every
+  commit on an unpushed branch.
 - Print advisory lab budgets from the route benchmark so a loading change is
   checked against the numbers adopted in the performance review.
 - Keep large workspaces responsive: switching servers no longer reloads every

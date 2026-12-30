@@ -262,16 +262,22 @@ function reviewBase(): string {
     git('cat-file', '-e', provided + '^{commit}');
     return provided;
   }
-  try {
-    return git('rev-parse', '--verify', '@{upstream}^{commit}');
-  } catch {
-    return git('rev-parse', '--verify', 'HEAD^');
+  // A pushed branch compares with its upstream; an unpushed one with where it
+  // left master, so every commit on the branch is reviewed, not only the last.
+  for (const ref of ['@{upstream}', 'origin/master']) {
+    try {
+      return git('merge-base', 'HEAD', ref);
+    } catch {
+      continue;
+    }
   }
+  return git('rev-parse', '--verify', 'HEAD^');
 }
 
 function assertAdditions(
   additions: readonly string[],
   reasons: ReadonlyMap<string, readonly [string, string]>,
+  untracked: ReadonlySet<string> = new Set(),
 ) {
   for (const path of additions) {
     const reason = reasons.get(path);
@@ -279,7 +285,9 @@ function assertAdditions(
       reason &&
         reason.every((text) => text && !/^(?:todo|tbd|n\/a|none)$/i.test(text)),
       path +
-        ': document its purpose and why an existing owner cannot contain it in ai/README.md',
+        (untracked.has(path)
+          ? ' is untracked: commit it with a purpose row in ai/README.md, or move scratch files to a temporary directory'
+          : ': document its purpose and why an existing owner cannot contain it in ai/README.md'),
     );
   }
 }
@@ -301,6 +309,10 @@ test('file review rejects missing, placeholder and folder-only explanations', ()
     /model.ts/,
   );
   assert.doesNotThrow(() => assertAdditions(['src/feature/'], reasons));
+  assert.throws(
+    () => assertAdditions(['notes.md'], reasons, new Set(['notes.md'])),
+    /notes.md is untracked: .*temporary directory/,
+  );
 });
 
 test('every added file and folder has a concrete purpose and reuse justification', () => {
@@ -317,6 +329,11 @@ test('every added file and folder has a concrete purpose and reuse justification
   )
     .split('\0')
     .filter((file) => file && existsSync(file));
+  const untracked = new Set(
+    git('ls-files', '-z', '--others', '--exclude-standard')
+      .split('\0')
+      .filter(Boolean),
+  );
   const reasons = new Map<string, [string, string]>();
   const guidance = readFileSync('ai/README.md', 'utf8');
   for (const row of guidance.matchAll(
@@ -342,7 +359,7 @@ test('every added file and folder has a concrete purpose and reuse justification
     ...current.filter((path) => !previous.has(path)),
     ...[...directories(current)].filter((path) => !oldDirectories.has(path)),
   ];
-  assertAdditions(additions, reasons);
+  assertAdditions(additions, reasons, untracked);
 });
 
 test('the theme initializer can run as a classic script before hydration', () => {
