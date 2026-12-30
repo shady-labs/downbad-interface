@@ -313,6 +313,47 @@ const backend = await listen(api);
 const web = await listen(createSite(backend.origin, undefined, ''));
 const errors: string[] = [];
 
+// Advisory lab budgets adopted in #52. A miss prints a line to review; it never
+// fails the run or CI, because lab timings move with the machine.
+const dashboardPath = (path: string) => /^\/(?:app|demo|admin)/.test(path);
+function review(r: {
+  path: string;
+  width: number;
+  cpu: number;
+  cache: string;
+  lcp: number;
+  bytes: number;
+  longTasks: number;
+  jsGzip: number | null;
+  inputMs: number | null;
+}) {
+  const dashboard = dashboardPath(r.path);
+  const misses = [
+    r.cpu === 4 && r.cache === 'cold' && r.lcp > (dashboard ? 600 : 300)
+      ? 'cold LCP ' + r.lcp + ' ms'
+      : '',
+    r.cache === 'warm' && r.bytes > 5120
+      ? 'warm transfer ' + r.bytes + ' B'
+      : '',
+    r.jsGzip !== null && r.jsGzip > (dashboard ? 200 : 100) * 1024
+      ? 'JS ' + Math.round(r.jsGzip / 1024) + ' KB gzip'
+      : '',
+    r.cpu === 4 && r.inputMs !== null && r.inputMs > 100
+      ? 'input ' + r.inputMs + ' ms'
+      : '',
+    r.longTasks > 1 ? r.longTasks + ' long tasks' : '',
+  ].filter(Boolean);
+  if (misses.length)
+    console.warn(
+      'Budget review',
+      r.path,
+      r.cache,
+      r.width,
+      r.cpu + '×',
+      misses.join(', '),
+    );
+}
+
 async function run(
   route: Case,
   history: History,
@@ -363,8 +404,19 @@ async function run(
           : null;
       if (cache === 'cold') await cdp.send('Profiler.stopPreciseCoverage');
       const heap = (await cdp.send('Runtime.getHeapUsage')).usedSize;
+      const jsGzip = js?.jsGzip ?? null;
       if (!route.input) {
         assert.deepEqual(errors, []);
+        if (session)
+          review({
+            ...metrics,
+            path: route.path,
+            width,
+            cpu,
+            cache,
+            jsGzip,
+            inputMs: null,
+          });
         if (session)
           console.log(
             JSON.stringify({
@@ -400,6 +452,16 @@ async function run(
           .waitFor();
       const inputMs = await page.evaluate(() => window.lab.inputMs);
       assert.deepEqual(errors, []);
+      if (session)
+        review({
+          ...metrics,
+          path: route.path,
+          width,
+          cpu,
+          cache,
+          jsGzip,
+          inputMs,
+        });
       if (session)
         console.log(
           JSON.stringify({
@@ -598,6 +660,25 @@ async function scale() {
         const lab = await page.evaluate(() => window.lab);
         for (const result of results)
           console.log(JSON.stringify({ count, width, ...result }));
+        // Advisory scale budgets from #52, at 4× CPU.
+        const limits: Record<string, number> = {
+          tabStepMs: 100,
+          slowestRangeSwitchMs: 150,
+          slowestScrollFrameMs: 100,
+        };
+        for (const result of results)
+          for (const [key, limit] of Object.entries(limits)) {
+            const value = result[key];
+            if (typeof value === 'number' && value > limit)
+              console.warn(
+                'Budget review',
+                count,
+                width,
+                result.view,
+                key,
+                value + ' ms',
+              );
+          }
         console.log(
           JSON.stringify({
             count,

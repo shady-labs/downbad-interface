@@ -188,6 +188,8 @@ before and after a change that touches loading; do not guess.
   compatibility requirement. Consolidate duplicate setup and assertions. No
   tests for prose, file renames or implementation trivia. Remove obsolete checks
   when their behavior is gone; benchmarks answer performance questions only.
+- A change that touches loading runs the relevant benchmark and reviews any
+  `Budget review` line against the budgets in the current performance note.
 - Browser rehearsals are opt-in for the changed journey:
   `scripts/rehearse/monitoring.ts` and `scripts/rehearse/github-import.ts`.
   Benchmarks are `scripts/bench/routes.ts` and `scripts/bench/radar.ts`. Build
@@ -225,32 +227,38 @@ before and after a change that touches loading; do not guess.
   partial issues and epics open until their full scope is verified. Never put
   private project data in public updates.
 
-## Current work · Large dashboards · 30 Dec 2026
+## Current work · Performance results · 30 Dec 2026
 
 Covers
-[scale stress test #51](https://github.com/shady-labs/downbad-interface/issues/51),
-the last open part of
+[results and guidance #52](https://github.com/shady-labs/downbad-interface/issues/52),
+the last part of
 [performance epic #45](https://github.com/shady-labs/downbad-interface/issues/45).
+The full matrix with every sample is on #52.
 
-- **Benchmark:** `scripts/bench/routes.ts --scale` copies the demo workspace to
-  10, 50 and 100 monitors and servers, and serves a status page with as many
-  services. It runs each size once at 4× CPU on desktop and a 390 px phone and
-  times tabbing, server switching, range switching, a 90-bin tooltip sweep,
-  scrolling and heap after garbage collection.
-- **Limits found:** switching servers on desktop grew with the server count (51
-  → 167 ms) because the linked-monitor panel read every server again on each
-  switch. The 100-service status page had 300 ms range switches and 132 ms
-  scroll frames. Monitors stayed flat (8 ms a tab step at 100).
-- **Fixes:** the server page passes its server list to the panel; status rows
-  use `content-visibility: auto`. Server switches are now 50 ms at any size,
-  100-service range switches 133 ms and scroll frames 66 ms; heap at 100 servers
-  drops from 29 to 19 MB. SVG charts, blocks, missing intervals and labels are
-  unchanged; no pagination was needed.
-- **Checked:** both themes, 320 px at 100% and 200%, keyboard sliders and
-  screen-reader labels on the 100-service page, the monitoring rehearsal and
-  three workspace switches with 100 servers that left no earlier data or
-  requests.
-- **Rollback:** revert the PR.
+- **Matrix:** the route, radar range, radar polling and scale benchmarks ran
+  once on 9e79078 (master before #161) and once on 55ff575 (after #168), same
+  machine, Node 24, Chrome 159, synthetic fixtures. The epic's original ad0c238
+  predates TypeScript and cannot run these scripts; its radar experiment (164 →
+  34.5 ms) stays the reference for the formatter change.
+- **Adopted budgets (advisory, lab):** at 4× CPU, cold LCP ≤ 300 ms on public
+  pages and ≤ 600 ms on the dashboard; a repeat visit transfers ≤ 5 KB;
+  first-load JS ≤ 100 KB gzip on public pages and ≤ 200 KB on the dashboard,
+  idle sections included; a click ≤ 100 ms; at most one long task per load;
+  radar 90d switch median ≤ 60 ms; at 100 monitors a server switch ≤ 100 ms, a
+  status range switch ≤ 150 ms and a scroll frame ≤ 100 ms.
+  `scripts/bench/routes.ts` and `radar.ts` print a `Budget review` line for a
+  miss and never fail CI; lab timings move with the machine.
+- **Unresolved:** cold radar LCP at 4× CPU rose from about 84 to 132 ms on
+  desktop and Home varies more on phones, still within budget. Heap with 100
+  servers is 19 MB against 11 MB before #161, likely the idle-loaded sections;
+  not yet profiled. API latency is not in these numbers: it belongs to the
+  backend report, `downbad-infra#75`, which is still open.
+- **Deferred:** conditional and range-specific radar reads (#49), pagination or
+  virtual lists (not needed up to 100), and splitting the dashboard chunk
+  further.
+- **Rollback:** each change reverts on its own PR: #161 (preloads, request
+  sharing, polling), #162 (fingerprinted files), #168 (server list, status
+  rows). Reverting #162 needs a deploy that also restores fixed asset names.
 
 ## File additions for this change
 
