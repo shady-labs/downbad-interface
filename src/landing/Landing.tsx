@@ -200,9 +200,7 @@ export default function Landing({ radar }: { radar?: string }) {
                 </a>
               </div>
             </section>
-            <section
-              className={`relative overflow-hidden border-t border-line`}
-            >
+            <section className="relative overflow-hidden">
               <div className="wrap relative z-1 flex flex-wrap items-end justify-between gap-8 py-16 below-40rem:py-12">
                 <h2 className="min-w-0 [overflow-wrap:anywhere] text-[length:clamp(1.9rem,3.6vw,3rem)] font-[750] tracking-[-.06em] [text-shadow:3px_3px_0_var(--background)]">
                   Find out <span className={yellow}>before</span>

@@ -463,7 +463,7 @@
 
 .machine-connect {
   width: min(100% - 2rem, 40rem);
-  margin: clamp(1rem, 8vh, 6rem) auto;
+  margin: clamp(1rem, 8svh, 6rem) auto;
   overflow-wrap: anywhere;
 }
 .machine-connect .card {
@@ -584,7 +584,7 @@
     padding: 0.65rem 0.8rem;
     align-items: center;
     overflow-y: auto;
-    max-height: 60dvh;
+    max-height: 60svh;
   }
   .rail .mobile-menu {
     display: grid;

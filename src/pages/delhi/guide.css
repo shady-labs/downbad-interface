@@ -3,14 +3,14 @@
   color-scheme: dark;
   font-family: var(--mono);
   --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
-  --background: #111315;
-  --panel: #191c1e;
-  --surface: #202426;
-  --hover: #2b3032;
-  --line: #343a3b;
-  --line-strong: #535a5a;
-  --text: #f1f0e7;
-  --muted: #a7ada8;
+  --background: oklch(18.5% 0.006 97);
+  --panel: oklch(22.4% 0.006 97);
+  --surface: oklch(25.7% 0.007 97);
+  --hover: oklch(30.5% 0.0079 97);
+  --line: oklch(34.3% 0.0083 97);
+  --line-strong: oklch(46.1% 0.0088 97);
+  --text: oklch(95.3% 0.012 97);
+  --muted: oklch(74.1% 0.0098 97);
   --focus: #ffd737;
   --action-fill: #ffd737;
   --action-hover: #ffe574;
@@ -20,15 +20,15 @@
   --glass: var(--panel);
   --glass-tint: var(--panel);
   --glass-edge: var(--line);
-  --glass-shadow: 4px 4px 0 #080a0b;
+  --glass-shadow: 4px 4px 0 oklch(14.3% 0.006 97);
   --green: #acd77e;
   --green-surface: #263122;
   --amber: #ffd082;
   --amber-surface: #372d1f;
   --red: #ffaaa0;
   --red-surface: #3e2725;
-  --signal-idle: #7e8580;
-  --signal-empty: #303637;
+  --signal-idle: oklch(60.9% 0.0111 97);
+  --signal-empty: oklch(32.8% 0.0084 97);
   --signal-up: #acd77e;
   --signal-degraded: #ffd082;
   --signal-down: #ff8778;
@@ -36,7 +36,7 @@
   --grid-pixel: color-mix(in srgb, var(--line) 55%, transparent);
   --radius-control: 2px;
   --radius-panel: 2px;
-  --fast: 110ms steps(2, end);
+  --fast: 110ms steps(3, end);
 }
 :root,
 .status-review[data-theme='graphite'] {
@@ -47,14 +47,14 @@
 :root[data-theme='light'],
 .status-review[data-theme='light'] {
   color-scheme: light;
-  --background: #f0eee4;
-  --panel: #faf8ed;
-  --surface: #eae7da;
-  --hover: #e0dccb;
-  --line: #d0ccba;
-  --line-strong: #a39e88;
-  --text: #23251d;
-  --muted: #5b5f52;
+  --background: oklch(94.8% 0.0135 97);
+  --panel: oklch(97.8% 0.0146 97);
+  --surface: oklch(92.7% 0.0176 97);
+  --hover: oklch(89.3% 0.0232 97);
+  --line: oklch(84.3% 0.0248 97);
+  --line-strong: oklch(69.7% 0.0316 97);
+  --text: oklch(26% 0.0148 97);
+  --muted: oklch(47.8% 0.0209 97);
   --focus: #465921;
   --action-fill: #ffd737;
   --action-hover: #ffca11;
@@ -63,15 +63,15 @@
   --glass: var(--panel);
   --glass-tint: var(--panel);
   --glass-edge: var(--line);
-  --glass-shadow: 4px 4px 0 #d2ceba;
+  --glass-shadow: 4px 4px 0 oklch(84.9% 0.0274 97);
   --green: #3a5725;
   --green-surface: #e1eacb;
   --amber: #794612;
   --amber-surface: #f7e6bf;
   --red: #8f3027;
   --red-surface: #f9dfd8;
-  --signal-idle: #777b68;
-  --signal-empty: #d9d6c7;
+  --signal-idle: oklch(57.4% 0.0287 97);
+  --signal-empty: oklch(87.4% 0.0205 97);
   --signal-up: #688b3d;
   --signal-degraded: #a36924;
   --signal-down: #bb5144;
@@ -160,7 +160,6 @@ body[data-surface='status'] .page-heading::after {
   font-weight: 700;
 }
 .screen-loader {
-  min-height: 100vh;
   min-height: 100svh;
 }
 .inline-loader {
@@ -283,6 +282,24 @@ code {
   color: inherit;
   letter-spacing: inherit;
 }
+
+/* Headings balance their lines; body copy never leaves one word alone on the last line. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p,
+li,
+dd,
+figcaption,
+blockquote {
+  text-wrap: pretty;
+}
+/* An opening quote mark hangs outside the text edge where the browser supports it. */
+:root {
+  hanging-punctuation: first;
+}
 button,
 .facts span,
 .action > span,
@@ -321,7 +338,7 @@ button:hover {
 }
 button.primary {
   background: var(--gold);
-  color: #171414;
+  color: var(--action-ink);
   border-color: var(--gold);
   font-weight: 780;
 }
@@ -1005,12 +1022,12 @@ footer .brand {
   :root[data-theme='light'] {
     --bg: #fff;
     --panel: #fff;
-    --line-strong: #aaa;
+    --line-strong: oklch(73.8% 0.006 97);
     --console-purple-panel: #e9def5;
     --surface: #fff;
-    --ink: #171819;
-    --muted: #333;
-    --edge: #cbcbd0;
+    --ink: oklch(20.8% 0.006 97);
+    --muted: oklch(32.1% 0.006 97);
+    --edge: oklch(84.4% 0.0069 97);
     --accent: #744f06;
     --violet: #6237a5;
     --terminal: #f6f5f0;

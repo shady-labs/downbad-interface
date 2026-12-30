@@ -68,7 +68,9 @@ function documentPage(
     guide?: boolean;
     status?: boolean;
     appOrigin?: string;
-  } = {},
+    // Search and link-preview summary; null for private or error pages.
+    description: string | null;
+  },
 ) {
   const canonical =
     options.publicPath &&
@@ -100,8 +102,8 @@ function documentPage(
           />
           <title>{title}</title>
           <link rel="icon" href="/assets/pninefive.svg" />
-          {options.page === 'home' && (
-            <meta name="description" content={brandTagline} />
+          {options.description && (
+            <meta name="description" content={options.description} />
           )}
           {options.page === 'home' && (
             <link rel="license" href="/assets/geist-mono-LICENSE.txt" />
@@ -113,8 +115,26 @@ function documentPage(
               <meta property="og:title" content={title} />
               <meta property="og:site_name" content={brandName} />
               <meta property="og:type" content="website" />
-              {options.page === 'home' && (
-                <meta property="og:description" content={brandTagline} />
+              {options.description && (
+                <meta property="og:description" content={options.description} />
+              )}
+              {/* A customer's status page is theirs: it gets no pninefive artwork. */}
+              {options.status ? (
+                <meta name="twitter:card" content="summary" />
+              ) : (
+                <>
+                  <meta
+                    property="og:image"
+                    content={publicOrigin + '/assets/preview.png'}
+                  />
+                  <meta
+                    property="og:image:alt"
+                    content="pninefive: Know when things go down, beside a pixel uptime graph"
+                  />
+                  <meta property="og:image:width" content="1200" />
+                  <meta property="og:image:height" content="630" />
+                  <meta name="twitter:card" content="summary_large_image" />
+                </>
               )}
             </>
           )}
@@ -187,6 +207,9 @@ export function homeHtml(radar?: string) {
     </div>,
     {
       page: 'home',
+      description: radar
+        ? 'Live availability of public services, from ' + brandName + ' radar.'
+        : brandTagline,
       publicPath:
         radar === '/radar/down-bad' ? '/radar/pninefive' : (radar ?? '/'),
       styles: ['app', 'home'],
@@ -208,7 +231,13 @@ export function appHtml(page: Exclude<PageKind, 'home'>, appOrigin?: string) {
     <div id="overline-root" data-page={page}>
       <Loading />
     </div>,
-    { page, appOrigin, styles: ['app', 'workspace'], noindex: true },
+    {
+      page,
+      appOrigin,
+      styles: ['app', 'workspace'],
+      noindex: true,
+      description: null,
+    },
   );
 }
 
@@ -251,7 +280,7 @@ export function recoveryHtml(
         </div>
       </main>
     </>,
-    { noindex: true, styles: ['app'] },
+    { noindex: true, styles: ['app'], description: null },
   );
 }
 
@@ -314,7 +343,17 @@ export function helpHtml(page: 'docs' | 'changelog') {
         )}
       </main>
     </>,
-    { guide: true, publicPath: '/' + page, styles: ['app'] },
+    {
+      guide: true,
+      publicPath: '/' + page,
+      styles: ['app'],
+      description:
+        page === 'docs'
+          ? 'Set up ' +
+            brandName +
+            ' monitors, server agents, alerts, status pages and assistant access.'
+          : 'What changed in ' + brandName + ', release by release.',
+    },
   );
 }
 
@@ -326,6 +365,8 @@ export function statusHtml(page: StatusSnapshot, slug: string) {
     </div>,
     {
       publicPath: '/status/' + slug,
+      description:
+        'Current status and recent incidents for ' + page.title + '.',
       theme: page.theme === 'graphite' ? 'graphite' : 'light',
       styles: ['status'],
       status: true,

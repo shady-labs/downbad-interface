@@ -58,7 +58,7 @@ export function AgentSetup() {
 
   return (
     <section
-      className="wrap ai-setup border-b border-line pt-12 pb-[54px] below-48rem:pt-8 below-48rem:pb-9"
+      className="wrap ai-setup pt-12 pb-[54px] below-48rem:pt-8 below-48rem:pb-9"
       id="ai"
       aria-labelledby="setup-heading"
     >

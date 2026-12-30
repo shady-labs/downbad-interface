@@ -12,7 +12,7 @@
 
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100svh;
 }
 /* Application surfaces own the viewport; public pages keep document scrolling. */
 body:is(
@@ -22,8 +22,7 @@ body:is(
   [data-surface='admin'],
   [data-surface='visit']
 ) {
-  height: 100vh;
-  height: 100dvh;
+  height: 100svh;
   min-height: 0;
   overflow: hidden;
   background-size: 10px 10px;
@@ -155,6 +154,24 @@ p {
   line-height: 1.55;
 }
 
+/* Headings balance their lines; body copy never leaves one word alone on the last line. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p,
+li,
+dd,
+figcaption,
+blockquote {
+  text-wrap: pretty;
+}
+/* An opening quote mark hangs outside the text edge where the browser supports it. */
+:root {
+  hanging-punctuation: first;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -197,7 +214,6 @@ p {
 }
 
 .loading {
-  min-height: 100vh;
   min-height: 100svh;
   display: flex;
   align-items: center;
@@ -222,7 +238,6 @@ p {
   font-weight: 700;
 }
 .screen-loader {
-  min-height: 100vh;
   min-height: 100svh;
 }
 .inline-loader {
