@@ -4,11 +4,11 @@ import test from 'node:test';
 import release from '../src/shared/agent-release.json' with { type: 'json' };
 import { shareOrigin } from '../src/shared/brand.ts';
 import { cliCommands } from '../src/shared/cli.ts';
-import type { Incident, StatusSnapshot } from '../src/shared/contracts.ts';
+import type { StatusSnapshot } from '../src/shared/contracts.ts';
 import { computerPrompt, machinePrompt } from '../src/shared/machine.ts';
 import { reportSignature } from '../src/server/apiGateway.ts';
 import { createSite } from '../src/server/site.ts';
-import { deferred, fixture, json, listen, setEnv, built } from './helpers.ts';
+import { deferred, fixtures, json, listen, setEnv, built } from './helpers.ts';
 
 const offline = 'http://localhost:1';
 const header = (response: Response, name: string) =>
@@ -303,7 +303,7 @@ const page: StatusSnapshot = {
     { id: 'one', name: 'Dashboard', source: 'manual', state: 'maintenance' },
   ],
   incidents: [
-    fixture<Incident>({
+    fixtures.incident({
       state: 'monitoring',
       componentId: 'one',
       title: '<script>',

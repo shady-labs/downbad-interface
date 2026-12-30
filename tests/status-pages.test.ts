@@ -7,7 +7,6 @@ import type {
   Incident,
   IncidentUpdate,
   RadarBucket,
-  RadarItem,
   Service,
   StatusSnapshot,
 } from '../src/shared/contracts.ts';
@@ -18,11 +17,11 @@ import {
   validBuckets,
 } from '../src/landing/radar/radarHistory.ts';
 import { stateOf, timing } from '../src/landing/radar/radarTime.ts';
-import { fixture, built } from './helpers.ts';
+import { fixtures, built } from './helpers.ts';
 
 const service = (fields: Partial<Service>) =>
-  fixture<Service>({ id: 'fixture', ...fields });
-const incident = (fields: Partial<Incident>) => fixture<Incident>(fields);
+  fixtures.service({ id: 'fixture', ...fields });
+const { incident } = fixtures;
 const without = (html: string) => html.replaceAll('<!-- -->', '');
 
 // ── Status page renderer ──────────────────────────────────────────────────────
@@ -370,8 +369,7 @@ const bin: Omit<RadarBucket, 'slot'> = {
   state: 'down',
   latency: 210,
 };
-type RadarWindow = NonNullable<RadarItem['windows']>[number];
-const radar = (fields: Partial<RadarItem>) => fixture<RadarItem>(fields);
+const { radar } = fixtures;
 
 test('live keeps individual readings and aligns them on the right', () => {
   const data = historyPoints(radar({ samples: [check] }), 0);
@@ -397,7 +395,7 @@ test('rolling ranges preserve slot boundaries, sparse data and outage counts', (
     const data = historyPoints(
       radar({
         samples: [check],
-        windows: [fixture<RadarWindow>({ days, until, buckets })],
+        windows: [fixtures.radarWindow({ days, until, buckets })],
       }),
       days,
     );

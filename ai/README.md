@@ -271,9 +271,10 @@ Interface part of
 Choosing a test maps each area to its file and shows a filtered run that proves
 a test ran. The architecture test now names an untracked file as untracked and,
 on an unpushed branch, reviews every commit since master instead of only the
-last. Machine-specific desktop app settings are ignored. Next: replace the
-`fixture` cast in `tests/helpers.ts` with typed builders. Rollback: revert the
-PR.
+last. Machine-specific desktop app settings are ignored. Test records come from
+the typed `fixtures` builders in `tests/helpers.ts`: each fills every required
+field, so a new required contract field fails the typecheck in one place instead
+of reaching tests as `undefined`. Rollback: revert the PR.
 
 ## File additions for this change
 

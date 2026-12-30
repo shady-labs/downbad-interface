@@ -1,10 +1,7 @@
 // Consent for assistants and machines, and the browser request client that talks to the gateway.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type {
-  AssistantPlan,
-  ConnectionRequest,
-} from '../src/shared/contracts.ts';
+import type { ConnectionRequest } from '../src/shared/contracts.ts';
 import {
   guardRequest,
   inspectDeveloperApi,
@@ -20,7 +17,7 @@ import {
   requestID,
   validEndpoint,
 } from '../src/shared/connection.ts';
-import { fixture } from './helpers.ts';
+import { fixtures } from './helpers.ts';
 
 /** Changes that are deliberately outside `ConnectionRequest` to prove runtime validation rejects them. */
 const invalid = (changes: object[]) => changes as Partial<ConnectionRequest>[];
@@ -194,8 +191,8 @@ test('browser consent accepts only the expected client, request and selected wor
 test('only active pending proposals count, including at the expiry boundary', () => {
   const plans = (
     ['pending', 'expired', 'revoked', 'cancelled', 'applied', 'stale'] as const
-  ).map((state) => fixture<AssistantPlan>({ state, expires: 20 }));
-  plans.push(fixture<AssistantPlan>({ state: 'pending', expires: 10 }));
+  ).map((state) => fixtures.assistantPlan({ state, expires: 20 }));
+  plans.push(fixtures.assistantPlan({ state: 'pending', expires: 10 }));
   assert.equal(pendingPlans(plans, 9).length, 2);
   assert.deepEqual(pendingPlans(plans, 10), [plans[0]]);
   assert.deepEqual(pendingPlans(plans, 20), []);

@@ -4,7 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Check, Monitor } from '../src/shared/contracts.ts';
 import { httpTimings, monitorReport } from '../src/shared/diagnostics.ts';
-import { fixture, importBundle } from './helpers.ts';
+import { fixtures, importBundle } from './helpers.ts';
 
 const check: Check = {
   time: Date.now(),
@@ -14,7 +14,7 @@ const check: Check = {
   httpStatus: 200,
   phases: { connectMs: 0, tlsMs: 190, firstByteMs: 560 },
 };
-const item = fixture<Monitor>({
+const item = fixtures.monitor({
   type: 'http',
   status: 'degraded',
   checkedAt: check.time,

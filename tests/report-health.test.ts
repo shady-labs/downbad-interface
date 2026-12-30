@@ -3,9 +3,9 @@ import test from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Server, ServerSample } from '../src/shared/contracts.ts';
-import { fixture, importBundle } from './helpers.ts';
+import { fixtures, importBundle } from './helpers.ts';
 
-const readings = fixture<ServerSample>({
+const readings = fixtures.serverSample({
   os: 'linux',
   time: Date.now(),
   cpu: 40,
@@ -32,7 +32,7 @@ test('agent version, report delay and offline advice follow the selected host an
   >("export * from './src/pages/dashboard/infrastructure/AgentReport.tsx';", {
     external: true,
   });
-  const server = fixture<Server>({
+  const server = fixtures.server({
     state: 'offline',
     agent: { kind: 'docker', version: 'v1.5.0' },
   });
@@ -109,7 +109,7 @@ test('missing network readings are gaps, while reported zero traffic stays neutr
   >("export * from './src/pages/dashboard/infrastructure/ServerMetrics.tsx';", {
     external: true,
   });
-  const sample = fixture<ServerSample>({ ...readings, tx: undefined });
+  const sample = fixtures.serverSample({ ...readings, tx: undefined });
   const html = renderToStaticMarkup(
     createElement(ServerMetrics, { sample, history: [sample], live: true }),
   );
