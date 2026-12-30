@@ -1,5 +1,5 @@
 // Builds browser assets into public/assets and the server renderer into dist/render.js.
-import { copyFile, mkdir, readFile, rm } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { compile } from '@tailwindcss/node';
 import { Scanner } from '@tailwindcss/oxide';
@@ -36,26 +36,32 @@ await Promise.all(
   ),
 );
 
+// Every file a page links to carries a content hash, so browsers keep it for a
+// year and a deploy can never serve a page with mismatched files.
+const fingerprint: BuildOptions = {
+  ...shared,
+  metafile: true,
+  outdir: 'public/assets',
+  entryNames: '[name]-[hash]',
+};
 const app = client();
-await Promise.all([
+const builds = await Promise.all([
   // The pre-paint theme script must run synchronously without module imports.
   build({
-    ...shared,
-    entryPoints: ['src/entries/theme-init.ts'],
-    outfile: 'public/assets/theme-init.js',
+    ...fingerprint,
+    entryPoints: { 'theme-init': 'src/entries/theme-init.ts' },
     format: 'iife',
     minify: true,
   }),
   // Keep tiny standalone scripts out of React's split graph. Otherwise even a
   // shared constant can add a network request to every dashboard load.
   build({
-    ...shared,
+    ...fingerprint,
     entryPoints: {
       guide: 'src/entries/guide.ts',
       delhi: 'src/entries/delhi.ts',
       analytics: 'src/entries/analytics.ts',
     },
-    outdir: 'public/assets',
     format: 'esm',
     minify: true,
     define: { 'process.env.NODE_ENV': '"production"' },
@@ -63,10 +69,26 @@ await Promise.all([
   app,
 ]);
 
+// The renderer links files by their unhashed name, e.g. main.js.
+const files: Record<string, string> = {};
+for (const { metafile } of builds) {
+  if (!metafile) throw new Error('A fingerprinted build has no metafile');
+  for (const [file, output] of Object.entries(metafile.outputs)) {
+    const [, base, extension] =
+      file.match(/^public\/assets\/([\w-]+)-[A-Z0-9]{8}(\.\w+)$/) ?? [];
+    if (!output.entryPoint || !base || !extension) continue;
+    const key = base + extension;
+    if (files[key]) throw new Error('Two builds emit ' + key);
+    files[key] = file.replace(/^public/, '');
+  }
+}
+
 // The browser only finds a chunk after it has downloaded the file that imports
 // it, so a page would wait for several round trips before it can hydrate. List
 // every chunk each page needs so the renderer can preload them in parallel.
-const { outputs } = (await app).metafile;
+const { metafile } = await app;
+if (!metafile) throw new Error('The client build has no metafile');
+const { outputs } = metafile;
 const output = (entry: string) =>
   Object.keys(outputs).find((file) => outputs[file]?.entryPoint === entry);
 function closure(file: string | undefined, found = new Set<string>()) {
@@ -100,13 +122,17 @@ await build({
   platform: 'node',
   format: 'esm',
   packages: 'external',
-  define: { __PRELOAD__: JSON.stringify(preload) },
+  define: {
+    __PRELOAD__: JSON.stringify(preload),
+    __ASSETS__: JSON.stringify(files),
+  },
 });
+// Tests and the release smoke check look built names up here.
+await writeFile(root + 'dist/assets.json', JSON.stringify(files, null, 2));
 
 async function client() {
   return build({
-    ...shared,
-    metafile: true,
+    ...fingerprint,
     entryPoints: {
       main: 'src/entries/main.tsx',
       'delhi-pilot': 'src/entries/delhi-pilot.tsx',
@@ -119,10 +145,7 @@ async function client() {
       status: 'src/pages/status/status.css',
       workspace: 'src/pages/dashboard/dashboard.css',
       tailwind: 'src/shared/tailwind.css',
-      'geist-mono-LICENSE': 'src/assets/geist-mono-LICENSE.txt',
-      'down-bad': 'src/assets/down-bad.svg',
     },
-    outdir: 'public/assets',
     splitting: true,
     format: 'esm',
     minify: true,
@@ -131,8 +154,6 @@ async function client() {
     loader: {
       '.png': 'file',
       '.woff2': 'file',
-      '.svg': 'copy',
-      '.txt': 'copy',
     },
     assetNames: '[name]-[hash]',
     chunkNames: 'chunks/[name]-[hash]',
@@ -140,20 +161,20 @@ async function client() {
   });
 }
 
-// Mail clients and link previews need stable paths across builds.
+// Mail clients, link previews and other sites need stable paths across builds.
 const assets = new URL('../public/assets/', import.meta.url);
 await mkdir(assets, { recursive: true });
-await copyFile(
-  new URL('down-bad.svg', assets),
-  new URL('pninefive.svg', assets),
-);
-for (const source of [
-  'assets/email/email-logo-v1.png',
-  'assets/email/email-bot-v1.png',
-  'pages/delhi/delhi-guide.png',
-]) {
+const stable: [string, string][] = [
+  ['assets/down-bad.svg', 'down-bad.svg'],
+  ['assets/down-bad.svg', 'pninefive.svg'],
+  ['assets/geist-mono-LICENSE.txt', 'geist-mono-LICENSE.txt'],
+  ['assets/email/email-logo-v1.png', 'email-logo-v1.png'],
+  ['assets/email/email-bot-v1.png', 'email-bot-v1.png'],
+  ['pages/delhi/delhi-guide.png', 'delhi-guide.png'],
+];
+for (const [source, name] of stable) {
   await copyFile(
     new URL('../src/' + source, import.meta.url),
-    new URL(source.split('/').pop() ?? source, assets),
+    new URL(name, assets),
   );
 }

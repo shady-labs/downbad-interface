@@ -1,6 +1,9 @@
 import { Suspense, lazy } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
-import { ErrorBoundary } from '../components/ErrorBoundary.tsx';
+import {
+  ErrorBoundary,
+  reloadForNewVersion,
+} from '../components/ErrorBoundary.tsx';
 import { Loading } from '../ui/feedback.tsx';
 import { useDocumentTheme } from '../shared/preferences.ts';
 
@@ -81,8 +84,13 @@ if (root) {
         location.hash,
     );
   } else if (page === 'home') {
-    void import('../landing/Landing.tsx').then(({ default: Landing }) => {
-      hydrateRoot(root, <Landing radar={root.dataset.radar} />);
-    });
+    import('../landing/Landing.tsx').then(
+      ({ default: Landing }) => {
+        hydrateRoot(root, <Landing radar={root.dataset.radar} />);
+      },
+      (error: unknown) => {
+        if (reloadForNewVersion(error)) location.reload();
+      },
+    );
   } else if (page) createRoot(root).render(app);
 }

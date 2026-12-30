@@ -3,7 +3,7 @@ import { statusHtml, type StatusSnapshot } from '#render';
 
 const pilot = '/status/pilot';
 const assets =
-  /^\/assets\/(?:pninefive\.svg|(?:theme|status|tailwind)\.css|status-history\.js|chunks\/chunk-[A-Z0-9]{8}\.js|geist-mono-[A-Z0-9]{8}\.woff2)$/;
+  /^\/assets\/(?:pninefive\.svg|(?:theme|status|tailwind)-[A-Z0-9]{8}\.css|status-history-[A-Z0-9]{8}\.js|chunks\/chunk-[A-Z0-9]{8}\.js|geist-mono-[A-Z0-9]{8}\.woff2)$/;
 
 // Keep this alias out of the session-aware gateway. Never relay request
 // credentials, response cookies, redirects or arbitrary query strings.

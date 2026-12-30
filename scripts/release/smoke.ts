@@ -13,6 +13,16 @@ if (
     'Set RELEASE_ORIGIN to the exact HTTPS origin for this project',
   );
 }
+// The build's fingerprinted names; the deployment must serve these exact files.
+const built: unknown = JSON.parse(readFileSync('./dist/assets.json', 'utf8'));
+function asset(name: string): string {
+  const file: unknown =
+    typeof built === 'object' && built !== null
+      ? Reflect.get(built, name)
+      : undefined;
+  if (typeof file !== 'string') throw new Error('No built asset ' + name);
+  return file;
+}
 async function check(path: string, status: number): Promise<void> {
   const response = await fetch(origin + path, {
     redirect: 'manual',
@@ -41,9 +51,9 @@ for (let attempt = 1; ; attempt++) {
       '/health',
       '/app',
       '/demo',
-      '/assets/main.js',
-      '/assets/app.css',
-      '/assets/theme.css',
+      asset('main.js'),
+      asset('app.css'),
+      asset('theme.css'),
     ])
       await check(path, 200);
     await check('/admin', 302);

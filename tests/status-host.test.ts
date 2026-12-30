@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
 import { createSite } from '../src/server/site.ts';
-import { listen } from './helpers.ts';
+import { listen, built } from './helpers.ts';
 
 const host = 'status.pninefive.xyz';
 const get = (base: string, path: string, method = 'GET', authority = host) =>
@@ -75,10 +75,13 @@ test('status host is a cookie-free read-only view of the pilot only', async (t) 
     assert.equal(result.status, 200);
     assert.equal(result.cookies, undefined);
     assert.match(result.body, /Public pilot/);
-    assert.doesNotMatch(result.body, /analytics.js|main.js|synthetic/);
+    assert.doesNotMatch(
+      result.body,
+      /analytics-[A-Z0-9]{8}\.js|main-[A-Z0-9]{8}\.js|synthetic/,
+    );
   }
   assert.equal((await get(site, '/', 'HEAD')).body, '');
-  assert.equal((await get(site, '/assets/status-history.js')).status, 200);
+  assert.equal((await get(site, built('status-history.js'))).status, 200);
   for (const path of [
     '/app',
     '/admin',

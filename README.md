@@ -47,9 +47,9 @@ through `OVERLINE_API_ORIGIN`.
   Completed reviews and screenshots belong in issue/PR evidence and Git history.
 
 Edit TypeScript source. `public/assets/` and `dist/` are generated, ignored
-output; the build clears stale output before regenerating it. `npm test` already
-builds and typechecks, so a local check does not need all three commands
-repeated.
+output; page files are fingerprinted and `dist/assets.json` maps their names;
+the build clears stale output before regenerating it. `npm test` already builds
+and typechecks, so a local check does not need all three commands repeated.
 
 ## Dashboard checks
 

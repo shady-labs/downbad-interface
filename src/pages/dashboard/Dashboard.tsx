@@ -145,12 +145,17 @@ export default function Dashboard({
 }
 
 // A section's code starts loading as soon as we know it is needed, not when
-// React first renders it. The same loader feeds lazy() so it is fetched once.
+// React first renders it. The same loader feeds lazy() so it is fetched once;
+// a failed early load is forgotten so opening the section tries again.
 function section<P extends object>(
   load: () => Promise<{ default: ComponentType<P> }>,
 ) {
   let started: ReturnType<typeof load> | undefined;
-  const preload = () => (started ??= load());
+  const preload = () =>
+    (started ??= load().catch((error: unknown) => {
+      started = undefined;
+      throw error;
+    }));
   return { preload, Page: lazy(preload) };
 }
 
@@ -331,11 +336,14 @@ function currentSection(): Section {
 // Fetch the open section alongside the session check, then the rest when the
 // browser is idle: a dashboard visit usually moves between sections. Slow or
 // data-saving links skip the idle step and load a section when it is opened.
-if (typeof location !== 'undefined') void sections[currentSection()].preload();
+// A failed early load surfaces when its section is opened, not here.
+const ignore = () => undefined;
+if (typeof location !== 'undefined')
+  sections[currentSection()].preload().catch(ignore);
 function preloadSections() {
   if (slowLink()) return;
   for (const key of Object.keys(sections) as Section[])
-    void sections[key].preload();
+    sections[key].preload().catch(ignore);
 }
 
 // Network Information is Chromium-only and untyped; read it as unknown.

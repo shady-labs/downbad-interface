@@ -94,6 +94,12 @@ before and after a change that touches loading; do not guess.
   subtree with stable props, never by default.
 - **Cache what is public and shared.** The public radar snapshot may be shared
   at the edge for a few seconds. Workspace data is never cached outside the tab.
+- **Fingerprint every page file.** Each script and stylesheet a page links to
+  has a content hash and is cached for a year; HTML is `no-store`. Link files
+  with `asset('name.js')` from `src/shared/assets.ts`, never a literal
+  `/assets/` path. Only URLs other sites or mail clients hold (logo, email and
+  preview images, font licence) keep a fixed name. A tab left open across a
+  deploy reloads once when a chunk is gone (`reloadForNewVersion`).
 - **Keep bundles honest.** Shared modules stay small and free of feature code so
   a chunk does not drag in another section. No new dependency for something a
   few lines can do.
@@ -219,90 +225,42 @@ before and after a change that touches loading; do not guess.
   partial issues and epics open until their full scope is verified. Never put
   private project data in public updates.
 
-## Current work · Layout cleanup and page load · 30 Dec 2026
+## Current work · Asset delivery and repeat visits · 30 Dec 2026
 
 Covers
-[cleanup epic #157](https://github.com/shady-labs/downbad-interface/issues/157)
-and part of
+[asset delivery #50](https://github.com/shady-labs/downbad-interface/issues/50),
+part of
 [performance epic #45](https://github.com/shady-labs/downbad-interface/issues/45).
-Neither is complete.
+The layout cleanup and first load work (#161) is merged and live: production
+serves the preloads and `/v1/radar` returns `x-vercel-cache: HIT`.
 
-- **Layout:** the public site moves to `src/landing/` (landing page, `radar/`,
-  `docs/` with the Markdown guides, changelog). Scripts are grouped into
-  `rehearse/`, `bench/` and `release/`. Fixtures live in `tests/fixtures/` and
-  images sit beside their page. Routes, asset URLs and the Tailwind output are
-  unchanged; the Tailwind file is byte-identical to master.
-- **Round trips:** the build records each page's chunks from the esbuild
-  metafile and the renderer emits `modulepreload` links. The homepage preloads
-  17 chunks and the demo 29 of 35; the remaining six belong to the dashboard
-  section chosen from the URL hash after load.
-- **Radar:** a successful anonymous `/v1/radar` response is cacheable at the
-  edge for 5 seconds plus 5 stale (`radarSharedSeconds`). Failures, requests
-  with credentials and responses with cookies stay `no-store`. The client
-  ignores clock skew under 15 seconds so a shared snapshot doesn't shift
-  countdowns.
-- **Dashboard:** the request client shares identical GETs (in flight or within 2
-  seconds) and clears them on any write. Sections preload with the session check
-  and the rest at idle, skipped on Save-Data or 3G-or-slower links (35 instead
-  of 43 scripts on the demo). Polling backs off after failures (up to a minute);
-  servers poll every 10 seconds instead of 5. Unchanged polls keep their
-  previous object and `Chart` skips unchanged redraws. On a 150 ms, 1.6 Mbps
-  profile with a fixture API, Monitors renders in about 3.6 s instead of 4.1 s.
-  The first-open journeys measured had no duplicate reads to remove; sharing
-  applies when panels overlap.
-- **Session preload:** `/app` and `/connect` add
-  `<link rel="preload" as="fetch" crossorigin="anonymous">` for
-  `/app/auth/session`. Chrome reuses it: one request reaches the API, starting
-  at about 170 ms instead of about 3.1 s, and sign-in appears in about 3.15 s
-  instead of 3.47 s on the same profile. Safari and Firefox are unchecked; if a
-  browser doesn't match the preload it makes one extra session request.
-- **Checks:** formatting, Node 24 typecheck, build and 169 tests pass, including
-  new tests for preloads, radar caching and shared reads. The monitoring
-  rehearsal passes in both themes at 1366, 390 and 320 px and 200% text. Browser
-  check of landing, radar, docs, changelog, Delhi and demo in Graphite and
-  Light, desktop and 375px.
-- **Not done:** edge caching is unverified until a Vercel deployment (check
-  `x-vercel-cache: HIT` on `/v1/radar`). Radar payload size (#49), large
-  dashboard stress tests (#51) and the testing audit in #157 remain open.
-- **Rollback:** revert the PR as a unit.
+- **Fingerprints:** every script and stylesheet a page links to has a content
+  hash and is immutable; the build writes their names to `dist/assets.json` and
+  the renderer links them through `asset()`. Fixed URLs remain only for the
+  logo, email and preview images and the font licence. HTML stays `no-store`.
+- **Repeat visits:** the route benchmark (all seven #50 routes, 3 sessions,
+  desktop and 390px at 4× CPU) transfers 0.6 KB on a warm load instead of 60–97
+  KB. On 150 ms / 1.6 Mbps a repeat visit paints Home in about 220 ms instead of
+  970, Docs 196 instead of 872 and the demo 516 instead of 1,200. Cold loads,
+  requests and CLS are unchanged within noise.
+- **Mixed versions:** a tab left open across a deploy reloads once when a lazy
+  chunk is gone and never loops (30-second guard). Locally, master shows "could
+  not load this page"; this branch reloads once and opens the section from the
+  new build.
+- **Measured, not changed:** executed JS is 23–31% of what the app routes
+  download (V8 coverage); most of it is React DOM, which esbuild cannot split
+  further. Docs loads under 1 KB of JS and no workspace code.
+- **Checks:** formatting, Node 24 typecheck, build and 172 tests pass, including
+  new tests for fingerprinted caching and the reload guard. The monitoring
+  rehearsal passes in both themes at 1366, 390 and 320 px and 200% text.
+- **Skipped:** the preview-deployment check in #50, by decision. A `preview/`
+  branch didn't start a Vercel build; mixed versions are verified locally only.
+- **Rollback:** revert the PR as a unit. Old hashed files aren't referenced by
+  any HTML after a rollback, so nothing needs purging.
 
 ## File additions for this change
 
-Moves and renames from the layout cleanup. No new code owners.
-
-| Path                                      | Purpose                                              | Why an existing owner cannot hold it                                                             |
-| ----------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `src/landing/`                            | Public site: landing page, radar, docs and changelog | Separates the public site from app screens in `src/pages/`; routes unchanged                     |
-| `src/landing/radar/`                      | Public radar views and timing                        | Moved from `src/pages/radar/`; only the public site uses it                                      |
-| `src/landing/docs/`                       | React docs page and Markdown guides together         | Moved from `src/pages/Docs.tsx` and `src/server/guides.ts` so both docs sources sit side by side |
-| `src/landing/AgentSetup.tsx`              | Landing assistant prompts                            | Moved from `src/pages/landing/`                                                                  |
-| `src/landing/Changelog.tsx`               | Public changelog page                                | Moved from `src/pages/`                                                                          |
-| `src/landing/FeatureArt.tsx`              | Landing feature artwork                              | Moved from `src/pages/landing/`                                                                  |
-| `src/landing/Landing.tsx`                 | Landing page                                         | Moved from `src/pages/landing/`                                                                  |
-| `src/landing/SetupIcon.tsx`               | Landing setup icons                                  | Moved from `src/pages/landing/`                                                                  |
-| `src/landing/landing.css`                 | Landing styles                                       | Moved from `src/pages/landing/`                                                                  |
-| `src/landing/radar/Radar.tsx`             | Radar page and hero                                  | Moved from `src/pages/radar/`                                                                    |
-| `src/landing/radar/RadarChart.tsx`        | Radar chart                                          | Moved from `src/pages/radar/`                                                                    |
-| `src/landing/radar/radarHistory.ts`       | Radar history slots                                  | Moved from `src/pages/radar/`                                                                    |
-| `src/landing/radar/radarTime.ts`          | Radar timing                                         | Moved from `src/pages/radar/`                                                                    |
-| `src/landing/docs/Docs.tsx`               | React `/docs` page                                   | Moved from `src/pages/`                                                                          |
-| `src/landing/docs/guides.ts`              | Markdown guides for `/llms.txt`                      | Moved from `src/server/`; the server still serves them                                           |
-| `src/assets/email/`                       | Versioned email images                               | Groups the fixed-URL email artwork apart from runtime assets                                     |
-| `src/assets/email/email-bot-v1.png`       | Email header artwork                                 | Moved from `src/assets/`; URL unchanged                                                          |
-| `src/assets/email/email-logo-v1.png`      | Email logo                                           | Moved from `src/assets/`; URL unchanged                                                          |
-| `src/pages/delhi/delhi-guide.png`         | Delhi guide preview image                            | Moved from `src/assets/` beside its only page; URL unchanged                                     |
-| `scripts/rehearse/`                       | Opt-in browser and Windows rehearsals                | Groups the former `scripts/check-*` files                                                        |
-| `scripts/rehearse/monitoring.ts`          | Monitoring browser rehearsal                         | Renamed from `scripts/check-monitoring.ts`                                                       |
-| `scripts/rehearse/github-import.ts`       | GitHub import browser rehearsal                      | Renamed from `scripts/check-github-import.ts`                                                    |
-| `scripts/rehearse/windows-enrollment.ps1` | Windows enrollment CI check                          | Renamed from `scripts/check-machine.ps1`                                                         |
-| `scripts/bench/`                          | Opt-in benchmarks                                    | Groups the former `scripts/benchmark-*` files                                                    |
-| `scripts/bench/routes.ts`                 | Route benchmark                                      | Renamed from `scripts/benchmark-routes.ts`                                                       |
-| `scripts/bench/radar.ts`                  | Radar benchmark                                      | Renamed from `scripts/benchmark-radar.ts`                                                        |
-| `scripts/release/`                        | Production release checks                            | Groups release-only tools apart from build and rehearsals                                        |
-| `scripts/release/check-production.sh`     | Production preflight                                 | Moved from `scripts/`                                                                            |
-| `scripts/release/smoke.ts`                | Post-release smoke check                             | Moved from `scripts/`                                                                            |
-| `tests/fixtures/`                         | Fixed test inputs                                    | One home for fixtures instead of per-topic folders in `tests/`                                   |
-| `tests/fixtures/releases/`                | Signed release fixture                               | Moved from `tests/releases/`; bytes unchanged                                                    |
-| `tests/fixtures/releases/SHA256SUMS`      | Signed checksums fixture                             | Moved; bytes unchanged                                                                           |
-| `tests/fixtures/releases/SHA256SUMS.sig`  | Checksums signature fixture                          | Moved; bytes unchanged                                                                           |
-| `tests/report-health.test.ts`             | Report health tests                                  | Renamed from `reportHealth.test.ts` to match the other test names                                |
+| Path                           | Purpose                                                    | Why an existing owner cannot hold it                                                                                              |
+| ------------------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `src/shared/assets.ts`         | Built names of fingerprinted page files and preload chunks | The renderer and the Delhi page both need it; pages cannot import from `entries`, and `brand.ts` holds identity, not build output |
+| `tests/version-reload.test.ts` | Reload-once guard for tabs left open across a deploy       | Tests a component helper with its own `sessionStorage` and clock stubs; no existing test bundles `ErrorBoundary`                  |
