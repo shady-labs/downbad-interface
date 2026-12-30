@@ -4,12 +4,12 @@
   font-family: var(--mono);
   --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
   /* Cartridge plum: neutrals lean purple so yellow and purple share one screen. */
-  --background: #16121f;
-  --panel: #1f1a2e;
-  --surface: #252036;
-  --hover: #2d2742;
-  --line: #3a3256;
-  --line-strong: #574c78;
+  --background: #0c0a12;
+  --panel: #13101b;
+  --surface: #191522;
+  --hover: #211b2d;
+  --line: #29233d;
+  --line-strong: #473d63;
   --text: #f3eddb;
   --muted: #b4aac8;
   --focus: #ffd447;
@@ -21,21 +21,21 @@
   --glass: var(--panel);
   --glass-tint: var(--panel);
   --glass-edge: var(--line);
-  --glass-shadow: 4px 4px 0 #0c0912;
-  --green: #acd77e;
-  --green-surface: #263122;
-  --amber: #ffd082;
-  --amber-surface: #372d1f;
+  --glass-shadow: 4px 4px 0 #050408;
+  --healthy: var(--action-fill);
+  --healthy-surface: #231d0b;
+  --attention: var(--console-purple);
+  --attention-surface: var(--console-purple-panel);
   --red: #ffaaa0;
-  --red-surface: #3e2725;
+  --red-surface: #2f1c1b;
   --signal-idle: #8a80a0;
-  --signal-empty: #332b48;
+  --signal-empty: #241e34;
   --signal-up: #acd77e;
   --signal-degraded: #ffd082;
   --signal-down: #ff8778;
   --graph: var(--action-fill);
   /* Whisper dots: about 1.05:1 against the background, felt more than seen. */
-  --grid-pixel: #221c31;
+  --grid-pixel: #181422;
   --radius-control: 2px;
   --radius-panel: 2px;
   --fast: 110ms steps(3, end);
@@ -43,7 +43,7 @@
 :root,
 .status-review[data-theme='graphite'] {
   --console-purple: #b9a1ff;
-  --console-purple-panel: #2e2550;
+  --console-purple-panel: #221c3c;
 }
 
 :root[data-theme='light'],
@@ -68,10 +68,10 @@
   --glass-edge: var(--line);
   --glass-shadow: 4px 4px 0 #e2d8ba;
   --grid-pixel: #ece5cf;
-  --green: #3a5725;
-  --green-surface: #e1eacb;
-  --amber: #794612;
-  --amber-surface: #f7e6bf;
+  --healthy: var(--graph);
+  --healthy-surface: #f6e8b0;
+  --attention: var(--console-purple);
+  --attention-surface: var(--console-purple-panel);
   --red: #8f3027;
   --red-surface: #f9dfd8;
   --signal-idle: #8e8399;
@@ -140,16 +140,16 @@
 }
 
 .pill:is(.operational, .delivered, .resolved) {
-  background: var(--green-surface);
-  color: var(--green);
+  background: var(--healthy-surface);
+  color: var(--healthy);
 }
 .pill:is(.down, .failed) {
   background: var(--red-surface);
   color: var(--red);
 }
 .pill:is(.degraded, .pending, .queued, .investigating, .identified) {
-  background: var(--amber-surface);
-  color: var(--amber);
+  background: var(--attention-surface);
+  color: var(--attention);
 }
 
 :focus-visible {

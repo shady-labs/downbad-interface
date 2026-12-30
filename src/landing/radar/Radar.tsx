@@ -150,7 +150,7 @@ function useNow(offset: number) {
 
 function uptime(item: RadarItem, days: number) {
   const window = item.windows?.find((w) => w.days === (days || 1));
-  if (!window) return '—';
+  if (!window) return '';
   return percent(window.passing, window.total);
 }
 
@@ -247,7 +247,7 @@ export function RadarHero({ feed }: { feed: Feed }) {
           <div className={statCell}>
             {period(days || 1)} uptime
             <strong className={statValue}>
-              {item ? uptime(item, days || 1) : '—'}
+              {item && uptime(item, days || 1)}
             </strong>
           </div>
           <div className={statCell + ' [border-left:1px_solid_var(--line)]'}>
@@ -343,7 +343,7 @@ function Detail({
       </div>
       <div className="radar-bar">
         <strong>
-          {period(selected)} uptime · {uptime(item, selected)}
+          {period(selected)} uptime{current && ' · ' + uptime(item, selected)}
         </strong>
         <small>
           {current
@@ -650,21 +650,23 @@ export function Radar({ path, feed }: { path: string; feed: Feed }) {
                     <History key={days} item={item} days={days} />
                     <b>{ms(item.samples?.at(-1)?.latency)}</b>
                     <div>
-                      <strong>
-                        {uptime(item, days)} · {period(days || 1)}
-                      </strong>
-                      <small>
-                        {window
-                          ? window.total +
-                            (window.total === 1 ? ' check' : ' checks') +
-                            ' · ' +
-                            coverage(
-                              window.since,
-                              window.observed ?? item.checked ?? window.since,
-                            ) +
-                            ' observed'
-                          : 'No checks'}
-                      </small>
+                      {window && (
+                        <>
+                          <strong>
+                            {uptime(item, days)} · {period(days || 1)}
+                          </strong>
+                          <small>
+                            {window.total +
+                              (window.total === 1 ? ' check' : ' checks') +
+                              ' · ' +
+                              coverage(
+                                window.since,
+                                window.observed ?? item.checked ?? window.since,
+                              ) +
+                              ' observed'}
+                          </small>
+                        </>
+                      )}
                     </div>
                     <span>↗</span>
                     <small className="check-clock">

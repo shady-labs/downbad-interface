@@ -1,9 +1,10 @@
 .monitor-line {
   min-width: 0;
   display: grid;
-  grid-template-columns:
-    minmax(0, 1.4fr) minmax(0, 1.25fr) 7.8rem minmax(0, 1fr)
-    auto;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.25fr) 7.8rem minmax(
+      0,
+      1fr
+    );
   align-items: center;
   gap: 1rem;
   padding: 1.2rem 0;
@@ -24,7 +25,10 @@
   color: var(--muted);
   margin-top: 0.25rem;
 }
+/* The row opens through its name link, stretched underneath; the strip stays above it so its readings can still be inspected. */
 .react-dashboard .monitor-line .console-checks {
+  position: relative;
+  z-index: 1;
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -90,7 +94,7 @@ details[open] > summary {
 .monitor-line > * {
   min-width: 0;
 }
-.monitor-line > .pill {
+.monitor-line > .monitor-state {
   justify-self: start;
 }
 @media (max-width: 62.5rem) {
@@ -107,7 +111,7 @@ details[open] > summary {
   .monitor-line > :first-child {
     grid-column: 1/-1;
   }
-  .monitor-line > .pill {
+  .monitor-line > .monitor-state {
     grid-area: 2/1;
     justify-self: start;
   }
@@ -118,9 +122,6 @@ details[open] > summary {
   }
   .monitor-line > .console-checks {
     grid-area: 3/1/4/3;
-  }
-  .monitor-line > button:last-child {
-    display: none;
   }
   .monitor-line.monitor-labels {
     display: none;
@@ -143,7 +144,7 @@ details[open] > summary {
   }
 }
 @container (max-width:16rem) {
-  .monitor-line > .pill {
+  .monitor-line .pill {
     white-space: normal;
     overflow-wrap: anywhere;
   }

@@ -139,7 +139,7 @@
   stroke-width: 1.25;
 }
 .react-nav a[aria-current='page'] .console-icon {
-  color: var(--green);
+  color: var(--healthy);
 }
 .react-rail-actions {
   border-top: 1px solid var(--line);
