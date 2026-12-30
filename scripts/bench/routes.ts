@@ -1,10 +1,15 @@
 // Disposable local route benchmark. Build first; pass --smoke for a short run or --matrix for all histories.
+// Covers every route #50 names. Load-only routes (no input) report paint, requests and bytes, and cold
+// loads add JS sizes: gzip of what was requested, the raw size, and the bytes V8 actually executed.
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { readFileSync } from 'node:fs';
 import { cpus } from 'node:os';
+import { gzipSync } from 'node:zlib';
 import express from 'express';
 import { createSite } from '../../src/server/site.ts';
 import type {
+  AdminOverview,
   Monitor,
   RadarItem,
   StatusSnapshot,
@@ -109,7 +114,12 @@ function fixtures(history: History) {
 
 const playwright: string = process.env.PLAYWRIGHT_MODULE || 'playwright';
 const { chromium } = await import(playwright);
-const cases = [
+type Case = { path: string; ready: string; input: string | null };
+const cases: Case[] = [
+  { path: '/', ready: 'main h1', input: null },
+  { path: '/docs', ready: 'main h1', input: null },
+  { path: '/demo#monitors', ready: '#new-monitor', input: null },
+  { path: '/admin', ready: 'main', input: null },
   {
     path: '/radar',
     ready: '.radar-chart',
@@ -141,6 +151,25 @@ const api = express()
     res.json({ plans: [], items: [] }),
   )
   .get('/app/api/workspace', (_req, res) => res.json({ monitorLimit: 50 }))
+  // God Mode renders its page shell once the upstream accepts /admin.
+  .get('/admin', (_req, res) => res.json({}))
+  .get('/admin/overview', (_req, res) => {
+    const overview: AdminOverview = {
+      handle: 'lab',
+      now: Date.now(),
+      until: Date.now() + 3600000,
+      worker: true,
+      canManageAdmins: false,
+      settings: { heartbeat: Date.now(), capacity: 100 },
+      workspaces: [],
+      users: [],
+      servers: [],
+      monitors: [],
+      deliveries: [],
+      audit: [],
+    };
+    res.json(overview);
+  })
   .get(['/app/api/servers', '/app/api/links'], (_req, res) =>
     res.json({ items: [] }),
   );
@@ -231,7 +260,43 @@ function snapshot() {
     assets: assets.length,
     transfers: assets.filter((a) => a.transferSize > 0).length,
     bytes: assets.reduce((n, a) => n + a.transferSize, 0),
+    scripts: assets
+      .map((a) => new URL(a.name).pathname)
+      .filter((path) => path.endsWith('.js')),
   };
+}
+
+type Coverage = {
+  result: {
+    url: string;
+    functions: {
+      ranges: { startOffset: number; endOffset: number; count: number }[];
+    }[];
+  }[];
+};
+// Requested JS: gzip and raw size from the build, executed bytes from V8 block coverage.
+function javascript(scripts: string[], coverage: Coverage) {
+  let gzip = 0,
+    raw = 0,
+    executed = 0;
+  for (const path of new Set(scripts)) {
+    const source = readFileSync('public' + path);
+    gzip += gzipSync(source).length;
+    raw += source.length;
+    const used = new Uint8Array(source.length);
+    for (const script of coverage.result)
+      if (URL.canParse(script.url) && new URL(script.url).pathname === path)
+        // Nested ranges follow their parent, so later ranges override.
+        for (const fn of script.functions)
+          for (const range of fn.ranges)
+            used.fill(
+              range.count > 0 ? 1 : 0,
+              range.startOffset,
+              range.endOffset,
+            );
+    executed += used.reduce((n, byte) => n + byte, 0);
+  }
+  return { jsGzip: gzip, jsRaw: raw, jsExecuted: executed };
 }
 
 const browser = await chromium.launch({
@@ -246,7 +311,7 @@ const web = await listen(createSite(backend.origin, undefined, ''));
 const errors: string[] = [];
 
 async function run(
-  route: (typeof cases)[number],
+  route: Case,
   history: History,
   cpu: number,
   width: number,
@@ -273,16 +338,47 @@ async function run(
     for (const cache of ['cold', 'warm']) {
       // The workspace uses hash navigation. Reset its document while retaining the HTTP cache.
       if (cache === 'warm') await page.goto('about:blank');
+      if (cache === 'cold') {
+        await cdp.send('Profiler.enable');
+        await cdp.send('Profiler.startPreciseCoverage', {
+          callCount: false,
+          detailed: true,
+        });
+      }
       await page.goto(web.origin + route.path);
       await page.locator(route.ready).first().waitFor();
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(150);
-      const metrics = await page.evaluate(snapshot);
+      const { scripts, ...metrics } = await page.evaluate(snapshot);
       assert(
         metrics.fcp && metrics.lcp && metrics.assets,
         route.path + ' missing paint or assets',
       );
+      const js =
+        cache === 'cold'
+          ? javascript(scripts, await cdp.send('Profiler.takePreciseCoverage'))
+          : null;
+      if (cache === 'cold') await cdp.send('Profiler.stopPreciseCoverage');
       const heap = (await cdp.send('Runtime.getHeapUsage')).usedSize;
+      if (!route.input) {
+        assert.deepEqual(errors, []);
+        if (session)
+          console.log(
+            JSON.stringify({
+              path: route.path,
+              history,
+              width,
+              cpu,
+              session,
+              cache,
+              ...metrics,
+              ...js,
+              heap,
+              inputMs: null,
+            }),
+          );
+        continue;
+      }
       const input = page.locator(route.input).first();
       if (width < 600) await input.tap();
       else await input.click();
@@ -311,6 +407,7 @@ async function run(
             session,
             cache,
             ...metrics,
+            ...js,
             heap,
             inputMs,
           }),

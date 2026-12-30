@@ -2,6 +2,7 @@ import { once } from 'node:events';
 import { createServer, type RequestListener } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { TestContext } from 'node:test';
+import { readFileSync } from 'node:fs';
 import { writeFile, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -92,4 +93,15 @@ export function deferred(): { promise: Promise<void>; resolve: () => void } {
     resolve = done;
   });
   return { promise, resolve };
+}
+
+/** The served path of a fingerprinted page asset, such as `main.js` → `/assets/main-HASH.js`. */
+export function built(name: string): string {
+  const files: unknown = JSON.parse(readFileSync('dist/assets.json', 'utf8'));
+  const file: unknown =
+    typeof files === 'object' && files !== null
+      ? Reflect.get(files, name)
+      : undefined;
+  if (typeof file !== 'string') throw new Error('No built asset ' + name);
+  return file;
 }

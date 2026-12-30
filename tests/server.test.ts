@@ -8,7 +8,7 @@ import type { Incident, StatusSnapshot } from '../src/shared/contracts.ts';
 import { computerPrompt, machinePrompt } from '../src/shared/machine.ts';
 import { reportSignature } from '../src/server/apiGateway.ts';
 import { createSite } from '../src/server/site.ts';
-import { deferred, fixture, json, listen, setEnv } from './helpers.ts';
+import { deferred, fixture, json, listen, setEnv, built } from './helpers.ts';
 
 const offline = 'http://localhost:1';
 const header = (response: Response, name: string) =>
@@ -77,6 +77,44 @@ test('each page preloads every chunk it hydrates with in one round trip', async 
   }
 });
 
+test('pages link only fingerprinted, immutable files and are never stored', async (t) => {
+  const base = await listen(t, createSite(offline));
+  // Only these keep a fixed URL, because other sites and mail clients hold it.
+  const stable = new Set([
+    '/assets/pninefive.svg',
+    '/assets/geist-mono-LICENSE.txt',
+  ]);
+  for (const path of [
+    '/',
+    '/radar',
+    '/docs',
+    '/changelog',
+    '/delhi',
+    '/app',
+    '/connect',
+    '/demo',
+  ]) {
+    const page = await fetch(base + path, { headers: { accept: 'text/html' } });
+    assert.equal(page.headers.get('cache-control'), 'no-store', path);
+    const files = [
+      ...(await page.text()).matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g),
+    ]
+      .map((match) => match[1] ?? '')
+      .filter((href) => !stable.has(href));
+    assert.ok(files.length > 1, path);
+    for (const href of files) {
+      assert.match(href, /-[A-Z0-9]{8}\.(?:js|css)$/, path + ' links ' + href);
+      const file = await fetch(base + href);
+      assert.equal(
+        file.headers.get('cache-control'),
+        'public, max-age=31536000, immutable',
+        href,
+      );
+      await file.body?.cancel();
+    }
+  }
+});
+
 test('public UI and demo work without an API or secrets', async (t) => {
   const base = await listen(t, createSite(offline));
   const home = await fetch(base, { headers: { accept: 'text/html' } });
@@ -103,7 +141,7 @@ test('public UI and demo work without an API or secrets', async (t) => {
   assert.match(header(demo, 'content-security-policy'), /connect-src 'none'/);
   assert.match(await demo.text(), /<body\b[^>]*data-demo="">/);
   assert.equal(demo.headers.get('set-cookie'), null);
-  const css = await (await fetch(base + '/assets/theme.css')).text();
+  const css = await (await fetch(base + built('theme.css'))).text();
   const fontName = css.match(/geist-mono-[A-Z0-9]+\.woff2/)?.[0];
   assert.ok(fontName);
   const font = await fetch(base + '/assets/' + fontName);
@@ -113,15 +151,15 @@ test('public UI and demo work without an API or secrets', async (t) => {
       .toString(),
     'wOF2',
   );
-  const main = await (await fetch(base + '/assets/main.js')).text();
+  const main = await (await fetch(base + built('main.js'))).text();
   const lazy = main.match(/\.\/chunks\/[^"']+\.js/)?.[0];
   assert.ok(lazy);
   assert.equal((await fetch(base + '/assets/' + lazy.slice(2))).status, 200);
   for (const path of [
-    '/assets/main.js',
-    '/assets/app.css',
-    '/assets/theme.css',
-    '/assets/status-history.js',
+    built('main.js'),
+    built('app.css'),
+    built('theme.css'),
+    built('status-history.js'),
     '/assets/pninefive.svg',
     '/assets/down-bad.svg',
     '/overline.svg',

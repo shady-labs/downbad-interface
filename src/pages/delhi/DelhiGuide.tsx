@@ -1,6 +1,7 @@
 import { DelhiSkyline } from './DelhiSkyline.tsx';
 import { Brand } from '../../components/Brand.tsx';
 import { brandName, publicOrigin } from '../../shared/brand.ts';
+import { asset } from '../../shared/assets.ts';
 
 const windows = String.raw`1..3 | ForEach-Object {
   $fmt = 'http=%{http_code} first=%{time_starttransfer} total=%{time_total}\n'
@@ -70,9 +71,9 @@ export function DelhiGuide() {
         <meta property="og:image:height" content="630" />
         <link rel="icon" href="/assets/pninefive.svg" />
         <link rel="license" href="/assets/geist-mono-LICENSE.txt" />
-        <link rel="stylesheet" href="/assets/delhi-style.css" />
-        <script src="/assets/theme-init.js" />
-        <script type="module" src="/assets/delhi.js" />
+        <link rel="stylesheet" href={asset('delhi-style.css')} />
+        <script src={asset('theme-init.js')} />
+        <script type="module" src={asset('delhi.js')} />
       </head>
       <body data-surface="guide">
         <header>

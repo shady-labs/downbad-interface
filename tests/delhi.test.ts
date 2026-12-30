@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSite } from '../src/server/site.ts';
 import { readDelhiChecks } from '../src/pages/delhi/healthResults.ts';
-import { listen } from './helpers.ts';
+import { listen, built } from './helpers.ts';
 const summary = (value: string) => readDelhiChecks(value)?.summary ?? null;
 
 test('Delhi field guide is public, self-contained and independent of the API', async (t) => {
@@ -23,10 +23,17 @@ test('Delhi field guide is public, self-contained and independent of the API', a
     html,
     /property="og:image" content="https:\/\/pninefive.xyz\/assets\/delhi-guide.png"/,
   );
-  assert.doesNotMatch(html, /analytics\.js|main\.js|<form|<script[^>]*>[^<]+/);
-  for (const file of ['delhi.js', 'delhi-style.css', 'delhi-guide.png']) {
-    assert.ok(html.includes('/assets/' + file));
-    assert.equal((await fetch(base + '/assets/' + file)).status, 200);
+  assert.doesNotMatch(
+    html,
+    /analytics-[A-Z0-9]{8}\.js|main-[A-Z0-9]{8}\.js|<form|<script[^>]*>[^<]+/,
+  );
+  for (const file of [
+    built('delhi.js'),
+    built('delhi-style.css'),
+    '/assets/delhi-guide.png',
+  ]) {
+    assert.ok(html.includes(file));
+    assert.equal((await fetch(base + file)).status, 200);
   }
   assert.ok(html.includes('curl.exe -q -sS --max-time 10'));
   assert.ok(html.includes('curl -q -sS --max-time 10'));

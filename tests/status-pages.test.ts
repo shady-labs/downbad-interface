@@ -18,7 +18,7 @@ import {
   validBuckets,
 } from '../src/landing/radar/radarHistory.ts';
 import { stateOf, timing } from '../src/landing/radar/radarTime.ts';
-import { fixture } from './helpers.ts';
+import { fixture, built } from './helpers.ts';
 
 const service = (fields: Partial<Service>) =>
   fixture<Service>({ id: 'fixture', ...fields });
@@ -257,7 +257,10 @@ test('public status keeps the 90-day default, supports shorter ranges and escape
     assert.ok(html.includes('>' + range + '</button>'));
   assert.match(html, /75.00%/);
   assert.doesNotMatch(html, /<script>sample/);
-  assert.match(html, /type="module" src="\/assets\/status-history.js"/);
+  assert.match(
+    html,
+    /type="module" src="\/assets\/status-history-[A-Z0-9]{8}\.js"/,
+  );
 });
 
 test('public freshness is independent from a newly rendered page and manual state', () => {
@@ -467,7 +470,7 @@ test('startup and radar show one labeled status with a decorative pixel bot', ()
 });
 
 test('both themes ship all ten frames and reduced motion has a static pose', () => {
-  const css = readFileSync('public/assets/app.css', 'utf8');
+  const css = readFileSync('public' + built('app.css'), 'utf8');
   const path = css.match(/pixel-bot-[A-Z0-9]+\.png/)?.[0];
   assert.ok(path);
   const png = readFileSync('public/assets/' + path);
