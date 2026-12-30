@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Clicking a Monitors row's check time shows the exact time again instead of
+  opening the check. radar's scope no longer covers its counts on phones, the
+  agent line in Infrastructure keeps "Last agent report" on one line, and the
+  public changelog describes the 30 Dec look.
 - Members & invitations now has its own sidebar entry, and the public changelog
   explains that existing workspaces already belong to your own organization.
 - Easier reading on the home page: body text is larger, the headline fits on two

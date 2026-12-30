@@ -484,8 +484,7 @@ function scopeBlips(items: RadarItem[], now: number): Blip[] {
 function Scope({ items, now }: { items: RadarItem[]; now: number }) {
   return (
     <svg
-      className={`scope mr-[6%] rounded-[50%] bg-panel below-58rem:mr-0
-    below-44rem:absolute below-44rem:top-[2.6rem] below-44rem:right-0`}
+      className="scope mr-[6%] shrink-0 rounded-[50%] bg-panel below-58rem:mr-0"
       viewBox="-105 -105 210 210"
       aria-hidden="true"
     >
@@ -562,8 +561,8 @@ export function Radar({ path, feed }: { path: string; feed: Feed }) {
       aria-label="pninefive radar"
     >
       {!slug && (
-        <div className="flex items-center justify-between gap-4 mb-[1.8rem] border-b border-line pb-[2.3rem] below-44rem:relative below-44rem:mb-0 below-44rem:pb-[1.2rem]">
-          <div>
+        <div className="flex items-center justify-between gap-4 mb-[1.8rem] border-b border-line pb-[2.3rem] below-44rem:mb-0 below-44rem:pb-[1.2rem]">
+          <div className="min-w-0">
             <h1 className={radarTitle}>
               what’s down
               <br />

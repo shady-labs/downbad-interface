@@ -20,6 +20,25 @@ export function Changelog() {
         </p>
       </section>
       <section>
+        <h2>30 Dec 2026 · A calmer look</h2>
+        <p>
+          Graphite is now a deep plum night instead of black and grey, and Light
+          is warm paper with plum ink. The page dots fade to a whisper, and the
+          loader is a small pixel heartbeat. Your theme choice is kept.
+        </p>
+        <p>
+          Each signal colour means one thing everywhere: yellow is healthy,
+          purple needs attention and coral is down. Monitors shows a status word
+          only when a check is not healthy, and clicking anywhere on a row opens
+          the check.
+        </p>
+        <p>
+          The <a href="/radar">radar</a> scope sweeps with a single beam. Each
+          ping ripples as the beam passes and its latest reading rises in its
+          signal colour. The home page has larger text and a two-line headline.
+        </p>
+      </section>
+      <section>
         <h2>29 Dec 2026 · Monitoring and setup</h2>
         <p>
           Review the endpoint and scope before saving. GitHub import shows the

@@ -22,8 +22,11 @@ export function AgentReport({
   return (
     <>
       <p className="hint">
-        Agent {server.agent?.version || 'version unknown'} · Last agent report{' '}
-        <ObservedAt at={sample.time} label="Last agent report" />
+        Agent {server.agent?.version || 'version unknown'} ·{' '}
+        <span className="whitespace-nowrap">
+          Last agent report{' '}
+          <ObservedAt at={sample.time} label="Last agent report" />
+        </span>
       </p>
       {refreshFailed ? (
         <p className="hint">
