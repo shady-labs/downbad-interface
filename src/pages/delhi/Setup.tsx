@@ -287,13 +287,13 @@ function LinuxSetup({
         <code>uname -m</code>: x86_64 needs Linux x64; aarch64 needs Linux
         ARM64. No root access is needed.{' '}
         {ongoing
-          ? 'Ongoing hosting uses your systemd user manager and manual updates.'
+          ? 'Ongoing hosting uses your systemd user manager and signed automatic worker updates.'
           : 'Keep the terminal open during the trial. No service or automatic updates.'}
       </p>
       <p>
-        Obtain a reviewed build and its checksum from the coordinator through a
-        trusted channel. Public signed Linux downloads are not available yet. Do
-        not use the monitoring agent or the Windows executable.
+        Obtain the coordinator’s verified Linux release or reviewed source
+        build, matching checksum and verification instructions through a trusted
+        channel. Do not use the monitoring agent or the Windows executable.
       </p>
       <details>
         <summary>Build from reviewed source</summary>
@@ -321,7 +321,7 @@ function LinuxSetup({
       </p>
       <p>
         {ongoing
-          ? 'After matching, type yes at the local installation prompt to install the systemd user service. It runs while the user manager is active; boot without login needs administrator-configured lingering. Use status to check the service, pause to stop and remove to uninstall. Updates are manual.'
+          ? 'After matching, type yes at the local installation prompt to install the systemd user service. It runs while the user manager is active; boot without login needs administrator-configured lingering. Use status to check the service, pause to stop and remove to uninstall. Signed worker updates can be disabled locally with updates-off. Existing installations opt in with updates-on after upgrading their supervisor.'
           : 'Ctrl+C stops checks.'}{' '}
         Reopen the same build with <code>{command} run</code> after pairing.
         Local state stays in your private Linux configuration directory.{' '}
