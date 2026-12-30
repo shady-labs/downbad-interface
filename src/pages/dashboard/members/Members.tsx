@@ -1,0 +1,625 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type {
+  OrganizationInvitation,
+  OrganizationMember,
+  OrganizationRole,
+  OrganizationView,
+  Workspace,
+} from '../../../shared/contracts.ts';
+import { HttpError, type Request } from '../../../shared/http.ts';
+import { useResource } from '../../../shared/useResource.ts';
+import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
+import { Input } from '../../../ui/controls.tsx';
+import { Loading } from '../../../ui/feedback.tsx';
+import { describeEvent, memberActions, roleNames, roleScope } from './model.ts';
+
+const day = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
+const moment = new Intl.DateTimeFormat(undefined, {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+});
+
+type Editing =
+  | { kind: 'remove'; member: OrganizationMember }
+  | { kind: 'role'; member: OrganizationMember }
+  | { kind: 'projects'; member: OrganizationMember }
+  | { kind: 'invite' }
+  | null;
+
+/**
+ * People in the current project's organization. Every change names the exact
+ * person and the role this screen showed, so a stale screen gets a conflict
+ * instead of acting on someone whose standing changed.
+ */
+export default function Members({
+  api,
+  self,
+  demo,
+  leave,
+}: {
+  api: Request;
+  self: string | null;
+  demo: boolean;
+  /** Called after the signed-in person leaves; their access here is gone. */
+  leave(): void;
+}) {
+  const load = useCallback(
+    (signal: AbortSignal) =>
+      api<OrganizationView>('/organization', 'GET', undefined, signal),
+    [api],
+  );
+  const { data, error, refresh } = useResource(load, 0);
+  const [editing, edit] = useState<Editing>(null);
+  const [link, setLink] = useState<{ email: string; url: string } | null>(null);
+  const [notice, setNotice] = useState('');
+  const opener = useRef<HTMLElement | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (editing) panel.current?.focus();
+  }, [editing]);
+
+  function open(next: Editing, button: HTMLElement) {
+    opener.current = button;
+    setNotice('');
+    edit(next);
+  }
+  function close(message = '') {
+    edit(null);
+    setNotice(message);
+    // Return focus to the control that opened the panel when it still exists.
+    requestAnimationFrame(() =>
+      (opener.current?.isConnected
+        ? opener.current
+        : panel.current?.closest('dialog')
+      )?.focus(),
+    );
+  }
+  async function write(
+    path: string,
+    method: 'POST' | 'PATCH' | 'DELETE',
+    body?: object,
+  ) {
+    try {
+      return await api<{ link?: string } | null>(path, method, body);
+    } catch (failure) {
+      if (failure instanceof HttpError && failure.status === 409) refresh();
+      throw failure;
+    }
+  }
+
+  if (!data) {
+    if (error) return <p role="alert">{error}</p>;
+    return <Loading inline label="Loading members…" />;
+  }
+  const view = data;
+  const manager = view.role === 'owner' || view.role === 'admin';
+  const projectName = (slug: string) =>
+    view.projects.find((p) => p.slug === slug)?.name ?? slug;
+
+  return (
+    <div className="grid gap-4">
+      <p className="m-0">
+        <strong>{view.name}</strong> · Your role: {roleNames[view.role]}
+        <small className="block text-muted">{roleScope[view.role]}</small>
+      </p>
+      {demo && (
+        <p className="hint m-0">
+          A sample team. Invitations are not sent from the demo.
+        </p>
+      )}
+      <p role="status" className="m-0 empty:hidden">
+        {notice}
+      </p>
+      {link && (
+        <section className="grid gap-2" aria-label="Invitation link">
+          <p className="m-0">
+            Send this link to {link.email} yourself. It is shown once, works
+            once and expires in 7 days.
+          </p>
+          <CopyValue label="Invitation link" value={link.url} />
+          <button
+            type="button"
+            className="button quiet compact justify-self-start"
+            onClick={() => setLink(null)}
+          >
+            Done
+          </button>
+        </section>
+      )}
+
+      {editing && (
+        <div
+          ref={panel}
+          tabIndex={-1}
+          className="grid gap-2 p-3 border border-line rounded-(--radius-control) focus-visible:[outline:2px_solid_var(--focus)]"
+        >
+          {editing.kind === 'remove' && (
+            <RemoveMember
+              member={editing.member}
+              self={self}
+              projects={view.projects}
+              cancel={() => close()}
+              submit={async () => {
+                await write(
+                  '/organization/members/' + editing.member.handle,
+                  'DELETE',
+                  { role: editing.member.role },
+                );
+                if (editing.member.handle === self) return leave();
+                refresh();
+                close(editing.member.name + ' was removed.');
+              }}
+            />
+          )}
+          {editing.kind === 'role' && (
+            <ChangeRole
+              member={editing.member}
+              cancel={() => close()}
+              submit={async (to) => {
+                await write(
+                  '/organization/members/' + editing.member.handle,
+                  'PATCH',
+                  { role: editing.member.role, to },
+                );
+                refresh();
+                close(editing.member.name + ' is now ' + roleNames[to] + '.');
+              }}
+            />
+          )}
+          {editing.kind === 'projects' && (
+            <ChooseProjects
+              member={editing.member}
+              projects={view.projects}
+              cancel={() => close()}
+              submit={async (projects) => {
+                await write(
+                  '/organization/members/' +
+                    editing.member.handle +
+                    '/projects',
+                  'PATCH',
+                  { role: editing.member.role, projects },
+                );
+                refresh();
+                close(editing.member.name + "'s projects were saved.");
+              }}
+            />
+          )}
+          {editing.kind === 'invite' && (
+            <Invite
+              projects={view.projects}
+              demo={demo}
+              cancel={() => close()}
+              submit={async (body) => {
+                const result = await write(
+                  '/organization/invitations',
+                  'POST',
+                  body,
+                );
+                refresh();
+                if (result?.link)
+                  setLink({ email: body.email, url: result.link });
+                close('Invitation created for ' + body.email + '.');
+              }}
+            />
+          )}
+        </div>
+      )}
+
+      <section aria-labelledby="members-heading" className="grid gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <h3 id="members-heading" className="m-0">
+            Members
+          </h3>
+          {manager && (
+            <button
+              type="button"
+              className="button primary compact"
+              onClick={(event) => open({ kind: 'invite' }, event.currentTarget)}
+            >
+              Invite
+            </button>
+          )}
+        </div>
+        <ul className="list-none m-0 p-0 grid gap-2">
+          {view.members.map((member) => {
+            const can = memberActions(view, member, self);
+            return (
+              <li
+                key={member.handle}
+                className="grid gap-1 py-2 border-0 border-b border-solid border-line"
+              >
+                <span>
+                  <strong>{member.name}</strong>{' '}
+                  <small className="text-muted">@{member.handle}</small>
+                  {member.handle === self && <small> · You</small>}
+                </span>
+                <small className="text-muted">
+                  {roleNames[member.role]} · Joined {day.format(member.joined)}
+                  {member.projects &&
+                    ' · ' + member.projects.map(projectName).join(', ')}
+                </small>
+                <span className="flex flex-wrap gap-2 empty:hidden">
+                  {can.chooseProjects && (
+                    <button
+                      type="button"
+                      className="button secondary compact"
+                      onClick={(e) =>
+                        open({ kind: 'projects', member }, e.currentTarget)
+                      }
+                    >
+                      Projects
+                    </button>
+                  )}
+                  {can.changeRole && (
+                    <button
+                      type="button"
+                      className="button secondary compact"
+                      onClick={(e) =>
+                        open({ kind: 'role', member }, e.currentTarget)
+                      }
+                    >
+                      Change role
+                    </button>
+                  )}
+                  {(can.remove || can.leave) && (
+                    <button
+                      type="button"
+                      className="button quiet compact"
+                      onClick={(e) =>
+                        open({ kind: 'remove', member }, e.currentTarget)
+                      }
+                    >
+                      {can.leave ? 'Leave organization' : 'Remove'}
+                    </button>
+                  )}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {manager && view.invitations && (
+        <Invitations
+          invitations={view.invitations}
+          projectName={projectName}
+          resend={async (invitation) => {
+            const result = await write(
+              '/organization/invitations/' + invitation.id + '/resend',
+              'POST',
+              {},
+            );
+            refresh();
+            if (result?.link)
+              setLink({ email: invitation.email, url: result.link });
+            setNotice('A new link replaced the earlier one.');
+          }}
+          revoke={async (invitation) => {
+            await write('/organization/invitations/' + invitation.id, 'DELETE');
+            refresh();
+            setNotice(
+              'The invitation to ' + invitation.email + ' was revoked.',
+            );
+          }}
+        />
+      )}
+
+      {manager && view.audit && view.audit.length > 0 && (
+        <details>
+          <summary>History</summary>
+          <ul className="list-none m-0 p-0 grid gap-1">
+            {view.audit.map((event) => (
+              <li key={event.id}>
+                {describeEvent(event)}{' '}
+                <small className="text-muted">
+                  · {moment.format(event.created)}
+                </small>
+              </li>
+            ))}
+          </ul>
+          <p className="hint">The last 100 changes in 90 days.</p>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function RemoveMember({
+  member,
+  self,
+  projects,
+  cancel,
+  submit,
+}: {
+  member: OrganizationMember;
+  self: string | null;
+  projects: Workspace[];
+  cancel(): void;
+  submit(): Promise<void>;
+}) {
+  const leaving = member.handle === self;
+  return (
+    <ActionForm
+      label={leaving ? 'Leave organization' : 'Remove ' + member.name}
+      close={cancel}
+      submit={submit}
+    >
+      <p className="m-0">
+        {leaving
+          ? 'You lose access to this organization’s projects. Your sessions and keys for them stop working.'
+          : 'Their sessions and keys for these projects stop working. Monitors and history stay.'}
+      </p>
+      {!leaving && (
+        <small className="text-muted">
+          {member.projects
+            ? member.projects
+                .map(
+                  (slug) => projects.find((p) => p.slug === slug)?.name ?? slug,
+                )
+                .join(', ')
+            : 'Every project in this organization'}
+        </small>
+      )}
+    </ActionForm>
+  );
+}
+
+function ChangeRole({
+  member,
+  cancel,
+  submit,
+}: {
+  member: OrganizationMember;
+  cancel(): void;
+  submit(to: OrganizationRole): Promise<void>;
+}) {
+  const choices = (['owner', 'admin', 'member'] as const).filter(
+    (role) => role !== member.role,
+  );
+  return (
+    <ActionForm
+      label="Change role"
+      close={cancel}
+      submit={async (data) => {
+        const to = choices.find((role) => role === field(data, 'role'));
+        if (!to) throw new Error('Choose a new role.');
+        await submit(to);
+      }}
+    >
+      <fieldset className="grid gap-1 border-0 p-0 m-0">
+        <legend>
+          {member.name} is {roleNames[member.role].toLowerCase()}
+        </legend>
+        {choices.map((role, index) => (
+          <label key={role} className="flex gap-2 items-start">
+            <input
+              type="radio"
+              name="role"
+              value={role}
+              defaultChecked={index === 0}
+            />
+            <span>
+              {roleNames[role]}
+              <small className="block text-muted">{roleScope[role]}</small>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <p className="hint m-0">
+        Owners and admins open every project. A member keeps the projects they
+        already had.
+      </p>
+    </ActionForm>
+  );
+}
+
+function ProjectChoices({
+  projects,
+  chosen,
+}: {
+  projects: Workspace[];
+  chosen: string[];
+}) {
+  return (
+    <fieldset className="grid gap-1 border-0 p-0 m-0">
+      <legend>Projects</legend>
+      {projects.map((project) => (
+        <label key={project.slug} className="flex gap-2 items-center">
+          <input
+            type="checkbox"
+            name="projects"
+            value={project.slug}
+            defaultChecked={chosen.includes(project.slug)}
+          />
+          {project.name}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+function chosenProjects(data: FormData) {
+  const projects = data.getAll('projects').map(String);
+  if (projects.length === 0) throw new Error('Choose at least one project.');
+  return projects;
+}
+
+function ChooseProjects({
+  member,
+  projects,
+  cancel,
+  submit,
+}: {
+  member: OrganizationMember;
+  projects: Workspace[];
+  cancel(): void;
+  submit(projects: string[]): Promise<void>;
+}) {
+  return (
+    <ActionForm
+      label="Save projects"
+      close={cancel}
+      submit={(data) => submit(chosenProjects(data))}
+    >
+      <p className="m-0">
+        Choose what {member.name} can open. Removing a project ends their
+        sessions and keys there; its monitors and history stay.
+      </p>
+      <ProjectChoices projects={projects} chosen={member.projects ?? []} />
+    </ActionForm>
+  );
+}
+
+function Invite({
+  projects,
+  demo,
+  cancel,
+  submit,
+}: {
+  projects: Workspace[];
+  demo: boolean;
+  cancel(): void;
+  submit(body: {
+    email: string;
+    role: 'admin' | 'member';
+    projects: string[];
+  }): Promise<void>;
+}) {
+  const [role, setRole] = useState<'admin' | 'member'>('member');
+  return (
+    <ActionForm
+      label="Create invitation"
+      close={cancel}
+      disabled={demo}
+      submit={(data) =>
+        submit({
+          email: field(data, 'email').trim(),
+          role,
+          projects: role === 'admin' ? [] : chosenProjects(data),
+        })
+      }
+    >
+      <label>
+        Email address
+        <Input name="email" type="email" autoComplete="off" required />
+      </label>
+      <fieldset className="grid gap-1 border-0 p-0 m-0">
+        <legend>Role</legend>
+        {(['member', 'admin'] as const).map((choice) => (
+          <label key={choice} className="flex gap-2 items-start">
+            <input
+              type="radio"
+              name="role"
+              value={choice}
+              checked={role === choice}
+              onChange={() => setRole(choice)}
+            />
+            <span>
+              {roleNames[choice]}
+              <small className="block text-muted">{roleScope[choice]}</small>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      {role === 'member' && (
+        <ProjectChoices
+          projects={projects}
+          chosen={projects.slice(0, 1).map((p) => p.slug)}
+        />
+      )}
+      <p className="hint m-0">
+        Nothing is shared until they accept with a passkey. Alert emails stay
+        separate from membership.
+      </p>
+    </ActionForm>
+  );
+}
+
+const deliveryNames: Record<OrganizationInvitation['delivery'], string> = {
+  queued: 'Email queued',
+  accepted: 'Emailed',
+  failed: 'Email failed',
+  cancelled: 'Email cancelled',
+  unavailable: 'Link only',
+};
+
+function Invitations({
+  invitations,
+  projectName,
+  resend,
+  revoke,
+}: {
+  invitations: OrganizationInvitation[];
+  projectName(slug: string): string;
+  resend(invitation: OrganizationInvitation): Promise<void>;
+  revoke(invitation: OrganizationInvitation): Promise<void>;
+}) {
+  const [failure, setFailure] = useState('');
+  const [busy, setBusy] = useState<string | null>(null);
+  const open = invitations.filter(
+    (i) => i.state === 'pending' || i.state === 'expired',
+  );
+  if (open.length === 0) return null;
+  async function run(id: string, action: () => Promise<void>) {
+    setBusy(id);
+    setFailure('');
+    try {
+      await action();
+    } catch (error) {
+      setFailure(error instanceof Error ? error.message : String(error));
+    } finally {
+      setBusy(null);
+    }
+  }
+  return (
+    <section aria-labelledby="invitations-heading" className="grid gap-2">
+      <h3 id="invitations-heading" className="m-0">
+        Invitations
+      </h3>
+      {failure && (
+        <p className="error-message" role="alert">
+          {failure}
+        </p>
+      )}
+      <ul className="list-none m-0 p-0 grid gap-2">
+        {open.map((invitation) => (
+          <li key={invitation.id} className="grid gap-1">
+            <span>
+              <strong>{invitation.email}</strong> · {roleNames[invitation.role]}
+            </span>
+            <small className="text-muted">
+              {invitation.state === 'expired'
+                ? 'Expired'
+                : 'Expires ' + day.format(invitation.expires)}{' '}
+              · {deliveryNames[invitation.delivery]}
+              {invitation.role === 'member' &&
+                ' · ' + invitation.projects.map(projectName).join(', ')}
+            </small>
+            <span className="flex gap-2">
+              <button
+                type="button"
+                className="button secondary compact"
+                disabled={busy === invitation.id}
+                onClick={() =>
+                  void run(invitation.id, () => resend(invitation))
+                }
+              >
+                Resend
+              </button>
+              <button
+                type="button"
+                className="button quiet compact"
+                disabled={busy === invitation.id}
+                onClick={() =>
+                  void run(invitation.id, () => revoke(invitation))
+                }
+              >
+                Revoke
+              </button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

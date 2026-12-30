@@ -33,6 +33,12 @@ import {
 } from '../src/pages/dashboard/infrastructure/cloud.ts';
 import { createDemo } from '../src/pages/dashboard/demo/demoModel.ts';
 import {
+  describeEvent,
+  invitationToken,
+  memberActions,
+} from '../src/pages/dashboard/members/model.ts';
+import type { OrganizationView } from '../src/shared/contracts.ts';
+import {
   compareLatency,
   deploymentSlots,
   incidentReport,
@@ -1377,4 +1383,121 @@ test('resource results are atomic and a failed refresh retains the last accepted
   assert.equal(removed.data, null);
   assert.equal(failedRemoval.hasSnapshot, true);
   assert.equal(failedRemoval.data, null);
+});
+
+test('members screen offers only the actions a role can take and keeps one owner', () => {
+  const view = (role: OrganizationView['role']): OrganizationView => ({
+    slug: 'acme',
+    name: 'Acme',
+    role,
+    projects: [{ slug: 'api', name: 'API' }],
+    members: [
+      { name: 'Ada', handle: 'ada', role: 'owner', joined: 0 },
+      { name: 'Ben', handle: 'ben', role: 'admin', joined: 0 },
+      {
+        name: 'Cy',
+        handle: 'cy',
+        role: 'member',
+        joined: 0,
+        projects: ['api'],
+      },
+    ],
+  });
+  const [ada, ben, cy] = view('owner').members as [
+    OrganizationView['members'][number],
+    OrganizationView['members'][number],
+    OrganizationView['members'][number],
+  ];
+  // The only owner cannot leave, be removed or be demoted.
+  assert.deepEqual(memberActions(view('owner'), ada, 'ada'), {
+    leave: false,
+    remove: false,
+    changeRole: false,
+    chooseProjects: false,
+  });
+  assert.equal(memberActions(view('owner'), ben, 'ada').remove, true);
+  assert.equal(memberActions(view('owner'), cy, 'ada').chooseProjects, true);
+  // Admins remove and assign projects to members only, and never change roles.
+  assert.equal(memberActions(view('admin'), ada, 'ben').remove, false);
+  assert.equal(memberActions(view('admin'), cy, 'ben').remove, true);
+  assert.equal(memberActions(view('admin'), cy, 'ben').changeRole, false);
+  assert.equal(memberActions(view('admin'), ben, 'ben').leave, true);
+  // A member can only leave.
+  assert.deepEqual(memberActions(view('member'), ben, 'cy'), {
+    leave: false,
+    remove: false,
+    changeRole: false,
+    chooseProjects: false,
+  });
+  assert.equal(memberActions(view('member'), cy, 'cy').leave, true);
+  // A second owner makes leaving possible.
+  const two = view('owner');
+  two.members = [
+    ...two.members,
+    { name: 'Di', handle: 'di', role: 'owner', joined: 0 },
+  ];
+  assert.equal(memberActions(two, ada, 'ada').leave, true);
+});
+
+test('invitation links are read from the fragment exactly and history never shows a link', () => {
+  const token = 'a'.repeat(43);
+  assert.equal(invitationToken('#invite=' + token), token);
+  for (const hash of [
+    '',
+    '#invite=short',
+    '#invite=' + token + 'x',
+    '#monitors',
+    '#invite=' + token + '&x=1',
+  ])
+    assert.equal(invitationToken(hash), null);
+  assert.equal(
+    describeEvent({
+      id: '1',
+      action: 'remove',
+      detail: 'admin',
+      created: 0,
+      actor: null,
+      target: { name: 'Cy', handle: 'cy' },
+    }),
+    'A removed account removed Cy',
+  );
+  assert.equal(
+    describeEvent({
+      id: '2',
+      action: 'invite',
+      detail: 'member',
+      created: 0,
+      actor: { name: 'Ada', handle: 'ada' },
+      target: { email: 'x@example.org' },
+    }),
+    'Ada invited x@example.org as member',
+  );
+});
+
+test('the demo shows a sample team and never sends invitations or changes members', () => {
+  const demo = createDemo();
+  const session = call<{
+    organization: { role: string };
+    workspaces: { organization: string }[];
+  }>(demo, '/app/auth/session');
+  assert.equal(session.organization.role, 'owner');
+  assert.equal(session.workspaces[0]?.organization, 'demo');
+  const team = call<OrganizationView>(demo, '/app/api/organization');
+  assert.ok(team.members.length > 1 && team.invitations?.length);
+  assert.throws(() =>
+    call(demo, '/app/api/organization/invitations', 'POST', {
+      email: 'a@example.org',
+      role: 'admin',
+      projects: [],
+    }),
+  );
+  assert.throws(() =>
+    call(demo, '/app/api/organization/members/sam', 'DELETE', {
+      role: 'member',
+    }),
+  );
+  assert.equal(
+    call<OrganizationView>(demo, '/app/api/organization').members.length,
+    team.members.length,
+  );
 });

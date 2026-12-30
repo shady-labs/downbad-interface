@@ -266,6 +266,20 @@ Build first (`node scripts/build.ts`) when the test reads built assets.
   partial issues and epics open until their full scope is verified. Never put
   private project data in public updates.
 
+## Current work · Organizations · 30 Dec 2026
+
+[Teams #174](https://github.com/shady-labs/downbad-interface/issues/174) is the
+web half of
+[organizations #173](https://github.com/shady-labs/downbad-interface/issues/173).
+The API (downbad-infra #191–#195) owns roles, invitations, removal, member
+projects and history; the dashboard only shows what a role allows and sends the
+role it displayed, so a stale screen gets a conflict. The `#invite=` token is
+taken from the address bar when the dashboard module loads, kept in memory
+through sign-in and never stored. Members is a lazy dialog under Workspace &
+account; the demo shows a sample team and sends nothing. Docs add `#teams`,
+which also feeds `/docs/teams.md` and `/llms.txt`. Release after the API PR is
+deployed. Rollback: revert this PR; the API keeps working for older clients.
+
 ## Current work · UX revamp · 30 Dec 2026
 
 [UX revamp epic #175](https://github.com/shady-labs/downbad-interface/issues/175)
@@ -283,7 +297,12 @@ Theme names and saved preferences are unchanged. Rollback: revert each PR.
 
 ## File additions for this change
 
-None.
+| Path                                         | Purpose                                                | Why an existing owner cannot hold it                                    |
+| -------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------- |
+| `src/pages/dashboard/members/`               | Organization members, invitations and history (#174)   | A new dashboard feature; no existing section owns people or roles       |
+| `src/pages/dashboard/members/Members.tsx`    | Members dialog: roles, projects, invitations, history  | Lazy chunk opened from Workspace & account, off the first screen        |
+| `src/pages/dashboard/members/Invitation.tsx` | Invitation review and accept page                      | Shown before sign-in from `#invite=`; separate chunk from the dashboard |
+| `src/pages/dashboard/members/model.ts`       | Pure role permissions, history lines and token parsing | Shared by both views and tested without rendering                       |
 
 ## Current work · Linux signed probe updates · 30 Dec 2026
 
