@@ -1190,7 +1190,7 @@ export default function Monitors({
                         <Pill state={state} />
                       )}
                     </span>
-                    <div className="monitor-reading text-right tabular-nums">
+                    <div className="monitor-reading text-right tabular-nums [&_button]:relative [&_button]:z-1">
                       {item.type !== 'heartbeat' && latency != null && (
                         <strong>{latency} ms</strong>
                       )}
