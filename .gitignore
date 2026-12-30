@@ -10,3 +10,7 @@ coverage/
 public/
 
 dist/
+
+# Machine-specific desktop app settings (absolute paths, local preview servers)
+.claude/launch.json
+.claude/settings.local.json

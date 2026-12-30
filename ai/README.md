@@ -103,6 +103,13 @@ before and after a change that touches loading; do not guess.
 - **Keep bundles honest.** Shared modules stay small and free of feature code so
   a chunk does not drag in another section. No new dependency for something a
   few lines can do.
+- **Stay inside the lab budgets** adopted in #52, measured at 4× CPU on
+  synthetic data: cold LCP ≤ 300 ms on public pages and ≤ 600 ms on the
+  dashboard; a repeat visit transfers ≤ 5 KB; first-load JS ≤ 100 KB gzip on
+  public pages and ≤ 200 KB on the dashboard; a click ≤ 100 ms; at most one long
+  task per load; radar 90d switch median ≤ 60 ms; at 100 monitors a server
+  switch ≤ 100 ms, a status range switch ≤ 150 ms and a scroll frame ≤ 100 ms.
+  The benchmarks print `Budget review` for a miss and never fail CI.
 
 ## Interface
 
@@ -181,19 +188,24 @@ before and after a change that touches loading; do not guess.
   and in CI. It runs formatting, typecheck, build, architecture and regressions
   once; do not wrap it in repeated build/test commands. Keep Prettier pinned and
   exclude generated output, runtime artwork and signed fixtures from formatting.
-- During iteration run the affected tests only. At delivery, `npm test` already
-  builds and typechecks: do not run those commands again without a relevant
-  change or failure. CI uses the same full gate.
+- During iteration run the affected tests only (see Choosing a test). At
+  delivery, `npm test` already builds and typechecks: do not run those commands
+  again without a relevant change or failure. CI uses the same full gate.
 - A regression test must protect an observable failure, security boundary or
   compatibility requirement. Consolidate duplicate setup and assertions. No
   tests for prose, file renames or implementation trivia. Remove obsolete checks
   when their behavior is gone; benchmarks answer performance questions only.
 - A change that touches loading runs the relevant benchmark and reviews any
-  `Budget review` line against the budgets in the current performance note.
+  `Budget review` line against the lab budgets above.
 - Browser rehearsals are opt-in for the changed journey:
   `scripts/rehearse/monitoring.ts` and `scripts/rehearse/github-import.ts`.
   Benchmarks are `scripts/bench/routes.ts` and `scripts/bench/radar.ts`. Build
   first, use disposable local services, and do not run them all on every task.
+  They need Chrome and Playwright, which is not a dependency: install it with
+  `npm install --no-save --package-lock=false --ignore-scripts playwright@1.61.1`
+  or point `PLAYWRIGHT_MODULE` at an existing copy.
+- Keep scratch scripts, captures and generated data in a temporary directory.
+  The architecture test fails on an undocumented untracked file and names it.
 - Deployment filtering alone uses `bash .github/test-deployment.sh`. Release
   tools and the Windows installer fixture are for their named tasks. Follow
   [releasing.md](releasing.md) for an authorized release. No production
@@ -201,6 +213,31 @@ before and after a change that touches loading; do not guess.
 - Report what passed, failed or was skipped once. Distinguish local fixtures,
   browser review, merged code and verified production. Do not claim that a
   passing build establishes UI quality.
+
+### Choosing a test
+
+Run one file with `node --test tests/<file>.test.ts`, or one test with
+`node --test --test-reporter=spec --test-name-pattern='<words from its name>' tests/<file>.test.ts`.
+The spec reporter lists each test it ran. If it lists only the file name, the
+pattern matched nothing; a passing exit code alone does not prove a test ran.
+Build first (`node scripts/build.ts`) when the test reads built assets.
+
+| Change in                                                       | Test file                                                    |
+| --------------------------------------------------------------- | ------------------------------------------------------------ |
+| Imports, layers, new files, built page scripts                  | `architecture.test.ts`                                       |
+| Express routes, HTML, preloads, headers, cookies, sign-in pages | `server.test.ts`                                             |
+| Dashboard sections, demo, monitors, servers, alerts, charts     | `workspace.test.ts`                                          |
+| Chart time labels and redraws                                   | `chart-time.test.ts`                                         |
+| Alert rule edits                                                | `alert-edits.test.ts`                                        |
+| Agent report health and service advice                          | `report-health.test.ts`                                      |
+| HTTP check timings                                              | `http-timings.test.ts`                                       |
+| Public status pages and radar rendering                         | `status-pages.test.ts`, `status-host.test.ts`                |
+| Machine setup, enrollment and assistant connections             | `connections.test.ts`, `installers.test.ts`                  |
+| Passkeys                                                        | `passkeys.test.ts`                                           |
+| GitHub import                                                   | `github-import.test.ts`                                      |
+| Delhi field guide and pilot, guard mode                         | `delhi.test.ts`, `delhi-pilot.test.ts`, `guard-mode.test.ts` |
+| Analytics loading                                               | `analytics.test.ts`                                          |
+| Reload after a deploy                                           | `version-reload.test.ts`                                     |
 
 ## Delivery
 
@@ -227,95 +264,20 @@ before and after a change that touches loading; do not guess.
   partial issues and epics open until their full scope is verified. Never put
   private project data in public updates.
 
-## Current work · Performance results · 30 Dec 2026
+## Current work · Test workflow · 30 Dec 2026
 
-Covers
-[results and guidance #52](https://github.com/shady-labs/downbad-interface/issues/52),
-the last part of
-[performance epic #45](https://github.com/shady-labs/downbad-interface/issues/45).
-The full matrix with every sample is on #52.
-
-- **Matrix:** the route, radar range, radar polling and scale benchmarks ran
-  once on 9e79078 (master before #161) and once on 55ff575 (after #168), same
-  machine, Node 24, Chrome 159, synthetic fixtures. The epic's original ad0c238
-  predates TypeScript and cannot run these scripts; its radar experiment (164 →
-  34.5 ms) stays the reference for the formatter change.
-- **Adopted budgets (advisory, lab):** at 4× CPU, cold LCP ≤ 300 ms on public
-  pages and ≤ 600 ms on the dashboard; a repeat visit transfers ≤ 5 KB;
-  first-load JS ≤ 100 KB gzip on public pages and ≤ 200 KB on the dashboard,
-  idle sections included; a click ≤ 100 ms; at most one long task per load;
-  radar 90d switch median ≤ 60 ms; at 100 monitors a server switch ≤ 100 ms, a
-  status range switch ≤ 150 ms and a scroll frame ≤ 100 ms.
-  `scripts/bench/routes.ts` and `radar.ts` print a `Budget review` line for a
-  miss and never fail CI; lab timings move with the machine.
-- **Unresolved:** cold radar LCP at 4× CPU rose from about 84 to 132 ms on
-  desktop and Home varies more on phones, still within budget. Heap with 100
-  servers is 19 MB against 11 MB before #161, likely the idle-loaded sections;
-  not yet profiled. API latency is not in these numbers: it belongs to the
-  backend report, `downbad-infra#75`, which is still open.
-- **Deferred:** conditional and range-specific radar reads (#49), pagination or
-  virtual lists (not needed up to 100), and splitting the dashboard chunk
-  further.
-- **Rollback:** each change reverts on its own PR: #161 (preloads, request
-  sharing, polling), #162 (fingerprinted files), #168 (server list, status
-  rows). Reverting #162 needs a deploy that also restores fixed asset names.
+Interface part of
+[contributor cleanup #157](https://github.com/shady-labs/downbad-interface/issues/157).
+Choosing a test maps each area to its file and shows a filtered run that proves
+a test ran. The architecture test now names an untracked file as untracked and,
+on an unpushed branch, reviews every commit since master instead of only the
+last. Machine-specific desktop app settings are ignored. Next: replace the
+`fixture` cast in `tests/helpers.ts` with typed builders. Rollback: revert the
+PR.
 
 ## File additions for this change
 
-| Path                           | Purpose                                                    | Why an existing owner cannot hold it                                                                                              |
-| ------------------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `src/shared/assets.ts`         | Built names of fingerprinted page files and preload chunks | The renderer and the Delhi page both need it; pages cannot import from `entries`, and `brand.ts` holds identity, not build output |
-| `tests/version-reload.test.ts` | Reload-once guard for tabs left open across a deploy       | Tests a component helper with its own `sessionStorage` and clock stubs; no existing test bundles `ErrorBoundary`                  |
-| `src/landing/preview.png`      | 1200 × 630 link-preview image for the public pages         | Link previews need a raster image at a fixed URL; the Delhi preview belongs to that isolated page and shows its own content       |
-
-## Current work · Interface rules · 30 Dec 2026
-
-Applies the requested interface rules across the public site, dashboard, login,
-status and Delhi pages. No API, route, cookie or credential change.
-
-- **One hue:** every Light neutral token, the Delhi copy and its print styles is
-  `oklch(L C 97)` with its original lightness and chroma. Graphite has a pure
-  black background and untinted greys at the same lightness steps. Brand, signal
-  and purple colors are unchanged.
-- **Link previews:** public pages carry a description, `og:image` and a large
-  Twitter card; status pages use a summary card without pninefive artwork. The
-  image keeps a fixed URL, `/assets/preview.png`.
-- **Motion and layout:** stepped animations run at 25 fps or more, viewport
-  heights use `svh`, the three linear fades are eased and dialog and tile
-  shadows take the background's hue.
-- **Checks:** formatting, typecheck, build and 173 tests pass on current master.
-  Both themes, keyboard focus and 320 px (no sideways scroll on public pages or
-  demo sections) were checked in the browser; 200% text was not.
-
-## Current work · Linux Delhi hosting · 30 Dec 2026
-
-Companion agent work adds Linux x64/ARM64 source builds and explicit interactive
-SSH pairing. The pilot screen owns the selected target; browser OS hints only
-gate Windows downloads. Consent, pairing and local controls show Linux commands,
-and Linux ongoing consent explains the separately confirmed systemd user service
-and manual updates. No API/schema change or new public binary pin. Source
-rollback preserves device identity.
-
-Typecheck, formatting, build and all 173 tests passed locally after reconciling
-current master (loopback fixture permissions required). Native Linux x64 probe
-tests and agent race checks passed in the companion change. Light/Graphite,
-keyboard and 320 px layout review passed. Production enrollment remains pending;
-live enrollment uses the coordinator-provided private invitation. The project
-board was unavailable because the token lacks read:project. Accessible issues
-and open PRs were checked. Next owner: PR author for CI/deployment and the
-coordinator for browser sign-in and a live accepted reading.
-
-Linux controls follow-up: the live enrollment bundle matched the tested build
-and health reported both services online. Keep ongoing service stop/removal
-instructions separate from foreground Ctrl+C guidance. A synthetic rendering
-regression now checks this distinction. Live pairing remains pending fresh
-consent.
-
-Live Linux verification: a consenting ongoing host returned an accepted HTTP 200
-reading, local pause/resume preserved identity and budget, and the systemd user
-unit is enabled with user-approved lingering. Enrollment and worker health were
-checked separately. Keep host details and invitation material out of this
-record.
+None.
 
 ## Current work · Linux signed probe updates · 30 Dec 2026
 

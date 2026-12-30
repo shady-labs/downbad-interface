@@ -78,8 +78,14 @@ signed release fixtures are excluded from formatting. See
 `npm test` runs typecheck, production build and all regression cases once. CI
 uses that same command instead of rebuilding separately. Optional browser and
 benchmark scripts cover different scenarios; run the relevant one when needed.
-The benchmarks print `Budget review` for an advisory lab budget miss; see the
-performance note in [the repository rules](ai/README.md).
+The benchmarks print `Budget review` for an advisory lab budget miss against the
+budgets in [the repository rules](ai/README.md).
+
+For one test, run
+`node --test --test-reporter=spec --test-name-pattern='<name>' tests/<file>.test.ts`
+and check that the output lists the test, not only the file: a filter that
+matches nothing still exits successfully. The rules' Choosing a test table maps
+each area to its file.
 
 `npm run check` adds formatting and architecture review to that pipeline. The
 source graph must be acyclic: entries compose pages, pages use composed
