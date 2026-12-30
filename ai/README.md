@@ -225,30 +225,32 @@ before and after a change that touches loading; do not guess.
   partial issues and epics open until their full scope is verified. Never put
   private project data in public updates.
 
-## Current work · Radar payload · 30 Dec 2026
+## Current work · Large dashboards · 30 Dec 2026
 
 Covers
-[radar payload #49](https://github.com/shady-labs/downbad-interface/issues/49),
-part of
+[scale stress test #51](https://github.com/shady-labs/downbad-interface/issues/51),
+the last open part of
 [performance epic #45](https://github.com/shady-labs/downbad-interface/issues/45).
-Asset delivery (#50, #162) is merged and live.
 
-- **Finding:** production already sends `/v1/radar` with Brotli: 57.5 KB raw,
-  5.1 KB on the wire, edge-cached. A full realistic history is about 130 KB raw
-  and 5–9 KB compressed; history windows are about 70% of the raw bytes.
-- **Kept as is:** one shared feed per page (6 polls a minute, about 24 KB
-  compressed), no hidden-tab polling, a 20-second retry after a failure, range
-  switches without a network read and older payloads all pass on master.
-- **Rejected:** conditional reads (every response has a new `serverTime` and
-  monitors report each minute) and range-specific reads (an extra round trip on
-  every switch to save about 3 KB a poll). No API proposal for
-  `downbad-infra#73`. Parsing response text instead of cloning it was faster in
-  isolation but showed no session-level gain, so it was dropped.
-- **Benchmark:** `scripts/bench/radar.ts --session` runs a minute of polling on
-  Home, `/radar` and a detail page against a jittery fixture with missing
-  buckets, then checks rapid switching and an older payload. The `--poll` retry
-  timeout follows the backoff added in #161.
-- **Rollback:** revert the PR; it changes only the benchmark.
+- **Benchmark:** `scripts/bench/routes.ts --scale` copies the demo workspace to
+  10, 50 and 100 monitors and servers, and serves a status page with as many
+  services. It runs each size once at 4× CPU on desktop and a 390 px phone and
+  times tabbing, server switching, range switching, a 90-bin tooltip sweep,
+  scrolling and heap after garbage collection.
+- **Limits found:** switching servers on desktop grew with the server count (51
+  → 167 ms) because the linked-monitor panel read every server again on each
+  switch. The 100-service status page had 300 ms range switches and 132 ms
+  scroll frames. Monitors stayed flat (8 ms a tab step at 100).
+- **Fixes:** the server page passes its server list to the panel; status rows
+  use `content-visibility: auto`. Server switches are now 50 ms at any size,
+  100-service range switches 133 ms and scroll frames 66 ms; heap at 100 servers
+  drops from 29 to 19 MB. SVG charts, blocks, missing intervals and labels are
+  unchanged; no pagination was needed.
+- **Checked:** both themes, 320 px at 100% and 200%, keyboard sliders and
+  screen-reader labels on the 100-service page, the monitoring rehearsal and
+  three workspace switches with 100 servers that left no earlier data or
+  requests.
+- **Rollback:** revert the PR.
 
 ## File additions for this change
 

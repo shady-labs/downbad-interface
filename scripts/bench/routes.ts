@@ -1,6 +1,8 @@
 // Disposable local route benchmark. Build first; pass --smoke for a short run or --matrix for all histories.
 // Covers every route #50 names. Load-only routes (no input) report paint, requests and bytes, and cold
 // loads add JS sizes: gzip of what was requested, the raw size, and the bytes V8 actually executed.
+// --scale renders 10, 50 and 100 monitors, servers and status components once each at 4× CPU and
+// times list navigation, range switching, a tooltip sweep, scrolling and retained heap.
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
@@ -8,6 +10,7 @@ import { cpus } from 'node:os';
 import { gzipSync } from 'node:zlib';
 import express from 'express';
 import { createSite } from '../../src/server/site.ts';
+import { createDemo } from '../../src/pages/dashboard/demo/demoModel.ts';
 import type {
   AdminOverview,
   Monitor,
@@ -19,13 +22,13 @@ import { slots } from '../../src/landing/radar/radarHistory.ts';
 const histories = ['empty', 'sparse', 'stale', 'full'] as const;
 type History = (typeof histories)[number];
 
-function fixtures(history: History) {
+function fixtures(history: History, count = 10) {
   const until = Date.now();
   const checked = until - (history === 'stale' ? 3600000 : 5000);
   const freshness = history === 'stale' ? 'stale' : 'fresh';
   const keep = (index: number) =>
     history !== 'empty' && (history !== 'sparse' || index % 4 === 0);
-  const services = Array.from({ length: 10 }, (_, index) => {
+  const services = Array.from({ length: count }, (_, index) => {
     const id = 'fixture-' + index;
     const recentChecks = Array.from({ length: 24 }, (_, i) => ({
       time: checked - (23 - i) * 60000,
@@ -416,6 +419,211 @@ async function run(
   } finally {
     await page.context().close();
   }
+}
+
+// The demo model serves realistic monitors, checks and server telemetry; its
+// lists are copied up to the requested size with unique ids and names.
+async function scale() {
+  let size = 10;
+  const demo = createDemo();
+  const grow = (body: unknown) => {
+    if (typeof body !== 'object' || body === null) return body;
+    const items: unknown = Reflect.get(body, 'items');
+    if (!Array.isArray(items) || !items.length) return body;
+    const copies = Array.from({ length: size }, (_, k) => {
+      const item: unknown = items[k % items.length];
+      if (typeof item !== 'object' || item === null) return item;
+      const round = Math.floor(k / items.length);
+      return round
+        ? {
+            ...item,
+            id: String(Reflect.get(item, 'id')) + '-' + round,
+            name: String(Reflect.get(item, 'name')) + ' ' + round,
+          }
+        : item;
+    });
+    return { ...body, items: copies };
+  };
+  const fixture = await listen(
+    express()
+      .get(['/status/lab', '/status/lab/data'], (_req, res) =>
+        res.json(fixtures('full', size).status),
+      )
+      .all(/^\/app\//, (req, res) => {
+        const route = req.path.replace(/^\/app\/api\//, '');
+        const body = demo.request(req.originalUrl, 'GET');
+        res.json(['monitors', 'servers'].includes(route) ? grow(body) : body);
+      }),
+  );
+  const site = await listen(createSite(fixture.origin, undefined, ''));
+  type Metric = Record<string, number | string>;
+  const frame = () =>
+    new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+  try {
+    for (const count of [10, 50, 100]) {
+      size = count;
+      for (const width of [1440, 390]) {
+        const page = await browser.newPage({
+          viewport: { width, height: 900 },
+          hasTouch: width < 600,
+          locale: 'en-US',
+          timeZoneId: 'UTC',
+        });
+        page.setDefaultTimeout(30000);
+        const cdp = await page.context().newCDPSession(page);
+        await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+        await page.addInitScript(observe);
+        const heap = async () => {
+          await cdp.send('HeapProfiler.collectGarbage');
+          return Math.round(
+            (await cdp.send('Runtime.getHeapUsage')).usedSize / 1048576,
+          );
+        };
+        const load = async (path: string, selector: string) => {
+          const start = Date.now();
+          await page.goto(site.origin + path);
+          while ((await page.locator(selector).count()) < count)
+            await page.waitForTimeout(25);
+          await page.evaluate(frame);
+          return Date.now() - start;
+        };
+        // Scroll to the end one step per frame; report the slowest frame.
+        // The dashboard scrolls inside its main panel, public pages scroll the document.
+        const scroll = () =>
+          page.evaluate(async () => {
+            const gaps: number[] = [];
+            let last = performance.now();
+            const page = document.scrollingElement ?? document.body;
+            const main = document.querySelector('main');
+            const box =
+              main &&
+              main.scrollHeight - main.clientHeight >
+                page.scrollHeight - page.clientHeight
+                ? main
+                : page;
+            box.scrollTop = 0;
+            while (box.scrollTop + box.clientHeight < box.scrollHeight - 2) {
+              box.scrollTop += 600;
+              await new Promise((r) => requestAnimationFrame(r));
+              const now = performance.now();
+              gaps.push(now - last);
+              last = now;
+            }
+            return Math.round(Math.max(0, ...gaps));
+          });
+        const elements = () =>
+          page.evaluate(() => document.getElementsByTagName('*').length);
+        const results: Metric[] = [];
+
+        const monitorsMs = await load('/app#monitors', '.monitor-line');
+        const monitorDom = await elements();
+        // Keyboard: tab through the first 20 monitor links.
+        await page.locator('.monitor-line a').first().focus();
+        const tabStart = Date.now();
+        for (let i = 0; i < 20; i++) await page.keyboard.press('Tab');
+        const tabMs = Math.round((Date.now() - tabStart) / 20);
+        results.push({
+          view: 'monitors',
+          renderMs: monitorsMs,
+          elements: monitorDom,
+          tabStepMs: tabMs,
+          slowestScrollFrameMs: await scroll(),
+          heapMB: await heap(),
+        });
+
+        const serversMs = await load('/app#infrastructure', '[role=tab]');
+        const serverDom = await elements();
+        // Arrow through 20 server tabs; each repaints that server's telemetry.
+        await page.locator('[role=tab][aria-selected=true]').focus();
+        const steps: number[] = [];
+        for (let i = 0; i < 20; i++) {
+          const before = Date.now();
+          await page.keyboard.press('ArrowRight');
+          await page.evaluate(frame);
+          steps.push(Date.now() - before);
+        }
+        steps.sort((a, b) => a - b);
+        results.push({
+          view: 'servers',
+          renderMs: serversMs,
+          elements: serverDom,
+          tabStepMs: steps[10] ?? 0,
+          slowestScrollFrameMs: await scroll(),
+          heapMB: await heap(),
+        });
+
+        const statusMs = await load('/status/lab', '.component .history');
+        const statusDom = await elements();
+        // Range switch: 24h → 90d → 24h, to the second frame.
+        const switches = await page.evaluate(async () => {
+          const times: number[] = [];
+          for (const label of ['24h', '90d', '24h', '90d']) {
+            const button = [
+              ...document.querySelectorAll<HTMLButtonElement>(
+                '.time-picker button',
+              ),
+            ].find((b) => b.textContent === label);
+            if (!button) continue;
+            const start = performance.now();
+            button.click();
+            await new Promise((r) =>
+              requestAnimationFrame(() => requestAnimationFrame(r)),
+            );
+            times.push(performance.now() - start);
+          }
+          return Math.round(Math.max(0, ...times));
+        });
+        // Tooltip sweep across the first 90d history, one bin per move.
+        const history = page.locator('.component .history').first();
+        const box = await history.boundingBox();
+        const sweepStart = Date.now();
+        if (box)
+          for (let i = 0; i < 90; i++)
+            await page.mouse.move(
+              box.x + ((i + 0.5) * box.width) / 90,
+              box.y + box.height / 2,
+            );
+        const sweepMs = Math.round((Date.now() - sweepStart) / 90);
+        results.push({
+          view: 'status',
+          renderMs: statusMs,
+          elements: statusDom,
+          slowestRangeSwitchMs: switches,
+          sweepStepMs: sweepMs,
+          slowestScrollFrameMs: await scroll(),
+          heapMB: await heap(),
+        });
+        const lab = await page.evaluate(() => window.lab);
+        for (const result of results)
+          console.log(JSON.stringify({ count, width, ...result }));
+        console.log(
+          JSON.stringify({
+            count,
+            width,
+            longTasks: lab.longTasks,
+            taskMs: Math.round(lab.taskMs),
+          }),
+        );
+        await page.close();
+      }
+    }
+  } finally {
+    site.server.close();
+    fixture.server.close();
+  }
+}
+
+if (process.argv.includes('--scale')) {
+  try {
+    await scale();
+  } finally {
+    await browser.close();
+    web.server.close();
+    backend.server.close();
+  }
+  process.exit(0);
 }
 
 try {

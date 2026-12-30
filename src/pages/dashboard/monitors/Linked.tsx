@@ -165,8 +165,11 @@ export function Linked({
   demo = false,
   workspace,
   initial = false,
+  servers,
 }: {
   workspace: string;
+  /** The parent's server list, when it already has one; names come from it. */
+  servers: Server[] | null;
   initial?: boolean;
   pilot?: boolean;
   demo?: boolean;
@@ -177,6 +180,9 @@ export function Linked({
 }) {
   const fromServer = 'history' in source;
   const group = fromServer ? 'monitors' : 'servers';
+  // A server page already holds every server, so this panel only reads the
+  // list itself when nobody passed it in.
+  const known = servers !== null;
   const load = useCallback(
     async (signal: AbortSignal) => {
       const [links, others, hosts] = await Promise.all([
@@ -187,7 +193,7 @@ export function Linked({
           undefined,
           signal,
         ),
-        fromServer
+        fromServer && !known
           ? api<List<Server>>('/servers', 'GET', undefined, signal)
           : undefined,
       ]);
@@ -206,14 +212,15 @@ export function Linked({
       return {
         selected,
         links: links.items,
-        hosts: hosts?.items ?? (others.items as Server[]),
+        hosts: hosts?.items ?? (fromServer ? [] : (others.items as Server[])),
         items: others.items,
         events: events?.items ?? [],
       };
     },
-    [api, fromServer, source.id],
+    [api, fromServer, known, source.id],
   );
   const { data, error, refresh } = useResource(load, revision, 20000);
+  const knownHosts = servers ?? data?.hosts ?? [];
   const [open, show] = useState(initial);
   const [existing, setExisting] = useState(false);
   useEffect(() => {
@@ -291,7 +298,7 @@ export function Linked({
         links.items.some(
           (l) => l.monitorId === monitor.id && l.serverId === server.id,
         ) === choice.linked ||
-        associationSnapshot(monitor.id, data!.links, data!.hosts) !==
+        associationSnapshot(monitor.id, data!.links, knownHosts) !==
           associationSnapshot(monitor.id, links.items, hosts.items)
       )
         throw new Error(
@@ -327,7 +334,7 @@ export function Linked({
   const candidates = data?.items.filter((x) => !data.selected.has(x.id)) ?? [];
   const canWrite = !checking && !pending && !disabled && !!data && !error;
   const connections = (id: string) =>
-    data ? linkNames(id, data.links, data.hosts) : [];
+    data ? linkNames(id, data.links, knownHosts) : [];
   function review(checks: Monitor[]) {
     setDuplicate(checks);
     const [only] = checks;

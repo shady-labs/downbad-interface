@@ -920,6 +920,7 @@ export default function Monitors({
               >
                 <Linked
                   workspace={workspace}
+                  servers={null}
                   api={api}
                   source={selected}
                   revision={revision + linkVersion}
