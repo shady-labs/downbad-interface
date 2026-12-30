@@ -142,7 +142,9 @@
 }
 .error-cell-shadow {
   fill: none;
-  stroke: #0000008c;
+  /* A darker shade of the tile's own color, not grey, over colored tiles. */
+  stroke: color-mix(in oklab, currentColor 30%, #000);
+  stroke-opacity: 0.7;
   stroke-width: 2;
 }
 .error-core + .error-cell-shine {
@@ -186,7 +188,7 @@
 }
 .tetris-piece {
   opacity: 0.95;
-  transition: opacity 0.2s steps(2, end);
+  transition: opacity 0.2s steps(5, end);
 }
 .tetris-piece.behind-copy {
   opacity: 0.3;
@@ -195,7 +197,7 @@
   opacity: 0.82;
 }
 .just-landed .error-cell {
-  animation: tetris-land 0.26s steps(2, end);
+  animation: tetris-land 0.26s steps(7, end);
 }
 @keyframes tetris-land {
   from {

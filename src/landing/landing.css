@@ -36,7 +36,7 @@ footer {
 }
 .button.primary {
   background: var(--accent);
-  color: #101010;
+  color: var(--action-ink);
 }
 .button.primary:hover {
   background: #ffca00;
@@ -108,27 +108,21 @@ h2 span {
   mask-image: linear-gradient(
     to right,
     transparent,
+    rgb(0 0 0 / 5.4%) 2.1%,
+    rgb(0 0 0 / 20.6%) 4.2%,
+    rgb(0 0 0 / 50%) 7%,
+    rgb(0 0 0 / 79.4%) 9.8%,
+    rgb(0 0 0 / 94.6%) 11.9%,
     #000 14%,
     #000 83%,
+    rgb(0 0 0 / 94.6%) 85.55%,
+    rgb(0 0 0 / 79.4%) 88.1%,
+    rgb(0 0 0 / 50%) 91.5%,
+    rgb(0 0 0 / 20.6%) 94.9%,
+    rgb(0 0 0 / 5.4%) 97.45%,
     transparent
   );
   z-index: -1;
-}
-.stage::after,
-.stage::before {
-  content: '+';
-  position: absolute;
-  line-height: 1;
-  font-size: 1.1rem;
-  color: var(--muted);
-}
-.stage::before {
-  top: -0.56rem;
-  left: -0.35rem;
-}
-.stage::after {
-  right: -0.35rem;
-  bottom: -0.53rem;
 }
 .switch {
   display: flex;

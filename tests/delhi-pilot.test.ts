@@ -375,3 +375,71 @@ test('ongoing terms are explicit and bound to a host session, with separate decl
     body: { session: host.session },
   });
 });
+
+test('Linux SSH target uses terminal pairing independently of the browser OS and explains Linux ongoing installation', async () => {
+  const { createElement } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { importBundle } = await import('./helpers.ts');
+  const { Download } = await importBundle<
+    typeof import('../src/pages/delhi/Setup.tsx')
+  >("export {Download} from './src/pages/delhi/Setup.tsx';", {
+    external: true,
+  });
+  const { Invite } = await importBundle<
+    typeof import('../src/pages/delhi/Consent.tsx')
+  >("export {Invite} from './src/pages/delhi/Consent.tsx';", {
+    external: true,
+  });
+  const { Activity } = await importBundle<
+    typeof import('../src/pages/delhi/Activity.tsx')
+  >("export {Activity} from './src/pages/delhi/Activity.tsx';", {
+    external: true,
+  });
+  const { probeCommand } = await import('../src/pages/delhi/flow.ts');
+  for (const platform of ['linux-amd64', 'linux-arm64'] as const) {
+    const setup = renderToStaticMarkup(createElement(Download, { platform }));
+    assert.ok(setup.includes(probeCommand(platform) + ' connect --headless'));
+    assert.doesNotMatch(setup, /href=.*\.exe|Download Windows/);
+    const ongoing = renderToStaticMarkup(
+      createElement(Download, { platform, ongoing: true }),
+    );
+    assert.match(ongoing, /systemd user service/);
+    assert.match(ongoing, /updates-off/);
+    assert.match(ongoing, /connect --headless/);
+    const invite = renderToStaticMarkup(
+      createElement(Invite, {
+        platform,
+        link: { kind: 'invite', value: 'A'.repeat(43) },
+        send() {},
+      }),
+    );
+    const now = Math.floor(Date.now() / 1000);
+    const host: import('../src/shared/contracts.ts').PilotSession = {
+      state: 'fresh',
+      session: 'synthetic',
+      guided: true,
+      ongoing: true,
+      expires: now + 900,
+      stop: 0,
+      start: 0,
+      end: 24,
+      lastAttempt: now,
+      lastSuccess: now,
+      next: now + 300,
+      recent: [],
+    };
+    const activity = renderToStaticMarkup(
+      createElement(Activity, { host, platform, send() {} }),
+    );
+    assert.match(activity, /stop it persistently/);
+    assert.match(activity, /updates-on/);
+    assert.match(activity, /updates-off/);
+    assert.match(activity, /disable and uninstall it locally/);
+    assert.doesNotMatch(
+      activity,
+      /stop the foreground probe|Stop with Ctrl\+C|approve Windows|PowerShell/,
+    );
+    assert.match(invite, /Review invite/);
+    assert.doesNotMatch(invite, /disabled|isn’t supported/);
+  }
+});

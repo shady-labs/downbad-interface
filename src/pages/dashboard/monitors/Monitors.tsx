@@ -988,6 +988,11 @@ export default function Monitors({
                     : ''
                   : monitors.length +
                     (monitors.length === 1 ? ' check · ' : ' checks · ') +
+                    // Say what is down in words, ahead of the healthy count.
+                    (monitors.some((m) => checkState(m) === 'down')
+                      ? monitors.filter((m) => checkState(m) === 'down')
+                          .length + ' down · '
+                      : '') +
                     monitors.filter((m) => checkState(m) === 'operational')
                       .length +
                     ' operational'

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { PilotSession } from '../../shared/contracts.ts';
 import { useWindowsSupport } from './Setup.tsx';
-import type { Link } from './flow.ts';
+import { probeCommand, type Link, type ProbePlatform } from './flow.ts';
 import {
   localTime,
   ongoingPolicy,
@@ -10,18 +10,28 @@ import {
   type Send,
 } from './pilot.ts';
 
-export function Invite({ send, link }: { send: Send; link: Link }) {
+export function Invite({
+  send,
+  link,
+  platform,
+}: {
+  send: Send;
+  link: Link;
+  platform: ProbePlatform;
+}) {
   const [invite, setInvite] = useState('');
   const support = useWindowsSupport();
   const [confirmed, setConfirmed] = useState(false);
+  const linux = platform !== 'windows';
   if (link.kind === 'pair')
     return (
       <div className="grid gap-3">
         <h2>Use the browser where you accepted</h2>
         <p>
-          The probe opens your default browser. Stop it with Ctrl+C. Set your
-          default browser and profile to the one where you accepted, then reopen
-          the verified program. Never forward a pairing link.
+          Open the invitation in this trusted browser first, then restart the
+          probe. On Linux over SSH, use connect --headless and open its address
+          here. Compare the code against your own terminal. Never confirm a link
+          from someone else.
         </p>
       </div>
     );
@@ -30,18 +40,18 @@ export function Invite({ send, link }: { send: Send; link: Link }) {
       <div className="grid gap-4">
         <h2>Your Delhi invitation</h2>
         <p>
-          Review this one-time link in the default browser on the invited
-          Windows x64 PC. It expires 15 minutes after issue. You can still
-          decline before setup.
+          Review this one-time link in a trusted browser for the invited
+          computer. It expires 15 minutes after issue. You can still decline
+          before setup.
         </p>
-        {support === 'unsupported' ? (
+        {!linux && support === 'unsupported' ? (
           <p role="alert">
             This device isn’t supported. Open the original invitation on the
             Windows x64 PC. The link is still unused.
           </p>
         ) : (
           <>
-            {support === 'unknown' && (
+            {!linux && support === 'unknown' && (
               <label className="flex gap-3 items-start">
                 <input
                   type="checkbox"
@@ -54,7 +64,7 @@ export function Invite({ send, link }: { send: Send; link: Link }) {
             )}
             <button
               className="primary justify-self-start"
-              disabled={support !== 'supported' && !confirmed}
+              disabled={!linux && support !== 'supported' && !confirmed}
               onClick={() => send({ action: 'redeem', invite: link.value })}
             >
               Review invite
@@ -71,8 +81,9 @@ export function Invite({ send, link }: { send: Send; link: Link }) {
     <div className="grid gap-4">
       <h2>Open your invitation</h2>
       <p>
-        Use the private link from your coordinator on the invited Windows x64
-        PC. The quick test is optional.
+        Use the private link from your coordinator. Select the computer that
+        will run the probe above. For Linux over SSH, this browser can stay on
+        your trusted workstation. The quick test is optional.
       </p>
       <details>
         <summary>I have an older invitation code</summary>
@@ -114,7 +125,27 @@ export function Invite({ send, link }: { send: Send; link: Link }) {
   );
 }
 
-function OngoingTerms() {
+function OngoingTerms({ platform }: { platform: ProbePlatform }) {
+  if (platform !== 'windows')
+    return (
+      <div className="grid gap-3 bg-surface p-4">
+        <p>
+          <strong>No end date.</strong> After the signed ongoing grant, confirm
+          installation in your Linux terminal. The systemd user service runs
+          while your user manager is active. Boot without login needs
+          administrator-configured lingering. Use the same program to pause,
+          resume or remove it.
+        </p>
+        <p>
+          New Linux service installations enable signed worker updates from
+          GitHub. Checks reserve up to 1 MiB and a download up to 12 MiB per
+          day, separate from the probe budget. GitHub sees the connection IP.
+          Existing installations require a local updates-on decision. Use
+          updates-off to stop future downloads. The identity stays in owner-only
+          files; it is not encrypted at rest.
+        </p>
+      </div>
+    );
   return (
     <div className="grid gap-3 bg-surface p-4">
       <p>
@@ -131,7 +162,15 @@ function OngoingTerms() {
   );
 }
 
-export function Promotion({ host, send }: { host: PilotSession; send: Send }) {
+export function Promotion({
+  host,
+  send,
+  platform,
+}: {
+  host: PilotSession;
+  send: Send;
+  platform: ProbePlatform;
+}) {
   const [agree, setAgree] = useState(false);
   return (
     <section className="grid gap-3">
@@ -140,7 +179,7 @@ export function Promotion({ host, send }: { host: PilotSession; send: Send }) {
         The coordinator offered ongoing hosting. If you decline or do nothing,
         checks stop by {localTime(host.stop)}.
       </p>
-      <OngoingTerms />
+      <OngoingTerms platform={platform} />
       <p>
         Same health checks and privacy terms. The 128 MiB default budget renews
         daily. Cleanup removes readings older than 48 hours. Your pairing stays
@@ -174,7 +213,16 @@ export function Promotion({ host, send }: { host: PilotSession; send: Send }) {
   );
 }
 
-export function Consent({ host, send }: { host: PilotSession; send: Send }) {
+export function Consent({
+  host,
+  send,
+  platform,
+}: {
+  host: PilotSession;
+  send: Send;
+  platform: ProbePlatform;
+}) {
+  const command = probeCommand(platform);
   const [device, setDevice] = useState('');
   const [agree, setAgree] = useState(false);
   return (
@@ -195,7 +243,14 @@ export function Consent({ host, send }: { host: PilotSession; send: Send }) {
           )}
         </p>
       </div>
-      {host.ongoing && <OngoingTerms />}
+      {host.ongoing && <OngoingTerms platform={platform} />}
+      {platform !== 'windows' && !host.ongoing && (
+        <p>
+          Keep the Linux terminal open for the trial. The identity is stored in
+          owner-only files under your Linux configuration directory; it is not
+          encrypted at rest. Ctrl+C stops the program.
+        </p>
+      )}
       <p>
         Your PC checks <code>https://pninefive.xyz/health</code> only, at most
         once every five minutes. The default budget is 128 MiB{' '}
@@ -234,9 +289,8 @@ export function Consent({ host, send }: { host: PilotSession; send: Send }) {
               <>
                 {' '}
                 Stop locally by the agreed time. An offline probe may retry for
-                up to 24 hours. Run{' '}
-                <code>.\pninefive-probe-windows-amd64.exe remove</code> to
-                remove its identity.
+                up to 24 hours. Run <code>{command} remove</code> to remove its
+                identity.
               </>
             )}
           </li>
@@ -244,20 +298,29 @@ export function Consent({ host, send }: { host: PilotSession; send: Send }) {
       </details>
       {!host.guided && (
         <>
-          <p>
-            Use only the coordinator’s verified{' '}
-            <a
-              href="https://github.com/shady-labs/downbad-agent/releases/tag/probe-v0.1.0"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Windows x64 pilot release ↗
-            </a>
-            . Verify the signature using the release instructions. Stop if the
-            build or verification is unavailable. Match the public ID shown by{' '}
-            <code>.\pninefive-probe-windows-amd64.exe init</code>. Never paste a
-            private key.
-          </p>
+          {platform === 'windows' ? (
+            <p>
+              Use only the coordinator’s verified{' '}
+              <a
+                href="https://github.com/shady-labs/downbad-agent/releases/tag/probe-v0.1.0"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Windows x64 pilot release ↗
+              </a>
+              . Verify the signature using the release instructions. Stop if the
+              build or verification is unavailable. Match the public ID shown by{' '}
+              <code>.\pninefive-probe-windows-amd64.exe init</code>. Never paste
+              a private key.
+            </p>
+          ) : (
+            <p>
+              Use the coordinator’s reviewed Linux source build and
+              independently checked checksum. Run <code>{command} init</code> on
+              the invited Linux computer and match its public ID here. Never
+              paste a private key.
+            </p>
+          )}
           <label className="grid gap-2">
             Public device ID
             <input

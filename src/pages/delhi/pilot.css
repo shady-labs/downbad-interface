@@ -157,8 +157,8 @@
 }
 .pilot .pilot-track li[aria-current] > span {
   background: var(--gold);
-  color: #171414;
-  border-color: #171414;
+  color: var(--action-ink);
+  border-color: var(--action-ink);
 }
 .pilot .pilot-track li[aria-current] strong {
   color: var(--ink);
@@ -176,7 +176,7 @@
 }
 .pilot a.probe-download {
   background: var(--gold);
-  color: #171414;
+  color: var(--action-ink);
   padding: 0.8rem 1rem;
   font-weight: 750;
   text-decoration: none;

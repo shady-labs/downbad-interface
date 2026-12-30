@@ -217,7 +217,7 @@ export function Option({
       role="option"
       id={id}
       className={`console-option flex items-center justify-between gap-4 p-[.55rem_.7rem] cursor-pointer hover:bg-(--console-purple-panel)
-    data-highlighted:bg-(--console-purple-panel) data-highlighted:[outline:0] aria-selected:font-[700] aria-selected:text-action light:aria-selected:text-(--console-purple)`}
+    data-highlighted:bg-(--console-purple-panel) aria-selected:font-[700] aria-selected:text-action light:aria-selected:text-(--console-purple)`}
       data-value={value}
       data-highlighted={selection.activeID === id ? '' : undefined}
       aria-selected={selection.value === value}

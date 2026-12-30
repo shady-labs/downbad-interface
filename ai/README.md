@@ -252,4 +252,74 @@ Asset delivery (#50, #162) is merged and live.
 
 ## File additions for this change
 
-None.
+| Path                           | Purpose                                                    | Why an existing owner cannot hold it                                                                                              |
+| ------------------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `src/shared/assets.ts`         | Built names of fingerprinted page files and preload chunks | The renderer and the Delhi page both need it; pages cannot import from `entries`, and `brand.ts` holds identity, not build output |
+| `tests/version-reload.test.ts` | Reload-once guard for tabs left open across a deploy       | Tests a component helper with its own `sessionStorage` and clock stubs; no existing test bundles `ErrorBoundary`                  |
+| `src/landing/preview.png`      | 1200 × 630 link-preview image for the public pages         | Link previews need a raster image at a fixed URL; the Delhi preview belongs to that isolated page and shows its own content       |
+
+## Current work · Interface rules · 30 Dec 2026
+
+Applies the requested interface rules across the public site, dashboard, login,
+status and Delhi pages. No API, route, cookie or credential change.
+
+- **One hue:** every neutral token in both themes, the Delhi copy and its print
+  styles is `oklch(L C 97)` with its original lightness and chroma. Brand,
+  signal and purple colors are unchanged.
+- **Link previews:** public pages carry a description, `og:image` and a large
+  Twitter card; status pages use a summary card without pninefive artwork. The
+  image keeps a fixed URL, `/assets/preview.png`.
+- **Motion and layout:** stepped animations run at 25 fps or more, viewport
+  heights use `svh`, the three linear fades are eased and dialog and tile
+  shadows take the background's hue.
+- **Checks:** formatting, typecheck, build and 173 tests pass on current master.
+  Both themes, keyboard focus and 320 px (no sideways scroll on public pages or
+  demo sections) were checked in the browser; 200% text was not.
+
+## Current work · Linux Delhi hosting · 30 Dec 2026
+
+Companion agent work adds Linux x64/ARM64 source builds and explicit interactive
+SSH pairing. The pilot screen owns the selected target; browser OS hints only
+gate Windows downloads. Consent, pairing and local controls show Linux commands,
+and Linux ongoing consent explains the separately confirmed systemd user service
+and manual updates. No API/schema change or new public binary pin. Source
+rollback preserves device identity.
+
+Typecheck, formatting, build and all 173 tests passed locally after reconciling
+current master (loopback fixture permissions required). Native Linux x64 probe
+tests and agent race checks passed in the companion change. Light/Graphite,
+keyboard and 320 px layout review passed. Production enrollment remains pending;
+live enrollment uses the coordinator-provided private invitation. The project
+board was unavailable because the token lacks read:project. Accessible issues
+and open PRs were checked. Next owner: PR author for CI/deployment and the
+coordinator for browser sign-in and a live accepted reading.
+
+Linux controls follow-up: the live enrollment bundle matched the tested build
+and health reported both services online. Keep ongoing service stop/removal
+instructions separate from foreground Ctrl+C guidance. A synthetic rendering
+regression now checks this distinction. Live pairing remains pending fresh
+consent.
+
+Live Linux verification: a consenting ongoing host returned an accepted HTTP 200
+reading, local pause/resume preserved identity and budget, and the systemd user
+unit is enabled with user-approved lingering. Enrollment and worker health were
+checked separately. Keep host details and invitation material out of this
+record.
+
+## Current work · Linux signed probe updates · 30 Dec 2026
+
+Companion agent work adds a separate architecture-bound Linux release feed,
+fixed supervisor, daily check reservation and rollback. Existing services remain
+opted out until local upgrade and updates-on. New-host terms disclose GitHub IP
+visibility and the separate 1 MiB discovery/12 MiB download allowance. The pilot
+retains its existing terms and device-proof contract, while local opt-in
+authorizes the additional update behavior for existing hosts. No API, storage
+schema or credential changes.
+
+Web checks pass all 173 tests. Agent synthetic tests cover downloads, tampering,
+downgrade refusal, process swap, cached restart, rollback and update
+cancellation. Live host verification and protected Linux publication remain
+pending. The existing master-only signing environment and required reviewer
+remain unchanged. Owner: PR author for hosted checks, authorized deployment and
+the protected release handoff. Project board read remains unavailable due to
+read:project scope.

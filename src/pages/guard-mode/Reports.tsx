@@ -118,9 +118,9 @@ function Capture({
         </p>
       ) : (
         <div
-          className={`capture-view overflow-auto max-h-[72vh] [&_button]:block [&_button]:m-auto [&_button]:p-0 [&_button]:max-w-full
+          className={`capture-view overflow-auto max-h-[72svh] [&_button]:block [&_button]:m-auto [&_button]:p-0 [&_button]:max-w-full
         [&_button]:[background:transparent] [&_button]:[border:0] [&_button]:cursor-zoom-in [&_button[aria-pressed=true]]:cursor-zoom-out
-        [&_img]:block [&_img]:max-w-full [&_img]:max-h-[68vh] [&_button[aria-pressed=true]_img]:max-w-none [&_button[aria-pressed=true]_img]:max-h-none`}
+        [&_img]:block [&_img]:max-w-full [&_img]:max-h-[68svh] [&_button[aria-pressed=true]_img]:max-w-none [&_button[aria-pressed=true]_img]:max-h-none`}
         >
           <button
             type="button"

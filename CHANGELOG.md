@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+- Give links to the home page, radar, docs and changelog a description and a
+  preview image. Customers' status pages get a description but no pninefive
+  artwork.
+- Put every grey in both themes on one warm hue, keeping each shade's lightness
+  so contrast is unchanged; Graphite now reads very slightly warm. Mobile pages
+  no longer resize when the browser toolbar moves, headings balance their lines,
+  short animations run at 25 fps or more and the Monitors summary names how many
+  checks are down.
+- Explain Linux signed automatic worker updates, GitHub transfer limits and
+  local updates-on/updates-off controls. Keep existing installations opted out
+  until the supervisor is upgraded and updates are explicitly enabled.
+
+- Keep Linux ongoing service controls separate from foreground trial
+  instructions: pause persists, resume starts the service, and removal disables
+  it. Avoid suggesting Ctrl+C stops a background service.
+
+- Add explicit Linux x64/ARM64 target selection to Delhi enrollment, SSH pairing
+  instructions and Linux local controls. Explain explicitly approved systemd
+  user services and manual Linux updates; reviewed source builds stay separate
+  from signed public downloads.
+
 - Make repeat visits nearly free. Every script and stylesheet now has a content
   hash in its name, so browsers keep it instead of downloading 60–97 KB again on
   each visit; a repeat visit on a slow phone paints three to four times sooner.
