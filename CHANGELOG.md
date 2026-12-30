@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- A calmer cartridge palette: the dark theme is a plum-tinted night instead of
+  black and grey, the light theme is warm paper with plum ink, and the page dots
+  fade to a quiet whisper. The loader is now a small pixel heartbeat.
 - Monitors opens with the check that needs attention first: what is down, then
   slow, then overdue, with its latest evidence and a link to inspect it. Filter
   the list by status, and see each check's probe region and column names on

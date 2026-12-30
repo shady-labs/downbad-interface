@@ -117,9 +117,11 @@ before and after a change that touches loading; do not guess.
   breakpoints. Add CSS only when normal utilities cannot express the
   requirement; keep any exception narrowly scoped and explain why. No new global
   page styles or repeated declarations.
-- Preserve the dotted Light and Graphite backgrounds, Geist Mono, pixel artwork
-  and yellow/purple/coral signal colors. Pair color with text. Missing readings
-  stay blank.
+- Keep the cartridge palette: plum-tinted Graphite and paper Light, never pure
+  black or neutral grey. Backgrounds carry only the faint whisper dots; the
+  sign-in console keeps its grid. Preserve Geist Mono, pixel artwork and
+  yellow/purple/coral signal colors. Pair color with text. Missing readings stay
+  blank.
 - Give each screen a clear task and next action. Remove repeated instructions,
   decorative cards, redundant labels and generic filler. Explain consequences
   where the user decides.
@@ -274,7 +276,10 @@ response time and ping under the sweep, whose rotation origin is fixed; missing
 pages reuse the sign-in error tiles. Dashboard lists: Monitors leads with the
 worst check, filters by status and labels its columns; Infrastructure already
 led with readings, so it is unchanged. Organization and project support is a
-separate API-first epic (#173). Rollback: revert each PR.
+separate API-first epic (#173). Theme: Graphite becomes cartridge plum and Light
+becomes paper, both tinted toward the yellow/purple signals; the page dots fade
+to a 24px whisper and the loader is a pixel pulse instead of the chomping bot.
+Theme names and saved preferences are unchanged. Rollback: revert each PR.
 
 ## File additions for this change
 

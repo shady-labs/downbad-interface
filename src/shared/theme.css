@@ -3,75 +3,79 @@
   color-scheme: dark;
   font-family: var(--mono);
   --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
-  --background: #000;
-  --panel: oklch(22.4% 0 0);
-  --surface: oklch(25.7% 0 0);
-  --hover: oklch(30.5% 0 0);
-  --line: oklch(34.3% 0 0);
-  --line-strong: oklch(46.1% 0 0);
-  --text: oklch(95.3% 0 0);
-  --muted: oklch(74.1% 0 0);
-  --focus: #ffd737;
-  --action-fill: #ffd737;
-  --action-hover: #ffe574;
-  --action-ink: #191600;
+  /* Cartridge plum: neutrals lean purple so yellow and purple share one screen. */
+  --background: #16121f;
+  --panel: #1f1a2e;
+  --surface: #252036;
+  --hover: #2d2742;
+  --line: #3a3256;
+  --line-strong: #574c78;
+  --text: #f3eddb;
+  --muted: #b4aac8;
+  --focus: #ffd447;
+  --action-fill: #ffd447;
+  --action-hover: #ffe07a;
+  --action-ink: #1c1606;
   --secondary-tint: var(--surface);
   --secondary-edge: var(--line-strong);
   --glass: var(--panel);
   --glass-tint: var(--panel);
   --glass-edge: var(--line);
-  --glass-shadow: 4px 4px 0 #000;
+  --glass-shadow: 4px 4px 0 #0c0912;
   --green: #acd77e;
   --green-surface: #263122;
   --amber: #ffd082;
   --amber-surface: #372d1f;
   --red: #ffaaa0;
   --red-surface: #3e2725;
-  --signal-idle: oklch(60.9% 0 0);
-  --signal-empty: oklch(32.8% 0 0);
+  --signal-idle: #8a80a0;
+  --signal-empty: #332b48;
   --signal-up: #acd77e;
   --signal-degraded: #ffd082;
   --signal-down: #ff8778;
   --graph: var(--action-fill);
-  --grid-pixel: color-mix(in srgb, var(--line) 55%, transparent);
+  /* Whisper dots: about 1.05:1 against the background, felt more than seen. */
+  --grid-pixel: #221c31;
   --radius-control: 2px;
   --radius-panel: 2px;
   --fast: 110ms steps(3, end);
 }
 :root,
 .status-review[data-theme='graphite'] {
-  --console-purple: #ba9bf5;
-  --console-purple-panel: #2a233a;
+  --console-purple: #b9a1ff;
+  --console-purple-panel: #2e2550;
 }
 
 :root[data-theme='light'],
 .status-review[data-theme='light'] {
   color-scheme: light;
-  --background: oklch(94.8% 0.0135 97);
-  --panel: oklch(97.8% 0.0146 97);
-  --surface: oklch(92.7% 0.0176 97);
-  --hover: oklch(89.3% 0.0232 97);
-  --line: oklch(84.3% 0.0248 97);
-  --line-strong: oklch(69.7% 0.0316 97);
-  --text: oklch(26% 0.0148 97);
-  --muted: oklch(47.8% 0.0209 97);
-  --focus: #465921;
-  --action-fill: #ffd737;
+  /* Paper: warm page, plum ink. */
+  --background: #f5efdd;
+  --panel: #fcf8ec;
+  --surface: #efe8d3;
+  --hover: #e7dfc6;
+  --line: #ddd3b4;
+  --line-strong: #b3a687;
+  --text: #2a2139;
+  --muted: #675c78;
+  --focus: #5a3ea6;
+  --action-fill: #ffd447;
   --action-hover: #ffca11;
   --secondary-tint: var(--panel);
   --secondary-edge: var(--line-strong);
   --glass: var(--panel);
   --glass-tint: var(--panel);
   --glass-edge: var(--line);
-  --glass-shadow: 4px 4px 0 oklch(84.9% 0.0274 97);
+  --glass-shadow: 4px 4px 0 #e2d8ba;
+  --grid-pixel: #ece5cf;
   --green: #3a5725;
   --green-surface: #e1eacb;
   --amber: #794612;
   --amber-surface: #f7e6bf;
   --red: #8f3027;
   --red-surface: #f9dfd8;
-  --signal-idle: oklch(57.4% 0.0287 97);
-  --signal-empty: oklch(87.4% 0.0205 97);
+  --signal-idle: #8e8399;
+  --signal-empty: #e6dec6;
   --signal-up: #688b3d;
   --signal-degraded: #a36924;
   --signal-down: #bb5144;
@@ -79,8 +83,8 @@
 }
 :root[data-theme='light'],
 .status-review[data-theme='light'] {
-  --console-purple: #583a89;
-  --console-purple-panel: #e9def5;
+  --console-purple: #5a3ea6;
+  --console-purple-panel: #ece4fa;
 }
 
 .page-heading {
@@ -154,18 +158,18 @@
 
 @media (prefers-contrast: more) {
   :root[data-theme='light'] {
-    --line: oklch(55.4% 0.0076 97);
-    --line-strong: oklch(40.2% 0.006 97);
-    --muted: #242426;
-    --secondary-edge: oklch(40.2% 0.006 97);
-    --glass-edge: oklch(55.4% 0.0076 97);
+    --line: #8f846c;
+    --line-strong: #5f5545;
+    --muted: #2a2139;
+    --secondary-edge: #5f5545;
+    --glass-edge: #8f846c;
   }
   :root {
-    --line: oklch(56.9% 0.006 97);
-    --line-strong: oklch(66% 0.006 97);
-    --muted: oklch(89.1% 0.006 97);
-    --secondary-edge: oklch(66% 0.006 97);
-    --glass-edge: oklch(56.9% 0.006 97);
+    --line: #7a6f9c;
+    --line-strong: #968bb8;
+    --muted: #e9e2f2;
+    --secondary-edge: #968bb8;
+    --glass-edge: #7a6f9c;
   }
 }
 
@@ -177,12 +181,12 @@
 
 /* Scope health colors to plots so they never override buttons or status pills. */
 [data-tone='healthy'] {
-  --plot: #ffd737;
-  --plot-ink: #ffd737;
+  --plot: #ffd447;
+  --plot-ink: #ffd447;
 }
 [data-tone='degraded'] {
-  --plot: #b58aff;
-  --plot-ink: #b58aff;
+  --plot: #b9a1ff;
+  --plot-ink: #b9a1ff;
 }
 [data-tone='down'] {
   --plot: #ff6565;
@@ -333,7 +337,7 @@ body:is(
   [data-surface='recovery']
 ) {
   background-image: radial-gradient(var(--grid-pixel) 1px, transparent 1px);
-  background-size: 16px 16px;
+  background-size: 24px 24px;
 }
 
 body[data-surface='status'] .page-heading::after {

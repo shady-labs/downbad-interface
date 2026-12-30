@@ -99,12 +99,8 @@ h2 span {
   content: '';
   position: absolute;
   inset: -2.5rem -2.1rem;
-  background: radial-gradient(
-      circle,
-      var(--line-strong) 1px,
-      transparent 1.35px
-    )
-    0 0/10px 10px;
+  background: radial-gradient(circle, var(--line) 1px, transparent 1.35px) 0
+    0/24px 24px;
   mask-image: linear-gradient(
     to right,
     transparent,
@@ -277,7 +273,7 @@ footer .brand {
   background: #ff6565;
 }
 .radar-row small[data-state='degraded'] i {
-  background: #b58aff;
+  background: #b9a1ff;
 }
 .radar-row small:is([data-state='stale'], [data-state='pending']) i {
   background: var(--muted);

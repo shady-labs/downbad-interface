@@ -250,16 +250,25 @@ blockquote {
   gap: 0.2rem;
 }
 
-/* Ten 130 × 44 frames per row. Light uses darker dots on cream. */
-.pixel-bot {
-  width: 130px;
-  height: 44px;
+/* The trace stays dim; one short yellow blip travels along it, like a reading arriving. */
+.pixel-pulse {
   flex: none;
-  background: url('../assets/pixel-bot.png') no-repeat -650px -44px;
-  image-rendering: pixelated;
+  overflow: visible;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: square;
+  shape-rendering: crispEdges;
 }
-[data-theme='light'] .pixel-bot {
-  background-position-y: 0;
+.pixel-pulse path:first-child {
+  stroke: var(--line);
+}
+.pixel-pulse path:last-child {
+  stroke: var(--action-fill);
+  stroke-dasharray: 14 86;
+  stroke-dashoffset: -34;
+}
+[data-theme='light'] .pixel-pulse path:last-child {
+  stroke: var(--graph);
 }
 @keyframes reveal-loader {
   from {
@@ -270,15 +279,15 @@ blockquote {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .pixel-bot {
-    animation: bot-chomp 400ms steps(10) 300ms infinite;
+  .pixel-pulse path:last-child {
+    animation: pulse-blip 1.8s cubic-bezier(0.5, 0, 0.5, 1) 300ms infinite;
   }
-  @keyframes bot-chomp {
+  @keyframes pulse-blip {
     from {
-      background-position-x: 0;
+      stroke-dashoffset: 14;
     }
     to {
-      background-position-x: -1300px;
+      stroke-dashoffset: -100;
     }
   }
 }
