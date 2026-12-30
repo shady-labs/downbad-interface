@@ -97,6 +97,7 @@ global copy of the same data.
 The private Delhi pilot can select Windows x64 or Linux x64/ARM64 independently
 of the browser OS. Linux uses a coordinator-reviewed source build and an
 interactive terminal (`connect --headless` over SSH), matching the same browser
-consent and signed proof. It remains a foreground trial of up to 24 hours;
-ongoing service hosting and public signed downloads remain Windows-only. The
-coordinator protocol and database do not change.
+consent and signed proof. Trials stay in the foreground for up to 24 hours.
+Explicit ongoing consent and a local confirmation can install a systemd user
+service; Linux updates are manual. Public signed downloads remain Windows-only.
+The coordinator protocol and database do not change.
