@@ -273,9 +273,10 @@ The full matrix with every sample is on #52.
 Applies the requested interface rules across the public site, dashboard, login,
 status and Delhi pages. No API, route, cookie or credential change.
 
-- **One hue:** every neutral token in both themes, the Delhi copy and its print
-  styles is `oklch(L C 97)` with its original lightness and chroma. Brand,
-  signal and purple colors are unchanged.
+- **One hue:** every Light neutral token, the Delhi copy and its print styles is
+  `oklch(L C 97)` with its original lightness and chroma. Graphite has a pure
+  black background and untinted greys at the same lightness steps. Brand, signal
+  and purple colors are unchanged.
 - **Link previews:** public pages carry a description, `og:image` and a large
   Twitter card; status pages use a summary card without pninefive artwork. The
   image keeps a fixed URL, `/assets/preview.png`.
