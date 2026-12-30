@@ -16,8 +16,8 @@ import {
   historyPoints,
   percent,
   validBuckets,
-} from '../src/pages/radar/radarHistory.ts';
-import { stateOf, timing } from '../src/pages/radar/radarTime.ts';
+} from '../src/landing/radar/radarHistory.ts';
+import { stateOf, timing } from '../src/landing/radar/radarTime.ts';
 import { fixture } from './helpers.ts';
 
 const service = (fields: Partial<Service>) =>

@@ -117,8 +117,11 @@ const lowerLayers: Record<string, readonly string[]> = {
   ui: ['ui', 'shared'],
   components: ['components', 'ui', 'shared'],
   pages: ['pages', 'components', 'ui', 'shared'],
-  entries: ['entries', 'pages', 'components', 'ui', 'shared'],
-  server: ['server', 'shared', 'entries'],
+  // The public site: landing page, radar, docs and changelog.
+  landing: ['landing', 'components', 'ui', 'shared'],
+  entries: ['entries', 'landing', 'pages', 'components', 'ui', 'shared'],
+  // The server reads only the Markdown guides from the public site.
+  server: ['server', 'shared', 'entries', 'landing'],
 };
 
 function assertFlow(graph: ReadonlyMap<string, readonly string[]>) {
@@ -358,7 +361,7 @@ test('standalone scripts load without shared app chunks', () => {
 
 test('interactive product charts share the same inspection controls', () => {
   for (const file of [
-    'pages/radar/RadarChart',
+    'landing/radar/RadarChart',
     'pages/status/Status',
     'pages/dashboard/monitors/MonitorAnalytics',
     'pages/dashboard/infrastructure/ServerMetrics',

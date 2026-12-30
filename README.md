@@ -25,16 +25,23 @@ through `OVERLINE_API_ORIGIN`.
 
 - `src/index.ts` starts Express. `src/server/` serves pages, assets, installers
   and permitted API traffic; it does not own monitoring or database logic.
-- `src/pages/landing/`, `login/`, `dashboard/` and `guard-mode/` own their
-  screens. Public radar, status and Delhi pages also live under `pages/`.
+- `src/landing/` is the public site: the landing page, `radar/`, `docs/` (the
+  React page and the Markdown guides for `/llms.txt`) and the changelog. Routes
+  are unchanged.
+- `src/pages/` owns the app screens: `login/`, `dashboard/`, `guard-mode/`,
+  customer `status/` pages and the Delhi pilot. A page's images and styles sit
+  in its folder.
 - `src/components/` holds reused composed components; `src/ui/` holds small
   controls and feedback. `src/shared/` holds contracts, state and domain
   helpers. Page styles stay with their owners; reused styles stay with shared
   components.
 - `src/entries/` connects server rendering and browser hydration. `src/assets/`
-  contains runtime artwork and fonts. `/docs` is React application content.
-- `scripts/` contains build and explicitly selected check tools. `tests/`
-  contains regression coverage and signed release fixtures.
+  holds shared artwork and fonts; `assets/email/` keeps the versioned email
+  images at their fixed URLs.
+- `scripts/build.ts` builds. `scripts/rehearse/` holds opt-in browser and
+  Windows rehearsals, `scripts/bench/` the benchmarks and `scripts/release/` the
+  production checks. `tests/<area>.test.ts` holds regression coverage, shared
+  helpers live in `tests/helpers.ts` and fixed inputs in `tests/fixtures/`.
 - `ai/` contains three current references: [rules](ai/README.md),
   [direction](ai/roadmap.md) and [release operations](ai/releasing.md).
   Completed reviews and screenshots belong in issue/PR evidence and Git history.
@@ -50,9 +57,9 @@ After the build, run the relevant rehearsal with Chrome and Playwright
 available. Set `PLAYWRIGHT_MODULE` to the installed module path if it is outside
 this checkout.
 
-- `node scripts/check-monitoring.ts` checks monitoring setup, mobile menu focus
-  and alert creation with disposable data.
-- `node scripts/check-github-import.ts` checks repository access, revision
+- `node scripts/rehearse/monitoring.ts` checks monitoring setup, mobile menu
+  focus and alert creation with disposable data.
+- `node scripts/rehearse/github-import.ts` checks repository access, revision
   changes, review, reload and the first result with a simulated provider.
 
 Both use local fixtures. Keep real account consent and physical phone checks

@@ -1,8 +1,8 @@
 // Run after npm run build with optional Playwright and Chrome. All API replies are synthetic.
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { machinePrompt } from '../src/shared/machine.ts';
-import { createSite } from '../src/server/site.ts';
+import { machinePrompt } from '../../src/shared/machine.ts';
+import { createSite } from '../../src/server/site.ts';
 
 const playwright: string = process.env.PLAYWRIGHT_MODULE || 'playwright';
 const { chromium } = await import(playwright);

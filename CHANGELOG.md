@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Load pages faster. Each page now lists every script it needs up front, so the
+  browser fetches them together instead of discovering them one round trip at a
+  time. The edge shares the public radar snapshot for five seconds instead of
+  sending every visitor's poll to the API.
+- Give the public site its own folder, `src/landing/`, with the radar, docs and
+  changelog. Group scripts into `rehearse/`, `bench/` and `release/`, keep test
+  inputs in `tests/fixtures/` and keep images beside the page that uses them.
+  Routes and asset URLs are unchanged.
+
 - Keep the mobile workspace menu open when you dismiss a dialog. Escape returns
   focus to the button that opened it. Press Escape again to close the menu.
 - When a repository changes while you navigate back through GitHub setup, ask

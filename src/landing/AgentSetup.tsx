@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { machinePrompt } from '../../shared/machine.ts';
+import { machinePrompt } from '../shared/machine.ts';
 import { SetupIcon } from './SetupIcon.tsx';
 
 const tasks = [

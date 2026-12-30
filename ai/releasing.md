@@ -28,11 +28,12 @@ that branch. Use a single name after `preview/`. Each push to that branch
 requests a new build and shares the team deployment quota.
 
 Keep related changes together. Before any manual retry, run
-`bash scripts/check-production.sh` on current master with authenticated Vercel
-CLI and jq. This only reads production metadata. Stop if already live, busy,
-unchanged or uncertain. Coordinate one release owner and check GitHub CI and
-Vercel immediately before retrying. Never retry blindly after a timeout or quota
-rejection. A deliberate environment-only redeploy needs a separate decision.
+`bash scripts/release/check-production.sh` on current master with authenticated
+Vercel CLI and jq. This only reads production metadata. Stop if already live,
+busy, unchanged or uncertain. Coordinate one release owner and check GitHub CI
+and Vercel immediately before retrying. Never retry blindly after a timeout or
+quota rejection. A deliberate environment-only redeploy needs a separate
+decision.
 
 For a routine PR, wait for GitHub checks. For an opted-in preview, also verify
 the Vercel build matches the PR head. After merging, check the Production

@@ -1,9 +1,9 @@
 import { AgentSetup } from './AgentSetup.tsx';
-import { Radar, RadarHero, useRadar } from '../radar/Radar.tsx';
-import { Brand } from '../../components/Brand.tsx';
+import { Radar, RadarHero, useRadar } from './radar/Radar.tsx';
+import { Brand } from '../components/Brand.tsx';
 import { FeatureTrace, ResourceMeters } from './FeatureArt.tsx';
-import { useDocumentTheme } from '../../shared/preferences.ts';
-import { ThemeButton } from '../../components/ThemeToggle.tsx';
+import { useDocumentTheme } from '../shared/preferences.ts';
+import { ThemeButton } from '../components/ThemeToggle.tsx';
 
 // Keep the pixel mark, block chart and a quiet background behind copy.
 const yellow =

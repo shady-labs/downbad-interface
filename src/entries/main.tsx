@@ -81,7 +81,7 @@ if (root) {
         location.hash,
     );
   } else if (page === 'home') {
-    void import('../pages/landing/Landing.tsx').then(({ default: Landing }) => {
+    void import('../landing/Landing.tsx').then(({ default: Landing }) => {
       hydrateRoot(root, <Landing radar={root.dataset.radar} />);
     });
   } else if (page) createRoot(root).render(app);

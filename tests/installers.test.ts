@@ -10,7 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import test from 'node:test';
 import release from '../src/shared/agent-release.json' with { type: 'json' };
 import {
@@ -279,9 +279,9 @@ test('all native download pins match the independently trusted release signature
     format: 'jwk',
     key: { kty: 'OKP', crv: 'Ed25519', x: raw.toString('base64url') },
   });
-  const sums = readFileSync('tests/releases/SHA256SUMS', 'utf8');
+  const sums = readFileSync('tests/fixtures/releases/SHA256SUMS', 'utf8');
   const signature = Buffer.from(
-    readFileSync('tests/releases/SHA256SUMS.sig', 'utf8').trim(),
+    readFileSync('tests/fixtures/releases/SHA256SUMS.sig', 'utf8').trim(),
     'base64',
   );
   assert.ok(
@@ -319,10 +319,11 @@ test('all native download pins match the independently trusted release signature
 });
 
 test('the Windows CI check reads installer files that exist', () => {
-  // CI runs scripts/check-machine.ps1 only on Windows; catch moved paths in the regular test job.
-  const script = readFileSync('scripts/check-machine.ps1', 'utf8');
-  const paths = [...script.matchAll(/\$PSScriptRoot\/\.\.\/([^"']+)/g)].map(
-    (match) => match[1] ?? '',
+  // CI runs this script only on Windows; catch moved paths in the regular test job.
+  const file = 'scripts/rehearse/windows-enrollment.ps1';
+  const script = readFileSync(file, 'utf8');
+  const paths = [...script.matchAll(/\$PSScriptRoot\/([^"']+)/g)].map((match) =>
+    posix.join(posix.dirname(file), match[1] ?? ''),
   );
   assert.ok(paths.length > 0);
   for (const path of paths) assert.ok(existsSync(path), path);

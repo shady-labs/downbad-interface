@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-check="$PWD/scripts/check-production.sh"
+check="$PWD/scripts/release/check-production.sh"
 script="$PWD/.github/deployment.sh"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

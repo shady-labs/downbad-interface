@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { cpus } from 'node:os';
 import express from 'express';
-import { createSite } from '../src/server/site.ts';
+import { createSite } from '../../src/server/site.ts';
 import type {
   Monitor,
   RadarItem,
   StatusSnapshot,
-} from '../src/shared/contracts.ts';
-import { slots } from '../src/pages/radar/radarHistory.ts';
+} from '../../src/shared/contracts.ts';
+import { slots } from '../../src/landing/radar/radarHistory.ts';
 
 const histories = ['empty', 'sparse', 'stale', 'full'] as const;
 type History = (typeof histories)[number];

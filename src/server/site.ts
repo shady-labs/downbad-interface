@@ -17,7 +17,7 @@ import { apiOrigin, gateway, type Forward } from './apiGateway.ts';
 import { publicOrigin, passkeyOrigin } from '../shared/brand.ts';
 import release from '../shared/agent-release.json' with { type: 'json' };
 import { statusHost } from './publicStatus.ts';
-import { guides } from './guides.ts';
+import { guides } from '../landing/docs/guides.ts';
 
 const assets = fileURLToPath(new URL('../../public/assets/', import.meta.url));
 const installer = (name: string) =>

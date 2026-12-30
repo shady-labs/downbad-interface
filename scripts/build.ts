@@ -36,6 +36,7 @@ await Promise.all(
   ),
 );
 
+const app = client();
 await Promise.all([
   // The pre-paint theme script must run synchronously without module imports.
   build({
@@ -59,8 +60,53 @@ await Promise.all([
     minify: true,
     define: { 'process.env.NODE_ENV': '"production"' },
   }),
-  build({
+  app,
+]);
+
+// The browser only finds a chunk after it has downloaded the file that imports
+// it, so a page would wait for several round trips before it can hydrate. List
+// every chunk each page needs so the renderer can preload them in parallel.
+const { outputs } = (await app).metafile;
+const output = (entry: string) =>
+  Object.keys(outputs).find((file) => outputs[file]?.entryPoint === entry);
+function closure(file: string | undefined, found = new Set<string>()) {
+  if (!file || found.has(file)) return found;
+  found.add(file);
+  for (const item of outputs[file]?.imports ?? [])
+    if (item.kind === 'import-statement') closure(item.path, found);
+  return found;
+}
+const main = output('src/entries/main.tsx');
+const preload: Record<string, string[]> = {};
+for (const [page, source] of Object.entries({
+  home: 'src/landing/Landing.tsx',
+  workspace: 'src/pages/dashboard/Dashboard.tsx',
+  connect: 'src/pages/dashboard/Dashboard.tsx',
+  visit: 'src/pages/dashboard/Dashboard.tsx',
+  demo: 'src/pages/dashboard/demo/Demo.tsx',
+  admin: 'src/pages/guard-mode/GuardMode.tsx',
+})) {
+  const chunks = closure(output(source), closure(main));
+  chunks.delete(main ?? '');
+  const files = [...chunks].map((file) => file.replace(/^public/, ''));
+  if (!main || files.length === 0) throw new Error('No chunks for ' + page);
+  preload[page] = files;
+}
+
+await build({
+  ...shared,
+  entryPoints: ['src/entries/render.tsx'],
+  outfile: 'dist/render.js',
+  platform: 'node',
+  format: 'esm',
+  packages: 'external',
+  define: { __PRELOAD__: JSON.stringify(preload) },
+});
+
+async function client() {
+  return build({
     ...shared,
+    metafile: true,
     entryPoints: {
       main: 'src/entries/main.tsx',
       'delhi-pilot': 'src/entries/delhi-pilot.tsx',
@@ -69,7 +115,7 @@ await Promise.all([
       'status-history': 'src/entries/status-history.tsx',
       theme: 'src/shared/theme.css',
       app: 'src/entries/app.css',
-      home: 'src/pages/landing/landing.css',
+      home: 'src/landing/landing.css',
       status: 'src/pages/status/status.css',
       workspace: 'src/pages/dashboard/dashboard.css',
       tailwind: 'src/shared/tailwind.css',
@@ -91,16 +137,8 @@ await Promise.all([
     assetNames: '[name]-[hash]',
     chunkNames: 'chunks/[name]-[hash]',
     define: { 'process.env.NODE_ENV': '"production"' },
-  }),
-  build({
-    ...shared,
-    entryPoints: ['src/entries/render.tsx'],
-    outfile: 'dist/render.js',
-    platform: 'node',
-    format: 'esm',
-    packages: 'external',
-  }),
-]);
+  });
+}
 
 // Mail clients and link previews need stable paths across builds.
 const assets = new URL('../public/assets/', import.meta.url);
@@ -109,13 +147,13 @@ await copyFile(
   new URL('down-bad.svg', assets),
   new URL('pninefive.svg', assets),
 );
-for (const name of [
-  'email-logo-v1.png',
-  'email-bot-v1.png',
-  'delhi-guide.png',
+for (const source of [
+  'assets/email/email-logo-v1.png',
+  'assets/email/email-bot-v1.png',
+  'pages/delhi/delhi-guide.png',
 ]) {
   await copyFile(
-    new URL('../src/assets/' + name, import.meta.url),
-    new URL(name, assets),
+    new URL('../src/' + source, import.meta.url),
+    new URL(source.split('/').pop() ?? source, assets),
   );
 }

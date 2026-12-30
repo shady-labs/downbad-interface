@@ -10,12 +10,17 @@ import { Brand } from '../components/Brand.tsx';
 import { Loading } from '../ui/feedback.tsx';
 import type { StatusSnapshot, Theme } from '../shared/contracts.ts';
 import { DelhiGuide } from '../pages/delhi/DelhiGuide.tsx';
-import Landing from '../pages/landing/Landing.tsx';
-import { Documentation } from '../pages/Docs.tsx';
-import { Changelog } from '../pages/Changelog.tsx';
+import Landing from '../landing/Landing.tsx';
+import { Documentation } from '../landing/docs/Docs.tsx';
+import { Changelog } from '../landing/Changelog.tsx';
 import { Status } from '../pages/status/Status.tsx';
 
 export type { StatusSnapshot };
+
+// The build replaces this with the chunks each page imports. A renderer loaded
+// straight from source (in a test, say) has no build output to point at.
+declare const __PRELOAD__: Partial<Record<string, string[]>> | undefined;
+const preload = typeof __PRELOAD__ === 'undefined' ? {} : __PRELOAD__;
 
 // This static shell never contains the invitation or any host data. Keep the
 // manual guide independent from its consent screen and authenticated API.
@@ -138,6 +143,10 @@ function documentPage(
           )}
           {options.guide && <script type="module" src="/assets/guide.js" />}
           {options.page && <script type="module" src="/assets/main.js" />}
+          {options.page &&
+            preload[options.page]?.map((href) => (
+              <link key={href} rel="modulepreload" href={href} />
+            ))}
           {process.env.VERCEL_ENV === 'production' &&
             (options.page === 'home' || options.guide) && (
               <script type="module" src="/assets/analytics.js" />

@@ -1,4 +1,4 @@
-// Post-release check against a live deployment: RELEASE_ORIGIN=https://… node scripts/smoke.ts
+// Post-release check against a live deployment: RELEASE_ORIGIN=https://… node scripts/release/smoke.ts
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { setTimeout as wait } from 'node:timers/promises';

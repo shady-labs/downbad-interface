@@ -1,6 +1,6 @@
 # Windows PowerShell fixture. Never contacts a host or starts a real service.
 $ErrorActionPreference = 'Stop'
-$source = Get-Content -Raw -LiteralPath "$PSScriptRoot/../src/server/installers/machine.ps1"
+$source = Get-Content -Raw -LiteralPath "$PSScriptRoot/../../src/server/installers/machine.ps1"
 [void][ScriptBlock]::Create($source)
 $source = $source.Replace("'.exe')", "'.ps1')")
 $env:PROCESSOR_ARCHITECTURE = 'AMD64'
@@ -24,7 +24,7 @@ exit 0
 }
 
 # The Node suite authenticates this manifest with the pinned release key.
-$entries = @(Get-Content -LiteralPath "$PSScriptRoot/../tests/releases/SHA256SUMS" |
+$entries = @(Get-Content -LiteralPath "$PSScriptRoot/../../tests/fixtures/releases/SHA256SUMS" |
     Where-Object { $_ -cmatch '^[a-f0-9]{64}  downbad-agent-windows-amd64\.exe$' })
 if ($entries.Count -ne 1) { throw 'Expected one Windows AMD64 release digest' }
 $fixtureDigest = $entries[0].Substring(0, 64)

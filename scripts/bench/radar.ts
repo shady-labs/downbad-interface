@@ -1,15 +1,15 @@
 // Optional lab run on Node 24 and Chrome, from a disposable checkout:
 // npm ci --ignore-scripts && npm run build
 // npm install --no-save --package-lock=false --ignore-scripts playwright@1.61.1
-// node scripts/benchmark-radar.ts
+// node scripts/bench/radar.ts
 // No production API, credentials or external monitor requests. Compare builds on
 // the same machine. The second frame is a rendering proxy, not a field INP score.
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { cpus } from 'node:os';
-import { createSite } from '../src/server/site.ts';
-import type { RadarItem } from '../src/shared/contracts.ts';
-import { slots } from '../src/pages/radar/radarHistory.ts';
+import { createSite } from '../../src/server/site.ts';
+import type { RadarItem } from '../../src/shared/contracts.ts';
+import { slots } from '../../src/landing/radar/radarHistory.ts';
 
 const playwright: string = process.env.PLAYWRIGHT_MODULE || 'playwright';
 const { chromium } = await import(playwright);

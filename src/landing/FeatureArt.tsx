@@ -1,4 +1,4 @@
-import { BlockGraph, usageTone } from '../../ui/BlockGraph.tsx';
+import { BlockGraph, usageTone } from '../ui/BlockGraph.tsx';
 
 export function FeatureTrace() {
   return (

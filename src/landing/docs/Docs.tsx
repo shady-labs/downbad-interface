@@ -1,6 +1,6 @@
-import agentRelease from '../shared/agent-release.json' with { type: 'json' };
-import { computerPrompt, machinePrompt } from '../shared/machine.ts';
-import { cliCommands } from '../shared/cli.ts';
+import agentRelease from '../../shared/agent-release.json' with { type: 'json' };
+import { computerPrompt, machinePrompt } from '../../shared/machine.ts';
+import { cliCommands } from '../../shared/cli.ts';
 
 export function Documentation() {
   return (

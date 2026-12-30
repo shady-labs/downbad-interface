@@ -1,8 +1,8 @@
 // Build first. All data and OAuth responses are synthetic, no external traffic.
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { createSite } from '../src/server/site.ts';
-import type { GitHubJob, GitHubRepo } from '../src/shared/contracts.ts';
+import { createSite } from '../../src/server/site.ts';
+import type { GitHubJob, GitHubRepo } from '../../src/shared/contracts.ts';
 
 const moduleName: string = process.env.PLAYWRIGHT_MODULE || 'playwright';
 const { chromium } = await import(moduleName);

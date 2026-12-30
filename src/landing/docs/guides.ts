@@ -1,4 +1,4 @@
-import release from '../shared/agent-release.json' with { type: 'json' };
+import release from '../../shared/agent-release.json' with { type: 'json' };
 import Turndown from 'turndown';
 
 const origin = 'https://pninefive.xyz';

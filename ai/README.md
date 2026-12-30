@@ -85,14 +85,15 @@ and Codex both follow this file; neither gets a different implementation policy.
   starts Express; `src/server/site.ts` registers routes;
   `src/entries/render.tsx` renders HTML; `main.tsx` hydrates the browser. The Go
   API owns authorization, PostgreSQL, monitoring and ingestion.
-- `src/pages/` owns screens: `landing`, `login`, `dashboard`, `guard-mode`,
-  radar, status and Delhi. Keep screen code and styles together.
+- `src/landing/` is the public site: landing page, `radar/`, `docs/` and the
+  changelog. `src/pages/` owns app screens: `login`, `dashboard`, `guard-mode`,
+  status and Delhi. Keep screen code, styles and images together.
   `src/components/` holds reused composed components; `src/ui/` holds small
   controls and feedback; `src/shared/` holds contracts, state and domain logic.
   `src/entries/` wires rendering and hydration. Keep private admin routes and
   API identifiers compatible.
 - Public `/docs` and machine-readable guides come from React and
-  `src/server/guides.ts`. They are application code, separate from these
+  `src/landing/docs/guides.ts`. They are application code, separate from these
   instructions. Keep stable section IDs and `/llms.txt` links.
 - Keep public URLs, legacy hashes, passkey origins, cookies, package IDs,
   service names, installer paths and signed source identifiers compatible. Use
@@ -144,8 +145,8 @@ and Codex both follow this file; neither gets a different implementation policy.
   tests for prose, file renames or implementation trivia. Remove obsolete checks
   when their behavior is gone; benchmarks answer performance questions only.
 - Browser rehearsals are opt-in for the changed journey:
-  `scripts/check-monitoring.ts` and `scripts/check-github-import.ts`. Benchmarks
-  are `scripts/benchmark-routes.ts` and `scripts/benchmark-radar.ts`. Build
+  `scripts/rehearse/monitoring.ts` and `scripts/rehearse/github-import.ts`.
+  Benchmarks are `scripts/bench/routes.ts` and `scripts/bench/radar.ts`. Build
   first, use disposable local services, and do not run them all on every task.
 - Deployment filtering alone uses `bash .github/test-deployment.sh`. Release
   tools and the Windows installer fixture are for their named tasks. Follow
@@ -180,23 +181,73 @@ and Codex both follow this file; neither gets a different implementation policy.
   partial issues and epics open until their full scope is verified. Never put
   private project data in public updates.
 
-## Current work · Dashboard navigation and GitHub import
+## Current work · Layout cleanup and page load · 30 Dec 2026
 
-[Product review #150](https://github.com/shady-labs/downbad-interface/issues/150)
-owns the journey matrix and rollout evidence. The earlier layout change shipped
-in #159. Keep the mobile menu available when dismissing a nested dialog. Escape
-on the menu returns focus to Menu. Choosing a destination closes navigation.
-Recheck repository access and revision on history navigation. A changed revision
-requires another review, never a replayed approval.
+Covers
+[cleanup epic #157](https://github.com/shady-labs/downbad-interface/issues/157)
+and part of
+[performance epic #45](https://github.com/shady-labs/downbad-interface/issues/45).
+Neither is complete.
 
-Use the monitoring and GitHub import rehearsals for these transitions. Fixture
-responses and viewport tests cannot attest to a physical device or live OAuth.
-For the deferred phone check, use a normal signed-in workspace, reopen an
-existing setup, then go back and reload. Check the result and focus without
-creating a new job or changing permissions. Revert this web change as a unit if
-navigation regresses. No companion release or data migration is needed.
+- **Layout:** the public site moves to `src/landing/` (landing page, `radar/`,
+  `docs/` with the Markdown guides, changelog). Scripts are grouped into
+  `rehearse/`, `bench/` and `release/`. Fixtures live in `tests/fixtures/` and
+  images sit beside their page. Routes, asset URLs and the Tailwind output are
+  unchanged; the Tailwind file is byte-identical to master.
+- **Round trips:** the build records each page's chunks from the esbuild
+  metafile and the renderer emits `modulepreload` links. The homepage preloads
+  17 chunks and the demo 29 of 35; the remaining six belong to the dashboard
+  section chosen from the URL hash after load.
+- **Radar:** a successful anonymous `/v1/radar` response is cacheable at the
+  edge for 5 seconds plus 5 stale (`radarSharedSeconds`). Failures, requests
+  with credentials and responses with cookies stay `no-store`. The client
+  ignores clock skew under 15 seconds so a shared snapshot doesn't shift
+  countdowns.
+- **Checks:** formatting, Node 24 typecheck, build and 167 tests pass, including
+  new tests for preloads and radar caching. Browser check of landing, radar,
+  docs, changelog, Delhi and demo in Graphite and Light, desktop and 375px.
+- **Not done:** edge caching is unverified until a Vercel deployment (check
+  `x-vercel-cache: HIT` on `/v1/radar`). Radar payload size (#49), large
+  dashboard stress tests (#51) and the testing audit in #157 remain open.
+- **Rollback:** revert the PR as a unit.
 
 ## File additions for this change
 
-None. Existing dashboard, import, browser rehearsal and guide files own these
-changes.
+Moves and renames from the layout cleanup. No new code owners.
+
+| Path                                      | Purpose                                              | Why an existing owner cannot hold it                                                             |
+| ----------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `src/landing/`                            | Public site: landing page, radar, docs and changelog | Separates the public site from app screens in `src/pages/`; routes unchanged                     |
+| `src/landing/radar/`                      | Public radar views and timing                        | Moved from `src/pages/radar/`; only the public site uses it                                      |
+| `src/landing/docs/`                       | React docs page and Markdown guides together         | Moved from `src/pages/Docs.tsx` and `src/server/guides.ts` so both docs sources sit side by side |
+| `src/landing/AgentSetup.tsx`              | Landing assistant prompts                            | Moved from `src/pages/landing/`                                                                  |
+| `src/landing/Changelog.tsx`               | Public changelog page                                | Moved from `src/pages/`                                                                          |
+| `src/landing/FeatureArt.tsx`              | Landing feature artwork                              | Moved from `src/pages/landing/`                                                                  |
+| `src/landing/Landing.tsx`                 | Landing page                                         | Moved from `src/pages/landing/`                                                                  |
+| `src/landing/SetupIcon.tsx`               | Landing setup icons                                  | Moved from `src/pages/landing/`                                                                  |
+| `src/landing/landing.css`                 | Landing styles                                       | Moved from `src/pages/landing/`                                                                  |
+| `src/landing/radar/Radar.tsx`             | Radar page and hero                                  | Moved from `src/pages/radar/`                                                                    |
+| `src/landing/radar/RadarChart.tsx`        | Radar chart                                          | Moved from `src/pages/radar/`                                                                    |
+| `src/landing/radar/radarHistory.ts`       | Radar history slots                                  | Moved from `src/pages/radar/`                                                                    |
+| `src/landing/radar/radarTime.ts`          | Radar timing                                         | Moved from `src/pages/radar/`                                                                    |
+| `src/landing/docs/Docs.tsx`               | React `/docs` page                                   | Moved from `src/pages/`                                                                          |
+| `src/landing/docs/guides.ts`              | Markdown guides for `/llms.txt`                      | Moved from `src/server/`; the server still serves them                                           |
+| `src/assets/email/`                       | Versioned email images                               | Groups the fixed-URL email artwork apart from runtime assets                                     |
+| `src/assets/email/email-bot-v1.png`       | Email header artwork                                 | Moved from `src/assets/`; URL unchanged                                                          |
+| `src/assets/email/email-logo-v1.png`      | Email logo                                           | Moved from `src/assets/`; URL unchanged                                                          |
+| `src/pages/delhi/delhi-guide.png`         | Delhi guide preview image                            | Moved from `src/assets/` beside its only page; URL unchanged                                     |
+| `scripts/rehearse/`                       | Opt-in browser and Windows rehearsals                | Groups the former `scripts/check-*` files                                                        |
+| `scripts/rehearse/monitoring.ts`          | Monitoring browser rehearsal                         | Renamed from `scripts/check-monitoring.ts`                                                       |
+| `scripts/rehearse/github-import.ts`       | GitHub import browser rehearsal                      | Renamed from `scripts/check-github-import.ts`                                                    |
+| `scripts/rehearse/windows-enrollment.ps1` | Windows enrollment CI check                          | Renamed from `scripts/check-machine.ps1`                                                         |
+| `scripts/bench/`                          | Opt-in benchmarks                                    | Groups the former `scripts/benchmark-*` files                                                    |
+| `scripts/bench/routes.ts`                 | Route benchmark                                      | Renamed from `scripts/benchmark-routes.ts`                                                       |
+| `scripts/bench/radar.ts`                  | Radar benchmark                                      | Renamed from `scripts/benchmark-radar.ts`                                                        |
+| `scripts/release/`                        | Production release checks                            | Groups release-only tools apart from build and rehearsals                                        |
+| `scripts/release/check-production.sh`     | Production preflight                                 | Moved from `scripts/`                                                                            |
+| `scripts/release/smoke.ts`                | Post-release smoke check                             | Moved from `scripts/`                                                                            |
+| `tests/fixtures/`                         | Fixed test inputs                                    | One home for fixtures instead of per-topic folders in `tests/`                                   |
+| `tests/fixtures/releases/`                | Signed release fixture                               | Moved from `tests/releases/`; bytes unchanged                                                    |
+| `tests/fixtures/releases/SHA256SUMS`      | Signed checksums fixture                             | Moved; bytes unchanged                                                                           |
+| `tests/fixtures/releases/SHA256SUMS.sig`  | Checksums signature fixture                          | Moved; bytes unchanged                                                                           |
+| `tests/report-health.test.ts`             | Report health tests                                  | Renamed from `reportHealth.test.ts` to match the other test names                                |
