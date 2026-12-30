@@ -6,6 +6,7 @@ import type {
   GitHubService,
 } from '../../../shared/contracts.ts';
 import { Input } from '../../../ui/controls.tsx';
+import { exactTime } from '../../../shared/time.ts';
 import {
   active,
   domainChoices,
@@ -272,10 +273,6 @@ export function Review({
   );
 }
 
-function stamp(time: number) {
-  return new Date(time).toLocaleString('en-GB', { timeZone: 'UTC' }) + ' UTC';
-}
-
 function MilestoneBar({ job, paused }: { job: GitHubJob; paused: boolean }) {
   const track = milestones(job);
   if (!track) return <h3>{steps[job.state]}</h3>;
@@ -371,7 +368,7 @@ export function Progress({
           </>
         )}
       </b>
-      <small aria-live="off">Updated {stamp(job.updated)}</small>
+      <small aria-live="off">Updated {exactTime(job.updated)}</small>
       {job.state === 'review' && (
         <p>Review the changes in GitHub. Merge only after tests pass.</p>
       )}
@@ -408,7 +405,7 @@ export function Progress({
             {result.error && ' · ' + result.error}
           </strong>
           <p>
-            {stamp(result.time)} · {region(result.region)}
+            {exactTime(result.time)} · {region(result.region)}
           </p>
         </div>
       )}

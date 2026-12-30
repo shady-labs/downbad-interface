@@ -39,3 +39,37 @@ export function ThemeButton({ iconOnly = false }: { iconOnly?: boolean } = {}) {
     </button>
   );
 }
+
+// Dates and exact times in UTC (the default) or the browser's own zone.
+export function TimesSwitch() {
+  const times = usePreferences((state) => state.times);
+  const setTimes = usePreferences((state) => state.setTimes);
+  return (
+    <div
+      className={`flex flex-wrap items-center gap-[.3rem] [&_button]:[border:1px_solid_var(--line)] [&_button]:bg-panel [&_button]:text-muted
+        [&_button[aria-pressed="true"]]:border-(--console-purple) [&_button[aria-pressed="true"]]:bg-(--console-purple-panel) [&_button[aria-pressed="true"]]:text-text`}
+      role="group"
+      aria-labelledby="times-switch-label"
+    >
+      <span id="times-switch-label" className="text-muted mr-1">
+        Times
+      </span>
+      <button
+        type="button"
+        className="button compact"
+        aria-pressed={times === 'utc'}
+        onClick={() => setTimes('utc')}
+      >
+        UTC
+      </button>
+      <button
+        type="button"
+        className="button compact"
+        aria-pressed={times === 'local'}
+        onClick={() => setTimes('local')}
+      >
+        Local
+      </button>
+    </div>
+  );
+}

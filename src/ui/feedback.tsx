@@ -61,6 +61,22 @@ export function Pill({
   );
 }
 
+// A word only when something is wrong. Healthy items carry no pill, as on
+// Monitors; screen readers still hear the state.
+export function ProblemPill({
+  state,
+  children,
+}: {
+  state: string;
+  children?: ReactNode;
+}) {
+  return state === 'operational' || state === 'online' ? (
+    <span className="sr-only">{children ?? stateNames[state] ?? state}</span>
+  ) : (
+    <Pill state={state}>{children}</Pill>
+  );
+}
+
 export function Modal({
   title,
   close,

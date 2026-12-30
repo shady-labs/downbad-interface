@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- One rule per idea across the dashboard. Infrastructure, Alerts and Status
+  Pages show a status word only when something is wrong (Down, High usage,
+  Paused), as Monitors does; alert rules pause and resume. Table headers are in
+  sentence case, every date reads like "30 Dec 2026" and every exact time like
+  "30 Dec 2026, 14:54:03 UTC", the demo banner is the only demo notice, and
+  Infrastructure has one yellow button. Times: UTC / Local under Workspace &
+  account shows every date and exact time in your own time zone instead, and the
+  choice is remembered. Missing pages say the error code in their sentence.
 - Clicking a Monitors row's check time shows the exact time again instead of
   opening the check. radar's scope no longer covers its counts on phones, the
   agent line in Infrastructure keeps "Last agent report" on one line, and the

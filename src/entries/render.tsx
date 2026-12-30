@@ -338,16 +338,13 @@ export function recoveryHtml(
         className={`${wrap} grid grid-cols-[minmax(0,1fr)_auto] items-center gap-12 py-[clamp(3rem,9vw,7rem)] below-44rem:grid-cols-[minmax(0,1fr)]`}
       >
         <div>
-          <p className="mb-4 text-[.72rem] uppercase tracking-[.12em] font-[700] text-(--console-purple)">
-            HTTP {unavailable ? 503 : 404}
-          </p>
           <h1 className="page-heading">{title}</h1>
           <p className="max-w-[34rem] mt-4 text-muted">
             {unavailable
-              ? 'We couldn’t load fresh data. Try again shortly.'
+              ? 'We couldn’t load fresh data (error 503). Try again shortly.'
               : kind === 'radar'
-                ? 'This monitor isn’t on radar any more, or the link is out of date.'
-                : 'This link may be out of date. Check the address or go back to a page that exists.'}
+                ? 'This monitor isn’t on radar any more, or the link is out of date (error 404).'
+                : 'This page doesn’t exist (error 404). Check the address or go back to a page that exists.'}
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3 mt-8">
             {unavailable && (
