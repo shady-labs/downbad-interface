@@ -1,4 +1,4 @@
-import { utcTime } from '../../../shared/time.ts';
+import { exactTime } from '../../../shared/time.ts';
 import { ObservedAt } from '../../../components/ObservedAt.tsx';
 import {
   checkState,
@@ -44,7 +44,7 @@ const tone = (state: string) =>
         : 'degraded';
 
 function stamp(start: number, end?: number) {
-  return utcTime(start) + (end ? ' – ' + utcTime(end) : '');
+  return exactTime(start) + (end ? ' – ' + exactTime(end) : '');
 }
 function readings(checks: Check[], type: Monitor['type']): Point[] {
   const peak = Math.max(1, ...checks.map((c) => c.latency ?? 0));
@@ -306,7 +306,7 @@ export function CheckHistory({
     <>
       {item.type === 'http' && item.coverageGap && (
         <p role="status">
-          Coverage gap · {utcTime(item.coverageGap)} · No target result from{' '}
+          Coverage gap · {exactTime(item.coverageGap)} · No target result from{' '}
           {locations[item.region ?? 'iad1']}. Previous checks are shown below.
         </p>
       )}
@@ -325,7 +325,7 @@ export function CheckHistory({
               <small>Last heartbeat</small>
               <strong>
                 {heartbeat
-                  ? utcTime(heartbeat)
+                  ? exactTime(heartbeat)
                   : heartbeat === null
                     ? 'Waiting'
                     : 'Unavailable'}
@@ -337,7 +337,8 @@ export function CheckHistory({
                 {item.paused
                   ? 'Paused'
                   : due
-                    ? 'Next due · ' + utcTime(due + item.intervalSeconds * 1000)
+                    ? 'Next due · ' +
+                      exactTime(due + item.intervalSeconds * 1000)
                     : 'Due time unavailable'}
               </strong>
             </div>
@@ -473,7 +474,7 @@ export function CheckHistory({
               )}
               {failure && (
                 <small>
-                  Latest failure in these checks · {utcTime(failure.time)}{' '}
+                  Latest failure in these checks · {exactTime(failure.time)}{' '}
                   {failure.detail}
                 </small>
               )}
@@ -521,14 +522,12 @@ export function CheckHistory({
           )}
           {data && (
             <Table
-              title={
-                job ? 'Latest heartbeat results · UTC' : 'Latest checks · UTC'
-              }
+              title={job ? 'Latest heartbeat results' : 'Latest checks'}
               columns={['Time', 'Status', 'Result']}
               rows={checks.slice(0, all ? 24 : 3).map((c, i) => ({
                 id: c.time + ':' + i,
                 cells: [
-                  <time title={utcTime(c.time)}>{utcTime(c.time)}</time>,
+                  <time title={exactTime(c.time)}>{exactTime(c.time)}</time>,
                   <Pill state={c.state} />,
                   [
                     c.detail || (c.httpStatus && 'HTTP ' + c.httpStatus),

@@ -200,7 +200,7 @@ export default function Login({
           tabIndex={0}
           aria-label="Sign-in panel"
         >
-          <div className="auth-card">
+          <div className="auth-card below-60rem:mt-0">
             {upgrade ? (
               <PasskeyUpgrade
                 options={upgrade}
@@ -287,7 +287,8 @@ export default function Login({
                     </button>
                   </div>
                 )}
-                <h2 className={login && !connect ? 'mb-6' : undefined}>
+                {/* The tabs already name the form, so the heading is for screen readers only. */}
+                <h2 className={!admin && !connect ? 'sr-only' : undefined}>
                   {title}
                 </h2>
                 {(!login || connect) && (

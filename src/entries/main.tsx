@@ -5,7 +5,7 @@ import {
   reloadForNewVersion,
 } from '../components/ErrorBoundary.tsx';
 import { Loading } from '../ui/feedback.tsx';
-import { useDocumentTheme } from '../shared/preferences.ts';
+import { useDocumentTheme, useDocumentTimes } from '../shared/preferences.ts';
 
 import { clearCallback } from '../pages/dashboard/github/callback.ts';
 import { passkeyOrigin } from '../shared/brand.ts';
@@ -18,6 +18,7 @@ const GuardMode = lazy(() => import('../pages/guard-mode/GuardMode.tsx'));
 
 function BrowserPage({ page }: { page: string }) {
   useDocumentTheme();
+  useDocumentTimes();
   const visit =
     page === 'visit' ? location.pathname.replace(/\/$/, '') : undefined;
   if (

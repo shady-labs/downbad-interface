@@ -18,7 +18,8 @@ import { Input, Textarea } from '../../../ui/controls.tsx';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
 import { Heading } from '../../../components/layout.tsx';
-import { Loading, Modal, Pill } from '../../../ui/feedback.tsx';
+import { Loading, Modal, ProblemPill } from '../../../ui/feedback.tsx';
+import { stateNames } from '../../../shared/statusSummary.ts';
 import type { List, Server, Monitor } from '../../../shared/contracts.ts';
 import { LatestMetrics, ServerMetrics } from './ServerMetrics.tsx';
 import {
@@ -307,7 +308,11 @@ export default function Infrastructure({
               )}
               {matching.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name} · {error ? 'Status unavailable' : s.state}
+                  {error
+                    ? s.name + ' · Status unavailable'
+                    : s.state === 'online'
+                      ? s.name
+                      : s.name + ' · ' + (stateNames[s.state] ?? s.state)}
                 </option>
               ))}
             </select>
@@ -354,7 +359,7 @@ export default function Infrastructure({
                 onClick={() => selectServer(server.id)}
               >
                 {server.name}
-                <Pill state={error ? 'stale' : server.state} />
+                <ProblemPill state={error ? 'stale' : server.state} />
               </button>
             ))}
           </div>

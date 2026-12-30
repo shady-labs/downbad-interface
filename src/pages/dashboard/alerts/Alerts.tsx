@@ -6,7 +6,7 @@ import { RuleReceipt } from './EmailRuleForm.tsx';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm } from '../../../components/forms.tsx';
 import { Heading, Table } from '../../../components/layout.tsx';
-import { Loading, Modal, Pill } from '../../../ui/feedback.tsx';
+import { Loading, Modal, Pill, ProblemPill } from '../../../ui/feedback.tsx';
 import { time } from '../../../shared/time.ts';
 import type {
   Delivery,
@@ -216,7 +216,10 @@ export default function Alerts({
   const unavailable = !!origin && !!data && !selected;
   return (
     <>
-      <Heading title="Alerts" description="Review rules and recent deliveries.">
+      <Heading
+        title="Alerts"
+        description="Choose what notifies you and where it goes."
+      >
         <button
           className="button primary"
           disabled={unavailable || !data || !!error}
@@ -321,9 +324,9 @@ export default function Alerts({
                   </>,
                   webhookSource(rule),
                   events[rule.event] ?? rule.event,
-                  <Pill state={rule.enabled ? 'operational' : 'paused'}>
-                    {rule.enabled ? 'Enabled' : 'Disabled'}
-                  </Pill>,
+                  <ProblemPill state={rule.enabled ? 'operational' : 'paused'}>
+                    {rule.enabled ? 'Enabled' : 'Paused'}
+                  </ProblemPill>,
                   <div
                     className={`flex flex-wrap items-start gap-2 [&_details]:text-left [&_summary]:min-h-11 [&_summary]:p-2.5 [&_summary]:cursor-pointer
             [&_.button.compact]:min-h-11 [&_.button.compact]:whitespace-normal [&_details_button]:block`}
@@ -342,7 +345,7 @@ export default function Alerts({
                         disabled={Boolean(pending)}
                         onClick={() => void update(rule, false)}
                       >
-                        {rule.enabled ? 'Disable' : 'Enable'}
+                        {rule.enabled ? 'Pause' : 'Resume'}
                       </button>
                       <button
                         className="button quiet compact"

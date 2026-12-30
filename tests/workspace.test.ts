@@ -32,6 +32,8 @@ import {
   type Provider,
 } from '../src/pages/dashboard/infrastructure/cloud.ts';
 import { createDemo } from '../src/pages/dashboard/demo/demoModel.ts';
+import { usePreferences } from '../src/shared/preferences.ts';
+import { dayLabel, exactTime, time } from '../src/shared/time.ts';
 import {
   describeEvent,
   invitationToken,
@@ -570,7 +572,7 @@ test('deployment marks follow the first subsequent check or the analytics range 
   );
   assert.ok(first);
   assert.equal(first.marker, true);
-  assert.deepEqual(first.rows.at(-1), ['Recorded', '1970-01-01 00:00:00 UTC']);
+  assert.deepEqual(first.rows.at(-1), ['Recorded', '1 Jan 1970, 00:00:00 UTC']);
   assert.equal(first.level, null);
   assert.match(String(first.rows[0]?.[1]), /preview.*e0b123.*\+3/);
 });
@@ -1500,4 +1502,24 @@ test('the demo shows a sample team and never sends invitations or changes member
     call<OrganizationView>(demo, '/app/api/organization').members.length,
     team.members.length,
   );
+});
+
+test('the times preference renders dates and exact times in UTC by default or the local zone', () => {
+  const zone = process.env.TZ;
+  process.env.TZ = 'Asia/Kolkata';
+  try {
+    const at = Date.UTC(2026, 11, 30, 18, 54, 3);
+    assert.equal(usePreferences.getState().times, 'utc');
+    assert.equal(exactTime(at), '30 Dec 2026, 18:54:03 UTC');
+    assert.equal(dayLabel(at), '30 Dec 2026');
+    usePreferences.setState({ times: 'local' });
+    // Same shape, the browser's zone and its short name, past midnight there.
+    assert.match(exactTime(at), /^31 Dec 2026, 00:24:03 (IST|GMT\+5:30)$/);
+    assert.equal(dayLabel(at), '31 Dec 2026');
+    assert.equal(time(null), 'Never');
+  } finally {
+    usePreferences.setState({ times: 'utc' });
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  }
 });

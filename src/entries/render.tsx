@@ -7,6 +7,7 @@ import {
   passkeyOrigin,
 } from '../shared/brand.ts';
 import { Brand } from '../components/Brand.tsx';
+import { PublicHeader, publicWrap } from '../components/layout.tsx';
 import { Loading } from '../ui/feedback.tsx';
 import type { StatusSnapshot, Theme } from '../shared/contracts.ts';
 import { DelhiGuide } from '../pages/delhi/DelhiGuide.tsx';
@@ -308,46 +309,32 @@ export function recoveryHtml(
   // A customer's status page is theirs: no pninefive navigation or artwork.
   const site = kind !== 'status';
   const link = 'hover:underline hover:underline-offset-[.3em]';
-  // Same measure as the public site's .wrap, without loading its stylesheet.
-  const wrap = 'w-[min(76rem,91%)] mx-auto below-40rem:w-[90%]';
   return documentPage(
     title + ' · ' + brandName,
     <>
-      <header className="border-b border-line">
-        <nav
-          className={`${wrap} flex items-center justify-between gap-4 h-[4.2rem]`}
-          aria-label="Main"
-        >
-          <Brand />
-          {site && (
-            <div className="flex items-center gap-[1.4rem] text-[.82rem] text-muted [&_a:hover]:text-text">
-              <a className={link} href="/radar">
-                radar
-              </a>
-              <a className={link} href="/docs">
-                docs
-              </a>
-              <a className={`${link} below-40rem:hidden`} href="/changelog">
-                changelog
-              </a>
-            </div>
-          )}
-        </nav>
-      </header>
+      {site ? (
+        <PublicHeader current={kind === 'radar' ? 'radar' : null} />
+      ) : (
+        <header className="border-b border-line">
+          <nav
+            className={`${publicWrap} flex items-center h-[4.2rem]`}
+            aria-label="Main"
+          >
+            <Brand />
+          </nav>
+        </header>
+      )}
       <main
-        className={`${wrap} grid grid-cols-[minmax(0,1fr)_auto] items-center gap-12 py-[clamp(3rem,9vw,7rem)] below-44rem:grid-cols-[minmax(0,1fr)]`}
+        className={`${publicWrap} grid grid-cols-[minmax(0,1fr)_auto] items-center gap-12 py-[clamp(3rem,9vw,7rem)] below-44rem:grid-cols-[minmax(0,1fr)]`}
       >
         <div>
-          <p className="mb-4 text-[.72rem] uppercase tracking-[.12em] font-[700] text-(--console-purple)">
-            HTTP {unavailable ? 503 : 404}
-          </p>
           <h1 className="page-heading">{title}</h1>
           <p className="max-w-[34rem] mt-4 text-muted">
             {unavailable
-              ? 'We couldn’t load fresh data. Try again shortly.'
+              ? 'We couldn’t load fresh data (error 503). Try again shortly.'
               : kind === 'radar'
-                ? 'This monitor isn’t on radar any more, or the link is out of date.'
-                : 'This link may be out of date. Check the address or go back to a page that exists.'}
+                ? 'This monitor isn’t on radar any more, or the link is out of date (error 404).'
+                : 'This page doesn’t exist (error 404). Check the address or go back to a page that exists.'}
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3 mt-8">
             {unavailable && (
@@ -384,39 +371,70 @@ export function recoveryHtml(
   );
 }
 
+// Grouped by what a reader wants to do. Each id is a stable docs anchor.
+const docsIndex = [
+  {
+    group: 'Start',
+    links: [
+      ['account', 'Set up access'],
+      ['monitors', 'Monitor a website'],
+      ['servers', 'Connect a machine'],
+      ['alerts', 'Create an alert'],
+      ['status', 'Publish service status'],
+      ['teams', 'Work as a team'],
+    ],
+  },
+  {
+    group: 'Automate',
+    links: [
+      ['cli', 'Install the CLI'],
+      ['config', 'Monitor a project as code'],
+      ['api', 'Authorize a script'],
+      ['mcp', 'Connect an assistant'],
+      ['github', 'Import from GitHub'],
+      ['deployments', 'Mark a deployment'],
+      ['skills', 'Find skills'],
+      ['private', 'Docker and private checks'],
+    ],
+  },
+] as const;
+
 export function helpHtml(page: 'docs' | 'changelog') {
   const title = page === 'docs' ? 'Documentation' : 'Changelog';
   return documentPage(
     title + ' · ' + brandName,
     <>
-      <header>
-        <Brand />
-        <nav>
-          <a href="/docs">docs</a>
-          <a href="/changelog">changelog</a>
-        </nav>
-        <a className="button primary" href="/app">
-          Open app ↗
-        </a>
-      </header>
+      <PublicHeader current={page} />
       <main>
         <h1 className="page-heading">{title}</h1>
         {page === 'docs' ? (
           <>
-            <nav className="start-guide" aria-label="Quick start">
-              <a href="#account">Set up access →</a>
-              <a href="#github">Import from GitHub →</a>
-              <a href="#private">Docker and private checks →</a>
-              <a href="#cli">Install the CLI →</a>
-              <a href="#skills">Find skills →</a>
-              <a href="#deployments">Mark a deployment →</a>
-              <a href="#monitors">Monitor a website →</a>
-              <a href="#servers">Connect a machine →</a>
-              <a href="#status">Publish service status →</a>
-              <a href="#alerts">Create an alert →</a>
-              <a href="#config">Monitor a project →</a>
-              <a href="#mcp">Connect an assistant →</a>
-              <a href="#api">Authorize a script →</a>
+            <nav
+              className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-x-8 gap-y-6 mt-6 below-34rem:grid-cols-[minmax(0,1fr)]"
+              aria-label="Guides"
+            >
+              {docsIndex.map(({ group, links }) => (
+                <div key={group}>
+                  <h2 className="text-[.9375rem] font-[700] text-text">
+                    {group}
+                  </h2>
+                  <ul className="m-0 mt-2 p-0 list-none border-t border-line below-34rem:flex below-34rem:flex-wrap below-34rem:gap-x-5 below-34rem:border-t-0">
+                    {links.map(([id, label]) => (
+                      <li
+                        key={id}
+                        className="m-0 border-b border-line below-34rem:border-b-0"
+                      >
+                        <a
+                          className="block py-[.55rem] no-underline hover:underline below-34rem:py-[.3rem]"
+                          href={'#' + id}
+                        >
+                          {label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </nav>
             <details>
               <summary>Developer formats</summary>

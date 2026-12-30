@@ -7,6 +7,20 @@
   its mostly empty Status column; a check that is down, slow or overdue shows
   its status above the latest reading. The demo banner takes two lines on
   phones, and the light sign-in panel's grid is quieter.
+- Every public page shares the home header: docs, changelog and the missing-page
+  screen now have radar, docs and changelog links, the theme switch and sign in.
+  The docs index groups its guides into Start and Automate, includes Work as a
+  team and fits in a few lines on phones. Sign-in names the form once and starts
+  at the top on phones. At 320px with 200% text, port numbers in the docs stay
+  whole and nothing scrolls sideways.
+- One rule per idea across the dashboard. Infrastructure, Alerts and Status
+  Pages show a status word only when something is wrong (Down, High usage,
+  Paused), as Monitors does; alert rules pause and resume. Table headers are in
+  sentence case, every date reads like "30 Dec 2026" and every exact time like
+  "30 Dec 2026, 14:54:03 UTC", the demo banner is the only demo notice, and
+  Infrastructure has one yellow button. Times: UTC / Local under Workspace &
+  account shows every date and exact time in your own time zone instead, and the
+  choice is remembered. Missing pages say the error code in their sentence.
 - Clicking a Monitors row's check time shows the exact time again instead of
   opening the check. radar's scope no longer covers its counts on phones, the
   agent line in Infrastructure keeps "Last agent report" on one line, and the

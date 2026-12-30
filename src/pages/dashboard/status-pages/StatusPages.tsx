@@ -3,7 +3,7 @@ import { StatusReview, type StatusAction } from './StatusReview.tsx';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm } from '../../../components/forms.tsx';
 import { Heading, Table } from '../../../components/layout.tsx';
-import { Loading, Modal, Pill } from '../../../ui/feedback.tsx';
+import { Loading, Modal, Pill, ProblemPill } from '../../../ui/feedback.tsx';
 import { time } from '../../../shared/time.ts';
 import type {
   Incident,
@@ -141,11 +141,9 @@ export default function StatusPages({
       <Heading
         title="Status Pages"
         description={
-          demo
-            ? 'Simulation · Only you can see changes.'
-            : page.enabled
-              ? 'Public · Anyone with the link can view updates.'
-              : 'Draft · Only your workspace can view updates.'
+          page.enabled
+            ? 'Public · Anyone with the link can view updates.'
+            : 'Draft · Only your workspace can view updates.'
         }
       >
         <button
@@ -250,7 +248,7 @@ export default function StatusPages({
               id: item.id,
               cells: [
                 item.name,
-                <Pill
+                <ProblemPill
                   state={
                     item.freshness === 'stale' && item.state !== 'down'
                       ? 'stale'
@@ -278,7 +276,7 @@ export default function StatusPages({
               id: item.id,
               cells: [
                 item.name,
-                <Pill
+                <ProblemPill
                   state={
                     item.freshness === 'stale' && item.state !== 'down'
                       ? 'stale'

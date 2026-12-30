@@ -225,6 +225,25 @@ test('public pages and assistant guides use the same product name', async (t) =>
   }
 });
 
+test('every public page shares the home header with radar, theme and sign in', async (t) => {
+  const base = await listen(t, createSite(offline));
+  for (const path of ['/', '/radar', '/docs', '/changelog', '/missing-page']) {
+    const html = await (
+      await fetch(base + path, { headers: { accept: 'text/html' } })
+    ).text();
+    const header = html.match(/<header class="top[\s\S]*?<\/header>/)?.[0];
+    assert.ok(header, path);
+    for (const part of [
+      'href="/radar"',
+      'href="/docs"',
+      'href="/changelog"',
+      'data-theme-toggle',
+      'href="/app?login"',
+    ])
+      assert.ok(header.includes(part), path + ' ' + part);
+  }
+});
+
 test('only the no-store connect page allows loopback installer requests', async (t) => {
   const base = await listen(t, createSite(offline));
   const page = await fetch(base + '/connect');

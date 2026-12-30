@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
-import { savedTheme } from './theme.ts';
+import { saveTheme, savedTheme } from './theme.ts';
 
 import type { Theme } from './contracts.ts';
 
@@ -20,8 +20,13 @@ function persist(key: string, value: string) {
   }
 }
 
+// How dates and exact times read. The server always renders UTC.
+export type TimeZoneChoice = 'utc' | 'local';
+
 interface Preferences {
   theme: Theme;
+  times: TimeZoneChoice;
+  setTimes(times: TimeZoneChoice): void;
   compact: boolean;
   graphStyle: 'blocks' | 'line';
   setGraphStyle(value: 'blocks' | 'line'): void;
@@ -31,6 +36,11 @@ interface Preferences {
 
 export const usePreferences = create<Preferences>((set, get) => ({
   theme: 'graphite',
+  times: 'utc',
+  setTimes(times) {
+    persist('downbad.times', times);
+    set({ times });
+  },
   graphStyle:
     readPreference('downbad.graphStyle') === 'line' ? 'line' : 'blocks',
   setGraphStyle(graphStyle) {
@@ -39,7 +49,7 @@ export const usePreferences = create<Preferences>((set, get) => ({
   },
   compact: readPreference('overline.compact') === 'true',
   setTheme(theme) {
-    persist('overline.theme', theme);
+    saveTheme(theme);
     set({ theme });
   },
   toggleCompact() {
@@ -58,4 +68,15 @@ export function useDocumentTheme() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+}
+
+// Hydrate with UTC, as the server rendered, then adopt a saved Local choice.
+// The page root reads the choice so every formatted time re-renders with it.
+export function useDocumentTimes() {
+  const times = usePreferences((state) => state.times);
+  useEffect(() => {
+    if (readPreference('downbad.times') === 'local')
+      usePreferences.setState({ times: 'local' });
+  }, []);
+  return times;
 }

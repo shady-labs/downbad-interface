@@ -46,12 +46,6 @@ footer {
   border: 1px solid var(--line-strong);
   color: var(--text);
 }
-.top .theme-icon {
-  width: 2.4rem;
-  height: 2.4rem;
-  min-height: 2.4rem;
-  padding: 0.6rem;
-}
 .access a:not(.button):hover,
 footer a:hover {
   text-decoration: underline;
@@ -715,28 +709,6 @@ body[data-surface='home'] {
   outline: 2px solid var(--text);
 }
 
-/* Size against the actual text scale, including browser text-only zoom. */
-.top {
-  container-type: inline-size;
-}
-@container (max-width: 19rem) {
-  .top nav {
-    height: auto;
-    flex-wrap: wrap;
-    padding-block: 0.35rem;
-    gap: 0.15rem;
-  }
-  .top nav > div:last-child {
-    flex-wrap: wrap;
-    gap: 0.25rem;
-    font-size: 0.72rem;
-  }
-  .top nav a[href='/app?login'] {
-    padding-inline: 0.25rem;
-    height: auto;
-    min-height: 2.4rem;
-  }
-}
 main .button {
   max-width: 100%;
   white-space: normal;
