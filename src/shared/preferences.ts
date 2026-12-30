@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
-import { savedTheme } from './theme.ts';
+import { saveTheme, savedTheme } from './theme.ts';
 
 import type { Theme } from './contracts.ts';
 
@@ -39,7 +39,7 @@ export const usePreferences = create<Preferences>((set, get) => ({
   },
   compact: readPreference('overline.compact') === 'true',
   setTheme(theme) {
-    persist('overline.theme', theme);
+    saveTheme(theme);
     set({ theme });
   },
   toggleCompact() {
