@@ -433,6 +433,7 @@ export default function Infrastructure({
               initial={initial}
               workspace={workspace}
               key={workspace + ':' + selected.id}
+              servers={servers}
               api={api}
               revision={revision}
               source={selected}

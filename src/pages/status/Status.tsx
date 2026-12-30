@@ -160,7 +160,12 @@ export function Status({
     />
   );
   const service = (item: StatusSnapshot['components'][number]) => (
-    <li className="component" key={item.id}>
+    // Off-screen services skip layout and paint until scrolled near, so a page
+    // with many services switches ranges and scrolls without long frames.
+    <li
+      className="component [content-visibility:auto] [contain-intrinsic-size:auto_10rem]"
+      key={item.id}
+    >
       <div className="row">
         <strong>{item.name}</strong>
         <span className={'pill ' + item.state}>

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Keep large workspaces responsive: switching servers no longer reloads every
+  server, and status pages with many services skip drawing rows that are off
+  screen. Server switches stay at 50 ms with 100 servers on a slowed phone CPU.
 - Give links to the home page, radar, docs and changelog a description and a
   preview image. Customers' status pages get a description but no pninefive
   artwork.
