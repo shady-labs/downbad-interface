@@ -191,7 +191,7 @@ blockquote {
   color: var(--action-fill);
 }
 [data-theme='light'] .brand-gold {
-  color: #896400;
+  color: var(--graph);
 }
 .brand-purple {
   color: var(--console-purple);

@@ -172,7 +172,7 @@
   color: var(--action-fill);
 }
 [data-theme='light'] :is(.tetris-cell, .tetris-piece, .tetris-ghost).yellow {
-  color: #896400;
+  color: var(--graph);
 }
 [data-theme='light'] :is(.tetris-cell, .tetris-piece, .tetris-ghost).green {
   color: #3f7a1f;

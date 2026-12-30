@@ -7,9 +7,8 @@ import { ThemeButton } from '../components/ThemeToggle.tsx';
 
 // Keep the pixel mark, block chart and a quiet background behind copy.
 const yellow =
-  'text-action [text-shadow:3px_3px_0_color-mix(in_srgb,var(--action-fill)_25%,var(--background))] light:text-[#896400]';
-const purple =
-  'text-(--console-purple) [text-shadow:3px_3px_0_color-mix(in_srgb,var(--console-purple)_25%,var(--background))]';
+  'text-action light:text-(--text) light:bg-(--action-fill) light:px-[.1em] light:-mx-[.1em]';
+const purple = 'text-(--console-purple)';
 const rule = 'ps-4 [border-inline-start:2px_solid_var(--console-purple)]';
 const panelSplit =
   'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[clamp(2rem,5vw,5rem)] below-58rem:grid-cols-[minmax(0,1fr)] below-58rem:gap-12';

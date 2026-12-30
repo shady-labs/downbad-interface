@@ -20,8 +20,7 @@ import PasskeyUpgrade from './PasskeyUpgrade.tsx';
 import { errorMessage, type Request } from '../../shared/http.ts';
 import { ErrorRain } from './ErrorRain.tsx';
 
-const purple =
-  'text-(--console-purple) [text-shadow:3px_3px_0_color-mix(in_srgb,var(--console-purple)_25%,var(--background))]';
+const purple = 'text-(--console-purple)';
 export default function Login({
   request,
   announceSession,
@@ -173,7 +172,7 @@ export default function Login({
               </>
             ) : (
               <>
-                <span className="text-action [text-shadow:3px_3px_0_color-mix(in_srgb,var(--action-fill)_25%,var(--background))] light:text-[#896400]">
+                <span className="text-action light:text-(--text) light:bg-(--action-fill) light:px-[.1em] light:-mx-[.1em]">
                   Know
                 </span>{' '}
                 when
