@@ -1092,45 +1092,44 @@ export default function Monitors({
               className="card card-body grid grid-cols-[minmax(0,1fr)] gap-2 [container-type:inline-size]"
               aria-label="Check activity"
             >
-              <div className="actions [@container(max-width:16rem)]:[overflow-wrap:anywhere] [@container(max-width:16rem)]:min-w-0">
-                {Object.keys(counts).length > 1 && (
-                  <div
-                    className="flex flex-wrap gap-2"
-                    role="group"
-                    aria-label="Show checks by status"
-                  >
-                    {['all', ...Object.keys(counts)].map((state) => (
-                      <button
-                        key={state}
-                        type="button"
-                        className="px-[.65rem] py-[.4rem] border border-line bg-panel text-muted text-[.78rem] font-[600] cursor-pointer hover:text-text aria-pressed:bg-(--console-purple-panel) aria-pressed:border-(--console-purple) aria-pressed:text-text focus-visible:[outline:2px_solid_var(--focus)] focus-visible:[outline-offset:2px]"
-                        aria-pressed={
-                          state === filter ||
-                          (state === 'all' && !counts[filter])
-                        }
-                        onClick={() => setFilter(state)}
-                      >
-                        {state === 'all' ? 'All' : stateNames[state]}{' '}
-                        {state === 'all' ? monitors.length : counts[state]}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <small>
-                  Latest checks ·{' '}
-                  {demo
-                    ? 'Simulated'
-                    : error
-                      ? 'Last snapshot'
-                      : 'Auto-refreshing'}
-                </small>
-              </div>
+              {(Object.keys(counts).length > 1 || !demo) && (
+                <div className="actions [@container(max-width:16rem)]:[overflow-wrap:anywhere] [@container(max-width:16rem)]:min-w-0">
+                  {Object.keys(counts).length > 1 && (
+                    <div
+                      className="flex flex-wrap gap-2"
+                      role="group"
+                      aria-label="Show checks by status"
+                    >
+                      {['all', ...Object.keys(counts)].map((state) => (
+                        <button
+                          key={state}
+                          type="button"
+                          className="px-[.65rem] py-[.4rem] border border-line bg-panel text-muted text-[.78rem] font-[600] cursor-pointer hover:text-text aria-pressed:bg-(--console-purple-panel) aria-pressed:border-(--console-purple) aria-pressed:text-text focus-visible:[outline:2px_solid_var(--focus)] focus-visible:[outline-offset:2px]"
+                          aria-pressed={
+                            state === filter ||
+                            (state === 'all' && !counts[filter])
+                          }
+                          onClick={() => setFilter(state)}
+                        >
+                          {state === 'all' ? 'All' : stateNames[state]}{' '}
+                          {state === 'all' ? monitors.length : counts[state]}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {!demo && (
+                    <small>
+                      Latest checks ·{' '}
+                      {error ? 'Last snapshot' : 'Auto-refreshing'}
+                    </small>
+                  )}
+                </div>
+              )}
               <div className="monitor-line monitor-labels" aria-hidden="true">
                 <span>Service</span>
                 <span>Last 24 checks</span>
                 <span>Status</span>
                 <span className="text-right">Latest</span>
-                <span />
               </div>
               {shown.map((item) => {
                 const state = checkState(item);
@@ -1143,10 +1142,13 @@ export default function Monitors({
                 const retry = retryLabel(item);
                 const latency = item.recentChecks?.[0]?.latency;
                 return (
-                  <article className="monitor-line" key={item.id}>
+                  <article
+                    className="monitor-line group relative"
+                    key={item.id}
+                  >
                     <div>
                       <a
-                        className="text-left font-mono font-[700] text-[1rem] leading-[normal] text-text [overflow-wrap:anywhere] cursor-pointer [border:0] p-0 [background:none] hover:text-(--console-purple)"
+                        className="text-left font-mono font-[700] text-[1rem] leading-[normal] text-text [overflow-wrap:anywhere] cursor-pointer [border:0] p-0 [background:none] group-hover:text-(--console-purple) after:absolute after:inset-0 after:content-['']"
                         id={'open-' + item.id}
                         aria-label={item.name + suffix}
                         onClick={(e) => {
@@ -1181,7 +1183,13 @@ export default function Monitors({
                       type={item.type}
                       checks={item.recentChecks ?? []}
                     />
-                    <Pill state={state} />
+                    <span className="monitor-state">
+                      {state === 'operational' ? (
+                        <span className="sr-only">{stateNames[state]}</span>
+                      ) : (
+                        <Pill state={state} />
+                      )}
+                    </span>
                     <div className="monitor-reading text-right tabular-nums">
                       {item.type !== 'heartbeat' && latency != null && (
                         <strong>{latency} ms</strong>
@@ -1204,17 +1212,6 @@ export default function Monitors({
                         <small>Overdue · Last known result</small>
                       )}
                     </div>
-                    <button
-                      className="button quiet compact"
-                      id={'edit-' + item.id}
-                      aria-label={'Edit ' + item.name + suffix}
-                      onClick={(e) => {
-                        trigger.current = e.currentTarget.id;
-                        location.hash = monitorRoute(item.id) + '&edit=1';
-                      }}
-                    >
-                      Edit
-                    </button>
                   </article>
                 );
               })}

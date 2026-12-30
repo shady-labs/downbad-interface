@@ -293,7 +293,9 @@ led with readings, so it is unchanged. Organization and project support is a
 separate API-first epic (#173). Theme: Graphite becomes cartridge plum and Light
 becomes paper, both tinted toward the yellow/purple signals; the page dots fade
 to a 24px whisper and the loader is a pixel pulse instead of the chomping bot.
-Theme names and saved preferences are unchanged. Rollback: revert each PR.
+Theme names and saved preferences are unchanged. Signals: yellow healthy, purple
+attention, coral down on every pill and chart; healthy Monitors rows carry no
+pill and open as a whole row. Rollback: revert each PR.
 
 ## File additions for this change
 
