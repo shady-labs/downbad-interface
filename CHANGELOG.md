@@ -4,6 +4,9 @@
 
 - Members & invitations now has its own sidebar entry, and the public changelog
   explains that existing workspaces already belong to your own organization.
+- Easier reading on the home page: body text is larger, the headline fits on two
+  lines on wider screens, and section headings drop their trailing dot and
+  label. radar shows Live beside its counts instead of above its heading.
 - Work as a team. Members & invitations in the sidebar (also under Workspace &
   account) lists who is in your organization with their role, and owners and
   admins invite people by email, resend or revoke invitations, choose a member's

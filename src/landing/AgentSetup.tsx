@@ -67,7 +67,7 @@ export function AgentSetup() {
           id="setup-heading"
           className="text-[clamp(1.5625rem,3vw,2.375rem)] leading-[1.15] tracking-[-.07em] font-[770]"
         >
-          Start monitoring<span className="text-(--console-purple)">.</span>
+          Start monitoring
         </h2>
         <div
           className="flex p-[3px] bg-panel border border-line-strong rounded-[3px] below-48rem:w-full"
@@ -106,7 +106,7 @@ export function AgentSetup() {
               <strong className="col-span-full mt-[22px] text-[1.3125rem] leading-[1.3] tracking-[-.055em] font-[740] below-60rem:text-[1.125rem] below-48rem:col-[2/3] below-48rem:mt-0 below-48rem:text-[1.0625rem]">
                 {task.label}
               </strong>
-              <span className="col-span-full mt-1.5 text-muted text-[.875rem] leading-[1.55] font-normal tracking-[-.035em] text-pretty below-60rem:text-[.8125rem] below-48rem:col-[2/3] below-48rem:mt-1">
+              <span className="col-span-full mt-1.5 text-muted text-[.9375rem] leading-[1.6] font-normal tracking-[-.035em] text-pretty below-60rem:text-[.875rem] below-48rem:col-[2/3] below-48rem:mt-1">
                 {assistant ? task.prompt : task.detail}
               </span>
             </>
