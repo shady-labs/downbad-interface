@@ -11,6 +11,8 @@
   Panels reading the same list share one request, polling backs off while the
   API is failing, server lists refresh every 10 seconds instead of every 5, and
   charts redraw only when their readings change.
+- Start the dashboard's session check together with its scripts instead of after
+  them, saving about one round trip on every dashboard load.
 - Give the public site its own folder, `src/landing/`, with the radar, docs and
   changelog. Group scripts into `rehearse/`, `bench/` and `release/`, keep test
   inputs in `tests/fixtures/` and keep images beside the page that uses them.

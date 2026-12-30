@@ -35,6 +35,24 @@ test('email artwork stays public, cookie-free and independent of hashed UI bundl
   }
 });
 
+test('only dashboard pages start the session request with the scripts', async (t) => {
+  const base = await listen(t, createSite(offline));
+  const preload =
+    '<link rel="preload" href="/app/auth/session" as="fetch" crossorigin="anonymous"/>';
+  for (const [path, expected] of [
+    ['/app', true],
+    ['/connect', true],
+    ['/', false],
+    ['/demo', false],
+    ['/docs', false],
+  ] as const) {
+    const html = await (
+      await fetch(base + path, { headers: { accept: 'text/html' } })
+    ).text();
+    assert.equal(html.includes(preload), expected, path);
+  }
+});
+
 test('each page preloads every chunk it hydrates with in one round trip', async (t) => {
   const base = await listen(t, createSite(offline));
   for (const [path, page] of [

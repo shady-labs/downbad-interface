@@ -71,7 +71,9 @@ before and after a change that touches loading; do not guess.
 - **Load in parallel, never in a chain.** Each page gets `modulepreload` links
   for every chunk it hydrates with, generated from the build metafile. New
   entries or lazy pages go in that map in `scripts/build.ts`, not in
-  hand-written tags.
+  hand-written tags. A request every visit makes first, like the dashboard
+  session, is preloaded from the HTML; the preload must match the request
+  client's fetch exactly or the browser fetches twice.
 - **Lazy by section, eager by intent.** Dashboard sections are lazy chunks made
   with `section()` in `Dashboard.tsx`. The open section starts loading with the
   session check; the rest load when the browser is idle. Lazy-load a dialog or
@@ -246,6 +248,12 @@ Neither is complete.
   profile with a fixture API, Monitors renders in about 3.6 s instead of 4.1 s.
   The first-open journeys measured had no duplicate reads to remove; sharing
   applies when panels overlap.
+- **Session preload:** `/app` and `/connect` add
+  `<link rel="preload" as="fetch" crossorigin="anonymous">` for
+  `/app/auth/session`. Chrome reuses it: one request reaches the API, starting
+  at about 170 ms instead of about 3.1 s, and sign-in appears in about 3.15 s
+  instead of 3.47 s on the same profile. Safari and Firefox are unchecked; if a
+  browser doesn't match the preload it makes one extra session request.
 - **Checks:** formatting, Node 24 typecheck, build and 169 tests pass, including
   new tests for preloads, radar caching and shared reads. The monitoring
   rehearsal passes in both themes at 1366, 390 and 320 px and 200% text. Browser

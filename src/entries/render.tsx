@@ -128,6 +128,18 @@ function documentPage(
               <meta httpEquiv="refresh" content="60" />
             </noscript>
           )}
+          {/* The dashboard asks for the session as soon as its code runs. Start that
+              request now, alongside the scripts, so the two waits overlap. It must
+              match the request client's fetch: same URL, CORS mode, same-origin
+              credentials. */}
+          {(options.page === 'workspace' || options.page === 'connect') && (
+            <link
+              rel="preload"
+              href="/app/auth/session"
+              as="fetch"
+              crossOrigin="anonymous"
+            />
+          )}
           <link rel="stylesheet" href="/assets/theme.css" />
           {(options.styles ?? []).map((style) => (
             <link
