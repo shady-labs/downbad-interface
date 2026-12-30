@@ -137,9 +137,12 @@ function OngoingTerms({ platform }: { platform: ProbePlatform }) {
           resume or remove it.
         </p>
         <p>
-          Linux updates are manual from coordinator-reviewed builds. There are
-          no automatic GitHub downloads. The identity stays in owner-only files;
-          it is not encrypted at rest.
+          New Linux service installations enable signed worker updates from
+          GitHub. Checks reserve up to 1 MiB and a download up to 12 MiB per
+          day, separate from the probe budget. GitHub sees the connection IP.
+          Existing installations require a local updates-on decision. Use
+          updates-off to stop future downloads. The identity stays in owner-only
+          files; it is not encrypted at rest.
         </p>
       </div>
     );

@@ -10,6 +10,9 @@
   no longer resize when the browser toolbar moves, headings balance their lines,
   short animations run at 25 fps or more and the Monitors summary names how many
   checks are down.
+- Explain Linux signed automatic worker updates, GitHub transfer limits and
+  local updates-on/updates-off controls. Keep existing installations opted out
+  until the supervisor is upgraded and updates are explicitly enabled.
 
 - Keep Linux ongoing service controls separate from foreground trial
   instructions: pause persists, resume starts the service, and removal disables
