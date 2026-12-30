@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Every public page shares the home header: docs, changelog and the missing-page
+  screen now have radar, docs and changelog links, the theme switch and sign in.
+  The docs index groups its guides into Start and Automate, includes Work as a
+  team and fits in a few lines on phones. Sign-in names the form once and starts
+  at the top on phones. At 320px with 200% text, port numbers in the docs stay
+  whole and nothing scrolls sideways.
 - One rule per idea across the dashboard. Infrastructure, Alerts and Status
   Pages show a status word only when something is wrong (Down, High usage,
   Paused), as Monitors does; alert rules pause and resume. Table headers are in

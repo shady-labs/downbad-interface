@@ -3,7 +3,7 @@ import { Radar, RadarHero, useRadar } from './radar/Radar.tsx';
 import { Brand } from '../components/Brand.tsx';
 import { FeatureTrace, ResourceMeters } from './FeatureArt.tsx';
 import { useDocumentTheme } from '../shared/preferences.ts';
-import { ThemeButton } from '../components/ThemeToggle.tsx';
+import { PublicHeader } from '../components/layout.tsx';
 
 // Keep the pixel mark, block chart and a quiet background behind copy.
 const yellow =
@@ -13,7 +13,6 @@ const rule = 'ps-4 [border-inline-start:2px_solid_var(--console-purple)]';
 const panelSplit =
   'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[clamp(2rem,5vw,5rem)] below-58rem:grid-cols-[minmax(0,1fr)] below-58rem:gap-12';
 const section = 'wrap py-[clamp(3.5rem,6vw,6rem)]';
-const navLink = 'hover:underline hover:underline-offset-[.3em]';
 
 const tile =
   'group flex flex-col gap-4 p-6 border-r border-b border-line bg-panel hover:bg-surface focus-visible:[outline:2px_solid_var(--focus)] focus-visible:[outline-offset:-2px]';
@@ -41,40 +40,7 @@ export default function Landing({ radar }: { radar?: string }) {
   const feed = useRadar();
   return (
     <>
-      <header className="top sticky top-0 z-20 border-b border-line bg-background">
-        <nav
-          className="wrap flex items-center justify-between gap-4 h-[4.2rem] below-40rem:h-[3.7rem]"
-          aria-label="Main"
-        >
-          <Brand />
-          <div className="flex items-center gap-[1.7rem] text-[.875rem] text-muted below-70rem:gap-[.9rem] below-58rem:hidden [&_a:hover]:text-text">
-            <a className={navLink} href="/radar">
-              radar
-            </a>
-            <a className={navLink} href="/docs">
-              docs
-            </a>
-            <a className={navLink} href="/changelog">
-              changelog
-            </a>
-          </div>
-          <div className="flex items-center gap-3 text-[.875rem]">
-            <a
-              className={`hidden below-58rem:inline text-muted ${navLink}`}
-              href="/docs"
-            >
-              docs
-            </a>
-            <ThemeButton iconOnly />
-            <a
-              className="grid place-items-center h-[2.4rem] px-[.95rem] border border-line-strong rounded-[2px] bg-panel font-[600] hover:bg-surface"
-              href="/app?login"
-            >
-              sign in
-            </a>
-          </div>
-        </nav>
-      </header>
+      <PublicHeader current={radar ? 'radar' : null} />
       <main>
         {radar ? (
           <Radar feed={feed} path={radar} />

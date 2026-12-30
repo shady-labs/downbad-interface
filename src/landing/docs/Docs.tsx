@@ -218,7 +218,14 @@ export function Documentation() {
             {' checks a URL such as '}
             <code>{'https://example.com/'}</code>
             {' or '}
-            <code>{'http://PUBLIC_IP:3000/'}</code>
+            {/* Break after the scheme and colon, never inside the port, at large text sizes. */}
+            <code>
+              http://
+              <wbr />
+              PUBLIC_IP:
+              <wbr />
+              3000/
+            </code>
             {
               '. Use a path that returns a 2xx response to a GET request. A redirect or sign-in challenge counts as a failure.'
             }
@@ -228,7 +235,11 @@ export function Documentation() {
             {' checks whether a port accepts a connection. Replace '}
             <code>{'PUBLIC_IP'}</code>
             {' in '}
-            <code>{'PUBLIC_IP:3000'}</code>
+            <code>
+              PUBLIC_IP:
+              <wbr />
+              3000
+            </code>
             {
               ' with your public IP. A domain and a health route are optional. For Docker, use the published host port.'
             }
@@ -791,8 +802,17 @@ export function Documentation() {
           }
         </p>
         <pre>
+          {/* Ports stay whole when large text wraps the addresses. */}
           <code>
-            {'api http://127.0.0.1:8080/health\ncache tcp://192.168.1.8:6379'}
+            {'api http://'}
+            <wbr />
+            {'127.0.0.1:'}
+            <wbr />
+            {'8080/health\ncache tcp://'}
+            <wbr />
+            {'192.168.1.8:'}
+            <wbr />
+            {'6379'}
           </code>
         </pre>
         <p>

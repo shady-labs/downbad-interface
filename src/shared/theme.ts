@@ -9,3 +9,18 @@ export function savedTheme(): Theme {
     return 'graphite';
   }
 }
+
+export function saveTheme(theme: Theme) {
+  try {
+    localStorage.setItem('overline.theme', theme);
+  } catch {
+    /* Keep the current preference for this page only. */
+  }
+}
+
+export const otherTheme = (theme: Theme): Theme =>
+  theme === 'light' ? 'graphite' : 'light';
+
+/** The theme button names the theme it switches to. */
+export const themeToggleLabel = (theme: Theme) =>
+  'Use ' + otherTheme(theme) + ' theme';
