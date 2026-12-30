@@ -218,6 +218,7 @@ export function createDemo(initialOutage = false) {
       anySite: false,
       origins: ['https://orbit-labs.example'],
       enabled: true,
+      specs: false,
       version: 'initial',
       created: start,
       updated: start,
@@ -533,13 +534,15 @@ export function createDemo(initialOutage = false) {
         serverId: string;
         version: string;
       };
-      const pick = (): WidgetSettings => ({
+      const pick = (current = false): WidgetSettings => ({
         name: settings.name,
         metrics: settings.metrics,
         range: settings.range,
         anySite: settings.anySite,
         origins: settings.origins,
         enabled: settings.enabled,
+        // Like the API, a save that omits specs keeps the current choice.
+        specs: typeof settings.specs === 'boolean' ? settings.specs : current,
       });
       if (!key && method === 'GET') return { items: widgets };
       if (!key && method === 'POST') {
@@ -563,7 +566,10 @@ export function createDemo(initialOutage = false) {
       if (method === 'PATCH') {
         if (settings.version !== widget.version)
           throw new Error('This widget changed elsewhere.');
-        Object.assign(widget, pick(), { version: id(), updated: Date.now() });
+        Object.assign(widget, pick(widget.specs), {
+          version: id(),
+          updated: Date.now(),
+        });
         return widget;
       }
       if (method === 'DELETE') {

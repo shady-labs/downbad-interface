@@ -34,6 +34,8 @@ import {
 import { createDemo } from '../src/pages/dashboard/demo/demoModel.ts';
 import {
   embedCode,
+  specsLine,
+  widgetHeight,
   frameAncestors,
   normalizeOrigin,
   parseWidgetSnapshot,
@@ -1595,7 +1597,7 @@ test('widget data is validated at the boundary and never widens its frame list',
   const code = embedCode(
     'https://pninefive.xyz',
     'a'.repeat(26),
-    { name: 'My "PC" <b>', metrics: ['cpu', 'memory'] },
+    { name: 'My "PC" <b>', metrics: ['cpu', 'memory'], specs: false },
     'light',
   );
   assert.match(
@@ -1620,6 +1622,7 @@ test('the widget preview shows only chosen readings and leaves a stale reading b
     anySite: false,
     origins: [],
     enabled: true,
+    specs: false,
   };
   const fresh = previewSnapshot(settings, [sample(now - 1000)], now);
   assert.equal(fresh.current?.memory, 25);
@@ -1679,4 +1682,110 @@ test('demo widgets stay local, use public-style IDs and reject a stale edit', ()
       serverId: 'elsewhere',
     }),
   );
+});
+
+test('widget specs publish only OS, architecture, cores and totals, and only when chosen', async () => {
+  const { WidgetCard } = await importBundle<
+    typeof import('../src/components/WidgetCard.tsx')
+  >(`export { WidgetCard } from './src/components/WidgetCard.tsx';`, {
+    external: true,
+  });
+  const now = Date.now();
+  const wire = {
+    name: 'legion-prod',
+    range: '24h',
+    metrics: ['cpu'],
+    anySite: true,
+    origins: [],
+    current: null,
+    history: { until: now, width: 3600000, slots: 24, items: [] },
+  };
+  // Older responses carry no specs; an off widget sends null.
+  assert.equal(parseWidgetSnapshot(wire)?.specs, null);
+  assert.equal(parseWidgetSnapshot({ ...wire, specs: null })?.specs, null);
+  const specs = parseWidgetSnapshot({
+    ...wire,
+    specs: {
+      os: 'linux',
+      arch: 'amd64',
+      cores: 16,
+      memory: 16797081600,
+      disk: -1,
+      kernel: '6.8.0-41-generic',
+      uptime: 9999,
+    },
+  })?.specs;
+  assert.deepEqual(specs, {
+    os: 'linux',
+    arch: 'amd64',
+    cores: 16,
+    memory: 16797081600,
+    disk: null,
+  });
+  assert.ok(specs);
+  assert.equal(specsLine(specs), 'Linux · amd64 · 16 cores · 17 GB RAM');
+  assert.equal(
+    specsLine({ os: null, arch: null, cores: 1, memory: null, disk: 1.2e12 }),
+    '1 core · 1.2 TB disk',
+  );
+  assert.equal(widgetHeight(2, true) - widgetHeight(2, false), 26);
+
+  const sample = fixtures.serverSample({
+    time: now - 1000,
+    os: 'linux',
+    arch: 'arm64',
+    cores: 8,
+    memory: 8e9,
+    disk: 5e11,
+    kernel: '6.8.0-41-generic',
+  });
+  const settings = {
+    name: 'Legion',
+    metrics: ['cpu' as const],
+    range: '1h' as const,
+    anySite: false,
+    origins: [],
+    enabled: true,
+    specs: true,
+  };
+  const shown = previewSnapshot(settings, [sample], now);
+  assert.deepEqual(shown.specs, {
+    os: 'linux',
+    arch: 'arm64',
+    cores: 8,
+    memory: 8e9,
+    disk: 5e11,
+  });
+  assert.equal(
+    previewSnapshot({ ...settings, specs: false }, [sample], now).specs,
+    null,
+  );
+  const html = renderToStaticMarkup(
+    createElement(WidgetCard, { snapshot: shown, linkOut: false }),
+  );
+  assert.match(html, /Linux · arm64 · 8 cores · 8 GB RAM · 500 GB disk/);
+  assert.doesNotMatch(html, /6\.8\.0/);
+});
+
+test('a demo widget save that omits specs keeps the current choice', () => {
+  const demo = createDemo();
+  const [first] = call<{ items: ServerWidget[] }>(
+    demo,
+    '/app/api/widgets',
+  ).items;
+  assert.ok(first);
+  assert.equal(first.specs, false);
+  const on = call<ServerWidget>(demo, '/app/api/widgets/' + first.id, 'PATCH', {
+    ...first,
+    specs: true,
+  });
+  assert.equal(on.specs, true);
+  const { specs: _omitted, ...older } = on;
+  const kept = call<ServerWidget>(
+    demo,
+    '/app/api/widgets/' + first.id,
+    'PATCH',
+    older,
+  );
+  assert.equal(kept.specs, true);
 });

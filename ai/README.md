@@ -335,9 +335,11 @@ and every other route still sends `frame-ancestors 'none'` and
 `X-Frame-Options: DENY`. The builder is a lazy dialog under Infrastructure →
 Embed and previews from the server's latest reports; the demo keeps sample
 widgets in memory and sends nothing. Docs add `#widgets`, which also feeds
-`/docs/widgets.md` and `/llms.txt`. Release after the API PR is deployed; the
-first embed is the owner's portfolio. Rollback: revert this PR; the API keeps
-working without it.
+`/docs/widgets.md` and `/llms.txt`. An off-by-default Machine specs option adds
+OS family, CPU architecture, cores and total memory and disk (`specs`, never
+kernel, uptime or host name). Release after the API PR is deployed; the first
+embed is the owner's portfolio. Rollback: revert this PR; the API keeps working
+without it.
 
 ## File additions for this change
 

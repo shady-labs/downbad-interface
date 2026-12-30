@@ -8,6 +8,7 @@ import type {
   WidgetReading,
   WidgetSettings,
   WidgetSnapshot,
+  WidgetSpecs,
 } from './contracts.ts';
 
 export const widgetMetrics: readonly WidgetMetric[] = [
@@ -55,7 +56,7 @@ export function normalizeOrigin(input: string): string | null {
 export function embedCode(
   origin: string,
   id: string,
-  settings: Pick<WidgetSettings, 'name' | 'metrics'>,
+  settings: Pick<WidgetSettings, 'name' | 'metrics' | 'specs'>,
   theme: 'graphite' | 'light',
 ) {
   const src =
@@ -67,11 +68,12 @@ export function embedCode(
     '" title="' +
     title +
     '" width="100%" height="' +
-    widgetHeight(settings.metrics.length) +
+    widgetHeight(settings.metrics.length, settings.specs) +
     '" style="border:0;max-width:420px" loading="lazy"></iframe>'
   );
 }
-export const widgetHeight = (metrics: number) => 72 + 69 * Math.max(1, metrics);
+export const widgetHeight = (metrics: number, specs: boolean) =>
+  72 + 69 * Math.max(1, metrics) + (specs ? 26 : 0);
 
 /**
  * The frame-ancestors source list for one widget's page. Origins are checked
@@ -104,6 +106,23 @@ function reading(value: unknown): WidgetReading | null {
   };
 }
 
+const text = (value: unknown) =>
+  typeof value === 'string' && value.trim() ? value.trim().slice(0, 40) : null;
+const whole = (value: unknown) => {
+  const n = number(value);
+  return n !== null && n > 0 ? n : null;
+};
+function specsFrom(value: unknown): WidgetSpecs | null {
+  if (!isRecord(value)) return null;
+  return {
+    os: text(value.os),
+    arch: text(value.arch),
+    cores: whole(value.cores),
+    memory: whole(value.memory),
+    disk: whole(value.disk),
+  };
+}
+
 /** Validates the public `/widget/{id}/data` response; null when it is not one. */
 export function parseWidgetSnapshot(value: unknown): WidgetSnapshot | null {
   if (!isRecord(value) || !isRecord(value.history)) return null;
@@ -126,6 +145,8 @@ export function parseWidgetSnapshot(value: unknown): WidgetSnapshot | null {
       (o): o is string => typeof o === 'string' && validOrigin(o),
     ),
     current: value.current === null ? null : reading(value.current),
+    // Older API responses have no specs field; treat it as off.
+    specs: specsFrom(value.specs),
     history: {
       until,
       width,
@@ -174,6 +195,7 @@ export function previewSnapshot(
     origins: settings.origins,
     // Same 90-second cutoff the API applies to the current reading.
     current: last && now - last.time <= 90000 ? last : null,
+    specs: settings.specs ? sampleSpecs(samples.at(-1) ?? null) : null,
     history: {
       until: (Math.floor(now / width) + 1) * width,
       width,
@@ -184,4 +206,38 @@ export function previewSnapshot(
       })),
     },
   };
+}
+
+/** The specs the API publishes, from a report the dashboard already holds. */
+function sampleSpecs(sample: ServerSample | null): WidgetSpecs {
+  return {
+    os: text(sample?.os),
+    arch: text(sample?.arch),
+    cores: whole(sample?.cores),
+    memory: whole(sample?.memory),
+    disk: whole(sample?.disk),
+  };
+}
+
+const osNames: Record<string, string> = {
+  linux: 'Linux',
+  darwin: 'macOS',
+  windows: 'Windows',
+};
+const capacity = (bytes: number) =>
+  bytes >= 1e12
+    ? Math.round(bytes / 1e11) / 10 + ' TB'
+    : Math.round(bytes / 1e9) + ' GB';
+
+/** One short line such as "Linux · amd64 · 16 cores · 17 GB RAM · 1 TB disk". */
+export function specsLine(specs: WidgetSpecs) {
+  return [
+    specs.os && (osNames[specs.os] ?? specs.os),
+    specs.arch,
+    specs.cores && specs.cores + (specs.cores === 1 ? ' core' : ' cores'),
+    specs.memory && capacity(specs.memory) + ' RAM',
+    specs.disk && capacity(specs.disk) + ' disk',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }

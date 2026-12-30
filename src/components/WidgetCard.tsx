@@ -2,7 +2,11 @@ import { useMemo } from 'react';
 import { Chart } from './Chart.tsx';
 import { usageTone } from '../ui/BlockGraph.tsx';
 import { brandName, publicOrigin } from '../shared/brand.ts';
-import { metricValues, widgetMetricNames } from '../shared/widget.ts';
+import {
+  metricValues,
+  specsLine,
+  widgetMetricNames,
+} from '../shared/widget.ts';
 import type {
   ChartPoint,
   WidgetMetric,
@@ -70,6 +74,11 @@ export function WidgetCard({
               : 'No recent report'}
         </span>
       </header>
+      {snapshot.specs && specsLine(snapshot.specs) && (
+        <p className="m-0 text-muted text-[.68rem] [overflow-wrap:anywhere]">
+          {specsLine(snapshot.specs)}
+        </p>
+      )}
       {metrics.map((metric) => (
         <MetricRow
           key={metric}

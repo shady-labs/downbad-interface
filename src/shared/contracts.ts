@@ -795,12 +795,22 @@ export interface WidgetSnapshot {
   anySite: boolean;
   origins: string[];
   current: WidgetReading | null;
+  /** Null unless the owner chose to show machine specs. */
+  specs: WidgetSpecs | null;
   history: {
     until: number;
     width: number;
     slots: number;
     items: WidgetReading[];
   };
+}
+/** From the latest report: OS family, CPU architecture, cores and total bytes. */
+export interface WidgetSpecs {
+  os: string | null;
+  arch: string | null;
+  cores: number | null;
+  memory: number | null;
+  disk: number | null;
 }
 export interface WidgetSettings {
   name: string;
@@ -809,6 +819,7 @@ export interface WidgetSettings {
   anySite: boolean;
   origins: string[];
   enabled: boolean;
+  specs: boolean;
 }
 export interface ServerWidget extends WidgetSettings {
   id: string;

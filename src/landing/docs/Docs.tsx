@@ -786,6 +786,16 @@ export function Documentation() {
           says No recent report.
         </p>
         <p>
+          Tick <strong>Machine specs</strong> to add one line with the server’s
+          OS family, CPU architecture, core count, total memory and total disk,
+          taken from its latest report. It is off by default. The kernel
+          version, uptime and host name are never shown. Sites that read the
+          widget’s data directly find these under <code>specs</code>:{' '}
+          <code>os</code>, <code>arch</code>, <code>cores</code>, and{' '}
+          <code>memory</code> and <code>disk</code> in bytes, each null when
+          unknown, or <code>specs: null</code> when the option is off.
+        </p>
+        <p>
           Edit a widget to change what it shows or where. Turn it off, or delete
           it, and every site shows Widget unavailable from its next refresh. A
           deleted widget’s code never works again. A workspace can have up to 20
