@@ -1,12 +1,16 @@
 // Optional lab run on Node 24 and Chrome, from a disposable checkout:
 // npm ci --ignore-scripts && npm run build
 // npm install --no-save --package-lock=false --ignore-scripts playwright@1.61.1
-// node scripts/bench/radar.ts
+// node scripts/bench/radar.ts [--poll] [--session]
+// --session runs a minute of polling on Home, /radar and a detail page against a
+// fixture API with 50–600 ms of jitter, realistic latencies and missing buckets.
 // No production API, credentials or external monitor requests. Compare builds on
 // the same machine. The second frame is a rendering proxy, not a field INP score.
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { createServer } from 'node:http';
 import { cpus } from 'node:os';
+import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { createSite } from '../../src/server/site.ts';
 import type { RadarItem } from '../../src/shared/contracts.ts';
 import { slots } from '../../src/landing/radar/radarHistory.ts';
@@ -142,7 +146,8 @@ async function poll(url: string) {
   const alert = page.getByRole('alert');
   await alert.waitFor({ timeout: 5000 });
   assert.equal(await reading(), original, 'failed refresh lost the snapshot');
-  await alert.waitFor({ state: 'hidden', timeout: 15000 });
+  // After a failure the next poll waits twice the interval (useResource backoff).
+  await alert.waitFor({ state: 'hidden', timeout: 25000 });
   assert.match(await reading(), /Avg latency 117 ms/);
   assert(
     await chart.evaluate((el: Element) => document.activeElement === el),
@@ -156,6 +161,151 @@ async function poll(url: string) {
   });
   await page.close();
 }
+// A seeded generator keeps the realistic fixture identical across builds.
+let seed = 7;
+const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const jitter = (base: number) =>
+  Math.round(base * (0.5 + random() * 1.5) + random() * 40);
+function realistic(now: number): RadarItem[] {
+  return items.map((item) => ({
+    ...item,
+    checked: now - 5000,
+    samples: (item.samples ?? []).map((s, slot) => ({
+      ...s,
+      time: now - 60000 * (23 - slot),
+      latency: jitter(s.latency ?? 20),
+    })),
+    windows: (item.windows ?? []).map((w) => ({
+      ...w,
+      until: now,
+      since: now - w.days * 86400000,
+      buckets: (w.buckets ?? [])
+        .filter(() => random() > 0.1)
+        .map((b) => ({ ...b, latency: jitter(b.latency ?? 20) })),
+    })),
+  }));
+}
+
+async function sessions() {
+  const bodies: string[] = [];
+  let old = false;
+  const api = createServer((req, res) => {
+    if (!req.url?.startsWith('/v1/radar')) {
+      res.statusCode = 404;
+      res.end();
+      return;
+    }
+    const now = Date.now();
+    // An older API sent windows without buckets and no region or due time.
+    const feed = old
+      ? items.map(({ windows, region, nextDue, measuredPath, ...item }) => ({
+          ...item,
+          checked: now - 5000,
+          windows: (windows ?? []).map(({ buckets, until, ...w }) => w),
+        }))
+      : realistic(now);
+    const body = JSON.stringify({ items: feed, serverTime: now });
+    bodies.push(body);
+    setTimeout(
+      () => {
+        res.setHeader('content-type', 'application/json');
+        res.end(body);
+      },
+      50 + random() * 550,
+    );
+  }).listen(0, '127.0.0.1');
+  await once(api, 'listening');
+  const apiAddress = api.address();
+  assert.ok(apiAddress && typeof apiAddress !== 'string');
+  const site = createSite(
+    'http://127.0.0.1:' + apiAddress.port,
+    undefined,
+    '',
+  ).listen(0, '127.0.0.1');
+  await once(site, 'listening');
+  const address = site.address();
+  assert.ok(address && typeof address !== 'string');
+  const origin = 'http://127.0.0.1:' + address.port;
+  try {
+    for (const path of ['/', '/radar', '/radar/synthetic-0']) {
+      const page = await browser.newPage({ locale: 'en-US' });
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+      await cdp.send('Performance.enable');
+      const script = async () =>
+        (await cdp.send('Performance.getMetrics')).metrics.find(
+          (m: { name: string }) => m.name === 'ScriptDuration',
+        ).value;
+      bodies.length = 0;
+      await page.goto(origin + path);
+      // Home charts only the gateway monitor, absent here; wait for the feed.
+      while (!bodies.length) await page.waitForTimeout(50);
+      await page.waitForTimeout(3000);
+      const [start, first] = [await script(), bodies.length];
+      await page.waitForTimeout(60000);
+      const polls = bodies.length - first;
+      const sent = bodies.slice(first);
+      const raw = sent.reduce((n, b) => n + b.length, 0);
+      console.log('Session', {
+        path,
+        pollsPerMinute: polls,
+        rawKB: Math.round(raw / 1024),
+        gzipKB: Math.round(
+          sent.reduce((n, b) => n + gzipSync(b).length, 0) / 1024,
+        ),
+        brotliKB: Math.round(
+          sent.reduce((n, b) => n + brotliCompressSync(b).length, 0) / 1024,
+        ),
+        scriptMsPerMinute: Math.round(((await script()) - start) * 1000),
+      });
+      if (path === '/radar') {
+        // Switch ranges rapidly while a poll is in flight: the last choice wins.
+        const pending = bodies.length;
+        while (bodies.length === pending) await page.waitForTimeout(20);
+        await page.evaluate(() => {
+          const select = document.querySelector<HTMLSelectElement>(
+            'select[aria-label="More timeframes"]',
+          )!;
+          const button = (label: string) =>
+            [
+              ...document.querySelectorAll<HTMLButtonElement>(
+                '.time-picker button',
+              ),
+            ]
+              .find((b) => b.textContent === label)!
+              .click();
+          select.value = '90';
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          button('24h');
+          select.value = '30';
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          button('7d');
+        });
+        await page.waitForTimeout(1500);
+        assert.equal(
+          await page
+            .locator('.time-picker button[aria-pressed=true]')
+            .textContent(),
+          '7d',
+        );
+        assert.match(page.url(), /[?&]range=7d$/);
+        console.log('Rapid switching kept 7d through a poll');
+      }
+      await page.close();
+    }
+    old = true;
+    const page = await browser.newPage();
+    await page.goto(origin + '/radar');
+    await page.locator('.radar-chart').first().waitFor();
+    assert.equal(await page.getByRole('alert').count(), 0);
+    console.log('Older payload renders without an error');
+    await page.close();
+  } finally {
+    site.close();
+    api.close();
+  }
+}
+
 async function session(
   url: string,
   rate: number,
@@ -255,6 +405,7 @@ try {
   }
   console.log('Light touch smoke', await session(url, 1, true));
   if (process.argv.includes('--poll')) await poll(url);
+  if (process.argv.includes('--session')) await sessions();
 } finally {
   await browser.close();
   server.close();

@@ -225,42 +225,31 @@ before and after a change that touches loading; do not guess.
   partial issues and epics open until their full scope is verified. Never put
   private project data in public updates.
 
-## Current work · Asset delivery and repeat visits · 30 Dec 2026
+## Current work · Radar payload · 30 Dec 2026
 
 Covers
-[asset delivery #50](https://github.com/shady-labs/downbad-interface/issues/50),
+[radar payload #49](https://github.com/shady-labs/downbad-interface/issues/49),
 part of
 [performance epic #45](https://github.com/shady-labs/downbad-interface/issues/45).
-The layout cleanup and first load work (#161) is merged and live: production
-serves the preloads and `/v1/radar` returns `x-vercel-cache: HIT`.
+Asset delivery (#50, #162) is merged and live.
 
-- **Fingerprints:** every script and stylesheet a page links to has a content
-  hash and is immutable; the build writes their names to `dist/assets.json` and
-  the renderer links them through `asset()`. Fixed URLs remain only for the
-  logo, email and preview images and the font licence. HTML stays `no-store`.
-- **Repeat visits:** the route benchmark (all seven #50 routes, 3 sessions,
-  desktop and 390px at 4× CPU) transfers 0.6 KB on a warm load instead of 60–97
-  KB. On 150 ms / 1.6 Mbps a repeat visit paints Home in about 220 ms instead of
-  970, Docs 196 instead of 872 and the demo 516 instead of 1,200. Cold loads,
-  requests and CLS are unchanged within noise.
-- **Mixed versions:** a tab left open across a deploy reloads once when a lazy
-  chunk is gone and never loops (30-second guard). Locally, master shows "could
-  not load this page"; this branch reloads once and opens the section from the
-  new build.
-- **Measured, not changed:** executed JS is 23–31% of what the app routes
-  download (V8 coverage); most of it is React DOM, which esbuild cannot split
-  further. Docs loads under 1 KB of JS and no workspace code.
-- **Checks:** formatting, Node 24 typecheck, build and 172 tests pass, including
-  new tests for fingerprinted caching and the reload guard. The monitoring
-  rehearsal passes in both themes at 1366, 390 and 320 px and 200% text.
-- **Skipped:** the preview-deployment check in #50, by decision. A `preview/`
-  branch didn't start a Vercel build; mixed versions are verified locally only.
-- **Rollback:** revert the PR as a unit. Old hashed files aren't referenced by
-  any HTML after a rollback, so nothing needs purging.
+- **Finding:** production already sends `/v1/radar` with Brotli: 57.5 KB raw,
+  5.1 KB on the wire, edge-cached. A full realistic history is about 130 KB raw
+  and 5–9 KB compressed; history windows are about 70% of the raw bytes.
+- **Kept as is:** one shared feed per page (6 polls a minute, about 24 KB
+  compressed), no hidden-tab polling, a 20-second retry after a failure, range
+  switches without a network read and older payloads all pass on master.
+- **Rejected:** conditional reads (every response has a new `serverTime` and
+  monitors report each minute) and range-specific reads (an extra round trip on
+  every switch to save about 3 KB a poll). No API proposal for
+  `downbad-infra#73`. Parsing response text instead of cloning it was faster in
+  isolation but showed no session-level gain, so it was dropped.
+- **Benchmark:** `scripts/bench/radar.ts --session` runs a minute of polling on
+  Home, `/radar` and a detail page against a jittery fixture with missing
+  buckets, then checks rapid switching and an older payload. The `--poll` retry
+  timeout follows the backoff added in #161.
+- **Rollback:** revert the PR; it changes only the benchmark.
 
 ## File additions for this change
 
-| Path                           | Purpose                                                    | Why an existing owner cannot hold it                                                                                              |
-| ------------------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `src/shared/assets.ts`         | Built names of fingerprinted page files and preload chunks | The renderer and the Delhi page both need it; pages cannot import from `entries`, and `brand.ts` holds identity, not build output |
-| `tests/version-reload.test.ts` | Reload-once guard for tabs left open across a deploy       | Tests a component helper with its own `sessionStorage` and clock stubs; no existing test bundles `ErrorBoundary`                  |
+None.
