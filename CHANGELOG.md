@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- radar's scope now turns around its centre. Each monitor sits on its own
+  bearing, nearer the centre when it answers faster, and flashes as the beam
+  passes. Hover a square for its name and latest response time.
+- Missing pages and radar monitors get a proper page with site links and the
+  sign-in error tiles, in both themes, instead of unstyled text.
 - Map each area to its test file and show a filtered test run that proves the
   test ran. The architecture check names untracked files and reviews every
   commit on an unpushed branch.

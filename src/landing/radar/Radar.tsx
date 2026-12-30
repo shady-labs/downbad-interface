@@ -414,6 +414,52 @@ function Detail({
   );
 }
 
+// One sweep takes this long; each blip pings as the beam crosses it.
+const sweepSeconds = 14;
+// The beam is drawn pointing 30° above the x axis before it turns.
+const sweepStart = -Math.PI / 6;
+
+interface Blip {
+  slug: string;
+  label: string;
+  x: number;
+  y: number;
+  delay: number;
+  tone: 'healthy' | 'degraded' | 'down' | 'neutral';
+}
+
+/** Places each monitor on its own bearing; nearer the centre answered faster. */
+function scopeBlips(items: RadarItem[], now: number): Blip[] {
+  const latency = (item: RadarItem) => item.samples?.at(-1)?.latency ?? null;
+  const timed = items
+    .filter((item) => latency(item) !== null)
+    .sort((a, b) => (latency(a) ?? 0) - (latency(b) ?? 0));
+  return items.map((item, i) => {
+    const angle = -Math.PI / 2 + (2 * Math.PI * i) / items.length;
+    const rank = timed.indexOf(item);
+    const radius = rank < 0 ? 90 : 20 + (64 * (rank + 1)) / (timed.length + 1);
+    const turn =
+      (((angle - sweepStart) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    const state = stateOf(item, now);
+    const reading = latency(item);
+    return {
+      slug: item.slug,
+      label: item.name + ' · ' + (reading === null ? state : ms(reading)),
+      x: Math.cos(angle) * radius,
+      y: Math.sin(angle) * radius,
+      delay: (turn / (2 * Math.PI)) * sweepSeconds,
+      tone:
+        state === 'operational'
+          ? 'healthy'
+          : state === 'down'
+            ? 'down'
+            : state === 'pending' || state === 'stale'
+              ? 'neutral'
+              : 'degraded',
+    };
+  });
+}
+
 function Scope({ items, now }: { items: RadarItem[]; now: number }) {
   return (
     <svg
@@ -440,29 +486,23 @@ function Scope({ items, now }: { items: RadarItem[]; now: number }) {
         />
         <path d="M0 0L76 -44" stroke="var(--graph)" strokeWidth="2" />
       </g>
-      {items.map((item, i) => {
-        const a = 2.4 * i + 0.5,
-          r = 30 + ((i * 23) % 52);
-        return (
-          <rect
-            key={item.slug}
-            x={Math.cos(a) * r - 4}
-            y={Math.sin(a) * r - 4}
-            width="8"
-            height="8"
-            stroke="var(--text)"
-            strokeWidth=".5"
-            data-tone={
-              stateOf(item, now) === 'operational'
-                ? 'healthy'
-                : stateOf(item, now) === 'down'
-                  ? 'down'
-                  : 'degraded'
-            }
-            fill="var(--plot)"
-          />
-        );
-      })}
+      {scopeBlips(items, now).map((blip) => (
+        <rect
+          key={blip.slug}
+          className="blip"
+          x={blip.x - 4}
+          y={blip.y - 4}
+          width="8"
+          height="8"
+          stroke="var(--text)"
+          strokeWidth=".5"
+          data-tone={blip.tone}
+          fill="var(--plot)"
+          style={{ animationDelay: blip.delay.toFixed(2) + 's' }}
+        >
+          <title>{blip.label}</title>
+        </rect>
+      ))}
     </svg>
   );
 }
