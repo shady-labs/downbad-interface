@@ -7,6 +7,25 @@ import { writeFile, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
+import type {
+  AssistantPlan,
+  ChartPoint,
+  Check,
+  Delivery,
+  Deployment,
+  EmailAlerts,
+  EmailRecipient,
+  EmailRule,
+  Incident,
+  Monitor,
+  RadarItem,
+  Server,
+  ServerSample,
+  Service,
+  Webhook,
+} from '../src/shared/contracts.ts';
+
+type RadarWindow = NonNullable<RadarItem['windows']>[number];
 
 /** Starts a throwaway HTTP server on a random loopback port and closes it when the test ends. */
 export async function listen(
@@ -79,8 +98,189 @@ export async function importBundle<T>(
 }
 let bundles = 0;
 
-/** Test fixtures supply only the fields the code under test reads. */
-export const fixture = <T>(value: Partial<T>): T => value as T;
+type ServerServices = NonNullable<ServerSample['services']>;
+
+/**
+ * Complete, typed test records. Each builder fills every required field with a
+ * neutral value, so a test names only what it is about and the compiler still
+ * rejects a record the code could not receive. Optional fields stay absent.
+ */
+export const fixtures = {
+  monitor: (fields: Partial<Monitor> = {}): Monitor => ({
+    id: 'monitor-fixture',
+    name: 'Fixture monitor',
+    type: 'http',
+    intervalSeconds: 60,
+    failureThreshold: 1,
+    published: false,
+    paused: false,
+    status: 'up',
+    ...fields,
+  }),
+  check: (fields: Partial<Check> = {}): Check => ({
+    time: 0,
+    state: 'up',
+    ...fields,
+  }),
+  server: (fields: Partial<Server> = {}): Server => ({
+    id: 'server-fixture',
+    name: 'Fixture server',
+    state: 'online',
+    history: [],
+    ...fields,
+  }),
+  serverSample: (fields: Partial<ServerSample> = {}): ServerSample => ({
+    time: 0,
+    cpu: 0,
+    memory: 0,
+    memoryUsed: 0,
+    disk: 0,
+    diskUsed: 0,
+    rx: 0,
+    tx: 0,
+    kernel: '',
+    arch: '',
+    uptime: 0,
+    ...fields,
+  }),
+  serverServices: (fields: Partial<ServerServices> = {}): ServerServices => ({
+    docker: '',
+    config: '',
+    containers: [],
+    checks: [],
+    ...fields,
+  }),
+  container: (
+    fields: Partial<ServerServices['containers'][number]> = {},
+  ): ServerServices['containers'][number] => ({
+    name: 'fixture',
+    state: 'running',
+    health: '',
+    ...fields,
+  }),
+  serviceCheck: (
+    fields: Partial<ServerServices['checks'][number]> = {},
+  ): ServerServices['checks'][number] => ({
+    name: 'fixture',
+    type: 'http',
+    up: true,
+    latency: 0,
+    ...fields,
+  }),
+  incident: (fields: Partial<Incident> = {}): Incident => ({
+    id: 'incident-fixture',
+    title: 'Fixture incident',
+    state: 'investigating',
+    impact: '',
+    opened: 0,
+    updates: [],
+    ...fields,
+  }),
+  service: (fields: Partial<Service> = {}): Service => ({
+    id: 'fixture',
+    name: 'Fixture service',
+    state: 'operational',
+    ...fields,
+  }),
+  radar: (fields: Partial<RadarItem> = {}): RadarItem => ({
+    slug: 'fixture',
+    name: 'Fixture',
+    state: 'operational',
+    period: 60,
+    checked: null,
+    samples: null,
+    windows: null,
+    incidents: null,
+    ...fields,
+  }),
+  radarWindow: (fields: Partial<RadarWindow> = {}): RadarWindow => ({
+    days: 1,
+    passing: 0,
+    total: 0,
+    since: 0,
+    ...fields,
+  }),
+  chartPoint: (fields: Partial<ChartPoint> = {}): ChartPoint => ({
+    level: null,
+    tone: 'neutral',
+    stamp: '',
+    rows: [],
+    ...fields,
+  }),
+  deployment: (fields: Partial<Deployment> = {}): Deployment => ({
+    id: 'deployment-fixture',
+    environment: 'production',
+    commit: '',
+    created: 0,
+    ...fields,
+  }),
+  webhook: (fields: Partial<Webhook> = {}): Webhook => ({
+    id: 'webhook-fixture',
+    name: 'Fixture webhook',
+    event: 'monitor.down',
+    enabled: true,
+    ...fields,
+  }),
+  delivery: (fields: Partial<Delivery> = {}): Delivery => ({
+    subscription: 'webhook-fixture',
+    event: 'monitor.down',
+    state: 'delivered',
+    created: 0,
+    ...fields,
+  }),
+  emailRecipient: (fields: Partial<EmailRecipient> = {}): EmailRecipient => ({
+    id: 'recipient-fixture',
+    email: 'ops@example.org',
+    verified: true,
+    created: 0,
+    ...fields,
+  }),
+  emailDelivery: (
+    fields: Partial<EmailAlerts['deliveries'][number]> = {},
+  ): EmailAlerts['deliveries'][number] => ({
+    id: 'delivery-fixture',
+    ruleId: 'rule-fixture',
+    recipientId: 'recipient-fixture',
+    event: 'test',
+    state: 'queued',
+    created: 0,
+    attempts: 0,
+    detail: '',
+    ...fields,
+  }),
+  emailRule: (fields: Partial<EmailRule> = {}): EmailRule => ({
+    id: 'rule-fixture',
+    name: 'Fixture rule',
+    enabled: true,
+    source: 'servers',
+    targetId: 'server-fixture',
+    recipientIds: [],
+    settings: {
+      offline: true,
+      cpu: 90,
+      memory: 90,
+      disk: 90,
+      checks: true,
+      containers: true,
+      recovery: true,
+      sustain: 1,
+      cooldown: 0,
+    },
+    ...fields,
+  }),
+  assistantPlan: (fields: Partial<AssistantPlan> = {}): AssistantPlan => ({
+    id: 'plan-fixture',
+    action: '',
+    target: '',
+    before: '',
+    after: '',
+    visibility: '',
+    expires: 0,
+    digest: '',
+    state: 'pending',
+    ...fields,
+  }),
+};
 
 /** Reads a JSON response body without letting `any` leak into the test. */
 export const json = async (response: Response): Promise<unknown> =>

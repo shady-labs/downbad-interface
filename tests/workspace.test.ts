@@ -14,11 +14,8 @@ import type {
   Check,
   Coverage,
   Delivery,
-  Deployment,
   DeveloperOverview,
   EmailAlerts,
-  EmailRecipient,
-  EmailRule,
   Incident,
   IssuedKey,
   List,
@@ -29,7 +26,6 @@ import type {
   Services,
   Webhook,
 } from '../src/shared/contracts.ts';
-import type { ChartPoint } from '../src/shared/contracts.ts';
 import {
   providers,
   parseInventory,
@@ -75,12 +71,11 @@ import {
   type Frame,
   type Point,
 } from '../src/pages/login/tetris.ts';
-import { fixture, importBundle } from './helpers.ts';
+import { fixtures, importBundle } from './helpers.ts';
 
 type Demo = ReturnType<typeof createDemo>;
 type Link = { monitorId: string; serverId: string };
 type DemoServer = Server & { code?: string; token?: string };
-type ServerServices = NonNullable<ServerSample['services']>;
 
 /** Calls the in-memory demo API and types the reply the way the dashboard does. */
 function call<T>(
@@ -92,9 +87,7 @@ function call<T>(
   const reply: unknown = demo.request(path, method, payload);
   return reply as T;
 }
-const monitor = (fields: Partial<Monitor>) => fixture<Monitor>(fields);
-const server = (fields: Partial<Server>) => fixture<Server>(fields);
-const incident = (fields: Partial<Incident>) => fixture<Incident>(fields);
+const { monitor, server, incident } = fixtures;
 
 // ── Simulated demo ────────────────────────────────────────────────────────────
 
@@ -400,8 +393,8 @@ test('changed targets or missing records cannot inherit a selected link', () => 
 test('correlation requires the same monitor and preserves missing telemetry', () => {
   const host = server({
     history: [
-      fixture<ServerSample>({ time: 35000, cpu: 80 }),
-      fixture<ServerSample>({ time: 105000, cpu: 36 }),
+      fixtures.serverSample({ time: 35000, cpu: 80 }),
+      fixtures.serverSample({ time: 105000, cpu: 36 }),
     ],
   });
   const watched = monitor({
@@ -466,10 +459,10 @@ test('human-readable changes resolve exact resource IDs, never the first name', 
       monitor({ id: 'a', name: 'Gateway' }),
       monitor({ id: 'b', name: 'Gateway east' }),
     ],
-    hooks: [fixture<Webhook>({ id: 'a', name: 'Test webhook' })],
+    hooks: [fixtures.webhook({ id: 'a', name: 'Test webhook' })],
   };
   const change = (fields: Partial<AssistantPlan>) =>
-    fixture<AssistantPlan>(fields);
+    fixtures.assistantPlan(fields);
   const slow = change({
     action: 'monitor.slowMs',
     target: 'b',
@@ -546,11 +539,11 @@ test('projected VM inventory is local, bounded and unambiguous', () => {
 
 test('deployment marks follow the first subsequent check or the analytics range without inventing readings', () => {
   const events = [9, 10, 11, 19, 20, 30].map((created) =>
-    fixture<Deployment>({ created, environment: 'preview', commit: 'e0b123' }),
+    fixtures.deployment({ created, environment: 'preview', commit: 'e0b123' }),
   );
   const live = deploymentSlots(events, [
-    fixture<Check>({ time: 20 }),
-    fixture<Check>({ time: 10 }),
+    fixtures.check({ time: 20 }),
+    fixtures.check({ time: 10 }),
   ]);
   assert.deepEqual(
     [...live.values()].map((group) => group.map((d) => d.created)),
@@ -566,7 +559,7 @@ test('deployment marks follow the first subsequent check or the analytics range 
     [[10, 11, 19, 20], [30]],
   );
   const [first] = markDeployments(
-    [fixture<ChartPoint>({ level: null, rows: [] })],
+    [fixtures.chartPoint({ level: null, rows: [] })],
     grouped,
   );
   assert.ok(first);
@@ -594,20 +587,20 @@ test('diagnostics omit free text, addresses, labels and secrets and retain obser
       code: secret,
       state: 'online',
       history: [
-        fixture<ServerSample>({
+        fixtures.serverSample({
           time: 100,
           cpu: 84,
           memory: 0,
           disk: 0,
-          services: fixture<ServerServices>({
+          services: fixtures.serverServices({
             containers: [
-              fixture<ServerServices['containers'][number]>({
+              fixtures.container({
                 name: secret,
                 health: 'unhealthy',
               }),
             ],
             checks: [
-              fixture<ServerServices['checks'][number]>({
+              fixtures.serviceCheck({
                 name: secret,
                 up: false,
               }),
@@ -636,7 +629,7 @@ test('diagnostics omit free text, addresses, labels and secrets and retain obser
 test('only compare timed observations on both sides of a deployment', () => {
   const before: Check = { time: 20, state: 'operational', latency: 50 };
   const after: Check = { time: 30, state: 'degraded', latency: 200 };
-  const event = fixture<Deployment>({ created: 30 });
+  const event = fixtures.deployment({ created: 30 });
   assert.equal(compareLatency([after], event), null);
   assert.deepEqual(
     compareLatency(
@@ -657,14 +650,14 @@ test('assistant diagnostics retain partial coverage without private service iden
     server({
       state: 'online',
       history: [
-        fixture<ServerSample>({
+        fixtures.serverSample({
           time: 200000,
-          services: fixture<ServerServices>({
+          services: fixtures.serverServices({
             dockerComplete: false,
             dockerLimit: 50,
             checksComplete: false,
             containers: [
-              fixture<ServerServices['containers'][number]>({
+              fixtures.container({
                 name: 'private-name',
                 health: 'unhealthy',
               }),
@@ -707,7 +700,7 @@ test('observations retain their own location and threshold across edits and gaps
   assert.doesNotMatch(report, /private|sin1|700/);
   assert.deepEqual(
     probeEvidence(
-      fixture<Check>({ detail: 'HTTP 200', latency: 567, state: 'degraded' }),
+      fixtures.check({ detail: 'HTTP 200', latency: 567, state: 'degraded' }),
     ),
     {
       region: null,
@@ -731,7 +724,7 @@ const inboxes = [
   { id: 'staff', verified: true },
   { id: 'team', verified: true },
   { id: 'not-yet', verified: false },
-].map((r) => fixture<EmailRecipient>(r));
+].map((r) => fixtures.emailRecipient(r));
 function ruleForm() {
   const fields = new FormData();
   for (const [key, value] of Object.entries({
@@ -771,8 +764,8 @@ test('server-specific rules preserve recipients and disable individual threshold
     },
   });
   // emailRule returns the payload for a new rule; the summary reads only its source and settings.
-  assert.match(emailSummary(fixture<EmailRule>(rule)), /75%/);
-  assert.doesNotMatch(emailSummary(fixture<EmailRule>(rule)), /Memory/);
+  assert.match(emailSummary(fixtures.emailRule(rule)), /75%/);
+  assert.doesNotMatch(emailSummary(fixtures.emailRule(rule)), /Memory/);
   const monitors = emailRule(ruleForm(), 'monitors', '', inboxes);
   assert.deepEqual(monitors.settings, {
     cpu: 0,
@@ -896,9 +889,8 @@ test('private selectors distinguish repeated names without exposing query values
 });
 
 test('email tests follow only the requested delivery IDs even with out-of-order results', () => {
-  type EmailDelivery = EmailAlerts['deliveries'][number];
   const delivery = (id: string, ruleId: string, state: string) =>
-    fixture<EmailDelivery>({ id, ruleId, state, event: 'test' });
+    fixtures.emailDelivery({ id, ruleId, state, event: 'test' });
   const list = [
     delivery('third', 'b', 'accepted'),
     delivery('prior', 'a', 'failed'),
@@ -932,7 +924,7 @@ test('telemetry defaults to 24 ten-block stacks with the final sample highlighte
     external: true,
   });
   const count = (html: string, pattern: RegExp) => html.match(pattern)?.length;
-  const sample = fixture<ServerSample>({
+  const sample = fixtures.serverSample({
     time: 400000,
     cpu: 37,
     memory: 100,
@@ -1233,7 +1225,7 @@ test('deployment tooltip compares measured checks on both sides of the selected 
     [
       0,
       [
-        fixture<Deployment>({
+        fixtures.deployment({
           created: 100,
           commit: 'abc123',
           environment: 'test',
@@ -1241,7 +1233,7 @@ test('deployment tooltip compares measured checks on both sides of the selected 
       ],
     ],
   ]);
-  const points = [fixture<ChartPoint>({ level: 2, rows: [] })];
+  const points = [fixtures.chartPoint({ level: 2, rows: [] })];
   const checks: Check[] = [
     { time: 101, state: 'operational', latency: 81 },
     { time: 98, state: 'operational', latency: 79 },
