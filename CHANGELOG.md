@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Signal colors mean one thing everywhere: yellow is healthy, purple needs
+  attention and coral is down, on status pills too. Monitors shows a status word
+  only when a check is not healthy, and the whole row opens the check. Missing
+  radar uptime is left blank.
 - The radar scope sweeps like a real one: a single beam with a fading trail,
   round pings that ripple as it passes, and each check's latest reading, or
   "down", rising in its signal color.

@@ -87,12 +87,12 @@ time,
   gap: 0.25rem 1.25rem;
 }
 .summary.operational {
-  background: var(--green-surface);
-  color: var(--green);
+  background: var(--healthy-surface);
+  color: var(--healthy);
 }
 .summary.degraded {
-  background: var(--amber-surface);
-  color: var(--amber);
+  background: var(--attention-surface);
+  color: var(--attention);
 }
 .summary.down {
   background: var(--red-surface);
@@ -297,9 +297,9 @@ footer a {
 }
 
 .snapshot-warning {
-  border-left: 3px solid var(--amber);
-  background: var(--amber-surface);
-  color: var(--amber);
+  border-left: 3px solid var(--attention);
+  background: var(--attention-surface);
+  color: var(--attention);
   padding: 0.75rem 1rem;
 }
 .summary.snapshot {

@@ -22,10 +22,10 @@
   --glass-tint: var(--panel);
   --glass-edge: var(--line);
   --glass-shadow: 4px 4px 0 #0c0912;
-  --green: #acd77e;
-  --green-surface: #263122;
-  --amber: #ffd082;
-  --amber-surface: #372d1f;
+  --healthy: var(--action-fill);
+  --healthy-surface: #2e2714;
+  --attention: var(--console-purple);
+  --attention-surface: var(--console-purple-panel);
   --red: #ffaaa0;
   --red-surface: #3e2725;
   --signal-idle: #8a80a0;
@@ -68,10 +68,10 @@
   --glass-edge: var(--line);
   --glass-shadow: 4px 4px 0 #e2d8ba;
   --grid-pixel: #ece5cf;
-  --green: #3a5725;
-  --green-surface: #e1eacb;
-  --amber: #794612;
-  --amber-surface: #f7e6bf;
+  --healthy: var(--graph);
+  --healthy-surface: #f6e8b0;
+  --attention: var(--console-purple);
+  --attention-surface: var(--console-purple-panel);
   --red: #8f3027;
   --red-surface: #f9dfd8;
   --signal-idle: #8e8399;
@@ -140,16 +140,16 @@
 }
 
 .pill:is(.operational, .delivered, .resolved) {
-  background: var(--green-surface);
-  color: var(--green);
+  background: var(--healthy-surface);
+  color: var(--healthy);
 }
 .pill:is(.down, .failed) {
   background: var(--red-surface);
   color: var(--red);
 }
 .pill:is(.degraded, .pending, .queued, .investigating, .identified) {
-  background: var(--amber-surface);
-  color: var(--amber);
+  background: var(--attention-surface);
+  color: var(--attention);
 }
 
 :focus-visible {
