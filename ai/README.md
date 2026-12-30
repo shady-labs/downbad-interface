@@ -316,6 +316,7 @@ pill and open as a whole row. Rollback: revert each PR.
 
 | Path                                         | Purpose                                                | Why an existing owner cannot hold it                                    |
 | -------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------- |
+| `IDEAS.md`                                   | Cross-repository security research and pilot decisions | The short web roadmap omits source reviews and experiment details       |
 | `src/pages/dashboard/members/`               | Organization members, invitations and history (#174)   | A new dashboard feature; no existing section owns people or roles       |
 | `src/pages/dashboard/members/Members.tsx`    | Members section: roles, projects, invitations, history | Lazy section chunk at `#members`, off the first screen                  |
 | `src/pages/dashboard/members/Invitation.tsx` | Invitation review and accept page                      | Shown before sign-in from `#invite=`; separate chunk from the dashboard |
