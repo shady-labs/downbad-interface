@@ -253,8 +253,8 @@ serves the preloads and `/v1/radar` returns `x-vercel-cache: HIT`.
 - **Checks:** formatting, Node 24 typecheck, build and 172 tests pass, including
   new tests for fingerprinted caching and the reload guard. The monitoring
   rehearsal passes in both themes at 1366, 390 and 320 px and 200% text.
-- **Not done:** a Vercel preview deployment didn't start from a `preview/`
-  branch, so mixed versions are checked locally only.
+- **Skipped:** the preview-deployment check in #50, by decision. A `preview/`
+  branch didn't start a Vercel build; mixed versions are verified locally only.
 - **Rollback:** revert the PR as a unit. Old hashed files aren't referenced by
   any HTML after a rollback, so nothing needs purging.
 
