@@ -2,17 +2,19 @@
 
 ## Unreleased
 
+- Members & invitations now has its own sidebar entry, and the public changelog
+  explains that existing workspaces already belong to your own organization.
 - Easier reading on the home page: body text is larger, the headline fits on two
   lines on wider screens, and section headings drop their trailing dot and
   label. radar shows Live beside its counts instead of above its heading.
-- Work as a team. Workspace & account → Members lists who is in your
-  organization with their role, and owners and admins invite people by email,
-  resend or revoke invitations, choose a member's projects, change roles and
-  remove people. Removing someone ends their sessions and keys for those
-  projects; monitors and history stay. Invitation links open a review page that
-  shows the organization, inviter and role before anything is shared, and keep
-  working through sign-in. The workspace switcher groups projects by
-  organization, and the docs have a new Work as a team guide.
+- Work as a team. Members & invitations in the sidebar (also under Workspace &
+  account) lists who is in your organization with their role, and owners and
+  admins invite people by email, resend or revoke invitations, choose a member's
+  projects, change roles and remove people. Removing someone ends their sessions
+  and keys for those projects; monitors and history stay. Invitation links open
+  a review page that shows the organization, inviter and role before anything is
+  shared, and keep working through sign-in. The workspace switcher groups
+  projects by organization, and the docs have a new Work as a team guide.
 - Signal colors mean one thing everywhere: yellow is healthy, purple needs
   attention and coral is down, on status pills too. Monitors shows a status word
   only when a check is not healthy, and the whole row opens the check. Missing

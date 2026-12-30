@@ -822,6 +822,16 @@ function DashboardLayout({
               <circle cx="10.5" cy="12" r="1.8" />
             </svg>
           </button>
+          {organization && !visit && (
+            <button
+              className="button quiet compact account-menu"
+              onClick={() =>
+                dispatch({ type: 'dialog-opened', dialog: 'members' })
+              }
+            >
+              Members &amp; invitations
+            </button>
+          )}
           <button
             className="button quiet compact account-menu"
             onClick={() =>

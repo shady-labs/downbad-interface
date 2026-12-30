@@ -115,15 +115,15 @@ export function Documentation() {
         </ul>
         <h3 id="team-invite">Invite someone</h3>
         <p>
-          Open Workspace &amp; account → Members → Invite. Enter their email,
-          choose Admin or Member and, for a member, the projects to share.
-          pninefive shows the link once and also emails it when email is
-          available. Each link works once and expires in 7 days. Nothing is
-          shared until they open it, sign in or create an account with a
-          passkey, review the organization, inviter and role, and choose{' '}
-          <strong>Accept and join</strong>. Anyone holding a live link can
-          accept it, so send it only to that person. Resend replaces the link;
-          Revoke stops it.
+          Open Members &amp; invitations in the sidebar, or Workspace &amp;
+          account → Members, then Invite. Enter their email, choose Admin or
+          Member and, for a member, the projects to share. pninefive shows the
+          link once and also emails it when email is available. Each link works
+          once and expires in 7 days. Nothing is shared until they open it, sign
+          in or create an account with a passkey, review the organization,
+          inviter and role, and choose <strong>Accept and join</strong>. Anyone
+          holding a live link can accept it, so send it only to that person.
+          Resend replaces the link; Revoke stops it.
         </p>
         <h3 id="team-members">Change roles and projects</h3>
         <p>
