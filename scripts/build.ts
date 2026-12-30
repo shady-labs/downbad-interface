@@ -171,6 +171,7 @@ const stable: [string, string][] = [
   ['assets/email/email-logo-v1.png', 'email-logo-v1.png'],
   ['assets/email/email-bot-v1.png', 'email-bot-v1.png'],
   ['pages/delhi/delhi-guide.png', 'delhi-guide.png'],
+  ['landing/preview.png', 'preview.png'],
 ];
 for (const [source, name] of stable) {
   await copyFile(

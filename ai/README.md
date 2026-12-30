@@ -264,6 +264,7 @@ serves the preloads and `/v1/radar` returns `x-vercel-cache: HIT`.
 | ------------------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `src/shared/assets.ts`         | Built names of fingerprinted page files and preload chunks | The renderer and the Delhi page both need it; pages cannot import from `entries`, and `brand.ts` holds identity, not build output |
 | `tests/version-reload.test.ts` | Reload-once guard for tabs left open across a deploy       | Tests a component helper with its own `sessionStorage` and clock stubs; no existing test bundles `ErrorBoundary`                  |
+| `src/landing/preview.png`      | 1200 × 630 link-preview image for the public pages         | Link previews need a raster image at a fixed URL; the Delhi preview belongs to that isolated page and shows its own content       |
 
 ## Current work · Linux Delhi hosting · 30 Dec 2026
 

@@ -66,7 +66,17 @@ form {
 }
 
 .button.secondary {
-  background: linear-gradient(#ffffff0c, transparent), var(--secondary-tint);
+  background:
+    linear-gradient(
+      rgb(255 255 255 / 4.7%),
+      rgb(255 255 255 / 4.45%) 15%,
+      rgb(255 255 255 / 3.73%) 30%,
+      rgb(255 255 255 / 2.35%) 50%,
+      rgb(255 255 255 / 0.97%) 70%,
+      rgb(255 255 255 / 0.25%) 85%,
+      transparent
+    ),
+    var(--secondary-tint);
   border-color: var(--secondary-edge);
   color: var(--text);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%);
@@ -158,7 +168,16 @@ form {
   margin-bottom: 1.625rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-panel);
-  background: linear-gradient(var(--surface), var(--panel));
+  /* Eased (sine in-out) rather than linear, so the blend has no visible band. */
+  background: linear-gradient(
+    var(--surface),
+    color-mix(in oklab, var(--panel) 5.4%, var(--surface)) 15%,
+    color-mix(in oklab, var(--panel) 20.6%, var(--surface)) 30%,
+    color-mix(in oklab, var(--panel) 50%, var(--surface)) 50%,
+    color-mix(in oklab, var(--panel) 79.4%, var(--surface)) 70%,
+    color-mix(in oklab, var(--panel) 94.6%, var(--surface)) 85%,
+    var(--panel)
+  );
   overflow: hidden;
 }
 
@@ -292,8 +311,7 @@ td small {
 
 dialog {
   width: min(35rem, calc(100% - 1.5rem));
-  max-height: 87vh;
-  max-height: 87dvh;
+  max-height: 87svh;
   padding: 0;
   border: 1px solid var(--glass-edge);
   border-radius: 1.375rem;
@@ -301,11 +319,11 @@ dialog {
   color: var(--text);
   box-shadow:
     inset 0 1px 0 #ffffff1e,
-    0 1.25rem 4rem #000b;
+    0 1.25rem 4rem oklch(10% 0.006 97 / 0.73);
 }
 
 dialog::backdrop {
-  background: #0009;
+  background: oklch(10% 0.006 97 / 0.6);
 }
 
 body:has(dialog[open]) .shell .button.primary {
@@ -337,10 +355,10 @@ body:has(dialog[open]) .shell .button.primary {
   background: var(--surface);
 }
 [data-theme='light'] dialog {
-  box-shadow: 0 1.25rem 4rem #0002;
+  box-shadow: 0 1.25rem 4rem oklch(30% 0.03 97 / 0.16);
 }
 [data-theme='light'] dialog::backdrop {
-  background: #16162040;
+  background: oklch(26% 0.015 97 / 0.25);
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
