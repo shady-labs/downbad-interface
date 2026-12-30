@@ -9,6 +9,7 @@ import type {
   Incident,
   Method,
   Monitor,
+  OrganizationView,
   Page,
   Server,
   Service,
@@ -52,6 +53,68 @@ export function createDemo(initialOutage = false) {
     enabled: true,
     theme: 'light',
     path: 'Local preview',
+  };
+  // A sample team. The demo never sends invitations or changes membership.
+  const day = 86400000;
+  const team: OrganizationView = {
+    slug: 'demo',
+    name: 'Orbit Labs',
+    role: 'owner',
+    projects: [{ slug: 'demo', name: 'Orbit Labs' }],
+    members: [
+      {
+        name: 'Orbit Labs',
+        handle: 'orbit-owner',
+        role: 'owner',
+        joined: Date.now() - 90 * day,
+        projects: null,
+      },
+      {
+        name: 'Priya Rao',
+        handle: 'priya',
+        role: 'admin',
+        joined: Date.now() - 40 * day,
+        projects: null,
+      },
+      {
+        name: 'Sam Lee',
+        handle: 'sam',
+        role: 'member',
+        joined: Date.now() - 12 * day,
+        projects: ['demo'],
+      },
+    ],
+    invitations: [
+      {
+        id: '00000000-0000-4000-8000-000000000001',
+        email: 'oncall@example.org',
+        role: 'member',
+        projects: ['demo'],
+        created: Date.now() - day,
+        sent: Date.now() - day,
+        expires: Date.now() + 6 * day,
+        state: 'pending',
+        delivery: 'unavailable',
+      },
+    ],
+    audit: [
+      {
+        id: 'a2',
+        action: 'invite',
+        detail: 'member',
+        created: Date.now() - day,
+        actor: { name: 'Priya Rao', handle: 'priya' },
+        target: { email: 'oncall@example.org' },
+      },
+      {
+        id: 'a1',
+        action: 'accept',
+        detail: 'member',
+        created: Date.now() - 12 * day,
+        actor: { name: 'Sam Lee', handle: 'sam' },
+        target: { email: 'sam@example.org' },
+      },
+    ],
   };
   let sequence = 0;
   const id = () => 'demo-' + ++sequence;
@@ -351,13 +414,18 @@ export function createDemo(initialOutage = false) {
   function request(path: string, method: Method = 'GET', payload: object = {}) {
     if (path === '/app/auth/session')
       return {
-        user: { name: workspace.name },
-        workspace,
-        workspaces: [workspace],
+        user: { name: workspace.name, handle: 'orbit-owner' },
+        workspace: { ...workspace, organization: team.slug },
+        workspaces: [{ ...workspace, organization: team.slug }],
+        organization: { slug: team.slug, name: team.name, role: team.role },
+        organizations: [{ slug: team.slug, name: team.name, role: team.role }],
       };
     if (!path.startsWith('/app/api/'))
       throw new Error('This action requires a real workspace.');
     const route = path.slice(9).split('?')[0] ?? '';
+    if (route === 'organization' && method === 'GET') return team;
+    if (route.startsWith('organization/'))
+      throw new Error('The demo team is a sample. Nothing is sent or changed.');
     advance();
     const body: Record<string, unknown> = { ...payload };
     const text = (key: string) => required(body[key]);

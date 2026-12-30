@@ -38,6 +38,21 @@ import { ActivityFeed, ApprovalLink } from './integrations/ActivityFeed.tsx';
 import type { FeatureCommand } from './contracts.ts';
 
 import { importHash } from './github/callback.ts';
+import { invitationToken } from './members/model.ts';
+const Invitation = lazy(() => import('./members/Invitation.tsx'));
+// An invitation link carries its token in the fragment. Take it out of the
+// address bar once, as this module loads and before anything renders, and keep
+// it only in memory: it survives signing in on this page but never reaches
+// history, storage or logs. A first render that suspends cannot lose it.
+const linkedInvitation = takeInvitation();
+function takeInvitation() {
+  if (typeof location === 'undefined') return null;
+  const token = invitationToken(location.hash);
+  if (token)
+    history.replaceState(null, '', location.pathname + location.search);
+  return token;
+}
+const Members = lazy(() => import('./members/Members.tsx'));
 const GitHubImport = lazy(() => import('./github/GitHubImport.tsx'));
 const AddMonitoring = lazy(() => import('./infrastructure/AddMonitoring.tsx'));
 const Connect = lazy(() => import('./Connect.tsx'));
@@ -64,6 +79,14 @@ export default function Dashboard({
     setState({});
     setVersion((value) => value + 1);
   }, []);
+  const [invite, setInvite] = useState<{
+    token: string;
+    step: 'review' | 'login' | 'signup';
+  } | null>(() =>
+    linkedInvitation && !demo && !visit && !connect
+      ? { token: linkedInvitation, step: 'review' }
+      : null,
+  );
   const announceSession = useAccessChanges(
     'session',
     !demo && !admin && !state.session?.user,
@@ -108,6 +131,23 @@ export default function Dashboard({
       />
     );
   if (!state.session) return <Loading />;
+  if (invite && (invite.step === 'review' || state.session.user))
+    return (
+      <Suspense fallback={<Loading />}>
+        <Invitation
+          token={invite.token}
+          request={request}
+          signedIn={Boolean(state.session.user)}
+          signIn={(create) =>
+            setInvite({
+              token: invite.token,
+              step: create ? 'signup' : 'login',
+            })
+          }
+          dismiss={() => setInvite(null)}
+        />
+      </Suspense>
+    );
   if (!state.session.user && visit)
     return (
       <AccessState
@@ -123,10 +163,12 @@ export default function Dashboard({
         complete={reload}
         connect={connect}
         initialLogin={
-          !query.has('signup') ||
-          query.has('login') ||
-          location.hash.startsWith('#developers?request=') ||
-          Boolean(state.login)
+          invite
+            ? invite.step === 'login'
+            : !query.has('signup') ||
+              query.has('login') ||
+              location.hash.startsWith('#developers?request=') ||
+              Boolean(state.login)
         }
         admin={false}
         error={state.error}
@@ -528,6 +570,18 @@ function DashboardLayout({
 
   if (message !== undefined)
     return <AccessState message={message} admin={Boolean(visit)} />;
+  const organization = account.organization ?? null;
+  const organizations = account.organizations ?? [];
+  // Projects grouped under their organization; older APIs send none, so every
+  // project falls into one unnamed group.
+  const projectGroups = (organizations.length ? organizations : [null]).map(
+    (org) => ({
+      org,
+      projects: account.workspaces.filter(
+        (item) => !org || item.organization === org.slug,
+      ),
+    }),
+  );
   const tools = (
     <section className="rail-menu-body" aria-label="Account">
       <h3 tabIndex={-1} ref={dialog === 'account' ? menuHeading : undefined}>
@@ -541,6 +595,14 @@ function DashboardLayout({
           }
         >
           Passkeys
+        </button>
+      )}
+      {organization && !visit && (
+        <button
+          className="button secondary compact"
+          onClick={() => dispatch({ type: 'dialog-opened', dialog: 'members' })}
+        >
+          Members
         </button>
       )}
       <ThemeButton />
@@ -645,13 +707,25 @@ function DashboardLayout({
         <div className="workspace-control">
           <button
             className="button secondary compact workspace-picker"
-            aria-label={'Workspace: ' + account.workspace.name}
+            aria-label={
+              'Workspace: ' +
+              (organization && organization.name !== account.workspace.name
+                ? organization.name + ' / '
+                : '') +
+              account.workspace.name
+            }
             aria-haspopup="dialog"
             onClick={() =>
               dispatch({ type: 'dialog-opened', dialog: 'switch' })
             }
           >
-            <span>{account.workspace.name}</span> ▾
+            <span>
+              {organization && organization.name !== account.workspace.name && (
+                <small className="block text-muted">{organization.name}</small>
+              )}
+              {account.workspace.name}
+            </span>{' '}
+            ▾
           </button>
         </div>
         <button
@@ -943,40 +1017,73 @@ function DashboardLayout({
           <Passkeys request={request} backup={dialog === 'backup'} />
         </Modal>
       )}
+      {dialog === 'members' && organization && !visit && (
+        <Modal
+          title="Members"
+          close={() => dispatch({ type: 'dialog-closed' })}
+        >
+          <Suspense fallback={<Loading inline />}>
+            <Members
+              api={api}
+              self={account.user.handle ?? null}
+              demo={Boolean(demo)}
+              leave={() => {
+                if (!retire()) return;
+                announceChange('session');
+                location.replace('/app');
+              }}
+            />
+          </Suspense>
+        </Modal>
+      )}
       {(dialog === 'switch' || dialog === 'account') && (
         <Modal
           title="Workspace &amp; account"
           close={() => dispatch({ type: 'dialog-closed' })}
         >
           {dialog === 'account' && tools}
-          <section className="rail-menu-body" aria-label="Workspaces">
+          <section className="rail-menu-body" aria-label="Projects">
             <h3
               tabIndex={-1}
               ref={dialog === 'switch' ? menuHeading : undefined}
             >
-              Workspaces
+              {organizations.length
+                ? 'Organizations and projects'
+                : 'Workspaces'}
             </h3>
-            {account.workspaces.map((item) => (
-              <button
-                key={item.slug}
-                className="button secondary"
-                aria-current={
-                  item.slug === account.workspace.slug ? 'true' : undefined
-                }
-                disabled={Boolean(
-                  demo || visit || item.slug === account.workspace.slug,
+            {projectGroups.map(({ org, projects }) => (
+              <div key={org?.slug ?? 'workspaces'} className="grid gap-2">
+                {org && organizations.length > 1 && (
+                  <h4 className="m-0">
+                    {org.name}{' '}
+                    <small className="text-muted">· {org.role}</small>
+                  </h4>
                 )}
-                onClick={() =>
-                  void accountAction('/workspace/select', { slug: item.slug })
-                }
-              >
-                {item.name}
-                {item.slug === account.workspace.slug && ' · Current'}
-                {account.workspaces.some(
-                  (other) =>
-                    other.name === item.name && other.slug !== item.slug,
-                ) && <small> · {item.slug}</small>}
-              </button>
+                {projects.map((item) => (
+                  <button
+                    key={item.slug}
+                    className="button secondary"
+                    aria-current={
+                      item.slug === account.workspace.slug ? 'true' : undefined
+                    }
+                    disabled={Boolean(
+                      demo || visit || item.slug === account.workspace.slug,
+                    )}
+                    onClick={() =>
+                      void accountAction('/workspace/select', {
+                        slug: item.slug,
+                      })
+                    }
+                  >
+                    {item.name}
+                    {item.slug === account.workspace.slug && ' · Current'}
+                    {account.workspaces.some(
+                      (other) =>
+                        other.name === item.name && other.slug !== item.slug,
+                    ) && <small> · {item.slug}</small>}
+                  </button>
+                ))}
+              </div>
             ))}
           </section>
           {dialog === 'switch' && tools}
