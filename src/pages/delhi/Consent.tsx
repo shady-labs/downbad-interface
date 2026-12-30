@@ -241,14 +241,11 @@ export function Consent({
         </p>
       </div>
       {host.ongoing && <OngoingTerms platform={platform} />}
-      {platform !== 'windows' && (
+      {platform !== 'windows' && !host.ongoing && (
         <p>
-          {host.ongoing
-            ? 'The background service uses your systemd user manager.'
-            : 'Keep the Linux terminal open for the trial.'}{' '}
-          The identity is stored in owner-only files under your Linux
-          configuration directory; it is not encrypted at rest. Ctrl+C stops the
-          program.
+          Keep the Linux terminal open for the trial. The identity is stored in
+          owner-only files under your Linux configuration directory; it is not
+          encrypted at rest. Ctrl+C stops the program.
         </p>
       )}
       <p>

@@ -265,7 +265,16 @@ export function Activity({
           <summary>
             Local controls on {platform === 'windows' ? 'Windows' : 'Linux'}
           </summary>
-          {host.ongoing && platform === 'windows' ? (
+          {host.ongoing && platform !== 'windows' ? (
+            <p>
+              Use <code>{command} status</code> to check the systemd user
+              service, <code>pause</code> to stop it persistently,{' '}
+              <code>resume</code> to start it, and <code>remove</code> to
+              disable and uninstall it locally. Revoke or delete the pairing
+              separately here. Configure quiet hours or the budget while
+              stopped. Linux updates are manual and preserve the identity.
+            </p>
+          ) : host.ongoing ? (
             <>
               <p>
                 Reopen the verified program on the same PC to pause, resume or
@@ -298,7 +307,16 @@ export function Activity({
       <div className="grid gap-3">
         <h2>Leave the pilot</h2>
         <p>
-          {host.ongoing && platform === 'windows' ? (
+          {host.ongoing && platform !== 'windows' ? (
+            <p>
+              Use <code>{command} status</code> to check the systemd user
+              service, <code>pause</code> to stop it persistently,{' '}
+              <code>resume</code> to start it, and <code>remove</code> to
+              disable and uninstall it locally. Revoke or delete the pairing
+              separately here. Configure quiet hours or the budget while
+              stopped. Linux updates are manual and preserve the identity.
+            </p>
+          ) : host.ongoing ? (
             'Revoke access or delete data here, then reopen the verified program and confirm removal.'
           ) : (
             <>

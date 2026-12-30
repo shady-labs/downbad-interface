@@ -390,6 +390,11 @@ test('Linux SSH target uses terminal pairing independently of the browser OS and
   >("export {Invite} from './src/pages/delhi/Consent.tsx';", {
     external: true,
   });
+  const { Activity } = await importBundle<
+    typeof import('../src/pages/delhi/Activity.tsx')
+  >("export {Activity} from './src/pages/delhi/Activity.tsx';", {
+    external: true,
+  });
   const { probeCommand } = await import('../src/pages/delhi/flow.ts');
   for (const platform of ['linux-amd64', 'linux-arm64'] as const) {
     const setup = renderToStaticMarkup(createElement(Download, { platform }));
@@ -407,6 +412,30 @@ test('Linux SSH target uses terminal pairing independently of the browser OS and
         link: { kind: 'invite', value: 'A'.repeat(43) },
         send() {},
       }),
+    );
+    const now = Math.floor(Date.now() / 1000);
+    const host: import('../src/shared/contracts.ts').PilotSession = {
+      state: 'fresh',
+      session: 'synthetic',
+      guided: true,
+      ongoing: true,
+      expires: now + 900,
+      stop: 0,
+      start: 0,
+      end: 24,
+      lastAttempt: now,
+      lastSuccess: now,
+      next: now + 300,
+      recent: [],
+    };
+    const activity = renderToStaticMarkup(
+      createElement(Activity, { host, platform, send() {} }),
+    );
+    assert.match(activity, /stop it persistently/);
+    assert.match(activity, /disable and uninstall it locally/);
+    assert.doesNotMatch(
+      activity,
+      /stop the foreground probe|approve Windows|PowerShell/,
     );
     assert.match(invite, /Review invite/);
     assert.doesNotMatch(invite, /disabled|isn’t supported/);
