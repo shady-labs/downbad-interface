@@ -12,6 +12,7 @@ import {
 } from '../../../shared/monitoring.ts';
 import type { Association } from '../../../shared/monitoring.ts';
 import { locations } from '../../../shared/diagnostics.ts';
+import { stateNames } from '../../../shared/statusSummary.ts';
 import { Linked } from './Linked.tsx';
 import { unchanged } from '../../../shared/monitoring.ts';
 import { FirstSteps } from './FirstSteps.tsx';
@@ -50,6 +51,67 @@ function visibilityLabel(item: Monitor) {
   // Older APIs only report the status-page setting.
   return item.published ? 'Listed on status page' : 'Off status page';
 }
+// What needs attention first: down, then slow, then overdue.
+const problemOrder = ['down', 'degraded', 'stale'];
+const problemWords: Record<string, string> = {
+  down: 'is down',
+  degraded: 'is slow',
+  stale: 'is overdue',
+};
+const problemTones: Record<string, string> = {
+  down: 'down',
+  degraded: 'degraded',
+  stale: 'neutral',
+};
+
+function ProblemCallout({ monitors }: { monitors: Monitor[] }) {
+  const problems = monitors
+    .filter((m) => problemOrder.includes(checkState(m)))
+    .sort(
+      (a, b) =>
+        problemOrder.indexOf(checkState(a)) -
+        problemOrder.indexOf(checkState(b)),
+    );
+  const first = problems[0];
+  if (!first) return null;
+  const state = checkState(first);
+  const latest = first.recentChecks?.[0];
+  const facts = [
+    latest?.httpStatus ? 'HTTP ' + latest.httpStatus : null,
+    first.type !== 'heartbeat' && latest?.latency != null
+      ? latest.latency + ' ms'
+      : null,
+    first.region ? 'from ' + locations[first.region] : null,
+    latest?.detail ?? null,
+  ].filter((fact, i, all) => fact !== null && all.indexOf(fact) === i);
+  return (
+    <section
+      className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4 border border-line border-l-3 border-l-(--plot) bg-panel [overflow-wrap:anywhere]"
+      data-tone={problemTones[state]}
+      aria-label="Needs attention"
+    >
+      <div className="min-w-0">
+        <strong className="block">
+          {first.name} {problemWords[state]}
+        </strong>
+        <small className="block mt-1 text-muted">
+          {[
+            ...facts,
+            problems.length > 1
+              ? problems.length - 1 + ' more need attention'
+              : null,
+          ]
+            .filter((fact) => fact !== null)
+            .join(' · ') || stateNames[state]}
+        </small>
+      </div>
+      <a className="button secondary compact" href={monitorRoute(first.id)}>
+        Inspect check
+      </a>
+    </section>
+  );
+}
+
 const monitorTypes = {
   http: 'Website',
   tcp: 'TCP port',
@@ -670,6 +732,15 @@ export default function Monitors({
     else setMode(undefined);
   };
   const monitors = data?.items ?? [];
+  const [filter, setFilter] = useState('all');
+  const counts = monitors.reduce<Record<string, number>>((all, m) => {
+    const state = checkState(m);
+    return { ...all, [state]: (all[state] ?? 0) + 1 };
+  }, {});
+  const shown =
+    filter === 'all' || !counts[filter]
+      ? monitors
+      : monitors.filter((m) => checkState(m) === filter);
   const [requested, setRequested] = useState(() =>
     new URLSearchParams(location.hash.split('?')[1]).get('monitor'),
   );
@@ -1015,12 +1086,36 @@ export default function Monitors({
           {data && !monitors.length && (
             <FirstSteps start={() => (location.hash = createRoute())} />
           )}
+          {!!monitors.length && <ProblemCallout monitors={monitors} />}
           {!!monitors.length && (
             <section
               className="card card-body grid grid-cols-[minmax(0,1fr)] gap-2 [container-type:inline-size]"
               aria-label="Check activity"
             >
               <div className="actions [@container(max-width:16rem)]:[overflow-wrap:anywhere] [@container(max-width:16rem)]:min-w-0">
+                {Object.keys(counts).length > 1 && (
+                  <div
+                    className="flex flex-wrap gap-2"
+                    role="group"
+                    aria-label="Show checks by status"
+                  >
+                    {['all', ...Object.keys(counts)].map((state) => (
+                      <button
+                        key={state}
+                        type="button"
+                        className="px-[.65rem] py-[.4rem] border border-line bg-panel text-muted text-[.78rem] font-[600] cursor-pointer hover:text-text aria-pressed:bg-(--console-purple-panel) aria-pressed:border-(--console-purple) aria-pressed:text-text focus-visible:[outline:2px_solid_var(--focus)] focus-visible:[outline-offset:2px]"
+                        aria-pressed={
+                          state === filter ||
+                          (state === 'all' && !counts[filter])
+                        }
+                        onClick={() => setFilter(state)}
+                      >
+                        {state === 'all' ? 'All' : stateNames[state]}{' '}
+                        {state === 'all' ? monitors.length : counts[state]}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <small>
                   Latest checks ·{' '}
                   {demo
@@ -1030,7 +1125,14 @@ export default function Monitors({
                       : 'Auto-refreshing'}
                 </small>
               </div>
-              {monitors.map((item) => {
+              <div className="monitor-line monitor-labels" aria-hidden="true">
+                <span>Service</span>
+                <span>Last 24 checks</span>
+                <span>Status</span>
+                <span className="text-right">Latest</span>
+                <span />
+              </div>
+              {shown.map((item) => {
                 const state = checkState(item);
                 const duplicateName = monitors.some(
                   (m) => m.name === item.name && m.id !== item.id,
@@ -1068,6 +1170,9 @@ export default function Monitors({
                             ? describeMonitor(item)
                             : safeTarget(item.target, item.type) ||
                               monitorTypes[item.type]}
+                          {item.type !== 'heartbeat' &&
+                            item.region &&
+                            ' · ' + locations[item.region]}
                         </span>
                         {visibilityLabel(item)}
                       </small>

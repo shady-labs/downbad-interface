@@ -271,7 +271,9 @@ takes the useful parts of the 29-screen Light comparison in three PRs: public
 pages, dashboard lists, then forms and state. No generated illustrations; the
 homepage keeps its live check. Public pages: radar blips mean bearing and
 response time and ping under the sweep, whose rotation origin is fixed; missing
-pages reuse the sign-in error tiles. Organization and project support is a
+pages reuse the sign-in error tiles. Dashboard lists: Monitors leads with the
+worst check, filters by status and labels its columns; Infrastructure already
+led with readings, so it is unchanged. Organization and project support is a
 separate API-first epic (#173). Rollback: revert each PR.
 
 ## File additions for this change
