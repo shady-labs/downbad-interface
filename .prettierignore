@@ -4,4 +4,4 @@ node_modules/
 coverage/
 src/assets/
 src/shared/agent-release.json
-tests/releases/
+tests/fixtures/releases/

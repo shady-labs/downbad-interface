@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chartTime } from '../src/shared/time.ts';
-import { sameHistory } from '../src/pages/radar/radarHistory.ts';
+import { sameHistory } from '../src/landing/radar/radarHistory.ts';
 import type { RadarItem } from '../src/shared/contracts.ts';
 
 test('chart timestamps preserve local labels and DST boundaries across render contexts', () => {

@@ -37,6 +37,9 @@ export function apiOrigin(value?: string | null): string {
 }
 
 // The API accepts this observation for this credential only, for up to a minute.
+// Half the radar poll interval: a visitor sees a snapshot at most one poll old.
+export const radarSharedSeconds = 5;
+
 export function reportSignature(
   key: string,
   stamp: string,
@@ -274,7 +277,23 @@ export function gateway(origin: string, appOrigin: string | null): Forward {
     // The capped public snapshot is small. Finish reading it before sending
     // headers so a timeout never streams partial JSON or leaves an orphan pipe.
     if (radar) {
-      res.end(Buffer.from(await response.arrayBuffer()));
+      const body = Buffer.from(await response.arrayBuffer());
+      // Every visitor polls the same anonymous snapshot. Let the edge share it
+      // for a few seconds instead of sending each poll to the API. Never cache
+      // a failure, a personal request or a response that sets a cookie.
+      if (
+        response.status === 200 &&
+        !headers.has('authorization') &&
+        response.headers.getSetCookie().length === 0
+      )
+        res.set(
+          'Cache-Control',
+          'public, max-age=0, s-maxage=' +
+            radarSharedSeconds +
+            ', stale-while-revalidate=' +
+            radarSharedSeconds,
+        );
+      res.end(body);
       return;
     }
     await pipeline(

@@ -12,13 +12,14 @@
     `rounded-(--radius-panel)` for tokens without a theme key.
 */
 @import 'tailwindcss/utilities.css';
+@source '../landing/**/*.{ts,tsx}';
 @source '../pages/**/*.{ts,tsx}';
 @source '../components/**/*.{ts,tsx}';
 @source '../ui/**/*.{ts,tsx}';
 @source '../shared/**/*.{ts,tsx}';
 @source '../entries/**/*.{ts,tsx}';
 /* Plain words in the source that would otherwise become utilities (and register --tw-* properties). */
-@source not inline('{transform,filter,resize,overline,container,visible}');
+@source not inline('{transform,filter,resize,overline,container,visible,lowercase}');
 @source not inline('!hidden');
 
 @theme inline {

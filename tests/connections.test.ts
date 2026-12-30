@@ -203,6 +203,75 @@ test('only active pending proposals count, including at the expiry boundary', ()
 
 // ── Browser request client ────────────────────────────────────────────────────
 
+test('dashboard reads share one network request until a write or failure', async (t) => {
+  let calls = 0;
+  let fail = false;
+  const mock = t.mock.method(
+    globalThis,
+    'fetch',
+    async (_url: string, init?: RequestInit) => {
+      calls++;
+      if (init?.method !== 'GET') return new Response(null, { status: 204 });
+      if (fail) return Response.json({ error: 'down' }, { status: 503 });
+      return Response.json({ items: [calls] });
+    },
+  );
+  const request = makeRequest(undefined, 'team');
+  // Two panels opening together make one read, and each gets its own copy.
+  const [first, second] = await Promise.all([
+    request<{ items: number[] }>('/app/api/servers'),
+    request<{ items: number[] }>('/app/api/servers'),
+  ]);
+  assert.equal(calls, 1);
+  assert.deepEqual(first, second);
+  assert.notEqual(first, second);
+  // A write means the next read goes back to the API.
+  await request('/app/api/servers/a', 'DELETE');
+  await request('/app/api/servers');
+  assert.equal(calls, 3);
+  // Failures are never reused.
+  await request('/app/api/servers', 'DELETE');
+  fail = true;
+  await assert.rejects(request('/app/api/servers'));
+  fail = false;
+  await request('/app/api/servers');
+  assert.equal(calls, 6);
+  mock.mock.restore();
+});
+
+test('a shared dashboard read stops only when every reader has left', async (t) => {
+  const signals: AbortSignal[] = [];
+  t.mock.method(globalThis, 'fetch', (_url: string, init?: RequestInit) => {
+    const signal = init?.signal as AbortSignal;
+    signals.push(signal);
+    return new Promise((resolve, reject) => {
+      signal.addEventListener('abort', () => reject(signal.reason), {
+        once: true,
+      });
+      setTimeout(() => resolve(Response.json({ items: [] })), 20);
+    });
+  });
+  const request = makeRequest(undefined, 'team');
+  const left = new AbortController();
+  const leaving = request('/app/api/monitors', 'GET', undefined, left.signal);
+  const staying = request('/app/api/monitors');
+  left.abort();
+  await assert.rejects(leaving, { name: 'AbortError' });
+  assert.deepEqual(await staying, { items: [] });
+  assert.equal(signals.length, 1);
+  assert.equal(signals[0]?.aborted, false);
+  const alone = new AbortController();
+  const abandoned = request(
+    '/app/api/incidents',
+    'GET',
+    undefined,
+    alone.signal,
+  );
+  alone.abort();
+  await assert.rejects(abandoned, { name: 'AbortError' });
+  assert.equal(signals[1]?.aborted, true);
+});
+
 test('loopback proof uses a bounded credential-free POST, never follows redirects or accepts malformed replies', async (t) => {
   const signal = new AbortController().signal;
   const proof = 'A'.repeat(43);

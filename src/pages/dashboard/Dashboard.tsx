@@ -22,6 +22,7 @@ import {
   useRef,
   useState,
   useReducer,
+  type ComponentType,
 } from 'react';
 import { ActionForm, field } from '../../components/forms.tsx';
 import { Brand } from '../../components/Brand.tsx';
@@ -143,31 +144,41 @@ export default function Dashboard({
   );
 }
 
+// A section's code starts loading as soon as we know it is needed, not when
+// React first renders it. The same loader feeds lazy() so it is fetched once.
+function section<P extends object>(
+  load: () => Promise<{ default: ComponentType<P> }>,
+) {
+  let started: ReturnType<typeof load> | undefined;
+  const preload = () => (started ??= load());
+  return { preload, Page: lazy(preload) };
+}
+
 const sections = {
   monitors: {
     label: 'Monitors',
     icon: 'M1 8h3V5h3V2h2v9h3V7h3',
-    Page: lazy(() => import('./monitors/Monitors.tsx')),
+    ...section(() => import('./monitors/Monitors.tsx')),
   },
   infrastructure: {
     label: 'Infrastructure',
     icon: 'M2 2h12v5H2zM2 9h12v5H2zM4 4.5h2M4 11.5h2',
-    Page: lazy(() => import('./infrastructure/Infrastructure.tsx')),
+    ...section(() => import('./infrastructure/Infrastructure.tsx')),
   },
   alerts: {
     label: 'Alerts',
     icon: 'M8 1v2M5 3h6v2h1v5h2v2H2v-2h2V5h1zM7 14h2',
-    Page: lazy(() => import('./alerts/Alerts.tsx')),
+    ...section(() => import('./alerts/Alerts.tsx')),
   },
   status: {
     label: 'Status Pages',
     icon: 'M2 2h12v12H2zM3 6h10M5 9h6M5 11h4',
-    Page: lazy(() => import('./status-pages/StatusPages.tsx')),
+    ...section(() => import('./status-pages/StatusPages.tsx')),
   },
   developers: {
     label: 'Integrations',
     icon: 'M5 4L1 8l4 4M11 4l4 4-4 4M10 1L6 15',
-    Page: lazy(() => import('./integrations/Developers.tsx')),
+    ...section(() => import('./integrations/Developers.tsx')),
   },
 };
 
@@ -317,6 +328,27 @@ function currentSection(): Section {
   return Object.hasOwn(sections, hash) ? (hash as Section) : 'monitors';
 }
 
+// Fetch the open section alongside the session check, then the rest when the
+// browser is idle: a dashboard visit usually moves between sections. Slow or
+// data-saving links skip the idle step and load a section when it is opened.
+if (typeof location !== 'undefined') void sections[currentSection()].preload();
+function preloadSections() {
+  if (slowLink()) return;
+  for (const key of Object.keys(sections) as Section[])
+    void sections[key].preload();
+}
+
+// Network Information is Chromium-only and untyped; read it as unknown.
+function slowLink(connection: unknown = Reflect.get(navigator, 'connection')) {
+  if (typeof connection !== 'object' || connection === null) return false;
+  const saveData: unknown = Reflect.get(connection, 'saveData');
+  const type: unknown = Reflect.get(connection, 'effectiveType');
+  return (
+    saveData === true ||
+    (typeof type === 'string' && ['slow-2g', '2g', '3g'].includes(type))
+  );
+}
+
 function DashboardLayout({
   account,
   request,
@@ -385,6 +417,14 @@ function DashboardLayout({
     if (dialog === 'switch' || dialog === 'account')
       menuHeading.current?.focus();
   }, [dialog]);
+  useEffect(() => {
+    if (typeof requestIdleCallback === 'undefined') {
+      const timer = setTimeout(preloadSections, 2000);
+      return () => clearTimeout(timer);
+    }
+    const idle = requestIdleCallback(preloadSections, { timeout: 5000 });
+    return () => cancelIdleCallback(idle);
+  }, []);
   const incidentDrafts = useMemo(
     () => new Map<string, unknown>(),
     [account.workspace.slug],

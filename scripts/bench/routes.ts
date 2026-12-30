@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { cpus } from 'node:os';
 import express from 'express';
-import { createSite } from '../src/server/site.ts';
+import { createSite } from '../../src/server/site.ts';
 import type {
   Monitor,
   RadarItem,
   StatusSnapshot,
-} from '../src/shared/contracts.ts';
-import { slots } from '../src/pages/radar/radarHistory.ts';
+} from '../../src/shared/contracts.ts';
+import { slots } from '../../src/landing/radar/radarHistory.ts';
 
 const histories = ['empty', 'sparse', 'stale', 'full'] as const;
 type History = (typeof histories)[number];
@@ -286,9 +286,14 @@ async function run(
       const input = page.locator(route.input).first();
       if (width < 600) await input.tap();
       else await input.click();
-      await page.waitForFunction(() => window.lab.inputMs > 0);
+      // waitForFunction evaluates a string, which the site's CSP forbids. Poll instead.
+      for (let i = 0; i < 100; i++) {
+        if (await page.evaluate(() => window.lab.inputMs > 0)) break;
+        await page.waitForTimeout(20);
+      }
       if (route.input === '#new-monitor')
-        await page.waitForURL('**#monitors?new=1');
+        // A glob with '?' never matched this hash; compare the hash itself.
+        await page.waitForURL((url: URL) => url.hash === '#monitors?new=1');
       else
         await page
           .locator(route.input + '[aria-pressed=true]')

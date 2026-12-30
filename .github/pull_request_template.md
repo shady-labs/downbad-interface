@@ -24,8 +24,8 @@ the same requirements to minor and major changes.
 ## Deployment impact
 
 Which files affect production? Include related docs and tests here. Before any
-manual retry, run `bash scripts/check-production.sh` from current master and
-check for an existing deployment.
+manual retry, run `bash scripts/release/check-production.sh` from current master
+and check for an existing deployment.
 
 ## How did you verify it?
 

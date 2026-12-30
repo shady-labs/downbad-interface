@@ -71,6 +71,11 @@ export function useResource<T>(
   useEffect(() => {
     let controller: AbortController | null = null;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    // An unchanged poll keeps the previous object, so memoized views and
+    // derived values downstream see no change and skip their work.
+    let previous: { text: string; data: T } | undefined;
+    // Back off while the API is failing: each failure doubles the wait, up to a minute.
+    let failures = 0;
     function cancel() {
       if (timer !== null) {
         clearTimeout(timer);
@@ -92,10 +97,15 @@ export function useResource<T>(
       const { signal } = controller;
       const started = performance.now();
       try {
-        const data = await load(signal);
+        const fresh = await load(signal);
+        const text = JSON.stringify(fresh);
+        const data = previous?.text === text ? previous.data : fresh;
+        previous = { text, data };
+        failures = 0;
         if (!signal.aborted)
           received({ type: 'received', data, at: Date.now() });
       } catch (error) {
+        failures++;
         if (!signal.aborted)
           received({
             type: 'failed',
@@ -104,9 +114,13 @@ export function useResource<T>(
           });
       } finally {
         if (pollMs && !signal.aborted && !document.hidden) {
+          const wait = Math.min(
+            pollMs * 2 ** failures,
+            Math.max(pollMs, 60000),
+          );
           timer = setTimeout(
             () => void request(true),
-            Math.max(0, pollMs - (performance.now() - started)),
+            Math.max(0, wait - (performance.now() - started)),
           );
         }
       }

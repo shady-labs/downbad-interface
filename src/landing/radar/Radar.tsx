@@ -84,12 +84,14 @@ async function loadRadar(signal: AbortSignal) {
   );
   if (!Array.isArray(data?.items) || !data.items.every(valid))
     throw new Error('Invalid radar response');
-  const received = Date.now();
+  // The edge may serve a snapshot a few seconds old, so its server time lags
+  // by that much. Correct only a clock that is clearly wrong, not that lag.
+  const skew = Number.isFinite(data.serverTime)
+    ? Number(data.serverTime) - Date.now()
+    : 0;
   return {
     items: data.items,
-    offset: Number.isFinite(data.serverTime)
-      ? Number(data.serverTime) - received
-      : 0,
+    offset: Math.abs(skew) > 15_000 ? skew : 0,
   };
 }
 

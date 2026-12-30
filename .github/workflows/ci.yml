@@ -37,4 +37,4 @@ jobs:
         with:
           persist-credentials: false
       - shell: powershell
-        run: ./scripts/check-machine.ps1
+        run: ./scripts/rehearse/windows-enrollment.ps1

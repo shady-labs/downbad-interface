@@ -35,6 +35,48 @@ test('email artwork stays public, cookie-free and independent of hashed UI bundl
   }
 });
 
+test('only dashboard pages start the session request with the scripts', async (t) => {
+  const base = await listen(t, createSite(offline));
+  const preload =
+    '<link rel="preload" href="/app/auth/session" as="fetch" crossorigin="anonymous"/>';
+  for (const [path, expected] of [
+    ['/app', true],
+    ['/connect', true],
+    ['/', false],
+    ['/demo', false],
+    ['/docs', false],
+  ] as const) {
+    const html = await (
+      await fetch(base + path, { headers: { accept: 'text/html' } })
+    ).text();
+    assert.equal(html.includes(preload), expected, path);
+  }
+});
+
+test('each page preloads every chunk it hydrates with in one round trip', async (t) => {
+  const base = await listen(t, createSite(offline));
+  for (const [path, page] of [
+    ['/', 'Landing'],
+    ['/app', 'Dashboard'],
+    ['/demo', 'Demo'],
+  ] as const) {
+    const html = await (
+      await fetch(base + path, { headers: { accept: 'text/html' } })
+    ).text();
+    const chunks = [
+      ...html.matchAll(/<link rel="modulepreload" href="([^"]+)"/g),
+    ].map((match) => match[1] ?? '');
+    assert.ok(
+      chunks.some((href) => href.includes('/' + page + '-')),
+      path + ' preloads ' + page,
+    );
+    for (const href of chunks) {
+      assert.match(href, /^\/assets\/chunks\/[\w-]+\.js$/);
+      assert.equal((await fetch(base + href)).status, 200, href);
+    }
+  }
+});
+
 test('public UI and demo work without an API or secrets', async (t) => {
   const base = await listen(t, createSite(offline));
   const home = await fetch(base, { headers: { accept: 'text/html' } });
@@ -278,6 +320,30 @@ test('same-origin gateway preserves auth and API boundaries', async (t) => {
   assert.deepEqual(await json(await fetch(base + '/status/pilot/data')), {
     public: true,
   });
+});
+
+test('only an anonymous, successful radar snapshot is shared at the edge', async (t) => {
+  let status = 200;
+  let cookie = false;
+  const upstream = await listen(t, (req, res) => {
+    if (req.url === '/health') return res.end('ok');
+    if (cookie) res.setHeader('set-cookie', 'probe=1');
+    res.writeHead(status, { 'content-type': 'application/json' });
+    res.end('{"items":[],"serverTime":0}');
+  });
+  const site = await listen(t, createSite(upstream));
+  const cache = async (init?: RequestInit) =>
+    (await fetch(site + '/v1/radar', init)).headers.get('cache-control');
+  assert.match((await cache()) ?? '', /^public, max-age=0, s-maxage=5,/);
+  assert.equal(
+    await cache({ headers: { authorization: 'Bearer x' } }),
+    'no-store',
+  );
+  cookie = true;
+  assert.equal(await cache(), 'no-store');
+  cookie = false;
+  status = 503;
+  assert.equal(await cache(), 'no-store');
 });
 
 test(

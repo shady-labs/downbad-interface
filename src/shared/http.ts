@@ -27,7 +27,84 @@ export type Request = <T = void>(
   signal?: AbortSignal,
 ) => Promise<T>;
 
+// Several panels read the same list when a dashboard opens. A GET joins an
+// identical one in flight, or reuses its result for a moment, so one network
+// read serves them all. Any write starts a fresh generation of reads.
+const shareReadsFor = 2000;
+type Read = {
+  result: Promise<unknown>;
+  controller: AbortController;
+  waiting: number;
+  settledAt?: number;
+};
+
+function abortReason(signal: AbortSignal) {
+  return signal.reason ?? new DOMException('Aborted', 'AbortError');
+}
+
 export function makeRequest(demo?: DemoSource, workspace?: string): Request {
+  const reads = new Map<string, Read>();
+  function share<T>(
+    path: string,
+    signal: AbortSignal | undefined,
+    send: (signal: AbortSignal) => Promise<T>,
+  ): Promise<T> {
+    if (signal?.aborted) return Promise.reject(abortReason(signal));
+    let read = reads.get(path);
+    if (
+      !read ||
+      (read.settledAt !== undefined &&
+        Date.now() - read.settledAt > shareReadsFor)
+    ) {
+      const controller = new AbortController();
+      const entry: Read = {
+        controller,
+        waiting: 0,
+        result: send(controller.signal).then(
+          (value) => {
+            entry.settledAt = Date.now();
+            return value;
+          },
+          (error: unknown) => {
+            if (reads.get(path) === entry) reads.delete(path);
+            throw error;
+          },
+        ),
+      };
+      read = entry;
+      reads.set(path, entry);
+    }
+    const current = read;
+    current.waiting++;
+    return new Promise<T>((resolve, reject) => {
+      // The last reader to leave cancels a read nobody else is waiting for.
+      const leave = () => {
+        current.waiting--;
+        if (current.waiting === 0 && current.settledAt === undefined) {
+          current.controller.abort();
+          if (reads.get(path) === current) reads.delete(path);
+        }
+      };
+      const abandon = () => {
+        leave();
+        reject(abortReason(signal as AbortSignal));
+      };
+      signal?.addEventListener('abort', abandon, { once: true });
+      current.result.then(
+        (value) => {
+          signal?.removeEventListener('abort', abandon);
+          current.waiting--;
+          // Each reader gets its own copy, as with the demo source.
+          resolve(structuredClone(value) as T);
+        },
+        (error: unknown) => {
+          signal?.removeEventListener('abort', abandon);
+          current.waiting--;
+          reject(error);
+        },
+      );
+    });
+  }
   return async function request<T>(
     path: string,
     method: Method = 'GET',
@@ -35,6 +112,23 @@ export function makeRequest(demo?: DemoSource, workspace?: string): Request {
     signal?: AbortSignal,
   ): Promise<T> {
     if (demo) return structuredClone(demo.request(path, method, payload)) as T;
+    if (method === 'GET')
+      return share(path, signal, (shared) =>
+        send<T>(path, method, payload, shared),
+      );
+    reads.clear();
+    try {
+      return await send<T>(path, method, payload, signal);
+    } finally {
+      reads.clear();
+    }
+  };
+  async function send<T>(
+    path: string,
+    method: Method,
+    payload: object | undefined,
+    signal: AbortSignal | undefined,
+  ): Promise<T> {
     const response = await fetch(path, {
       method,
       redirect:
@@ -78,7 +172,7 @@ export function makeRequest(demo?: DemoSource, workspace?: string): Request {
         data?.kind,
       );
     return data as T;
-  };
+  }
 }
 
 // A retired view can neither send another mutation nor consume a late

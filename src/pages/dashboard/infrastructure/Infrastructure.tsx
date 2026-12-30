@@ -49,7 +49,8 @@ export default function Infrastructure({
       api<List<Server>>('/servers', 'GET', undefined, signal),
     [api],
   );
-  const { data, error, refresh } = useResource(load, revision, 5000);
+  // Agents report every 30 seconds; 10 seconds keeps a new report visible quickly.
+  const { data, error, refresh } = useResource(load, revision, 10000);
   const [system, setSystem] = useState<System>('linux');
   const [selection, setSelection] = useState(() =>
     new URLSearchParams(location.hash.split('?')[1]).get('server'),
