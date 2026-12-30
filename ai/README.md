@@ -266,6 +266,24 @@ serves the preloads and `/v1/radar` returns `x-vercel-cache: HIT`.
 | `tests/version-reload.test.ts` | Reload-once guard for tabs left open across a deploy       | Tests a component helper with its own `sessionStorage` and clock stubs; no existing test bundles `ErrorBoundary`                  |
 | `src/landing/preview.png`      | 1200 × 630 link-preview image for the public pages         | Link previews need a raster image at a fixed URL; the Delhi preview belongs to that isolated page and shows its own content       |
 
+## Current work · Interface rules · 30 Dec 2026
+
+Applies the requested interface rules across the public site, dashboard, login,
+status and Delhi pages. No API, route, cookie or credential change.
+
+- **One hue:** every neutral token in both themes, the Delhi copy and its print
+  styles is `oklch(L C 97)` with its original lightness and chroma. Brand,
+  signal and purple colors are unchanged.
+- **Link previews:** public pages carry a description, `og:image` and a large
+  Twitter card; status pages use a summary card without pninefive artwork. The
+  image keeps a fixed URL, `/assets/preview.png`.
+- **Motion and layout:** stepped animations run at 25 fps or more, viewport
+  heights use `svh`, the three linear fades are eased and dialog and tile
+  shadows take the background's hue.
+- **Checks:** formatting, typecheck, build and 173 tests pass on current master.
+  Both themes, keyboard focus and 320 px (no sideways scroll on public pages or
+  demo sections) were checked in the browser; 200% text was not.
+
 ## Current work · Linux Delhi hosting · 30 Dec 2026
 
 Companion agent work adds Linux x64/ARM64 source builds and explicit interactive

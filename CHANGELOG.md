@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Give links to the home page, radar, docs and changelog a description and a
+  preview image. Customers' status pages get a description but no pninefive
+  artwork.
+- Put every grey in both themes on one warm hue, keeping each shade's lightness
+  so contrast is unchanged; Graphite now reads very slightly warm. Mobile pages
+  no longer resize when the browser toolbar moves, headings balance their lines,
+  short animations run at 25 fps or more and the Monitors summary names how many
+  checks are down.
+
 - Keep Linux ongoing service controls separate from foreground trial
   instructions: pause persists, resume starts the service, and removal disables
   it. Avoid suggesting Ctrl+C stops a background service.
