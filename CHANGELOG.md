@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Easier reading on the home page: body text is larger, the headline fits on two
+  lines on wider screens, and section headings drop their trailing dot and
+  label. radar shows Live beside its counts instead of above its heading.
 - Signal colors mean one thing everywhere: yellow is healthy, purple needs
   attention and coral is down, on status pills too. Monitors shows a status word
   only when a check is not healthy, and the whole row opens the check. Missing

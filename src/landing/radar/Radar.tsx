@@ -564,13 +564,6 @@ export function Radar({ path, feed }: { path: string; feed: Feed }) {
       {!slug && (
         <div className="flex items-center justify-between gap-4 mb-[1.8rem] border-b border-line pb-[2.3rem] below-44rem:relative below-44rem:mb-0 below-44rem:pb-[1.2rem]">
           <div>
-            <div
-              className="inline-flex items-center gap-[.65rem] mb-[.6rem] font-[650]"
-              data-live={!!live}
-            >
-              <i className="bg-action [box-shadow:0_0_0_1px_var(--line-strong)]" />{' '}
-              pninefive radar {live && '· Live'}
-            </div>
             <h1 className={radarTitle}>
               what’s down
               <br />
@@ -579,6 +572,15 @@ export function Radar({ path, feed }: { path: string; feed: Feed }) {
             </h1>
             {items?.length ? (
               <p>
+                {live && (
+                  <span
+                    className="inline-flex items-center gap-[.5rem] me-[.4rem] text-text font-[650]"
+                    data-live
+                  >
+                    <i className="bg-action [box-shadow:0_0_0_1px_var(--line-strong)]" />
+                    Live ·
+                  </span>
+                )}
                 {healthy} of {items.length} operational · One region per check ·{' '}
                 {latest
                   ? 'Last check ' + new Date(latest).toLocaleTimeString()

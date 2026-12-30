@@ -357,15 +357,6 @@
 .react-dashboard :is(.table-header, .admin-visit) {
   background: color-mix(in srgb, var(--console-purple-panel) 45%, var(--panel));
 }
-.react-dashboard .page-title .page-heading::after {
-  content: '';
-  display: inline-block;
-  width: 0.17em;
-  height: 0.17em;
-  margin-inline-start: 0.18em;
-  background: var(--console-purple);
-  border-radius: 0;
-}
 .react-dashboard .data-table tbody tr:hover {
   background: var(--console-purple-panel);
 }
