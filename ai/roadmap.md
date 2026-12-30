@@ -25,8 +25,20 @@ it is not a sprint schedule or a shipped-work archive.
   user services extend the consenting-host pilot. Signed Linux worker updates
   use a separate protected release feed and explicit opt-in for existing hosts.
   Broader participation is unscheduled.
-- [Regional monitoring](https://github.com/shady-labs/downbad-infra/issues/125):
-  recheck outstanding coverage and policy decisions. Missing probes remain gaps.
+- [Smart probe selection and multi-region monitoring](https://github.com/shady-labs/downbad-infra/issues/205)
+  is P1. Start with managed regions, a stable Auto or pinned primary, and a
+  visible label for the observed location. Add optional comparisons after
+  measuring capacity. The primary owns alerts. Missing probe coverage stays
+  visible as a gap.
+  [Regional monitoring #125](https://github.com/shady-labs/downbad-infra/issues/125)
+  holds the earlier timing and location evidence.
+- [New Delhi community checks for customer monitors](https://github.com/shady-labs/downbad-infra/issues/204)
+  is P1. Use the same location picker after
+  [matched pilot validation](https://github.com/shady-labs/downbad-infra/issues/164)
+  and host approval for the expanded scope. Start with workspace opt-in,
+  explicit per-monitor selection and capped verified public HTTPS checks. Auto
+  uses managed regions at launch. Delhi customer impact requires managed
+  confirmation. Website evidence keeps its source and freshness.
 - [Organizations #173](https://github.com/shady-labs/downbad-interface/issues/173):
   the API and web halves are built. Later stays unscheduled: viewer role, SSO,
   per-project roles beyond membership, moving a project between organizations

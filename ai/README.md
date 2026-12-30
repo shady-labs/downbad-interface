@@ -266,6 +266,15 @@ Build first (`node scripts/build.ts`) when the test reads built assets.
   partial issues and epics open until their full scope is verified. Never put
   private project data in public updates.
 
+## Current work · Regional monitoring planning · 30 Dec 2026
+
+The [regional roadmap](roadmap.md#current-questions) links two P1 epics owned by
+@lakgarg. Ship managed primary selection and source labels first. Optional
+per-region comparisons reuse the existing monitor graph. Delhi customer coverage
+depends on the shared picker, matched validation, consent for expanded work and
+independent review. Keep the first customer beta opt-in and leave delivery dates
+to the board.
+
 ## Current work · Intrusion detection planning · 30 Dec 2026
 
 [Security decisions](../IDEAS.md) records the evidence behind the

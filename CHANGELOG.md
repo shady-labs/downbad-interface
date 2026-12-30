@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Record the managed probe selection and opt-in Delhi customer beta plans.
+
 - Document the private intrusion detection pilot and its review criteria. No new
   collection, permissions or notifications.
 
