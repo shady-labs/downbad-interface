@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Make repeat visits nearly free. Every script and stylesheet now has a content
+  hash in its name, so browsers keep it instead of downloading 60–97 KB again on
+  each visit; a repeat visit on a slow phone paints three to four times sooner.
+  A tab left open across a release reloads once to pick up the new files instead
+  of showing an error.
 - Load pages faster. Each page now lists every script it needs up front, so the
   browser fetches them together instead of discovering them one round trip at a
   time. The edge shares the public radar snapshot for five seconds instead of
