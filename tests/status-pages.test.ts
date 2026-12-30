@@ -457,26 +457,25 @@ test('startup and radar show one labeled status with a decorative pixel bot', ()
     homeHtml('/radar'),
     homeHtml('/radar/github'),
   ]) {
-    assert.equal(html.match(/class="pixel-bot"/g)?.length, 1);
+    assert.equal(html.match(/class="pixel-pulse"/g)?.length, 1);
     assert.match(
       html,
       /class="pixel-loader (screen|inline)-loader" role="status"/,
     );
-    assert.match(html, /class="pixel-bot" aria-hidden="true"/);
+    assert.match(html, /class="pixel-pulse"[^>]*aria-hidden="true"/);
     assert.match(html, /is loading…|Loading live checks…/);
   }
 });
 
-test('both themes ship all ten frames and reduced motion has a static pose', () => {
+test('the loader blip moves only when motion is welcome and rests on the trace otherwise', () => {
   const css = readFileSync('public' + built('app.css'), 'utf8');
-  const path = css.match(/pixel-bot-[A-Z0-9]+\.png/)?.[0];
-  assert.ok(path);
-  const png = readFileSync('public/assets/' + path);
-  assert.equal(png.readUInt32BE(16), 1300);
-  assert.equal(png.readUInt32BE(20), 88);
   assert.match(
     css,
-    /prefers-reduced-motion:\s*no-preference\)\s*\{\.pixel-bot/,
+    /\.pixel-pulse path:last-child\{[^}]*stroke-dashoffset:-34/,
+  );
+  assert.match(
+    css,
+    /prefers-reduced-motion:\s*no-preference\)\s*\{\.pixel-pulse path:last-child\{animation/,
   );
 });
 
