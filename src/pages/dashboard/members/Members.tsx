@@ -8,16 +8,11 @@ import type {
 } from '../../../shared/contracts.ts';
 import { HttpError, type Request } from '../../../shared/http.ts';
 import { useResource } from '../../../shared/useResource.ts';
+import { dayLabel, utcTime } from '../../../shared/time.ts';
 import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
 import { Input } from '../../../ui/controls.tsx';
 import { Loading } from '../../../ui/feedback.tsx';
 import { describeEvent, memberActions, roleNames, roleScope } from './model.ts';
-
-const day = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
-const moment = new Intl.DateTimeFormat(undefined, {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-});
 
 type Editing =
   | { kind: 'remove'; member: OrganizationMember }
@@ -102,11 +97,6 @@ export default function Members({
         <strong>{view.name}</strong> · Your role: {roleNames[view.role]}
         <small className="block text-muted">{roleScope[view.role]}</small>
       </p>
-      {demo && (
-        <p className="hint m-0">
-          A sample team. Invitations are not sent from the demo.
-        </p>
-      )}
       <p role="status" className="m-0 empty:hidden">
         {notice}
       </p>
@@ -234,7 +224,7 @@ export default function Members({
                   {member.handle === self && <small> · You</small>}
                 </span>
                 <small className="text-muted">
-                  {roleNames[member.role]} · Joined {day.format(member.joined)}
+                  {roleNames[member.role]} · Joined {dayLabel(member.joined)}
                   {member.projects &&
                     ' · ' + member.projects.map(projectName).join(', ')}
                 </small>
@@ -311,9 +301,7 @@ export default function Members({
             {view.audit.map((event) => (
               <li key={event.id}>
                 {describeEvent(event)}{' '}
-                <small className="text-muted">
-                  · {moment.format(event.created)}
-                </small>
+                <small className="text-muted">· {utcTime(event.created)}</small>
               </li>
             ))}
           </ul>
@@ -590,7 +578,7 @@ function Invitations({
             <small className="text-muted">
               {invitation.state === 'expired'
                 ? 'Expired'
-                : 'Expires ' + day.format(invitation.expires)}{' '}
+                : 'Expires ' + dayLabel(invitation.expires)}{' '}
               · {deliveryNames[invitation.delivery]}
               {invitation.role === 'member' &&
                 ' · ' + invitation.projects.map(projectName).join(', ')}

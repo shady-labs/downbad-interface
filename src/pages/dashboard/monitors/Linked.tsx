@@ -6,7 +6,7 @@ import type {
   Server,
   ServerSample,
 } from '../../../shared/contracts.ts';
-import { Pill } from '../../../ui/feedback.tsx';
+import { ProblemPill } from '../../../ui/feedback.tsx';
 import { errorMessage, type Request } from '../../../shared/http.ts';
 import { useResource } from '../../../shared/useResource.ts';
 import {
@@ -82,7 +82,7 @@ function LinkedRow({
             {server.name}
           </a>
         )}
-        <Pill state={fromServer ? checkState(monitor) : server.state} />
+        <ProblemPill state={fromServer ? checkState(monitor) : server.state} />
         <small>
           {fromServer ? (
             monitor.checkedAt ? (
@@ -450,7 +450,7 @@ export function Linked({
               : 'Public uptime'}
         </h3>
         {fromServer && source.history.length > 0 && (
-          <Pill
+          <ProblemPill
             state={
               disabled
                 ? 'pending'
@@ -464,16 +464,11 @@ export function Linked({
               : source.state === 'offline'
                 ? 'Agent offline'
                 : 'Agent online'}
-          </Pill>
+          </ProblemPill>
         )}
         <button
           type="button"
-          className={
-            'button compact ' +
-            (fromServer && source.history.length && !open
-              ? 'primary'
-              : 'secondary')
-          }
+          className="button compact secondary"
           disabled={(!canWrite && !open) || pending || checking}
           aria-expanded={open}
           onClick={() => {

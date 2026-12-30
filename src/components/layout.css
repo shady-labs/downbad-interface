@@ -223,9 +223,7 @@ td {
 th {
   background: var(--background);
   color: var(--muted);
-  font: 600 0.6875rem/1.4 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font: 600 0.75rem/1.4 var(--mono);
 }
 
 tbody tr:last-child td {
@@ -452,6 +450,13 @@ body:has(dialog[open]) .shell .button.primary {
     font-size: 0.6875rem;
   }
   .data-table td:is(:first-child, .action-col) .cell-label {
+    display: none;
+  }
+  /* A healthy state is only a screen-reader word: drop its empty slot. */
+  .data-table td:has(> .cell-value > .sr-only:only-child) {
+    position: absolute;
+  }
+  .data-table td:has(> .cell-value > .sr-only:only-child) .cell-label {
     display: none;
   }
   .data-table .action-col .button.compact {

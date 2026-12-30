@@ -570,7 +570,7 @@ test('deployment marks follow the first subsequent check or the analytics range 
   );
   assert.ok(first);
   assert.equal(first.marker, true);
-  assert.deepEqual(first.rows.at(-1), ['Recorded', '1970-01-01 00:00:00 UTC']);
+  assert.deepEqual(first.rows.at(-1), ['Recorded', '1 Jan 1970, 00:00:00 UTC']);
   assert.equal(first.level, null);
   assert.match(String(first.rows[0]?.[1]), /preview.*e0b123.*\+3/);
 });

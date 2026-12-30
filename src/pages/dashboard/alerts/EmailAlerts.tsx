@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { ActionForm } from '../../../components/forms.tsx';
-import { Modal, Pill } from '../../../ui/feedback.tsx';
+import { Modal, Pill, ProblemPill } from '../../../ui/feedback.tsx';
 import { Table } from '../../../components/layout.tsx';
 import { time } from '../../../shared/time.ts';
 import type {
@@ -180,11 +180,6 @@ export function EmailPanel({
               alert.
             </p>
           )}
-          {demo && (
-            <p className="hint">
-              Simulated workspace · Nothing leaves this browser.
-            </p>
-          )}
           {!!rules.length && (
             <Table
               title="Email alerts"
@@ -240,14 +235,16 @@ export function EmailPanel({
                     </>,
                     source,
                     count ? (
-                      <Pill state={rule.enabled ? 'operational' : 'paused'}>
-                        {rule.enabled ? 'Enabled' : 'Disabled'}
-                      </Pill>
+                      <ProblemPill
+                        state={rule.enabled ? 'operational' : 'paused'}
+                      >
+                        {rule.enabled ? 'Enabled' : 'Paused'}
+                      </ProblemPill>
                     ) : (
                       <>
                         <Pill state="degraded">No active recipients</Pill>
                         <small>
-                          Rule {rule.enabled ? 'enabled' : 'disabled'}
+                          Rule {rule.enabled ? 'enabled' : 'paused'}
                         </small>
                       </>
                     ),
@@ -298,7 +295,7 @@ export function EmailPanel({
                             )
                           }
                         >
-                          {rule.enabled ? 'Disable' : 'Enable'}
+                          {rule.enabled ? 'Pause' : 'Resume'}
                         </button>
                         <button
                           className="button quiet compact"
