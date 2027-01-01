@@ -50,7 +50,7 @@ export function Documentation() {
           }
           <strong>{'Sign in'}</strong>
           {
-            ' with that passkey. You can also enter your email under Or use your email on either tab: pninefive sends a one-time link that works for 15 minutes. A new address gets a link to create an account; an address you’ve added signs you in. Continue with GitHub signs in the account that connected it, or creates a new one; connect GitHub to an existing account under Passkeys & email. Open your profile at the bottom of the sidebar to switch workspaces and projects, invite people or sign out. Claim a legacy project there needs the original key to an unclaimed project or one you already own.'
+            ' with that passkey. You can also enter your email under Or use your email on either tab: pninefive sends a one-time link that works for 15 minutes. A new address gets a link to create an account; an address you’ve added signs you in. Continue with GitHub signs in the account that connected it, or creates a new one; connect GitHub to an existing account under Settings → Account. Open your profile at the bottom of the sidebar to switch workspaces and projects or sign out. Claiming a legacy project, under Settings → Account, needs the original key to an unclaimed project or one you already own.'
           }
         </p>
         <p>
@@ -67,25 +67,24 @@ export function Documentation() {
           choose “Try my old passkey on this page”.
         </p>
         <p>
-          To finish later, open Workspace &amp; account → Passkeys &amp; email →
-          Add backup passkey. Choose to verify with your old passkey in a
-          separate window, then save a key for pninefive.xyz. Your device or
-          password manager stores it. There is no password.
+          To finish later, open Settings → Account → Add backup passkey. Choose
+          to verify with your old passkey in a separate window, then save a key
+          for pninefive.xyz. Your device or password manager stores it. There is
+          no password.
         </p>
         <p>
-          Under Passkeys &amp; email → Sign-in email, add an address and open
-          the confirmation link to sign in by email when you don’t have a
-          passkey. An account that signs in only by email can save its first
-          passkey within 15 minutes of signing in. Administrator access always
-          needs a passkey.
+          Under Settings → Account → Sign-in email, add an address and open the
+          confirmation link to sign in by email when you don’t have a passkey.
+          An account that signs in only by email can save its first passkey
+          within 15 minutes of signing in. Administrator access always needs a
+          passkey.
         </p>
         <p>
-          Open Workspace &amp; account → Passkeys &amp; email → Add backup
-          passkey. Verify with a current passkey, then save another on a
-          separate device or security key. Before replacing a device, test the
-          backup in a private window while keeping this session open. Cancelling
-          a prompt leaves you signed in. Under Saved passkeys, choose Edit label
-          to distinguish devices.
+          Open Settings → Account → Add backup passkey. Verify with a current
+          passkey, then save another on a separate device or security key.
+          Before replacing a device, test the backup in a private window while
+          keeping this session open. Cancelling a prompt leaves you signed in.
+          Under Saved passkeys, choose Edit label to distinguish devices.
         </p>
         <p>
           {'Press '}
@@ -122,11 +121,11 @@ export function Documentation() {
         </ul>
         <h3 id="team-projects">Add a project or workspace</h3>
         <p>
-          Owners and admins choose New project in the profile menu or under
-          Settings → Organization. Every owner and admin opens it right away;
-          members get it once someone adds it to their projects. Choose New
-          workspace in the profile menu for a separate team or client: you
-          become its owner and it starts with one project.
+          Owners and admins choose New project under Settings → Organization.
+          Every owner and admin opens it right away; members get it once someone
+          adds it to their projects. Choose New workspace in the profile menu
+          for a separate team or client: you become its owner and it starts with
+          one project.
         </p>
         <h3 id="team-invite">Invite someone</h3>
         <p>

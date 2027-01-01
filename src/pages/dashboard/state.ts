@@ -2,8 +2,9 @@ import type { FeatureCommand } from './contracts.ts';
 
 export type FeatureSection =
   'monitors' | 'infrastructure' | 'alerts' | 'status' | 'developers';
-// Members is routed like a section but has its own sidebar entry and props.
-export type DashboardSection = FeatureSection | 'members';
+// Members and Settings are routed like sections but have their own props;
+// both sit in the settings list with Integrations.
+export type DashboardSection = FeatureSection | 'members' | 'settings';
 
 type Dialog =
   | 'link'

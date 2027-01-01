@@ -11,7 +11,7 @@ const notes: Partial<Record<SaveState, string>> = {
   signedOut:
     'This sign-in is too old to save a first passkey. Sign in again first.',
   conflict: 'This account already has a passkey. Add more from Passkeys.',
-  uncertain: 'Save unconfirmed. Check Account → Passkeys & email.',
+  uncertain: 'Save unconfirmed. Check Settings → Account.',
 };
 
 // Offered once, right after the first sign-in without a passkey. The API

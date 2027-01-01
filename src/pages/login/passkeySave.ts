@@ -11,8 +11,8 @@ export const messages = {
   renew: 'Verify your old key to start a fresh save.',
   verifying: 'Confirm your old passkey in the other window.',
   stopped: 'Verification stopped. Check pop-ups and try again.',
-  conflict: 'Check your saved keys under Account → Passkeys & email.',
-  uncertain: 'Save unconfirmed. Check Account → Passkeys & email.',
+  conflict: 'Check your saved keys under Settings → Account.',
+  uncertain: 'Save unconfirmed. Check Settings → Account.',
   signedOut: 'Session expired. Sign in again.',
 };
 export type SaveState = keyof typeof messages;

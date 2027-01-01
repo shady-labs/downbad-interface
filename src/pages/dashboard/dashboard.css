@@ -386,14 +386,22 @@
 }
 .react-rail-actions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
   margin-top: auto;
   padding-top: 0.75rem;
   border-top: 1px solid var(--line);
 }
-.rail-theme {
+/* The profile row ends in a small theme switch, the size of the collapse icon. */
+.rail-profile {
   display: flex;
+  align-items: center;
   gap: 0.25rem;
+}
+.rail-profile > .rail-account {
+  flex: 1;
+  width: auto;
+  min-width: 0;
 }
 /* The time zone choice keeps its two buttons on one row. */
 .profile-panel [role='group'] {
@@ -485,7 +493,9 @@
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
-.react-nav a[aria-current='page'] {
+.react-nav a[aria-current='page'],
+.rail-settings[aria-current='page'],
+.settings-nav a[aria-current='page'] {
   background: var(--surface);
   color: var(--text);
   font-weight: 600;
@@ -493,7 +503,8 @@
   border-inline-start: 3px solid var(--action-fill);
   padding-inline-start: calc(0.65rem - 2px);
 }
-.react-nav a[aria-current='page'] .console-icon {
+:is(.react-nav a, .rail-settings, .settings-nav a)[aria-current='page']
+  .console-icon {
   color: var(--healthy);
 }
 .rail-label {
@@ -542,13 +553,28 @@
     background: Field;
   }
 }
+/* A quiet keycap: the command glyph is drawn at the K's cap height, since the
+   font's own ⌘ sits smaller than its letters. */
 .rail-search kbd {
   flex: none;
-  padding: 0.05rem 0.35rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15em;
+  height: 1.35em;
+  padding: 0 0.4em;
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: 4px;
   font: inherit;
   font-size: 0.68rem;
+  line-height: 1;
+  color: var(--muted);
+}
+.rail-search kbd svg {
+  width: 0.78em;
+  height: 0.78em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
 }
 
 /* Wide screens can collapse the rail to icons; names stay in aria-label and title. */
@@ -570,9 +596,11 @@
     display: block;
     height: 1rem;
   }
-  .compact-rail .nav-group-toggle,
-  .compact-rail .rail-theme {
+  .compact-rail .nav-group-toggle {
     display: none;
+  }
+  .compact-rail .rail-profile {
+    flex-direction: column;
   }
   .compact-rail :is(.rail-item, .react-nav a),
   .compact-rail .rail > .approval-link {
@@ -819,7 +847,8 @@
 /* Open: the mark is static and the rail icon on its right collapses the rail.
    Collapsed: the mark itself is the button; resting on it turns it into the
    same rail icon, at the same size, and a click opens the rail. */
-.rail-toggle {
+.rail-toggle,
+.rail-theme-toggle {
   display: none;
   place-items: center;
   min-width: 2rem;
@@ -834,11 +863,17 @@
     background-color 120ms ease-out,
     color 120ms ease-out;
 }
-.rail-toggle:hover {
+.rail-theme-toggle {
+  display: grid;
+  flex: none;
+}
+.rail-toggle:hover,
+.rail-theme-toggle:hover {
   background: var(--surface);
   color: var(--text);
 }
-.rail-toggle:focus-visible {
+.rail-toggle:focus-visible,
+.rail-theme-toggle:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
@@ -990,5 +1025,98 @@
 @keyframes view-in {
   from {
     opacity: 0;
+  }
+}
+
+/* Settings: a short list of areas beside the open one, like a second column
+   inside the page. Phones put the list in one row above. */
+.settings-layout {
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+}
+.settings-nav {
+  position: sticky;
+  top: 0;
+  display: grid;
+  gap: 2px;
+}
+.settings-nav-title {
+  margin: 0 0 0.5rem;
+  padding-inline: 0.65rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.settings-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-decoration: none;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+.settings-nav a:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+.settings-nav a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.settings-card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem;
+}
+.settings-card > .card-title {
+  margin: 0;
+}
+@media (max-width: 48rem) {
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings-nav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .settings-nav-title {
+    flex-basis: 100%;
+  }
+}
+
+/* Fine grain over the rail's plum, like sandpaper: single-pixel light and
+   dark specks from a small tile (grain.png), on a layer behind the rail's
+   contents. --rail-grain sets how strong it reads in each theme. */
+.react-dashboard > .rail {
+  isolation: isolate;
+  --rail-grain: 0.16;
+}
+[data-theme='light'] .react-dashboard > .rail {
+  --rail-grain: 0.12;
+}
+.react-dashboard > .rail::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--rail-grain);
+  background: url('./grain.png') 0 0 / 64px 64px;
+  image-rendering: pixelated;
+}
+@media (forced-colors: active) {
+  .react-dashboard > .rail::before {
+    display: none;
   }
 }

@@ -119,9 +119,10 @@ before and after a change that touches loading; do not guess.
   page styles or repeated declarations.
 - Keep the cartridge palette: plum-tinted Night (`graphite`) and paper Light,
   never pure black or neutral grey. Backgrounds carry only the faint whisper
-  dots; the sign-in console keeps its grid. Preserve Geist Mono, pixel artwork
-  and yellow/purple/coral signal colors. Pair color with text. Missing readings
-  stay blank.
+  dots; the sign-in console keeps its grid and the dashboard sidebar a fine
+  pixel grain (`grain.png`). Preserve Geist Mono, pixel artwork and
+  yellow/purple/coral signal colors. Pair color with text. Missing readings stay
+  blank.
 - Give each screen a clear task and next action. Remove repeated instructions,
   decorative cards, redundant labels and generic filler. Explain consequences
   where the user decides.
@@ -277,18 +278,22 @@ The sidebar lists pages in collapsible groups: Monitoring, Incident response,
 Telemetry and Settings. A closed group still shows its open page. Logs and an
 Errors group are added once the API collects them. Scheduled jobs is the
 Monitors section at `#monitors?kind=jobs`; Servers is `#infrastructure`, and its
-route keeps its name. Only search opens a dialog. The theme switch stays
-visible, and the profile row opens an inline panel with workspaces, projects,
-invitations, account links and sign out. The frosted search is the one glass
-surface. The rail never scrolls or shows a scrollbar: only the page list scrolls
-when the window is short, with a fade at the cut edge. It is 16.5rem wide and
-can be dragged between 14rem and 24rem (arrow keys on the edge, double-click
-resets); the width is saved per browser. Open, the logo is static and the rail
-icon collapses it. Collapsed, the logo is the expand button and turns into the
-same rail icon after a short rest. Motion answers an action: the rail eases,
-groups unfold, a new page fades in and the theme cross-fades; reduced motion
-gets the end state. The dark theme is shown as Night; its stored value stays
-`graphite`.
+route keeps its name. Only search opens a dialog. Settings (`#settings`) is one
+row above the profile: a page with its own short list of Account (sign-in,
+times, the rare legacy claim), Organization (`#members`) and Integrations
+(`#developers`). The profile row only switches projects and workspaces and links
+Documentation, God Mode and sign out; a small sun/moon icon at its end switches
+theme. The sidebar carries a fine pixel grain from a 64px tile, drawn behind its
+contents. The ⌘ in the search keycap is drawn at the K's cap height. The frosted
+search is the one glass surface. The rail never scrolls or shows a scrollbar:
+only the page list scrolls when the window is short, with a fade at the cut
+edge. It is 16.5rem wide and can be dragged between 14rem and 24rem (arrow keys
+on the edge, double-click resets); the width is saved per browser. Open, the
+logo is static and the rail icon collapses it. Collapsed, the logo is the expand
+button and turns into the same rail icon after a short rest. Motion answers an
+action: the rail eases, groups unfold, a new page fades in and the theme
+cross-fades; reduced motion gets the end state. The dark theme is shown as
+Night; its stored value stays `graphite`.
 
 UI parts come from shadcn: owned source in `src/ui/shadcn/` on Radix, restyled
 through shadcn's token names in `tailwind.css`, which point at the cartridge
@@ -533,6 +538,8 @@ Rollback: revert this PR; GitHub sessions keep working until they expire.
 | `src/ui/shadcn/dialog.tsx`                     | Dialog: shadcn's API on the native dialog element                | Every signed-in dialog; public pages never load it                           |
 | `src/ui/shadcn/input.tsx`                      | Input, Textarea, checkbox and NativeSelect fields                | Native fields with one inset style for every signed-in form                  |
 | `src/components/AccessState.tsx`               | Signed-in access failure screen with a way back to sign-in       | Dashboard, setup and God Mode share it; feedback.tsx stays free of Button    |
+| `src/pages/dashboard/Settings.tsx`             | Account settings: sign-in, times and the legacy project claim    | Lazy section at `#settings`; no existing section owns your own account       |
+| `src/pages/dashboard/grain.png`                | 64px pixel grain tile for the sidebar                            | Runtime artwork; CSP blocks `data:` images, so it ships as a hashed file     |
 | `src/assets/pninefive.svg`                     | Tab icon and status-page mark: the short p95 wordmark            | `down-bad.svg` keeps its fixed URL for mail clients and other sites          |
 
 ## Current work · Linux signed probe updates · 30 Dec 2026

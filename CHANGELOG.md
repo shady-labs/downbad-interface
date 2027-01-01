@@ -17,6 +17,11 @@
   window. Collapsed, the logo opens it again. Opening and closing the sidebar,
   folding a group, opening a page and switching theme now animate smoothly. The
   dark theme is now called Night.
+- Settings has its own page: Account (sign-in methods, times, claiming a legacy
+  project), Organization and Integrations, listed side by side. The profile menu
+  now only switches projects and workspaces, with Documentation and sign out,
+  and a small icon beside it switches theme. The sidebar has a fine sandpaper
+  grain.
 
 - A workspace now holds several projects. Switch between your own and shared
   workspaces from the top of the sidebar, create a project or a new workspace

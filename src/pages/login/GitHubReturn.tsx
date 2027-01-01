@@ -109,7 +109,7 @@ export default function GitHubReturn({
             <p>
               GitHub <bdi>@{view.login}</bdi> isn’t connected to a pninefive
               account yet. To use an existing account, sign in to it and connect
-              GitHub under Passkeys &amp; email.
+              GitHub under Settings → Account.
             </p>
             <ActionForm
               label="Create account"
