@@ -36,7 +36,8 @@ import {
   usePreferences,
   useSavedRailWidth,
 } from '../../shared/preferences.ts';
-import { otherTheme, themeToggleLabel } from '../../shared/theme.ts';
+import { themeToggleLabel } from '../../shared/theme.ts';
+import { Switch } from '../../ui/shadcn/switch.tsx';
 import { Button } from '../../ui/shadcn/button.tsx';
 import {
   Collapsible,
@@ -272,10 +273,7 @@ const integrationIcons: Record<IntegrationPage, string> = {
   activity:
     'M2 3.5h7M2 7h5M2 10.5h4M11.5 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM11.5 9.5V11l1 .7',
 };
-/**
- * Night and Light as one sliding switch: the knob carries the current
- * theme's icon and glides to the other side when pressed. Checked is Night.
- */
+/** Night theme on or off, with a moon as its visible label. */
 function ThemeSwitch({
   theme,
   choose,
@@ -284,32 +282,18 @@ function ThemeSwitch({
   choose(theme: Theme): void;
 }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      className="theme-switch"
-      aria-checked={theme === 'graphite'}
-      aria-label="Night theme"
-      title={themeToggleLabel(theme)}
-      onClick={() => choose(otherTheme(theme))}
-    >
-      <svg className="theme-switch-sun" viewBox="0 0 16 16" aria-hidden="true">
-        <path d={sunIcon} />
+    <label className="theme-switch" title={themeToggleLabel(theme)}>
+      <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z" />
       </svg>
-      <svg className="theme-switch-moon" viewBox="0 0 16 16" aria-hidden="true">
-        <path d={moonIcon} />
-      </svg>
-      <span className="theme-switch-knob" aria-hidden="true">
-        <svg viewBox="0 0 16 16">
-          <path d={theme === 'light' ? sunIcon : moonIcon} />
-        </svg>
-      </span>
-    </button>
+      <Switch
+        aria-label="Night theme"
+        checked={theme === 'graphite'}
+        onCheckedChange={(night) => choose(night ? 'graphite' : 'light')}
+      />
+    </label>
   );
 }
-const sunIcon =
-  'M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1';
-const moonIcon = 'M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z';
 // A door with an arrow leaving it.
 const signOutIcon = 'M6 2.5H2.5v11H6M10 5l3 3-3 3M13 8H6';
 // A shield: administrator tools.

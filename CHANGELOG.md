@@ -22,9 +22,8 @@
   has its own page for Account (sign-in methods, times, claiming a legacy
   project) and Organization. The profile menu only switches projects and
   workspaces, with Documentation and a sign-out icon. The top right of every
-  page has God Mode for administrators and a sliding Night/Light switch. The
-  sidebar has a fine paper grain, yellow in Light, and cards carry a fainter
-  one.
+  page has God Mode for administrators and a Night theme switch. The sidebar has
+  a fine paper grain, yellow in Light, and cards carry a fainter one.
 - Light uses a warmer marigold gold for bars, the logo and marks instead of
   olive. A new sea-glass teal marks links in text, maintenance and monitoring
   states, and additional check locations beside the primary.

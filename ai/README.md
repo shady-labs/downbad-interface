@@ -290,24 +290,24 @@ Settings (`#settings`) is one row above the profile: Account (sign-in, times,
 the rare legacy claim) and Organization (`#members`). The profile row only
 switches projects and workspaces, links Documentation and signs out from an
 icon. The top right of every page holds the page tools: God Mode for
-administrators, then a sun/moon switch whose knob glides across, squeezes when
-pressed and turns its icon on arrival. The sidebar and cards carry a fine random
-paper grain from a 256px grey tile behind their contents: soft light in Night,
-yellow fibres in Light, fainter on cards. The ⌘ in the search keycap is drawn at
-the K's cap height. The frosted search is the one glass surface. The rail never
-scrolls or shows a scrollbar: only the page list scrolls when the window is
-short, with a fade at the cut edge. It is 16.5rem wide and can be dragged
-between 14rem and 24rem (arrow keys on the edge, double-click resets); the width
-is saved per browser. Open, the logo is static and the rail icon collapses it.
-Collapsed, the logo is the expand button and turns into the same rail icon after
-a short rest. Motion answers an action: the rail eases, groups unfold, a new
-page fades in and the theme cross-fades; reduced motion gets the end state. The
-dark theme is shown as Night; its stored value stays `graphite`.
+administrators, then the shadcn Switch for Night, labelled by a moon. The
+sidebar and cards carry a fine random paper grain from a 256px grey tile behind
+their contents: soft light in Night, yellow fibres in Light, fainter on cards.
+The ⌘ in the search keycap is drawn at the K's cap height. The frosted search is
+the one glass surface. The rail never scrolls or shows a scrollbar: only the
+page list scrolls when the window is short, with a fade at the cut edge. It is
+16.5rem wide and can be dragged between 14rem and 24rem (arrow keys on the edge,
+double-click resets); the width is saved per browser. Open, the logo is static
+and the rail icon collapses it. Collapsed, the logo is the expand button and
+turns into the same rail icon after a short rest. Motion answers an action: the
+rail eases, groups unfold, a new page fades in and the theme cross-fades;
+reduced motion gets the end state. The dark theme is shown as Night; its stored
+value stays `graphite`.
 
 UI parts come from shadcn: owned source in `src/ui/shadcn/` on Radix, restyled
 through shadcn's token names in `tailwind.css`, which point at the cartridge
 tokens. Signed-in screens (dashboard, sign-in, God Mode) use Button, Dialog,
-Input, Textarea and NativeSelect; CSS that places a button targets
+Input, Textarea, NativeSelect and Switch; CSS that places a button targets
 `[data-slot='button']`, with `data-variant` and `data-size`. Dialog keeps the
 native `<dialog>`, and the fields stay native inputs. Public pages keep the
 `.button` classes because the home page is at 93.9 KB of its 100 KB budget, so
@@ -552,6 +552,7 @@ Rollback: revert this PR; GitHub sessions keep working until they expire.
 | `src/ui/shadcn/button.tsx`                     | Button variants: primary, secondary, ghost, danger, plain        | Every signed-in screen; public pages keep .button for their JS budget        |
 | `src/ui/shadcn/collapsible.tsx`                | Open and closed regions, such as sidebar groups                  | Radix handles aria-expanded and focus; reused by later accordions            |
 | `src/ui/shadcn/dialog.tsx`                     | Dialog: shadcn's API on the native dialog element                | Every signed-in dialog; public pages never load it                           |
+| `src/ui/shadcn/switch.tsx`                     | shadcn Switch on Radix: an on/off control                        | The Night theme switch; reused by later on/off settings                      |
 | `src/ui/shadcn/input.tsx`                      | Input, Textarea, checkbox and NativeSelect fields                | Native fields with one inset style for every signed-in form                  |
 | `src/components/AccessState.tsx`               | Signed-in access failure screen with a way back to sign-in       | Dashboard, setup and God Mode share it; feedback.tsx stays free of Button    |
 | `src/pages/dashboard/Settings.tsx`             | Account settings: sign-in, times and the legacy project claim    | Lazy section at `#settings`; no existing section owns your own account       |

@@ -1203,112 +1203,13 @@
   color: var(--attention);
 }
 
-/* Theme switch: a track with a faint sun and moon at its ends, and a knob
-   that carries the current theme's icon. The knob glides across with a
-   slight settle, squeezes while pressed, and its icon turns as it arrives. */
+/* The theme switch pairs the shadcn Switch with a moon for its label. */
 .theme-switch {
-  --knob: 1.375rem;
-  --inset: 0.1875rem;
-  --travel: calc(3.25rem - var(--knob) - 2 * var(--inset) - 2px);
-  position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  flex: none;
-  width: 3.25rem;
-  height: 1.75rem;
-  padding-inline: 0.4rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: var(--surface);
+  gap: 0.4rem;
   color: var(--muted);
   cursor: pointer;
-  transition:
-    border-color 160ms ease-out,
-    background-color 160ms ease-out;
-}
-.theme-switch > svg {
-  width: 0.7rem;
-  height: 0.7rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  opacity: 0.5;
-  transition: opacity 160ms ease-out;
-}
-.theme-switch-knob {
-  position: absolute;
-  top: var(--inset);
-  left: var(--inset);
-  display: grid;
-  place-items: center;
-  width: var(--knob);
-  height: var(--knob);
-  border-radius: 50%;
-  background: var(--panel);
-  color: var(--graph);
-  box-shadow:
-    0 0 0 1px var(--line-strong),
-    0 1px 0 1px color-mix(in srgb, var(--line-strong) 60%, transparent);
-  transition:
-    transform 280ms cubic-bezier(0.34, 1.36, 0.5, 1),
-    background-color 200ms ease-out,
-    color 200ms ease-out,
-    box-shadow 160ms ease-out;
-}
-.theme-switch-knob svg {
-  width: 0.85rem;
-  height: 0.85rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform 420ms cubic-bezier(0.34, 1.2, 0.5, 1);
-}
-.theme-switch[aria-checked='true'] .theme-switch-knob {
-  transform: translateX(var(--travel));
-  background: var(--console-purple-panel);
-  color: var(--console-purple);
-}
-.theme-switch[aria-checked='true'] .theme-switch-knob svg {
-  transform: rotate(-360deg);
-}
-.theme-switch:hover {
-  border-color: color-mix(in srgb, var(--text) 45%, var(--line-strong));
-}
-.theme-switch:hover > svg {
-  opacity: 0.85;
-}
-.theme-switch:hover .theme-switch-knob {
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--text) 45%, var(--line-strong)),
-    0 2px 0 1px color-mix(in srgb, var(--line-strong) 70%, transparent);
-}
-.theme-switch:active .theme-switch-knob {
-  transform: scale(0.86);
-}
-.theme-switch[aria-checked='true']:active .theme-switch-knob {
-  transform: translateX(var(--travel)) scale(0.86);
-}
-.theme-switch:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .theme-switch,
-  .theme-switch > svg,
-  .theme-switch-knob,
-  .theme-switch-knob svg {
-    transition: none;
-  }
-}
-@media (forced-colors: active) {
-  .theme-switch,
-  .theme-switch-knob {
-    border: 1px solid ButtonText;
-  }
 }
 
 /* Links inside sentences read as links: sea-glass teal with a soft underline
