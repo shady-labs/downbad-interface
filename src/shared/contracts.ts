@@ -422,6 +422,8 @@ export interface DelhiBeta {
 export interface AdminPilot extends PilotHosting {
   customerControls?: boolean;
   customerDispatchOpen?: boolean;
+  customerReviewEmailReady?: boolean;
+  customerReviewEmail?: 'queued' | 'accepted' | 'failed' | 'cancelled';
   customerProject?: { workspace: string; endpoint: string };
   canPromote?: boolean;
   state:

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Email the paired Delhi host when an admin confirms an offer. Show delivery
+  status and allow sending review instructions for a pending offer.
+
 - The dashboard sidebar groups pages by area: Monitoring (Monitors, Scheduled
   jobs), Incident response (Alerts, Status pages), Telemetry (Servers) and
   Settings (Integrations, Organization). Groups fold away and keep showing the
