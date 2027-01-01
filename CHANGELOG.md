@@ -17,11 +17,14 @@
   window. Collapsed, the logo opens it again. Opening and closing the sidebar,
   folding a group, opening a page and switching theme now animate smoothly. The
   dark theme is now called Night.
-- Settings has its own page: Account (sign-in methods, times, claiming a legacy
-  project), Organization and Integrations, listed side by side. The profile menu
-  now only switches projects and workspaces, with Documentation and sign out,
-  and a small icon beside it switches theme. The sidebar has a fine paper grain,
-  yellow in Light, and cards carry a fainter one.
+- Integrations is its own sidebar group: AI agents, API & CLI, Widgets (every
+  widget in one place) and Activity (assistant changes and API calls). Settings
+  has its own page for Account (sign-in methods, times, claiming a legacy
+  project) and Organization. The profile menu only switches projects and
+  workspaces, with Documentation and a sign-out icon, and a small icon beside it
+  switches theme. God Mode sits at the top right of every page for
+  administrators. The sidebar has a fine paper grain, yellow in Light, and cards
+  carry a fainter one.
 
 - A workspace now holds several projects. Switch between your own and shared
   workspaces from the top of the sidebar, create a project or a new workspace

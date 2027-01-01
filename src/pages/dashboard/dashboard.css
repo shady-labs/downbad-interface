@@ -441,9 +441,27 @@
   cursor: default;
 }
 .profile-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--line);
+}
+/* Sign out (or Exit demo) is a quiet icon at the end of the menu's last row. */
+.profile-links > .profile-exit {
   display: grid;
-  padding-block: 0.25rem;
-  border-block: 1px solid var(--line);
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border-radius: var(--radius-control);
+}
+.profile-links > .profile-exit:hover {
+  background: var(--surface);
+}
+.profile-new {
+  color: var(--muted);
 }
 .profile-links > :is(a, button) {
   padding: 0.45rem 0.25rem;
@@ -1161,4 +1179,33 @@
   .react-dashboard .card::before {
     display: none;
   }
+}
+
+/* God Mode, for administrators: a quiet link at the top right of every page,
+   above the page's own title and actions. */
+.god-mode-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-block: -0.5rem 0.25rem;
+}
+.god-mode-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+.god-mode-bar a:hover {
+  border-color: var(--attention);
+  color: var(--text);
+}
+.god-mode-bar a:focus-visible {
+  outline: 2px solid var(--focus);
+}
+.god-mode-bar svg {
+  color: var(--attention);
 }

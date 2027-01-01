@@ -278,23 +278,28 @@ The sidebar lists pages in collapsible groups: Monitoring, Incident response,
 Telemetry and Settings. A closed group still shows its open page. Logs and an
 Errors group are added once the API collects them. Scheduled jobs is the
 Monitors section at `#monitors?kind=jobs`; Servers is `#infrastructure`, and its
-route keeps its name. Only search opens a dialog. Settings (`#settings`) is one
-row above the profile: a page with its own short list of Account (sign-in,
-times, the rare legacy claim), Organization (`#members`) and Integrations
-(`#developers`). The profile row only switches projects and workspaces and links
-Documentation, God Mode and sign out; a small sun/moon icon at its end switches
-theme. The sidebar and cards carry a fine random paper grain from a 256px grey
-tile behind their contents: soft light in Night, yellow fibres in Light, fainter
-on cards. The ⌘ in the search keycap is drawn at the K's cap height. The frosted
-search is the one glass surface. The rail never scrolls or shows a scrollbar:
-only the page list scrolls when the window is short, with a fade at the cut
-edge. It is 16.5rem wide and can be dragged between 14rem and 24rem (arrow keys
-on the edge, double-click resets); the width is saved per browser. Open, the
-logo is static and the rail icon collapses it. Collapsed, the logo is the expand
-button and turns into the same rail icon after a short rest. Motion answers an
-action: the rail eases, groups unfold, a new page fades in and the theme
-cross-fades; reduced motion gets the end state. The dark theme is shown as
-Night; its stored value stays `graphite`.
+route keeps its name. Only search opens a dialog. Integrations is a sidebar
+group of four pages in the one `#developers` section: AI agents (MCP, skills,
+connected assistants), API & CLI (keys, CLI and its logins, explorer, config as
+code, deployments), Widgets (every widget, one row per server, opening the same
+builder as Servers → Embed) and Activity (assistant changes and API calls).
+`integrations/pages.ts` maps every existing `#developers?…` link to one page.
+Settings (`#settings`) is one row above the profile: Account (sign-in, times,
+the rare legacy claim) and Organization (`#members`). The profile row only
+switches projects and workspaces, links Documentation and signs out from an
+icon; a small sun/moon icon beside it switches theme. Administrators get a God
+Mode link at the top right of every page. The sidebar and cards carry a fine
+random paper grain from a 256px grey tile behind their contents: soft light in
+Night, yellow fibres in Light, fainter on cards. The ⌘ in the search keycap is
+drawn at the K's cap height. The frosted search is the one glass surface. The
+rail never scrolls or shows a scrollbar: only the page list scrolls when the
+window is short, with a fade at the cut edge. It is 16.5rem wide and can be
+dragged between 14rem and 24rem (arrow keys on the edge, double-click resets);
+the width is saved per browser. Open, the logo is static and the rail icon
+collapses it. Collapsed, the logo is the expand button and turns into the same
+rail icon after a short rest. Motion answers an action: the rail eases, groups
+unfold, a new page fades in and the theme cross-fades; reduced motion gets the
+end state. The dark theme is shown as Night; its stored value stays `graphite`.
 
 UI parts come from shadcn: owned source in `src/ui/shadcn/` on Radix, restyled
 through shadcn's token names in `tailwind.css`, which point at the cartridge
@@ -541,6 +546,8 @@ Rollback: revert this PR; GitHub sessions keep working until they expire.
 | `src/components/AccessState.tsx`               | Signed-in access failure screen with a way back to sign-in       | Dashboard, setup and God Mode share it; feedback.tsx stays free of Button    |
 | `src/pages/dashboard/Settings.tsx`             | Account settings: sign-in, times and the legacy project claim    | Lazy section at `#settings`; no existing section owns your own account       |
 | `src/pages/dashboard/grain.png`                | 256px random paper grain tile for the sidebar and cards          | Runtime artwork; CSP blocks `data:` images, so it ships as a hashed file     |
+| `src/pages/dashboard/integrations/pages.ts`    | Maps `#developers?…` links to the four Integrations pages        | Shared by the sidebar and the Integrations section; no view imports it back  |
+| `src/pages/dashboard/integrations/Widgets.tsx` | Widgets page: every widget, one row per server                   | Integrations owns the page; the builder stays with Servers and is reused     |
 | `src/assets/pninefive.svg`                     | Tab icon and status-page mark: the short p95 wordmark            | `down-bad.svg` keeps its fixed URL for mail clients and other sites          |
 
 ## Current work · Linux signed probe updates · 30 Dec 2026

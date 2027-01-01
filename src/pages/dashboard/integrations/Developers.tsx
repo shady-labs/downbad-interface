@@ -10,7 +10,9 @@ import type {
   IssuedKey,
 } from '../../../shared/contracts.ts';
 import { useResource } from '../../../shared/useResource.ts';
-import { Explorer, Guide, MCP, tabGroup } from './DeveloperTools.tsx';
+import { Explorer, Guide, MCP } from './DeveloperTools.tsx';
+import { Widgets } from './Widgets.tsx';
+import { integrationPages, type IntegrationPage } from './pages.ts';
 import { CodeSnippet } from '../../../components/forms.tsx';
 import type { FeatureProps } from '../contracts.ts';
 
@@ -34,25 +36,35 @@ const sections = [
   'Monitoring as code',
   'API explorer',
   'Deployments',
+  'Widgets',
   'Audit log',
 ] as const;
 type Section = (typeof sections)[number];
-const groups = [
-  { name: 'Assistants', items: ['MCP', 'Skills'] },
-  {
-    name: 'API & CLI',
-    items: [
-      'Automation',
-      'API keys',
-      'CLI',
-      'Monitoring as code',
-      'API explorer',
-      'Deployments',
-    ],
-  },
-  { name: 'Connections', items: ['Connections'] },
-  { name: 'Activity', items: ['Assistant activity', 'Audit log'] },
-] satisfies { name: string; items: [Section, ...Section[]] }[];
+// The sidebar picks the page; a page with several views switches inside it.
+const pageOf: Record<Section, IntegrationPage> = {
+  MCP: 'agents',
+  Skills: 'agents',
+  Connections: 'agents',
+  Automation: 'api',
+  'API keys': 'api',
+  CLI: 'api',
+  'Monitoring as code': 'api',
+  'API explorer': 'api',
+  Deployments: 'api',
+  Widgets: 'widgets',
+  'Assistant activity': 'activity',
+  'Audit log': 'activity',
+};
+const pageCopy: Record<IntegrationPage, string> = {
+  agents: 'Let Claude, Codex or Cursor read this project and propose changes.',
+  api: 'Script access, the command line and configuration as code.',
+  widgets: 'Show a server’s readings on another site.',
+  activity: 'What assistants proposed and what scripts and tools did.',
+};
+const activityViews: [Section, string][] = [
+  ['Assistant activity', 'Assistant changes'],
+  ['Audit log', 'API calls'],
+];
 const links: Record<Section, string> = {
   Automation: '#developers?automation',
   MCP: '#developers?mcp',
@@ -62,6 +74,7 @@ const links: Record<Section, string> = {
   'Monitoring as code': '#developers?config',
   'API explorer': '#developers?explorer',
   Deployments: '#developers?deployments',
+  Widgets: '#developers?widgets',
   Connections: '#developers?connections',
   'Assistant activity': approvalsHash,
   'Audit log': '#developers?audit',
@@ -196,10 +209,8 @@ function Permissions() {
 function Keys({
   data,
   revoke,
-  embedded,
 }: {
   data: DeveloperOverview;
-  embedded?: boolean;
   revoke(key: DeveloperKey): void;
 }) {
   const now = Date.now();
@@ -209,17 +220,11 @@ function Keys({
   return (
     <>
       <h2>API keys</h2>
-      {embedded ? (
-        <p className="hint">
-          Keys work independently of browser grants. Revoking a shared key
-          disconnects every client using it.
-        </p>
-      ) : (
-        <p className="hint">
-          Active credentials · {data.keys.filter(active).length} / 25 shared by
-          scripts and <a href="#developers?connections">connected clients</a>.
-        </p>
-      )}
+      <p className="hint">
+        Active credentials · {data.keys.filter(active).length} / 25, shared by
+        scripts, <a href="#developers?mcp">assistants</a> and{' '}
+        <a href="#developers?cli">CLIs</a>.
+      </p>
       {scripts.some((k) => !active(k)) && (
         <Button
           variant="ghost"
@@ -314,9 +319,9 @@ export default function Developers({
       location.hash = links[next];
     }
   }
-  const active = groups.find((group) =>
-    (group.items as Section[]).includes(section),
-  )!;
+  const page = pageOf[section];
+  const pageLabel =
+    integrationPages.find((item) => item.page === page)?.label ?? 'AI agents';
   const close = () => setDialog(undefined);
   const load = useCallback(
     (signal: AbortSignal) =>
@@ -371,37 +376,15 @@ export default function Developers({
     );
   return (
     <>
-      <Heading
-        title="Integrations"
-        description="Connect tools and review project access."
-      />
-      <div
-        className={
-          tabGroup + ' below-60rem:grid below-60rem:grid-cols-[1fr_1fr]'
-        }
-        role="group"
-        aria-label="Integrations"
-      >
-        {groups.map((group) => (
-          <Button
-            variant="plain"
-            size="sm"
-            key={group.name}
-            aria-pressed={active === group}
-            onClick={() => chooseSection(group.items[0])}
-          >
-            {group.name}
-          </Button>
-        ))}
-      </div>
-      {active.name === 'Activity' && (
+      <Heading title={pageLabel} description={pageCopy[page]} />
+      {page === 'activity' && (
         <div
           className={`actions mb-4 [&_button[aria-pressed=true]]:[background:var(--console-purple-panel)] [&_button[aria-pressed=true]]:text-text
       [&_button[aria-pressed=true]]:border-(--console-purple)`}
           role="group"
-          aria-label={active.name}
+          aria-label="Activity"
         >
-          {active.items.map((item) => (
+          {activityViews.map(([item, label]) => (
             <Button
               variant="ghost"
               size="sm"
@@ -409,7 +392,7 @@ export default function Developers({
               aria-pressed={section === item}
               onClick={() => chooseSection(item)}
             >
-              {item}
+              {label}
             </Button>
           ))}
         </div>
@@ -455,7 +438,7 @@ export default function Developers({
           </div>
         </>
       )}
-      {active.name === 'API & CLI' && section !== 'Automation' && (
+      {page === 'api' && section !== 'Automation' && (
         <Button
           variant="ghost"
           size="sm"
@@ -466,7 +449,7 @@ export default function Developers({
       )}
       {section === 'Skills' && (
         <Button variant="ghost" size="sm" onClick={() => chooseSection('MCP')}>
-          ← Assistants
+          ← AI agents
         </Button>
       )}
       {section === 'API keys' && (
@@ -485,7 +468,7 @@ export default function Developers({
       {notice && <p role="status">{notice}</p>}
       {!notice &&
         changed &&
-        ['API keys', 'Connections', 'API explorer', 'MCP'].includes(
+        ['API keys', 'Connections', 'API explorer', 'MCP', 'CLI'].includes(
           section,
         ) && (
           <p role="status">
@@ -510,32 +493,9 @@ export default function Developers({
       )}
       {!data &&
         !error &&
-        ['API keys', 'Connections', 'Deployments', 'Audit log'].includes(
-          section,
-        ) && <Loading inline label="Loading developer tools…" />}
-      {section === 'Connections' && (
-        <>
-          <p className="hint">
-            Workspace · <bdi>{workspaceName}</bdi> · <bdi>{workspace}</bdi>
-          </p>
-          <Button variant="secondary" size="sm" onClick={refresh}>
-            Refresh clients
-          </Button>
-          {data && (
-            <>
-              <Connections
-                keys={data.keys}
-                revoke={(key) => setDialog({ kind: 'revoke', key })}
-              />
-              <Keys
-                data={data}
-                embedded
-                revoke={(key) => setDialog({ kind: 'revoke', key })}
-              />
-            </>
-          )}
-        </>
-      )}
+        ['API keys', 'Deployments', 'Audit log'].includes(section) && (
+          <Loading inline label="Loading developer tools…" />
+        )}
       {section === 'Assistant activity' && (
         <AssistantActivity
           api={api}
@@ -605,7 +565,7 @@ export default function Developers({
           <CodeSnippet code="downbad deployments record --environment production --commit $(git rev-parse HEAD)" />
         </>
       )}
-      {section === 'MCP' && (
+      {(section === 'MCP' || section === 'Connections') && (
         <>
           <MCP
             keys={data?.keys ?? []}
@@ -632,12 +592,33 @@ export default function Developers({
               Browse skills
             </Button>
           </details>
+          {data && (
+            <Connections
+              keys={data.keys}
+              client="mcp"
+              revoke={(key) => setDialog({ kind: 'revoke', key })}
+            />
+          )}
         </>
+      )}
+      {section === 'Widgets' && (
+        <Widgets api={api} demo={demo} revision={revision} />
       )}
       {section === 'API explorer' && (
         <Explorer key={access} api={api} demo={demo} />
       )}
-      {section === 'CLI' && <CLI demo={demo} />}
+      {section === 'CLI' && (
+        <>
+          <CLI demo={demo} />
+          {data && (
+            <Connections
+              keys={data.keys}
+              client="cli"
+              revoke={(key) => setDialog({ kind: 'revoke', key })}
+            />
+          )}
+        </>
+      )}
       {(section === 'Skills' || section === 'Monitoring as code') && (
         <Guide section={section} />
       )}

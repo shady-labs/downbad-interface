@@ -1412,6 +1412,7 @@ test('dashboard keeps the opener available until a command is selected and prese
       section: 'monitors',
       github: false,
       scheduledJobs: false,
+      integration: 'agents',
     }),
   );
   const menu = dashboardReducer(initial, { type: 'menu-changed', open: true });
@@ -1447,6 +1448,7 @@ test('dashboard keeps the opener available until a command is selected and prese
     section: 'infrastructure',
     github: false,
     scheduledJobs: false,
+    integration: 'agents',
   });
   assert.deepEqual(routed.command, command);
   assert.equal(
@@ -1462,6 +1464,7 @@ test('dashboard resets are explicit and a new workspace inherits no transient st
     section: 'monitors',
     github: false,
     scheduledJobs: false,
+    integration: 'agents',
   });
   const monitoring = dashboardReducer(initial, {
     type: 'monitoring-opened',
@@ -1478,6 +1481,7 @@ test('dashboard resets are explicit and a new workspace inherits no transient st
       section: 'monitors',
       github: false,
       scheduledJobs: false,
+      integration: 'agents',
     }),
     initial,
   );

@@ -1,9 +1,10 @@
 import type { FeatureCommand } from './contracts.ts';
+import type { IntegrationPage } from './integrations/pages.ts';
 
 export type FeatureSection =
   'monitors' | 'infrastructure' | 'alerts' | 'status' | 'developers';
 // Members and Settings are routed like sections but have their own props;
-// both sit in the settings list with Integrations.
+// both sit in the settings list.
 export type DashboardSection = FeatureSection | 'members' | 'settings';
 
 type Dialog =
@@ -27,6 +28,7 @@ type Route = {
   section: DashboardSection;
   github: boolean;
   scheduledJobs: boolean;
+  integration: IntegrationPage;
 };
 export type DashboardState = Route & {
   revision: number;
@@ -76,6 +78,7 @@ export function dashboardReducer(
         section: action.section,
         github: action.github,
         scheduledJobs: action.scheduledJobs,
+        integration: action.integration,
         menu: false,
       };
     case 'refreshed':

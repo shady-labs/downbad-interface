@@ -51,6 +51,11 @@ import type { createDemo } from './demo/demoModel.ts';
 import Login from '../login/Login.tsx';
 import { ActivityFeed, ApprovalLink } from './integrations/ActivityFeed.tsx';
 import type { FeatureCommand } from './contracts.ts';
+import {
+  integrationPage,
+  integrationPages,
+  type IntegrationPage,
+} from './integrations/pages.ts';
 
 import { importHash } from './github/callback.ts';
 import {
@@ -255,6 +260,23 @@ const sections = {
 const members = section(() => import('./members/Members.tsx'));
 // Account, sign-in and preferences; first in the settings list.
 const settings = section(() => import('./Settings.tsx'));
+// One icon per Integrations page in the sidebar.
+const integrationIcons: Record<IntegrationPage, string> = {
+  // A four-point spark: work an assistant does for you.
+  agents: 'M8 1.5 9.4 6.6 14.5 8 9.4 9.4 8 14.5 6.6 9.4 1.5 8 6.6 6.6z',
+  // A prompt: scripts and the command line.
+  api: 'M1.5 2.5h13v11h-13zM4 6l2.5 2L4 10M8 10.5h4',
+  // A framed card: readings shown on another site.
+  widgets: 'M1.5 3h13v10h-13zM4 10V8M6.5 10V6M9 10V7.5M11.5 10V5.5',
+  // A list with a clock: what happened, in order.
+  activity:
+    'M2 3.5h7M2 7h5M2 10.5h4M11.5 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM11.5 9.5V11l1 .7',
+};
+// A door with an arrow leaving it.
+const signOutIcon = 'M6 2.5H2.5v11H6M10 5l3 3-3 3M13 8H6';
+// A shield: administrator tools.
+const godModeIcon =
+  'M8 1.5 13.5 3.5v4c0 3.4-2.3 5.9-5.5 7-3.2-1.1-5.5-3.6-5.5-7v-4z';
 // A toothed cog, so it never reads as the theme switch's sun.
 const settingsIcon =
   'M6.9 1.5h2.2l.4 1.8 1.5.9 1.8-.6 1.1 1.9-1.4 1.3v1.6l1.4 1.3-1.1 1.9-1.8-.6-1.5.9-.4 1.8H6.9l-.4-1.8-1.5-.9-1.8.6-1.1-1.9 1.4-1.3V7.2L1.6 5.9l1.1-1.9 1.8.6 1.5-.9zM8 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z';
@@ -462,6 +484,7 @@ function DashboardLayout({
       section: currentSection(),
       github: location.hash === importHash,
       scheduledJobs: isScheduledJobsRoute(location.hash),
+      integration: integrationPage(location.hash),
     }),
   );
   const {
@@ -475,6 +498,7 @@ function DashboardLayout({
     notice,
     menu,
     scheduledJobs,
+    integration,
   } = state;
   const consumeCommand = useCallback(
     () => dispatch({ type: 'command-consumed' }),
@@ -525,8 +549,7 @@ function DashboardLayout({
     section === 'members' || section === 'settings'
       ? null
       : sections[section].Page;
-  const inSettings =
-    section === 'settings' || section === 'members' || section === 'developers';
+  const inSettings = section === 'settings' || section === 'members';
   const available = (Object.keys(sections) as FeatureSection[]).filter(
     (key) => !visit || key !== 'developers',
   );
@@ -586,6 +609,7 @@ function DashboardLayout({
         section: currentSection(),
         github: location.hash === importHash,
         scheduledJobs: isScheduledJobsRoute(location.hash),
+        integration: integrationPage(location.hash),
       });
       window.scrollTo(0, 0);
     }
@@ -657,8 +681,8 @@ function DashboardLayout({
       (other) => other.name === item.name && other.slug !== item.slug,
     );
   // Where you work, opened in place above the profile row: switch project or
-  // workspace, Documentation and sign out. Everything you manage lives in
-  // Settings, the row just below.
+  // workspace, then Documentation and a sign-out icon. Everything you manage
+  // lives in Settings, the row just below; God Mode sits at the page's top.
   const profilePanel = (
     <section
       id="profile-panel"
@@ -696,7 +720,16 @@ function DashboardLayout({
                   {item.name}
                   {nameTwin(item) && <small>{item.slug}</small>}
                 </span>
-                {open && <small className="ml-auto">Open</small>}
+                {open && (
+                  <svg
+                    className="console-icon ml-auto shrink-0 text-(--graph)"
+                    viewBox="0 0 16 16"
+                    aria-label="Open now"
+                    role="img"
+                  >
+                    <path d="M3 8.5 6.5 12 13 4.5" />
+                  </svg>
+                )}
               </button>
             );
           })}
@@ -707,7 +740,7 @@ function DashboardLayout({
           type="button"
           variant="ghost"
           size="sm"
-          className="justify-self-start"
+          className="profile-new justify-self-start"
           disabled={!canCreateWorkspace(organizations)}
           title={
             canCreateWorkspace(organizations)
@@ -722,33 +755,44 @@ function DashboardLayout({
             dispatch({ type: 'dialog-opened', dialog: 'new-workspace' })
           }
         >
-          New workspace
+          + New workspace
         </Button>
       )}
       <div className="profile-links">
         <a href="/docs">Documentation</a>
-        {account.admin && !visit && <a href="/admin">God Mode</a>}
+        {demo ? (
+          <a
+            href="/"
+            className="profile-exit"
+            aria-label="Exit demo"
+            title="Exit demo"
+          >
+            <svg
+              className="console-icon"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+            >
+              <path d={signOutIcon} />
+            </svg>
+          </a>
+        ) : (
+          <button
+            type="button"
+            className="profile-exit"
+            aria-label="Sign out"
+            title="Sign out"
+            onClick={() => void accountAction('/sign-out')}
+          >
+            <svg
+              className="console-icon"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+            >
+              <path d={signOutIcon} />
+            </svg>
+          </button>
+        )}
       </div>
-      {demo ? (
-        <Button
-          asChild
-          variant="ghost"
-          size="sm"
-          className="justify-self-start"
-        >
-          <a href="/">Exit demo</a>
-        </Button>
-      ) : (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="justify-self-start"
-          onClick={() => void accountAction('/sign-out')}
-        >
-          Sign out
-        </Button>
-      )}
     </section>
   );
 
@@ -800,6 +844,17 @@ function DashboardLayout({
         },
       ],
     },
+    {
+      name: 'Integrations',
+      items: available.includes('developers')
+        ? integrationPages.map((item) => ({
+            label: item.label,
+            href: item.hash,
+            icon: integrationIcons[item.page],
+            current: section === 'developers' && integration === item.page,
+          }))
+        : [],
+    },
   ].filter((group) => group.items.length);
   // Settings: your account first, then what you manage in this workspace.
   const settingsLinks = [
@@ -816,16 +871,6 @@ function DashboardLayout({
             href: '#members',
             icon: membersIcon,
             current: section === 'members',
-          },
-        ]
-      : []),
-    ...(available.includes('developers')
-      ? [
-          {
-            label: sections.developers.label,
-            href: '#developers',
-            icon: sections.developers.icon,
-            current: section === 'developers',
           },
         ]
       : []),
@@ -1222,6 +1267,20 @@ function DashboardLayout({
         tabIndex={0}
         aria-label="Project content"
       >
+        {account.admin && !visit && (
+          <div className="god-mode-bar">
+            <a href="/admin">
+              <svg
+                className="console-icon"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <path d={godModeIcon} />
+              </svg>
+              God Mode
+            </a>
+          </div>
+        )}
         {visit && (
           <section className="admin-visit">
             <strong>God Mode · {account.workspace.name}</strong>

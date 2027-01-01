@@ -491,7 +491,7 @@ export function Documentation() {
           service instead of adding a second server. The agent keeps running
           when you close the browser or assistant. Machine setup grants no
           assistant access. For assistant access, separately authorize a tool
-          under <a href="/app#developers?mcp">Integrations → Assistants</a>.
+          under <a href="/app#developers?mcp">Integrations → AI agents</a>.
         </p>
         <p>
           The installer connects one machine, starts the agent and verifies its
@@ -1074,7 +1074,7 @@ export function Documentation() {
         </p>
         <p>
           Set <code>DOWNBAD_TOKEN</code> in the client environment using your
-          secret manager. In Integrations → Assistants, select Codex, Cursor or
+          secret manager. In Integrations → AI agents, select Codex, Cursor or
           Claude Code. Copy the configuration into the indicated file and
           restart the client. For Codex, add this to{' '}
           <code>~/.codex/config.toml</code>.
@@ -1145,11 +1145,12 @@ bearer_token_env_var = "DOWNBAD_TOKEN"`}</code>
           changes.
         </p>
         <p>
-          Revoke access in Integrations → Connections. The CLI stores plaintext
-          credentials in your private user configuration directory. Keep it
-          protected. Use <code>downbad logout</code> to remove local CLI access
-          or <code>downbad logout --mcp</code> for the assistant. For scoped
-          keys use <code>downbad login --key</code> or supply{' '}
+          Revoke access under Integrations → AI agents or API &amp; CLI → CLI.
+          The CLI stores plaintext credentials in your private user
+          configuration directory. Keep it protected. Use{' '}
+          <code>downbad logout</code> to remove local CLI access or{' '}
+          <code>downbad logout --mcp</code> for the assistant. For scoped keys
+          use <code>downbad login --key</code> or supply{' '}
           <code>DOWNBAD_TOKEN</code> through a secret manager for automation.
           Never paste keys or codes into chat.
         </p>

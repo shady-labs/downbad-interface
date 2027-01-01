@@ -30,28 +30,38 @@ export function LastTool({ item }: { item: DeveloperKey }) {
   );
 }
 
+// Assistants (MCP) show under AI agents and CLI logins under API & CLI; both
+// are browser grants that count toward the same 25 active credentials.
+const clientCopy = {
+  mcp: {
+    title: 'Connected assistants',
+    login: 'downbad login --mcp',
+    what: 'an assistant',
+  },
+  cli: { title: 'Signed-in CLIs', login: 'downbad login', what: 'the CLI' },
+};
+
 export function Connections({
   keys,
+  client,
   revoke,
 }: {
   keys: DeveloperKey[];
+  client: 'mcp' | 'cli';
   revoke(key: DeveloperKey): void;
 }) {
   const [history, showHistory] = useState(false);
   const now = Date.now();
-  const clients = keys.filter((k) => k.client === 'cli' || k.client === 'mcp');
+  const copy = clientCopy[client];
+  const clients = keys.filter((k) => k.client === client);
   const active = (k: DeveloperKey) => !k.revoked && k.expires > now;
   return (
     <>
-      <h2>Browser grants</h2>
       <p className="hint">
-        Active credentials · {keys.filter(active).length} / 25 shared with{' '}
+        Run <code>{copy.login}</code> to connect {copy.what}, then open the link
+        from your own terminal. Active credentials ·{' '}
+        {keys.filter(active).length} / 25, shared with{' '}
         <a href="#developers?api">script keys</a>.
-      </p>
-      <p className="hint">
-        Run <code>downbad login</code> for the CLI or{' '}
-        <code>downbad login --mcp</code> for an assistant. Open the link from
-        your own terminal.
       </p>
       {clients.some((k) => !active(k)) && (
         <Button
@@ -64,7 +74,7 @@ export function Connections({
         </Button>
       )}
       <Table
-        title="Connected clients"
+        title={copy.title}
         columns={['Client', 'Permissions', 'Last used', 'Expires', 'Actions']}
         rows={clients
           .filter((k) => history || active(k))
