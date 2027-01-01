@@ -21,10 +21,13 @@
   widget in one place) and Activity (assistant changes and API calls). Settings
   has its own page for Account (sign-in methods, times, claiming a legacy
   project) and Organization. The profile menu only switches projects and
-  workspaces, with Documentation and a sign-out icon, and a small icon beside it
-  switches theme. God Mode sits at the top right of every page for
-  administrators. The sidebar has a fine paper grain, yellow in Light, and cards
-  carry a fainter one.
+  workspaces, with Documentation and a sign-out icon. The top right of every
+  page has God Mode for administrators and a sliding Night/Light switch. The
+  sidebar has a fine paper grain, yellow in Light, and cards carry a fainter
+  one.
+- Light uses a warmer marigold gold for bars, the logo and marks instead of
+  olive. A new sea-glass teal marks links in text, maintenance and monitoring
+  states, and additional check locations beside the primary.
 - Link Community Probes from radar. Show how to sign in for an invited trial,
   when the review queue is full, and how to see a decision or withdraw.
   Reviewers can decline a pending application separately from revoking a probe.

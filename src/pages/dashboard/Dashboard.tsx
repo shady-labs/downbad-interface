@@ -28,7 +28,7 @@ import {
 import { ActionForm, field } from '../../components/forms.tsx';
 import { Brand } from '../../components/Brand.tsx';
 import { Loading } from '../../ui/feedback.tsx';
-import type { Account, Session } from '../../shared/contracts.ts';
+import type { Account, Session, Theme } from '../../shared/contracts.ts';
 import { HttpError, errorMessage, makeRequest } from '../../shared/http.ts';
 import type { Request } from '../../shared/http.ts';
 import {
@@ -272,6 +272,44 @@ const integrationIcons: Record<IntegrationPage, string> = {
   activity:
     'M2 3.5h7M2 7h5M2 10.5h4M11.5 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM11.5 9.5V11l1 .7',
 };
+/**
+ * Night and Light as one sliding switch: the knob carries the current
+ * theme's icon and glides to the other side when pressed. Checked is Night.
+ */
+function ThemeSwitch({
+  theme,
+  choose,
+}: {
+  theme: Theme;
+  choose(theme: Theme): void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      className="theme-switch"
+      aria-checked={theme === 'graphite'}
+      aria-label="Night theme"
+      title={themeToggleLabel(theme)}
+      onClick={() => choose(otherTheme(theme))}
+    >
+      <svg className="theme-switch-sun" viewBox="0 0 16 16" aria-hidden="true">
+        <path d={sunIcon} />
+      </svg>
+      <svg className="theme-switch-moon" viewBox="0 0 16 16" aria-hidden="true">
+        <path d={moonIcon} />
+      </svg>
+      <span className="theme-switch-knob" aria-hidden="true">
+        <svg viewBox="0 0 16 16">
+          <path d={theme === 'light' ? sunIcon : moonIcon} />
+        </svg>
+      </span>
+    </button>
+  );
+}
+const sunIcon =
+  'M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1';
+const moonIcon = 'M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z';
 // A door with an arrow leaving it.
 const signOutIcon = 'M6 2.5H2.5v11H6M10 5l3 3-3 3M13 8H6';
 // A shield: administrator tools.
@@ -1238,25 +1276,6 @@ function DashboardLayout({
                   <path d="m4 10 4-4 4 4" />
                 </svg>
               </button>
-              <button
-                className="rail-theme-toggle"
-                type="button"
-                aria-label={themeToggleLabel(theme)}
-                title={themeToggleLabel(theme)}
-                onClick={() => setTheme(otherTheme(theme))}
-              >
-                <svg
-                  className="console-icon"
-                  viewBox="0 0 16 16"
-                  aria-hidden="true"
-                >
-                  {theme === 'light' ? (
-                    <path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z" />
-                  ) : (
-                    <path d="M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1" />
-                  )}
-                </svg>
-              </button>
             </div>
           </div>
         </div>
@@ -1267,9 +1286,9 @@ function DashboardLayout({
         tabIndex={0}
         aria-label="Project content"
       >
-        {account.admin && !visit && (
-          <div className="god-mode-bar">
-            <a href="/admin">
+        <div className="page-tools">
+          {account.admin && !visit && (
+            <a className="god-mode-link" href="/admin">
               <svg
                 className="console-icon"
                 viewBox="0 0 16 16"
@@ -1279,8 +1298,9 @@ function DashboardLayout({
               </svg>
               God Mode
             </a>
-          </div>
-        )}
+          )}
+          <ThemeSwitch theme={theme} choose={setTheme} />
+        </div>
         {visit && (
           <section className="admin-visit">
             <strong>God Mode · {account.workspace.name}</strong>

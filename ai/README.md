@@ -121,8 +121,10 @@ before and after a change that touches loading; do not guess.
   never pure black or neutral grey. Backgrounds carry only the faint whisper
   dots; the sign-in console keeps its grid and dashboard sidebar and cards a
   fine paper grain (`grain.png`). Preserve Geist Mono, pixel artwork and
-  yellow/purple/coral signal colors. Pair color with text. Missing readings stay
-  blank.
+  yellow/purple/coral signal colors; sea-glass teal (`--teal`) is the one
+  non-health color, for inline links, maintenance and monitoring pills and
+  comparison series. In Light, gold ink is marigold `--graph`, never olive. Pair
+  color with text. Missing readings stay blank.
 - Give each screen a clear task and next action. Remove repeated instructions,
   decorative cards, redundant labels and generic filler. Explain consequences
   where the user decides.
@@ -287,19 +289,20 @@ builder as Servers → Embed) and Activity (assistant changes and API calls).
 Settings (`#settings`) is one row above the profile: Account (sign-in, times,
 the rare legacy claim) and Organization (`#members`). The profile row only
 switches projects and workspaces, links Documentation and signs out from an
-icon; a small sun/moon icon beside it switches theme. Administrators get a God
-Mode link at the top right of every page. The sidebar and cards carry a fine
-random paper grain from a 256px grey tile behind their contents: soft light in
-Night, yellow fibres in Light, fainter on cards. The ⌘ in the search keycap is
-drawn at the K's cap height. The frosted search is the one glass surface. The
-rail never scrolls or shows a scrollbar: only the page list scrolls when the
-window is short, with a fade at the cut edge. It is 16.5rem wide and can be
-dragged between 14rem and 24rem (arrow keys on the edge, double-click resets);
-the width is saved per browser. Open, the logo is static and the rail icon
-collapses it. Collapsed, the logo is the expand button and turns into the same
-rail icon after a short rest. Motion answers an action: the rail eases, groups
-unfold, a new page fades in and the theme cross-fades; reduced motion gets the
-end state. The dark theme is shown as Night; its stored value stays `graphite`.
+icon. The top right of every page holds the page tools: God Mode for
+administrators, then a sun/moon switch whose knob glides across, squeezes when
+pressed and turns its icon on arrival. The sidebar and cards carry a fine random
+paper grain from a 256px grey tile behind their contents: soft light in Night,
+yellow fibres in Light, fainter on cards. The ⌘ in the search keycap is drawn at
+the K's cap height. The frosted search is the one glass surface. The rail never
+scrolls or shows a scrollbar: only the page list scrolls when the window is
+short, with a fade at the cut edge. It is 16.5rem wide and can be dragged
+between 14rem and 24rem (arrow keys on the edge, double-click resets); the width
+is saved per browser. Open, the logo is static and the rail icon collapses it.
+Collapsed, the logo is the expand button and turns into the same rail icon after
+a short rest. Motion answers an action: the rail eases, groups unfold, a new
+page fades in and the theme cross-fades; reduced motion gets the end state. The
+dark theme is shown as Night; its stored value stays `graphite`.
 
 UI parts come from shadcn: owned source in `src/ui/shadcn/` on Radix, restyled
 through shadcn's token names in `tailwind.css`, which point at the cartridge

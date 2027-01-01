@@ -389,7 +389,10 @@ function CompareRegions({
                 key={span}
                 points={points}
                 label={location + ' response history'}
-                className="my-2 h-14"
+                className={
+                  'my-2 h-14' +
+                  (source.region === regions.primary ? '' : ' plot-compare')
+                }
               />
             )}
           </section>

@@ -26,6 +26,11 @@
   --glass-shadow: 4px 4px 0 #050408;
   --healthy: var(--action-fill);
   --healthy-surface: #231d0b;
+  /* Sea-glass teal: neutral information, links and comparison series. It is
+     never a health signal, so it sits beside yellow, purple and coral. */
+  --teal: #5fb8a8;
+  --teal-ink: #8fd6c8;
+  --teal-surface: #14302b;
   --attention: var(--console-purple);
   --attention-surface: var(--console-purple-panel);
   --red: #ffaaa0;
@@ -82,8 +87,12 @@
   --signal-up: #688b3d;
   --signal-degraded: #a36924;
   --signal-down: #bb5144;
-  /* The one gold for text and lines on paper: 5.3:1 against the page. */
-  --graph: #7a5e00;
+  /* Marigold for bars, marks and the logo on paper: warm gold rather than
+     olive, 3.1:1 on cards so shapes stay legible. */
+  --graph: #b88400;
+  --teal: #2f7f73;
+  --teal-ink: #246b60;
+  --teal-surface: #dcefea;
 }
 :root[data-theme='light'],
 .status-review[data-theme='light'] {
@@ -154,6 +163,10 @@
   background: var(--attention-surface);
   color: var(--attention);
 }
+.pill:is(.maintenance, .monitoring) {
+  background: var(--teal-surface);
+  color: var(--teal-ink);
+}
 
 :focus-visible {
   outline: 2px solid var(--focus);
@@ -200,8 +213,17 @@
   --plot: var(--signal-idle);
   --plot-ink: var(--muted);
 }
+/* A comparison series, such as an additional check location, draws its
+   healthy readings in teal so it never reads as the primary. */
+.plot-compare [data-tone='healthy'] {
+  --plot: var(--teal);
+  --plot-ink: var(--teal);
+}
 [data-theme='light'] [data-tone='healthy'] {
   --plot-ink: var(--graph);
+}
+[data-theme='light'] .plot-compare [data-tone='healthy'] {
+  --plot-ink: var(--teal);
 }
 [data-theme='light'] [data-tone='degraded'] {
   --plot-ink: #6439a0;
