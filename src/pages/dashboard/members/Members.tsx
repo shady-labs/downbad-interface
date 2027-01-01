@@ -313,7 +313,7 @@ export default function Members({
           <CardTitle id="projects-heading" className="m-0">
             Projects
           </CardTitle>
-          <CardDescription className="m-0">
+          <CardDescription className="col-span-full m-0">
             Each project has its own monitors, servers and alerts. Owners and
             admins open every project; members open the ones chosen for them.
           </CardDescription>
@@ -338,7 +338,7 @@ export default function Members({
                 className="flex flex-wrap items-center justify-between gap-2 py-2 border-0 border-b border-solid border-line last:border-b-0"
               >
                 <span>
-                  {project.name}
+                  <strong>{project.name}</strong>
                   {project.slug === current && (
                     <small className="text-muted"> · Open now</small>
                   )}
@@ -375,7 +375,7 @@ export default function Members({
               return (
                 <li
                   key={member.handle}
-                  className="grid gap-1 py-2 border-0 border-b border-solid border-line"
+                  className="grid gap-1 py-2 border-0 border-b border-solid border-line last:border-b-0"
                 >
                   <span>
                     <strong>{member.name}</strong>{' '}

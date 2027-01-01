@@ -179,7 +179,12 @@ export function Passkeys({
       )}
       {!adding && data && (
         <>
-          <h3>Saved passkeys ({data.passkeys.length})</h3>
+          <h3>
+            Passkeys{' '}
+            <span className="ml-1 font-normal text-muted tabular-nums">
+              {data.passkeys.length}
+            </span>
+          </h3>
           {data.passkeys.map(({ id, label, createdAt, lastUsed }, index) => (
             <Card key={id ?? index} className="gap-2 p-4">
               <strong>{label || 'Unnamed passkey'}</strong>
@@ -250,6 +255,7 @@ export function Passkeys({
           ref={addButton}
           type="button"
           variant="secondary"
+          className="justify-self-start"
           onClick={() => {
             showBackup(true);
             setSaved(false);
@@ -352,7 +358,7 @@ function SignInMethods({
                 Sign in with GitHub as <bdi>@{github.login}</bdi>.
               </p>
               {onlyGitHub ? (
-                <p className="hint">
+                <p className="text-[.8125rem] text-attention!">
                   GitHub is your only way to sign in. Save a passkey or add an
                   email before you can disconnect it.
                 </p>
@@ -406,7 +412,7 @@ function SignInMethods({
       )}
       {email.kind !== 'unsupported' && (
         <section className="grid gap-2" aria-label="Sign-in email">
-          <h3>Sign-in email</h3>
+          <h3>Email</h3>
           {email.kind === 'set' ? (
             <p>
               <bdi>{email.address}</bdi> can receive a one-time sign-in link.
@@ -476,7 +482,7 @@ function SignInMethods({
             </div>
           )}
           {onlyMethod && (
-            <p className="hint">
+            <p className="text-[.8125rem] text-attention!">
               This email is your only way to sign in. Save a passkey before you
               can remove it.
             </p>

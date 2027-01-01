@@ -29,6 +29,13 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- Settings pass: page headers with two actions, such as Organization's Rename
+  workspace and Invite, no longer stack one button on top of the other. The
+  settings sub-navigation marks the open page by text and icon colour only, like
+  the sidebar. Account groups email, GitHub and passkeys under Sign-in methods
+  with small section labels, warns in the attention colour when one method is
+  the only way in, and keeps Save a passkey at its own width. Project names read
+  bold like people's names, and the last person has no trailing divider.
 - Activity pass: the approvals heading, policy line, workspace line and Refresh
   move into the first list's header, the collapsed Activity history wrapper is
   gone, successful tool calls read Succeeded in the healthy colour, and an empty

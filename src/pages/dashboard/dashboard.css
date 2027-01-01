@@ -380,7 +380,6 @@
   font-weight: 600;
 }
 .settings-nav a[aria-current='page'] {
-  background: var(--surface);
   color: var(--text);
   font-weight: 600;
 }
@@ -976,7 +975,6 @@
     color 120ms ease-out;
 }
 .settings-nav a:hover {
-  background: var(--surface);
   color: var(--text);
 }
 .settings-nav a:focus-visible {

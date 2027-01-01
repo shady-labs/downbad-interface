@@ -30,8 +30,14 @@ export default function AccountSettings({
         title="Account"
         description="How you sign in and how times read"
       />
-      <Card role="region" aria-label="Sign-in">
-        <CardContent className="grid gap-3">
+      <Card role="region" aria-labelledby="sign-in-title">
+        <CardHeader>
+          <CardTitle id="sign-in-title" className="m-0">
+            Sign-in methods
+          </CardTitle>
+        </CardHeader>
+        {/* Each method is a small labelled section under the card's title. */}
+        <CardContent className="grid gap-5 [&_h3]:m-0 [&_h3]:text-sm [&_h3]:font-semibold">
           {direct ? (
             <Passkeys request={request} />
           ) : (
@@ -79,7 +85,10 @@ function TimesSwitch() {
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center gap-1">
-        <span id="times-switch-label" className="text-text mr-2 min-w-14">
+        <span
+          id="times-switch-label"
+          className="mr-2 min-w-14 text-sm font-semibold text-text"
+        >
           Times
         </span>
         <ToggleGroup

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Children, type ReactNode } from 'react';
 import { Brand } from './Brand.tsx';
 import { ThemeButton } from './ThemeToggle.tsx';
 
@@ -69,7 +69,9 @@ export function Heading({
         <h1 className="page-heading">{title}</h1>
         <p>{description}</p>
       </div>
-      {children}
+      {/* One group for every action: the title grid has a single action
+          cell, so two loose buttons would land on top of each other. */}
+      {Children.toArray(children).length > 0 && <div>{children}</div>}
     </header>
   );
 }
