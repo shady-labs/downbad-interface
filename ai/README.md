@@ -271,18 +271,20 @@ Build first (`node scripts/build.ts`) when the test reads built assets.
   partial issues and epics open until their full scope is verified. Never put
   private project data in public updates.
 
-## Current work · Dashboard feedback · 1 Jan 2027
+## Current work · Workspaces and projects · 1 Jan 2027
 
-[Epic #228](https://github.com/shady-labs/downbad-interface/issues/228) collects
-design feedback from AI review skills and vibe-code tools, one issue per change
-(#215–#227). The sidebar shares one row style, with the workspace at the top and
-the account at the bottom; `.rail-menu` is `display: contents` on wide screens
-and the phone menu panel below 60rem. Monitors and Infrastructure sort worst
-first. The Monitors callout reads alert rules only while a monitor needs
-attention (`AlertCoverage`), through the same request client. The route
-`#alerts?all=monitors&new=1` opens the suggested rule for every monitor. Rate
-charts use `rateCeiling`; percentages stay 0–100. No API change. Rollback:
-revert the PR.
+Part of
+[organizations #173](https://github.com/shady-labs/downbad-interface/issues/173).
+The dashboard calls the API's organization a **workspace** and its workspace a
+**project**; wire names, routes, the `X-Downbad-Workspace` header and `#members`
+stay. The API (downbad-infra#219, deployed) creates and renames projects (10 per
+workspace, owners and admins) and workspaces (5 owned per person). The switcher
+groups projects under each workspace with New project and New workspace; both
+dialogs create, then select the new project through
+`/app/auth/workspace/select`. People & projects lists projects (rename) and
+people: admin is full access, member is chosen projects. The demo shows two
+sample workspaces and sends nothing. Rollback: revert the web PR; the API keeps
+older dashboards working.
 
 ## Current work · Community Probes · 1 Jan 2027
 
@@ -396,11 +398,11 @@ The API (downbad-infra #191–#195) owns roles, invitations, removal, member
 projects and history; the dashboard only shows what a role allows and sends the
 role it displayed, so a stale screen gets a conflict. The `#invite=` token is
 taken from the address bar when the dashboard module loads, kept in memory
-through sign-in and never stored. Members is a lazy dashboard section at
-`#members`, reached from Members & invitations in the sidebar and from Workspace
-& account; the demo shows a sample team and sends nothing. Docs add `#teams`,
-which also feeds `/docs/teams.md` and `/llms.txt`. Release after the API PR is
-deployed. Rollback: revert this PR; the API keeps working for older clients.
+through sign-in and never stored. People & projects is a lazy dashboard section
+at `#members`, reached from the sidebar; the demo shows a sample team and sends
+nothing. Docs add `#teams`, which also feeds `/docs/teams.md` and `/llms.txt`.
+Release after the API PR is deployed. Rollback: revert this PR; the API keeps
+working for older clients.
 
 ## Current work · UX revamp · 30 Dec 2026
 

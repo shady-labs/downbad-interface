@@ -51,7 +51,7 @@ import type { FeatureProps } from '../contracts.ts';
 import { useResource } from '../../../shared/useResource.ts';
 
 const visibilityLabels = {
-  private: 'Workspace only',
+  private: 'Project only',
   radar: 'Public radar',
   status: 'Status page',
   both: 'Status page + public radar',
@@ -405,7 +405,7 @@ function MonitorForm({
       radar ? (paused ? 'radar paused' : 'Public radar') : '',
     ]
       .filter(Boolean)
-      .join(' + ') || 'Workspace only';
+      .join(' + ') || 'Project only';
   return (
     <div
       id="monitor-editor"
@@ -555,7 +555,7 @@ function MonitorForm({
             )}
             {serverId && data && !host && (
               <small role="alert">
-                Check the intended server and workspace. No selection was
+                Check the intended server and project. No selection was
                 substituted.
               </small>
             )}
@@ -708,8 +708,8 @@ function MonitorForm({
                           : canAddDelhi
                             ? 'Compare a public check from the volunteer connection. Your primary still drives alerts.'
                             : delhiBeta.enabled
-                              ? 'Available for the workspace’s approved endpoint.'
-                              : 'Enable workspace opt-in under Monitors first.'}
+                              ? 'Available for the project’s approved endpoint.'
+                              : 'Enable project opt-in under Monitors first.'}
                       </small>
                     </>
                   )}
@@ -786,13 +786,13 @@ function MonitorForm({
             after {failures || '—'} failure{failures === '1' ? '' : 's'}
           </span>
           <span>
-            {audience === 'Workspace only'
-              ? 'Visible to this workspace'
+            {audience === 'Project only'
+              ? 'Visible to this project'
               : 'Listed on ' + audience}
           </span>
           {published && (
             <small>
-              Visible to visitors when the workspace status page is published.
+              Visible to visitors when the project’s status page is published.
             </small>
           )}
           {type !== 'heartbeat' && (
@@ -1208,7 +1208,7 @@ export default function Monitors({
           {!data ? (
             !error && <Loading inline label="Loading monitor…" />
           ) : !selected ? (
-            <p role="alert">That monitor is unavailable in this workspace.</p>
+            <p role="alert">That monitor is unavailable in this project.</p>
           ) : (
             <>
               <Heading
@@ -1344,7 +1344,7 @@ export default function Monitors({
               <ActionForm
                 label={
                   data.delhiBeta.enabled
-                    ? 'Withdraw workspace opt-in'
+                    ? 'Withdraw project opt-in'
                     : 'Opt in to Delhi comparisons'
                 }
                 disabled={!!error}
@@ -1353,8 +1353,8 @@ export default function Monitors({
                   await api('/community-opt-in', 'POST', { enabled });
                   notify(
                     enabled
-                      ? 'Workspace opted in. Choose Delhi on the approved monitor.'
-                      : 'Workspace opt-in withdrawn.',
+                      ? 'Project opted in. Choose Delhi on the approved monitor.'
+                      : 'Project opt-in withdrawn.',
                   );
                   refresh();
                 }}

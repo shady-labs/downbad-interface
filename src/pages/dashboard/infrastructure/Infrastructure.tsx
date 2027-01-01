@@ -314,8 +314,8 @@ export default function Infrastructure({
       )}
       {data && !selected && !choosing && selection !== null && (
         <p role="alert">
-          That server is unavailable in this workspace. Check your workspace
-          before installing again.
+          That server is unavailable in this project. Check your project before
+          installing again.
           <button
             type="button"
             className="button secondary compact"
@@ -517,7 +517,7 @@ export default function Infrastructure({
             (!pairing || monitors.error ? (
               <p role="alert">
                 {monitors.data || monitors.error
-                  ? 'This monitor is unavailable. Return to the original workspace.'
+                  ? 'This monitor is unavailable. Return to the original project.'
                   : 'Checking monitor…'}
               </p>
             ) : (

@@ -42,7 +42,7 @@ export function describeChange(
   }
   if (action === 'status.theme' && target === 'status-page')
     return {
-      name: 'Workspace status page',
+      name: 'Project status page',
       title: 'Status page theme',
       before,
       after,

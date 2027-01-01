@@ -105,8 +105,8 @@ export function CLI({
         </p>
         <CodeSnippet code={cliCommands.verify} />
         <p>
-          Open the login link from your terminal. Select one workspace, check
-          the permissions and enter your terminal code. Review access under
+          Open the login link from your terminal. Select one project, check the
+          permissions and enter your terminal code. Review access under
           Connections.
         </p>
         <a href="/docs#cli">CLI guide ↗</a>

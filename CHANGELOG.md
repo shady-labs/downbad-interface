@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- A workspace now holds several projects. Switch between your own and shared
+  workspaces from the top of the sidebar, create a project or a new workspace
+  (up to 5 you own), and rename them under People & projects. Admins have full
+  access; members open only the projects chosen for them.
+
 - The dashboard sidebar groups the workspace, Search, Add monitoring, sections
   and your account; the account menu holds theme, times, documentation and sign
   out. Monitors lists the worst check first with a status summary and says when

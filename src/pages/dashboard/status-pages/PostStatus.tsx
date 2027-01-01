@@ -253,7 +253,7 @@ export function PostStatus({
         description={data.page.title + ' · ' + data.page.path}
       />
       {restored && (
-        <p role="status">Draft restored from this workspace session.</p>
+        <p role="status">Draft restored from this project session.</p>
       )}
       <div className="composer-columns">
         <ActionForm

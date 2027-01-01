@@ -13,31 +13,49 @@ import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
 import { Input } from '../../../ui/controls.tsx';
 import { Loading } from '../../../ui/feedback.tsx';
 import { Heading } from '../../../components/layout.tsx';
-import { describeEvent, memberActions, roleNames, roleScope } from './model.ts';
+import {
+  describeEvent,
+  memberActions,
+  roleNames,
+  roleScope,
+  workspaceActions,
+} from './model.ts';
 
 type Editing =
   | { kind: 'remove'; member: OrganizationMember }
   | { kind: 'role'; member: OrganizationMember }
   | { kind: 'projects'; member: OrganizationMember }
   | { kind: 'invite' }
+  | { kind: 'rename-project'; project: Workspace }
+  | { kind: 'rename-workspace' }
   | null;
 
 /**
- * People in the current project's organization. Every change names the exact
- * person and the role this screen showed, so a stale screen gets a conflict
- * instead of acting on someone whose standing changed.
+ * The current workspace (the API's organization): its projects and people.
+ * Every change names the exact person and the role this screen showed, so a
+ * stale screen gets a conflict instead of acting on someone whose standing
+ * changed.
  */
 export default function Members({
   api,
   self,
   demo,
+  current,
   leave,
+  newProject,
+  renamed,
 }: {
   api: Request;
   self: string | null;
   demo: boolean;
+  /** The project this tab has open. */
+  current: string;
   /** Called after the signed-in person leaves; their access here is gone. */
   leave(): void;
+  /** Opens the dashboard's New project dialog. */
+  newProject(): void;
+  /** Called after a rename the sidebar shows, so the session is read again. */
+  renamed(): void;
 }) {
   const load = useCallback(
     (signal: AbortSignal) =>
@@ -85,34 +103,45 @@ export default function Members({
     return (
       <>
         <Heading
-          title="Members"
-          description="People in this organization and their invitations"
+          title="People & projects"
+          description="Who can open each project in this workspace"
         />
         {error ? (
           <p role="alert">{error}</p>
         ) : (
-          <Loading inline label="Loading members…" />
+          <Loading inline label="Loading people and projects…" />
         )}
       </>
     );
   const view = data;
   const manager = view.role === 'owner' || view.role === 'admin';
+  const can = workspaceActions(view.role);
   const projectName = (slug: string) =>
     view.projects.find((p) => p.slug === slug)?.name ?? slug;
 
   return (
     <div ref={page} tabIndex={-1} className="outline-none">
       <Heading
-        title="Members"
+        title="People & projects"
         description={
           view.name +
-          ' · Your role: ' +
-          roleNames[view.role] +
-          ' (' +
-          roleScope[view.role].toLowerCase() +
-          ')'
+          ' · You are ' +
+          roleNames[view.role].toLowerCase() +
+          ': ' +
+          roleScope[view.role].toLowerCase()
         }
       >
+        {can.renameWorkspace && !demo && (
+          <button
+            type="button"
+            className="button secondary"
+            onClick={(event) =>
+              open({ kind: 'rename-workspace' }, event.currentTarget)
+            }
+          >
+            Rename workspace
+          </button>
+        )}
         {manager && (
           <button
             type="button"
@@ -203,6 +232,34 @@ export default function Members({
               }}
             />
           )}
+          {editing.kind === 'rename-project' && (
+            <Rename
+              label="Project name"
+              value={editing.project.name}
+              cancel={() => close()}
+              submit={async (name) => {
+                await write(
+                  '/organization/projects/' + editing.project.slug,
+                  'PATCH',
+                  { name },
+                );
+                if (editing.project.slug === current) return renamed();
+                refresh();
+                close('The project is now ' + name + '.');
+              }}
+            />
+          )}
+          {editing.kind === 'rename-workspace' && (
+            <Rename
+              label="Workspace name"
+              value={view.name}
+              cancel={() => close()}
+              submit={async (name) => {
+                await write('/organization', 'PATCH', { name });
+                renamed();
+              }}
+            />
+          )}
           {editing.kind === 'invite' && (
             <Invite
               projects={view.projects}
@@ -223,6 +280,57 @@ export default function Members({
           )}
         </div>
       )}
+
+      <section
+        aria-labelledby="projects-heading"
+        className="card card-body grid gap-2"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="projects-heading" className="card-title m-0">
+            Projects
+          </h2>
+          {can.manageProjects && !demo && (
+            <button
+              type="button"
+              className="button secondary compact"
+              onClick={newProject}
+            >
+              New project
+            </button>
+          )}
+        </div>
+        <p className="hint m-0">
+          Each project has its own monitors, servers and alerts. Owners and
+          admins open every project; members open the ones chosen for them.
+        </p>
+        <ul className="list-none m-0 p-0 grid">
+          {view.projects.map((project) => (
+            <li
+              key={project.slug}
+              className="flex flex-wrap items-center justify-between gap-2 py-2 border-0 border-b border-solid border-line last:border-b-0"
+            >
+              <span>
+                {project.name}
+                {project.slug === current && (
+                  <small className="text-muted"> · Open now</small>
+                )}
+              </span>
+              {can.manageProjects && !demo && (
+                <button
+                  type="button"
+                  className="button quiet compact"
+                  aria-label={'Rename ' + project.name}
+                  onClick={(e) =>
+                    open({ kind: 'rename-project', project }, e.currentTarget)
+                  }
+                >
+                  Rename
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section
         aria-labelledby="people-heading"
@@ -280,7 +388,7 @@ export default function Members({
                         open({ kind: 'remove', member }, e.currentTarget)
                       }
                     >
-                      {can.leave ? 'Leave organization' : 'Remove'}
+                      {can.leave ? 'Leave workspace' : 'Remove'}
                     </button>
                   )}
                 </span>
@@ -351,13 +459,13 @@ function RemoveMember({
   const leaving = member.handle === self;
   return (
     <ActionForm
-      label={leaving ? 'Leave organization' : 'Remove ' + member.name}
+      label={leaving ? 'Leave workspace' : 'Remove ' + member.name}
       close={cancel}
       submit={submit}
     >
       <p className="m-0">
         {leaving
-          ? 'You lose access to this organization’s projects. Your sessions and keys for them stop working.'
+          ? 'You lose access to this workspace’s projects. Your sessions and keys for them stop working.'
           : 'Their sessions and keys for these projects stop working. Monitors and history stay.'}
       </p>
       {!leaving && (
@@ -368,7 +476,7 @@ function RemoveMember({
                   (slug) => projects.find((p) => p.slug === slug)?.name ?? slug,
                 )
                 .join(', ')
-            : 'Every project in this organization'}
+            : 'Every project in this workspace'}
         </small>
       )}
     </ActionForm>
@@ -420,6 +528,35 @@ function ChangeRole({
         Owners and admins open every project. A member keeps the projects they
         already had.
       </p>
+    </ActionForm>
+  );
+}
+
+function Rename({
+  label,
+  value,
+  cancel,
+  submit,
+}: {
+  label: string;
+  value: string;
+  cancel(): void;
+  submit(name: string): Promise<void>;
+}) {
+  return (
+    <ActionForm
+      label="Save name"
+      close={cancel}
+      submit={async (data) => {
+        const name = field(data, 'name').trim();
+        if (!name) throw new Error('Enter a name.');
+        await submit(name);
+      }}
+    >
+      <label>
+        {label}
+        <Input name="name" defaultValue={value} maxLength={60} required />
+      </label>
     </ActionForm>
   );
 }
@@ -515,7 +652,7 @@ function Invite({
         <Input name="email" type="email" autoComplete="off" required />
       </label>
       <fieldset className="grid gap-1 border-0 p-0 m-0">
-        <legend>Role</legend>
+        <legend>Access</legend>
         {(['member', 'admin'] as const).map((choice) => (
           <label key={choice} className="flex gap-2 items-start">
             <input

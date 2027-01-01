@@ -17,7 +17,7 @@ const errors = {
   large:
     'This selection is too large. Limit access to fewer repositories or enter a URL.',
   invalid: 'Check the public production URL and route, then try again.',
-  disabled: 'GitHub import is unavailable in this workspace.',
+  disabled: 'GitHub import is unavailable in this project.',
   conflict: 'Setup changed. Refresh and review the current state.',
 };
 

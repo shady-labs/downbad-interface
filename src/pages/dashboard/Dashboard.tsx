@@ -40,7 +40,13 @@ import { ActivityFeed, ApprovalLink } from './integrations/ActivityFeed.tsx';
 import type { FeatureCommand } from './contracts.ts';
 
 import { importHash } from './github/callback.ts';
-import { invitationToken } from './members/model.ts';
+import {
+  canCreateWorkspace,
+  invitationToken,
+  ownedWorkspaceLimit,
+  roleNames,
+  workspaceActions,
+} from './members/model.ts';
 const Invitation = lazy(() => import('./members/Invitation.tsx'));
 // An invitation link carries its token in the fragment. Take it out of the
 // address bar once, as this module loads and before anything renders, and keep
@@ -703,7 +709,7 @@ function DashboardLayout({
       </a>
       <aside
         className={menu ? 'rail open-nav' : 'rail'}
-        aria-label="Workspace navigation"
+        aria-label="Project navigation"
       >
         <div className="rail-header flex items-center justify-between">
           <Brand href={demo ? '/demo' : '/app'} />
@@ -729,7 +735,7 @@ function DashboardLayout({
           <button
             className="rail-item workspace-picker"
             type="button"
-            aria-label={'Switch workspace. Current: ' + workspaceLabel}
+            aria-label={'Switch project. Current: ' + workspaceLabel}
             title={workspaceLabel}
             aria-haspopup="dialog"
             onClick={() =>
@@ -836,8 +842,8 @@ function DashboardLayout({
             {organization && !visit && (
               <a
                 href="#members"
-                title="Members"
-                aria-label="Members"
+                title="People & projects"
+                aria-label="People & projects"
                 aria-current={section === 'members' ? 'page' : undefined}
               >
                 <svg
@@ -847,7 +853,7 @@ function DashboardLayout({
                 >
                   <path d={membersIcon} />
                 </svg>
-                <span>Members</span>
+                <span>People &amp; projects</span>
               </a>
             )}
           </nav>
@@ -877,7 +883,7 @@ function DashboardLayout({
         ref={main}
         id="main-content"
         tabIndex={0}
-        aria-label="Workspace content"
+        aria-label="Project content"
       >
         {visit && (
           <section className="admin-visit">
@@ -887,7 +893,7 @@ function DashboardLayout({
               className="button secondary compact"
               onClick={() => void exitVisit()}
             >
-              Exit workspace
+              Exit project
             </button>
           </section>
         )}
@@ -947,23 +953,32 @@ function DashboardLayout({
                 api={api}
                 self={account.user.handle ?? null}
                 demo={Boolean(demo)}
+                current={account.workspace.slug}
                 leave={() => {
                   if (!retire()) return;
                   announceChange('session');
                   location.replace('/app');
+                }}
+                newProject={() =>
+                  dispatch({ type: 'dialog-opened', dialog: 'new-project' })
+                }
+                renamed={() => {
+                  if (!retire()) return;
+                  announceChange('session');
+                  location.reload();
                 }}
               />
             </Suspense>
           ) : (
             <p role="alert">
               {visit
-                ? 'Members requires a direct workspace session.'
-                : 'This workspace does not belong to an organization yet.'}
+                ? 'People & projects needs a direct session.'
+                : 'This project isn’t part of a workspace yet.'}
             </p>
           )
         ) : !Page || !available.includes(section) ? (
           <p role="alert">
-            Developer access requires a direct workspace session.
+            Developer access requires a direct project session.
           </p>
         ) : (
           <SetupContext.Provider
@@ -1087,22 +1102,46 @@ function DashboardLayout({
       )}
       {dialog === 'switch' && (
         <Modal
-          title="Switch workspace"
+          title="Switch project"
           close={() => dispatch({ type: 'dialog-closed' })}
         >
           <section className="rail-menu-body" aria-label="Projects">
             <h3 tabIndex={-1} ref={menuHeading}>
-              {organizations.length
-                ? 'Organizations and projects'
-                : 'Workspaces'}
+              {organizations.length ? 'Workspaces and projects' : 'Projects'}
             </h3>
             {projectGroups.map(({ org, projects }) => (
-              <div key={org?.slug ?? 'workspaces'} className="grid gap-2">
-                {org && organizations.length > 1 && (
-                  <h4 className="m-0">
-                    {org.name}{' '}
-                    <small className="text-muted">· {org.role}</small>
-                  </h4>
+              <div key={org?.slug ?? 'projects'} className="grid gap-2">
+                {org && (
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h4 className="m-0">
+                      {org.name}{' '}
+                      <small className="text-muted font-[400]">
+                        · {roleNames[org.role]}
+                      </small>
+                    </h4>
+                    {org.slug === organization?.slug &&
+                      workspaceActions(org.role).manageProjects &&
+                      !demo &&
+                      !visit && (
+                        <button
+                          type="button"
+                          className="button quiet compact"
+                          onClick={() =>
+                            dispatch({
+                              type: 'dialog-opened',
+                              dialog: 'new-project',
+                            })
+                          }
+                        >
+                          New project
+                        </button>
+                      )}
+                  </div>
+                )}
+                {projects.length === 0 && (
+                  <p className="hint m-0">
+                    No projects chosen for you yet. Ask an owner or admin.
+                  </p>
                 )}
                 {projects.map((item) => (
                   <button
@@ -1121,7 +1160,7 @@ function DashboardLayout({
                     }
                   >
                     {item.name}
-                    {item.slug === account.workspace.slug && ' · Current'}
+                    {item.slug === account.workspace.slug && ' · Open now'}
                     {account.workspaces.some(
                       (other) =>
                         other.name === item.name && other.slug !== item.slug,
@@ -1130,6 +1169,29 @@ function DashboardLayout({
                 ))}
               </div>
             ))}
+            {organizations.length > 0 && !demo && !visit && (
+              <div className="grid gap-1 pt-2 border-t border-line">
+                <button
+                  type="button"
+                  className="button secondary compact justify-self-start"
+                  disabled={!canCreateWorkspace(organizations)}
+                  onClick={() =>
+                    dispatch({ type: 'dialog-opened', dialog: 'new-workspace' })
+                  }
+                >
+                  New workspace
+                </button>
+                <small className="text-muted">
+                  {canCreateWorkspace(organizations)
+                    ? 'For a separate team or client. You can own ' +
+                      ownedWorkspaceLimit +
+                      '.'
+                    : 'You own ' +
+                      ownedWorkspaceLimit +
+                      ' workspaces, the most allowed. Leave one or make someone else its owner first.'}
+                </small>
+              </div>
+            )}
           </section>
           {!demo && !visit && (
             <details>
@@ -1140,24 +1202,95 @@ function DashboardLayout({
                   dispatch({ type: 'dialog-opened', dialog: 'link' })
                 }
               >
-                Claim a legacy workspace
+                Claim a project with a legacy key
               </button>
             </details>
           )}
         </Modal>
       )}
-      {dialog === 'link' && (
+      {dialog === 'new-project' && organization && (
         <Modal
-          title="Claim a legacy workspace"
+          title="New project"
           close={() => dispatch({ type: 'dialog-closed' })}
         >
           <p>
-            Use the original workspace key for an unclaimed workspace or one you
-            already own. This adds it to your account and opens it. Invitations
-            and developer keys cannot claim ownership.
+            A project has its own monitors, servers, alerts and status page.
+            Every owner and admin of {organization.name} can open it; choose
+            which members can under People &amp; projects.
           </p>
           <ActionForm
-            label="Claim workspace"
+            label="Create project"
+            close={() => dispatch({ type: 'dialog-closed' })}
+            submit={async (data) => {
+              const created = await api<{ slug: string }>(
+                '/organization/projects',
+                'POST',
+                { name: field(data, 'name').trim() },
+              );
+              await accountAction('/workspace/select', { slug: created.slug });
+            }}
+          >
+            <label>
+              Project name
+              <Input
+                name="name"
+                maxLength={60}
+                placeholder="Billing"
+                autoComplete="off"
+                required
+              />
+            </label>
+          </ActionForm>
+        </Modal>
+      )}
+      {dialog === 'new-workspace' && (
+        <Modal
+          title="New workspace"
+          close={() => dispatch({ type: 'dialog-closed' })}
+        >
+          <p>
+            You become its owner and it starts with one project. Your other
+            workspaces stay as they are.
+          </p>
+          <ActionForm
+            label="Create workspace"
+            close={() => dispatch({ type: 'dialog-closed' })}
+            submit={async (data) => {
+              const created = await api<{ project: { slug: string } }>(
+                '/organizations',
+                'POST',
+                { name: field(data, 'name').trim() },
+              );
+              await accountAction('/workspace/select', {
+                slug: created.project.slug,
+              });
+            }}
+          >
+            <label>
+              Workspace name
+              <Input
+                name="name"
+                maxLength={60}
+                placeholder="Acme client work"
+                autoComplete="off"
+                required
+              />
+            </label>
+          </ActionForm>
+        </Modal>
+      )}
+      {dialog === 'link' && (
+        <Modal
+          title="Claim a project with a legacy key"
+          close={() => dispatch({ type: 'dialog-closed' })}
+        >
+          <p>
+            Use the original key of an unclaimed project or one you already own.
+            This adds it to your account and opens it. Invitations and developer
+            keys cannot claim ownership.
+          </p>
+          <ActionForm
+            label="Claim project"
             close={() => dispatch({ type: 'dialog-closed' })}
             submit={async (data) => {
               try {
@@ -1171,8 +1304,8 @@ function DashboardLayout({
                 )
                   throw new Error(
                     err.status === 409
-                      ? 'This workspace already belongs to another account.'
-                      : 'Check the original workspace key and try again.',
+                      ? 'This project already belongs to another account.'
+                      : 'Check the original project key and try again.',
                   );
                 deny();
                 return;
@@ -1184,7 +1317,7 @@ function DashboardLayout({
             }}
           >
             <label>
-              Legacy workspace key
+              Legacy project key
               <Input
                 name="key"
                 type="password"

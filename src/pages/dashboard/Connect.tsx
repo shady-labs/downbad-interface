@@ -196,7 +196,7 @@ function Review({
     if (slug === workspace || pending.current) return;
     if (
       !window.confirm(
-        'Switch workspace? This clears your coverage selection, typed endpoint and code. You will need to review setup again.',
+        'Switch project? This clears your coverage selection, typed endpoint and code. You will need to review setup again.',
       )
     )
       return;
@@ -268,7 +268,7 @@ function Review({
       if (err instanceof HttpError && err.status === 410) setExpired(true);
       else if (err instanceof HttpError && err.status === 409 && combined) {
         setFailure(
-          'Unable to approve this combination. Review the server and existing checks for this endpoint. Check workspace limits and look for paused, public or duplicate monitors.',
+          'Unable to approve this combination. Review the server and existing checks for this endpoint. Check project limits and look for paused, public or duplicate monitors.',
         );
       } else if (err instanceof HttpError && err.status === 400 && combined) {
         setFailure(
@@ -315,7 +315,7 @@ function Review({
         <p role="alert">
           {stage
             ? 'Check this machine in Infrastructure. Restart setup only if the registration expired before it was claimed.'
-            : 'Check Infrastructure in the selected workspace before retrying on the intended host. An existing URL check alone does not confirm installation.'}
+            : 'Check Infrastructure in the selected project before retrying on the intended host. An existing URL check alone does not confirm installation.'}
         </p>
         <div className="actions">
           {data?.name && !data.serverId ? (
@@ -483,7 +483,7 @@ function Review({
       >
         {reconfirm && (
           <p role="status">
-            Workspace changed. Your previous choices and any typed endpoint were
+            Project changed. Your previous choices and any typed endpoint were
             cleared. Review the destination and confirm coverage again.
           </p>
         )}

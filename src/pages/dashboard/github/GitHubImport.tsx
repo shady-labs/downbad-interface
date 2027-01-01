@@ -398,8 +398,8 @@ export default function GitHubImport({
         !lists?.issue &&
         (!status.enabled ? (
           <p>
-            GitHub import isn’t enabled for this workspace. You can still
-            monitor a public URL.
+            GitHub import isn’t enabled for this project. You can still monitor
+            a public URL.
           </p>
         ) : !status.connected ? (
           <div className="card card-body grid gap-4">
@@ -595,9 +595,8 @@ export default function GitHubImport({
         <details>
           <summary>Disconnect GitHub</summary>
           <p>
-            Stop pending setup in this workspace. To revoke access or close a
-            PR, use GitHub. Existing checks keep running until paused in
-            Monitors.
+            Stop pending setup in this project. To revoke access or close a PR,
+            use GitHub. Existing checks keep running until paused in Monitors.
           </p>
           <button
             className="button danger compact"

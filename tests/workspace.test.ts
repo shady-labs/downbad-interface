@@ -48,9 +48,11 @@ import type { ServerWidget } from '../src/shared/contracts.ts';
 import { usePreferences } from '../src/shared/preferences.ts';
 import { dayLabel, exactTime, time } from '../src/shared/time.ts';
 import {
+  canCreateWorkspace,
   describeEvent,
   invitationToken,
   memberActions,
+  workspaceActions,
 } from '../src/pages/dashboard/members/model.ts';
 import type { OrganizationView } from '../src/shared/contracts.ts';
 import {
@@ -600,7 +602,7 @@ test('human-readable changes resolve exact resource IDs, never the first name', 
         after: 'graphite',
       }),
     ).name,
-    'Workspace status page',
+    'Project status page',
   );
 });
 
@@ -1622,6 +1624,49 @@ test('invitation links are read from the fragment exactly and history never show
   );
 });
 
+test('workspaces cap ownership, not membership, and only managers change projects', () => {
+  const owned = (n: number, extra = 0) => [
+    ...Array.from({ length: n }, (_, i) => ({
+      slug: 'o' + i,
+      name: 'Own ' + i,
+      role: 'owner' as const,
+    })),
+    ...Array.from({ length: extra }, (_, i) => ({
+      slug: 'm' + i,
+      name: 'Shared ' + i,
+      role: 'member' as const,
+    })),
+  ];
+  assert.equal(canCreateWorkspace(owned(4, 6)), true);
+  assert.equal(canCreateWorkspace(owned(5)), false);
+  assert.deepEqual(workspaceActions('owner'), {
+    manageProjects: true,
+    renameWorkspace: true,
+  });
+  assert.deepEqual(workspaceActions('admin'), {
+    manageProjects: true,
+    renameWorkspace: false,
+  });
+  assert.deepEqual(workspaceActions('member'), {
+    manageProjects: false,
+    renameWorkspace: false,
+  });
+  const event = (action: 'project' | 'rename', detail: string) =>
+    describeEvent({
+      id: action,
+      action,
+      detail,
+      created: 0,
+      actor: { name: 'Ada', handle: 'ada' },
+      target: null,
+    });
+  assert.equal(event('project', 'created Billing'), 'Ada created Billing');
+  assert.equal(
+    event('rename', 'Acme → Acme Labs'),
+    'Ada renamed the workspace: Acme → Acme Labs',
+  );
+});
+
 test('the demo shows a sample team and never sends invitations or changes members', () => {
   const demo = createDemo();
   const session = call<{
@@ -1630,6 +1675,16 @@ test('the demo shows a sample team and never sends invitations or changes member
   }>(demo, '/app/auth/session');
   assert.equal(session.organization.role, 'owner');
   assert.equal(session.workspaces[0]?.organization, 'demo');
+  // Projects group under two sample workspaces; creating either sends nothing.
+  assert.deepEqual(
+    [...new Set(session.workspaces.map((w) => w.organization))],
+    ['demo', 'nimbus'],
+  );
+  for (const [path, body] of [
+    ['/app/api/organization/projects', { name: 'Billing' }],
+    ['/app/api/organizations', { name: 'Side' }],
+  ] as const)
+    assert.throws(() => call(demo, path, 'POST', body));
   const team = call<OrganizationView>(demo, '/app/api/organization');
   assert.ok(team.members.length > 1 && team.invitations?.length);
   assert.throws(() =>

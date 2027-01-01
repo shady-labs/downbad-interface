@@ -13,7 +13,9 @@ type Dialog =
   | 'passkeys'
   | 'backup'
   | 'demo'
-  | 'monitoring';
+  | 'monitoring'
+  | 'new-project'
+  | 'new-workspace';
 
 type Command = {
   section: FeatureSection;

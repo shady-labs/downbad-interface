@@ -452,7 +452,7 @@ export function EmailPanel({
                   <strong>
                     {edit.kind === 'rule' ? edit.item.name : edit.item.email}
                   </strong>{' '}
-                  from this workspace.
+                  from this project.
                 </p>
                 {edit.kind === 'recipient' && edit.item.stoppedAt && (
                   <p>

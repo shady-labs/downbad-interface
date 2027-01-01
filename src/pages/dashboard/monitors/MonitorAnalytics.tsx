@@ -762,7 +762,7 @@ export function CheckHistory({
             />
             {visibleEvents.length > 0 && (
               <small className="hint">
-                ◆ {visibleEvents.length} workspace deployment
+                ◆ {visibleEvents.length} project deployment
                 {visibleEvents.length === 1 ? '' : 's'} · inspect a marker for
                 details
               </small>

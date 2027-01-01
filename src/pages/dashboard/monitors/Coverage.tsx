@@ -50,7 +50,7 @@ export function Endpoint({ value, change, busy, pilot }: EndpointProps) {
         </small>
       )}
       <p>
-        After the first report, we’ll link a matching active workspace-only
+        After the first report, we’ll link a matching active project-only
         monitor or create one. New monitors check this endpoint every{' '}
         {pilot ? '120' : '60'} seconds.
       </p>
@@ -446,7 +446,7 @@ function ExternalCheck({
           {busy ? 'Checking…' : 'Create & link to ' + server.name}
         </button>
         <small>
-          {demo ? 'Simulation' : 'Workspace only'} · {server.name} ·{' '}
+          {demo ? 'Simulation' : 'Project only'} · {server.name} ·{' '}
           {valid ? endpoint + ' · ' : ''}Every {pilot ? '120' : '60'}s
         </small>
       </div>

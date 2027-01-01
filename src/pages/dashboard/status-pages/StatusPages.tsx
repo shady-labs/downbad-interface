@@ -207,7 +207,7 @@ export default function StatusPages({
           <small className="block text-muted">
             {page.enabled
               ? 'Published · Anyone with the link can view it'
-              : 'Draft · Only your workspace can view it'}
+              : 'Draft · Only your project can view it'}
           </small>
           {!demo && page.enabled && <span className="metric">{page.path}</span>}
         </div>

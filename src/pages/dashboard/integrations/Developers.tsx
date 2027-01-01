@@ -182,7 +182,7 @@ function Permissions() {
         className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] items-center gap-4 p-4 border border-line bg-panel text-[.875rem] [overflow-wrap:anywhere]"
         role="status"
       >
-        <span>Read · {['workspace identity', ...reads].join(', ')}</span>
+        <span>Read · {['project identity', ...reads].join(', ')}</span>
         <span>Write · {edits.length ? edits.join(', ') : 'none'}</span>
       </div>
     </>
@@ -371,7 +371,7 @@ export default function Developers({
     <>
       <Heading
         title="Integrations"
-        description="Connect tools and review workspace access."
+        description="Connect tools and review project access."
       />
       <div
         className={
@@ -582,7 +582,7 @@ export default function Developers({
             <a href="/docs#deployments">CLI guide ↗</a>
           </div>
           <Table
-            title="Workspace deployments"
+            title="Project deployments"
             columns={['Time', 'Environment', 'Commit']}
             rows={data.deployments.map((event) => ({
               id: event.id,
@@ -594,8 +594,8 @@ export default function Developers({
             }))}
           />
           <p className="hint">
-            Monitor history marks deployments across the workspace. The latest
-            500 events are retained.
+            Monitor history marks deployments across the project. The latest 500
+            events are retained.
           </p>
           <CodeSnippet code="downbad deployments record --environment production --commit $(git rev-parse HEAD)" />
         </>
@@ -616,7 +616,7 @@ export default function Developers({
           <details className="m-[1.25rem_0] [&_summary]:cursor-pointer [&_summary]:font-[600] [&_p]:m-[.75rem_0]">
             <summary>Optional skills</summary>
             <p>
-              Skills give your assistant instructions without granting workspace
+              Skills give your assistant instructions without granting project
               access.
             </p>
             <button
@@ -683,7 +683,7 @@ export default function Developers({
         <Modal close={close} title={demo ? 'Demo key' : 'Save your key now'}>
           <p>
             {demo
-              ? 'This example cannot access a real workspace.'
+              ? 'This example cannot access a real project.'
               : 'Shown once. Save it in your secret manager. Never paste it into chat.'}
           </p>
           <CopyValue label="API key" value={dialog.token} />
@@ -772,8 +772,7 @@ export default function Developers({
               />
             </label>
             <p className="hint">
-              This adds a timestamp to workspace graphs. It won’t deploy any
-              code.
+              This adds a timestamp to project graphs. It won’t deploy any code.
             </p>
           </ActionForm>
         </Modal>

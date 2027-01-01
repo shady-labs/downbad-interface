@@ -243,7 +243,7 @@ export default function Alerts({
                   ? sourceName(selected, data.monitors)
                   : serverName(selected, data.servers)
                 : ''}{' '}
-              · Includes workspace-wide rules
+              · Includes project-wide rules
             </strong>
           )}
           <a className="link-inline" href="#alerts">
@@ -435,7 +435,7 @@ export default function Alerts({
               refresh();
             }}
           >
-            <p>This removes {dialog.name} from your workspace.</p>
+            <p>This removes {dialog.name} from this project.</p>
           </ActionForm>
         </Modal>
       )}
