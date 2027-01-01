@@ -2,15 +2,16 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PilotSession } from '../../shared/contracts.ts';
 import { HttpError } from '../../shared/http.ts';
 import { Brand } from '../../components/Brand.tsx';
+import { CodeSnippet } from '../../components/forms.tsx';
 import { DelhiSkyline } from './DelhiSkyline.tsx';
 import { Consent, Invite } from './Consent.tsx';
 import { Setup } from './Setup.tsx';
 import {
   isProbePlatform,
   isReviewEntry,
-  probeCommand,
   probePlatforms,
   probeRelease,
+  probeReviewCommand,
   stage,
   type Link,
   type ProbePlatform,
@@ -477,18 +478,25 @@ function ReviewAccess() {
         </select>
       </label>
       {platform && release && (
-        <p className="break-words">
-          Verify the{' '}
-          <a href={release.guide} rel="noreferrer">
-            signed {release.label} release
-          </a>
-          . Use the account that paired the probe. In an interactive terminal on
-          that machine, open the download folder and run{' '}
-          <code>{probeCommand(platform)} review-customer-scope</code>.{' '}
-          {release.os === 'Windows'
-            ? 'The review opens in your browser.'
-            : 'Open the private link printed in your terminal.'}
-        </p>
+        <>
+          <p>
+            On the paired machine, use the account that paired it and run this
+            in{' '}
+            {release.os === 'Windows'
+              ? 'PowerShell'
+              : 'an interactive terminal'}
+            . It downloads and verifies the review binary for {release.label}.
+          </p>
+          <CodeSnippet key={platform} code={probeReviewCommand(platform)} />
+          <p>
+            {release.os === 'Windows'
+              ? 'The review opens in your browser.'
+              : 'Open the private link printed in your terminal.'}{' '}
+            <a href={release.guide} rel="noreferrer">
+              Signed release and manual verification
+            </a>
+          </p>
+        </>
       )}
     </div>
   );

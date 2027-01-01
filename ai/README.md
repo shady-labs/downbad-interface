@@ -395,8 +395,11 @@ fixture and check the live dispatch gate stays closed.
 
 The review email opens pilot controls. Without a pilot browser session, this
 link opens offer review recovery directly. The paired machine's selected
-platform determines the command. A signed device review link opens the same
-review screen. Invitation and pairing links keep their setup flow.
+platform determines the command. It downloads the pinned signed release into a
+temporary folder, checks its SHA-256 and runs review with the original user's
+identity. Keep release tag and checksum pins together. An older service
+supervisor can keep running while the compatible release handles review.
+Invitation and pairing links keep their setup flow.
 
 The Delhi pilot links to signed Windows, Linux and macOS releases after
 verifying their assets and publisher signatures. The platform choice is local to
@@ -540,6 +543,7 @@ Rollback: revert this PR; GitHub sessions keep working until they expire.
 | Path                                           | Purpose                                                          | Why an existing owner cannot hold it                                         |
 | ---------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | `IDEAS.md`                                     | Cross-repository security research and pilot decisions           | The short web roadmap omits source reviews and experiment details            |
+| `tests/delhi-review-command.test.ts`           | Shell and checksum tests for probe review                        | Windows CI runs it without the web build                                     |
 | `src/pages/dashboard/members/`                 | Organization members, invitations and history (#174)             | A new dashboard feature; no existing section owns people or roles            |
 | `src/pages/dashboard/members/Members.tsx`      | Members section: roles, projects, invitations, history           | Lazy section chunk at `#members`, off the first screen                       |
 | `src/pages/dashboard/members/Invitation.tsx`   | Invitation review and accept page                                | Shown before sign-in from `#invite=`; separate chunk from the dashboard      |

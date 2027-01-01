@@ -23,8 +23,10 @@ admission. Enter the host’s email and confirm to send the review link and
 instructions. An existing pending offer has a **Send review email** action. The
 paired host can review the offer from
 [pilot controls](https://pninefive.xyz/delhi/pilot). If the browser session has
-expired, **Review your probe offer** shows how to open a fresh review link from
-the paired machine. New hosts start from their private invitation.
+expired, **Review your probe offer** gives the paired host a copyable command.
+It downloads and checks a signed review binary for the selected Windows, Linux
+or macOS build before opening a fresh review link. Run it in the account that
+originally paired the probe. New hosts start from their private invitation.
 
 [Community probes](https://pninefive.xyz/community-probes) uses signed Windows,
 Linux and macOS workers to check pninefive's own health endpoint. Choose
