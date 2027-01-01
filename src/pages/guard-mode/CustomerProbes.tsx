@@ -24,7 +24,13 @@ export type CustomerProbeChange =
       confirmed: true;
     }
   | {
-      action: 'offer-customer-scope' | 'disable-customer-scope';
+      action: 'offer-customer-scope' | 'email-customer-scope';
+      revision: string;
+      recipient: string;
+      confirmed: true;
+    }
+  | {
+      action: 'disable-customer-scope';
       revision: string;
       confirmed: true;
     };
@@ -45,8 +51,11 @@ export function CustomerProbes({
     pilot.ready &&
     pilot.guided &&
     pilot.ongoing &&
-    ['waiting', 'fresh', 'stale', 'paused', 'held'].includes(pilot.state);
+    ['waiting', 'fresh', 'stale', 'paused'].includes(pilot.state);
   const base = { revision: pilot.revision, confirmed: true } as const;
+  const delivery = pilot.customerReviewEmail;
+  const showsEmailForm =
+    scope !== 'accepted' && (scope !== 'pending' || !delivery);
   return (
     <Card
       role="region"
@@ -78,8 +87,37 @@ export function CustomerProbes({
           </dl>
           {scope === 'pending' && (
             <Alert variant="info" role="status">
-              The paired host can review the offer in their pilot controls.
+              Waiting for the paired host to review the offer.
             </Alert>
+          )}
+          {delivery && (
+            <p role="status">
+              {
+                {
+                  queued: 'Review email queued.',
+                  accepted: 'Review email accepted by the email provider.',
+                  failed: 'Review email could not be sent.',
+                  cancelled: 'Review email cancelled.',
+                }[delivery]
+              }
+            </p>
+          )}
+          {showsEmailForm && ready && (
+            <ReviewEmail
+              available={Boolean(pilot.customerReviewEmailReady)}
+              busy={busy}
+              pending={scope === 'pending'}
+              submit={(recipient) =>
+                send({
+                  ...base,
+                  action:
+                    scope === 'pending'
+                      ? 'email-customer-scope'
+                      : 'offer-customer-scope',
+                  recipient,
+                })
+              }
+            />
           )}
           <div className="flex flex-wrap gap-2">
             <Button
@@ -96,17 +134,6 @@ export function CustomerProbes({
             >
               Renew DNS approval
             </Button>
-            {scope !== 'pending' && scope !== 'accepted' && (
-              <Button
-                variant="secondary"
-                disabled={busy || !ready}
-                onClick={() =>
-                  send({ ...base, action: 'offer-customer-scope' })
-                }
-              >
-                Offer customer checks
-              </Button>
-            )}
             {(scope === 'pending' || scope === 'accepted') && (
               <Button
                 variant="secondary"
@@ -147,6 +174,51 @@ export function CustomerProbes({
         />
       )}
     </Card>
+  );
+}
+
+function ReviewEmail({
+  available,
+  busy,
+  pending,
+  submit,
+}: {
+  available: boolean;
+  busy: boolean;
+  pending: boolean;
+  submit(recipient: string): void;
+}) {
+  const [address, setAddress] = useState('');
+  if (!available) {
+    return <p role="status">Host review email is unavailable.</p>;
+  }
+  return (
+    <form
+      className="grid gap-3 max-w-[26rem]"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const recipient = address.trim();
+        if (!busy && recipient) submit(recipient);
+      }}
+    >
+      <label className="grid gap-1">
+        Host email address
+        <Input
+          required
+          type="email"
+          autoComplete="off"
+          maxLength={254}
+          value={address}
+          onChange={(event) => setAddress(event.target.value)}
+        />
+      </label>
+      <p className="metric">
+        Email the paired host a link and review instructions.
+      </p>
+      <Button className="justify-self-start" disabled={busy || !address.trim()}>
+        {pending ? 'Send review email' : 'Confirm and email host'}
+      </Button>
+    </form>
   );
 }
 

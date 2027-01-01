@@ -203,6 +203,55 @@ const { Attention } = await importBundle<
   external: true,
 });
 
+const { CustomerProbes } = await importBundle<
+  typeof import('../src/pages/guard-mode/CustomerProbes.tsx')
+>(
+  "export { CustomerProbes } from './src/pages/guard-mode/CustomerProbes.tsx';",
+  {
+    external: true,
+  },
+);
+
+test('a Delhi review email can be sent once for a pending offer', () => {
+  const pilot: AdminPilot = {
+    ...empty,
+    state: 'fresh',
+    guided: true,
+    ongoing: true,
+    customerControls: true,
+    customerDispatchOpen: false,
+    customerReviewEmailReady: true,
+    customerProject: {
+      workspace: 'test',
+      endpoint: 'https://example.com/health',
+    },
+  };
+  const view = (patch: Partial<AdminPilot>) =>
+    renderToStaticMarkup(
+      createElement(CustomerProbes, {
+        pilot: { ...pilot, ...patch },
+        busy: false,
+        send() {},
+      }),
+    );
+  assert.match(view({}), /Confirm and email host/);
+  const customerScope = {
+    state: 'pending' as const,
+    revision: 'offer',
+    endpoint: 'https://example.com/health',
+    maxChecksPerHour: 2,
+  };
+  assert.match(view({ customerScope }), /Send review email/);
+  const queued = view({ customerScope, customerReviewEmail: 'queued' });
+  assert.match(queued, /Review email queued/);
+  assert.doesNotMatch(queued, /Send review email/);
+  assert.match(
+    view({ customerScope, customerReviewEmail: 'accepted' }),
+    /accepted by the email provider/,
+  );
+  assert.match(queued, /Customer dispatch is closed/);
+});
+
 test('overview needs a complete current snapshot for all clear', () => {
   const now = Date.now();
   const settings = {

@@ -18,9 +18,13 @@ the same monitor history. The primary controls normal alert decisions. See
 separate opt-in New Delhi beta.
 
 An admitted workspace owner can opt in under **Monitors**. Add New Delhi to the
-approved endpoint under **Additional locations**. Guard Mode manages the DNS
-admission and scope offer. The paired host can review the offer from
-[pilot controls](https://pninefive.xyz/delhi/pilot).
+approved endpoint under **Additional locations**. Guard Mode manages DNS
+admission. Enter the host’s email and confirm to send the review link and
+instructions. An existing pending offer has a **Send review email** action. The
+paired host can review the offer from
+[pilot controls](https://pninefive.xyz/delhi/pilot). If the browser session has
+expired, open **Already hosting in the background?** and choose the paired
+host's platform to see its review command.
 
 [Community probes](https://pninefive.xyz/community-probes) uses signed Windows,
 Linux and macOS workers to check pninefive's own health endpoint. Choose
