@@ -23,11 +23,20 @@ function persist(key: string, value: string) {
 // How dates and exact times read. The server always renders UTC.
 export type TimeZoneChoice = 'utc' | 'local';
 
+// The sidebar can be dragged between these widths (rem); double-click resets it.
+export const railWidths = { min: 14, default: 16.5, max: 24 } as const;
+
+export const clampRailWidth = (rem: number) =>
+  Math.min(railWidths.max, Math.max(railWidths.min, Math.round(rem * 4) / 4));
+
 interface Preferences {
   theme: Theme;
   times: TimeZoneChoice;
   setTimes(times: TimeZoneChoice): void;
   compact: boolean;
+  /** Sidebar width in rem on wide screens. */
+  railWidth: number;
+  setRailWidth(rem: number): void;
   graphStyle: 'blocks' | 'line';
   setGraphStyle(value: 'blocks' | 'line'): void;
   setTheme(theme: Theme): void;
@@ -48,9 +57,25 @@ export const usePreferences = create<Preferences>((set, get) => ({
     set({ graphStyle });
   },
   compact: readPreference('overline.compact') === 'true',
+  railWidth: railWidths.default,
+  setRailWidth(rem) {
+    const railWidth = clampRailWidth(rem);
+    persist('downbad.railWidth', String(railWidth));
+    set({ railWidth });
+  },
   setTheme(theme) {
     saveTheme(theme);
-    set({ theme });
+    // Cross-fade the whole page instead of repainting every color at once.
+    const apply = () => {
+      document.documentElement.dataset.theme = theme;
+      set({ theme });
+    };
+    if (
+      typeof document.startViewTransition === 'function' &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      document.startViewTransition(apply);
+    else apply();
   },
   toggleCompact() {
     const compact = !get().compact;
@@ -58,6 +83,15 @@ export const usePreferences = create<Preferences>((set, get) => ({
     set({ compact });
   },
 }));
+
+// Hydrate with the default width, as the server rendered, then adopt the saved one.
+export function useSavedRailWidth() {
+  useEffect(() => {
+    const saved = Number(readPreference('downbad.railWidth'));
+    if (Number.isFinite(saved) && saved > 0)
+      usePreferences.setState({ railWidth: clampRailWidth(saved) });
+  }, []);
+}
 
 export function useDocumentTheme() {
   const theme = usePreferences((state) => state.theme);

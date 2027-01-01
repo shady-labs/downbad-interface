@@ -1,15 +1,20 @@
+/* --rail-width is the saved drag width (Dashboard.tsx); it never takes more
+   than 40% of a narrow desktop window. */
 .react-dashboard {
   display: grid;
-  grid-template-columns: 14.75rem minmax(0, 1fr);
+  grid-template-columns: min(var(--rail-width, 16.5rem), 40vw) minmax(0, 1fr);
   height: 100%;
   min-height: 0;
   overflow: hidden;
 }
 
+/* The rail never scrolls as a whole: the brand, search and profile stay put and
+   only the page list scrolls, without a visible bar, when the window is short. */
 .react-dashboard > .rail {
+  position: relative;
   min-height: 0;
   height: 100%;
-  overflow: auto;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -330,11 +335,49 @@
    share .rail-item; pages are links of the same height, grouped by area. */
 .react-nav {
   display: grid;
+  align-content: start;
   gap: 0.75rem;
+  flex: 0 1 auto;
+  min-height: 0;
+  /* Room for the focus ring, which the scroll box would otherwise clip. */
+  margin: -4px;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.react-nav::-webkit-scrollbar {
+  display: none;
+}
+/* Without a bar, a fade at the cut edge shows there are more pages below. */
+@supports (animation-timeline: scroll()) {
+  .react-nav {
+    animation: nav-more linear both;
+    animation-timeline: scroll(self);
+  }
+}
+@keyframes nav-more {
+  0%,
+  98% {
+    mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent);
+  }
+  100% {
+    mask-image: none;
+  }
 }
 .nav-group {
   display: grid;
   gap: 0.25rem;
+}
+/* Rows take the rail's width, never their text's; long names wrap at 200% text. */
+.react-nav,
+.nav-group,
+.nav-group [data-slot='collapsible-content'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.react-nav a span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .nav-group-toggle .console-icon {
   width: 0.85rem;
@@ -428,6 +471,9 @@
   font-size: 0.82rem;
   text-align: start;
   cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
 }
 .rail-item:hover,
 .react-nav a:hover {
@@ -481,13 +527,9 @@
   font-weight: 600;
   font-size: 0.78rem;
 }
-/* Frosted search field. It stays at the top of the rail while the pages
-   scroll under it, so the blur shows the rows passing beneath; a plain
-   surface would hide them abruptly. Forced colors keeps a system field. */
+/* Frosted search field over the rail's panel. Forced colors keeps a system field. */
 .rail-search {
-  position: sticky;
-  top: -1rem;
-  z-index: 1;
+  flex: none;
   border-color: color-mix(in srgb, var(--line-strong) 70%, transparent);
   background: color-mix(in srgb, var(--surface) 55%, transparent);
   backdrop-filter: blur(10px) saturate(1.4);
@@ -518,10 +560,6 @@
     padding: 1rem 0.5rem;
     align-items: center;
   }
-  .compact-rail .rail-header {
-    flex-direction: column;
-    gap: 0.75rem;
-  }
   .compact-rail .brand-full,
   .compact-rail .rail-label,
   .compact-rail .react-nav a span,
@@ -536,10 +574,7 @@
   .compact-rail .rail-theme {
     display: none;
   }
-  .compact-rail .rail-search {
-    position: static;
-  }
-  .compact-rail :is(.rail-item, .react-nav a, .rail-toggle),
+  .compact-rail :is(.rail-item, .react-nav a),
   .compact-rail .rail > .approval-link {
     width: 2.75rem;
     height: 2.75rem;
@@ -550,7 +585,7 @@
   .compact-rail .react-nav a[aria-current='page'] {
     padding-inline-start: 0;
   }
-  .compact-rail .rail .console-icon {
+  .compact-rail .rail :is(.rail-menu, .approval-link) .console-icon {
     width: 1.25rem;
     height: 1.25rem;
   }
@@ -624,9 +659,20 @@
     gap: 0.75rem;
     max-height: calc(100svh - 4.5rem);
     overflow-y: auto;
+    scrollbar-width: none;
     padding: 0.75rem 0.8rem 1rem;
     border-block: 1px solid var(--line);
     background: var(--panel);
+  }
+  .open-nav .rail-menu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The panel scrolls as one; the list inside it doesn't. */
+  .open-nav .react-nav {
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    animation: none;
   }
   .open-nav .react-nav a,
   .open-nav .rail-item {
@@ -635,11 +681,6 @@
   .open-nav .react-rail-actions {
     margin: 0;
     padding-top: 0.5rem;
-  }
-}
-@media (max-width: 60rem) {
-  .open-nav .rail-search {
-    position: static;
   }
 }
 
@@ -773,4 +814,181 @@
    they are not controls, so they show no ring. */
 .react-dashboard :is(h1, h2, h3)[tabindex='-1']:focus {
   outline: none;
+}
+
+/* Open: the mark is static and the rail icon on its right collapses the rail.
+   Collapsed: the mark itself is the button; resting on it turns it into the
+   same rail icon, at the same size, and a click opens the rail. */
+.rail-toggle {
+  display: none;
+  place-items: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+.rail-toggle:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+.rail-toggle:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.rail-toggle > * {
+  grid-area: 1 / 1;
+}
+.rail-toggle .brand {
+  display: none;
+}
+.rail-resizer {
+  display: none;
+}
+@media (min-width: 60.001rem) {
+  .rail-toggle {
+    display: grid;
+  }
+  .compact-rail .rail-header > .brand {
+    display: none;
+  }
+  .compact-rail .rail-toggle {
+    width: 100%;
+    min-height: 2.5rem;
+  }
+  .compact-rail .rail-toggle:hover {
+    background: transparent;
+  }
+  .compact-rail .rail-toggle .brand {
+    display: inline-flex;
+    min-height: 0;
+  }
+  .compact-rail .rail-toggle .brand-short {
+    height: 1rem;
+  }
+  .compact-rail .rail-toggle .console-icon {
+    opacity: 0;
+  }
+  /* A short rest, not a passing pointer, swaps the mark; focus swaps at once. */
+  .compact-rail .rail-toggle:is(:hover, :focus-visible) .brand {
+    opacity: 0;
+    transition-delay: 450ms;
+  }
+  .compact-rail .rail-toggle:is(:hover, :focus-visible) .console-icon {
+    opacity: 1;
+    transition-delay: 450ms;
+  }
+  .compact-rail .rail-toggle:focus-visible :is(.brand, .console-icon) {
+    transition-delay: 0s;
+  }
+
+  .rail-resizer {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 0.375rem;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .rail-resizer::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 2px;
+    background: transparent;
+    transition: background-color 120ms ease-out;
+  }
+  .rail-resizer:hover::after,
+  .rail-resizer:focus-visible::after,
+  [data-resizing] .rail-resizer::after {
+    background: var(--console-purple);
+  }
+  .rail-resizer:focus-visible {
+    outline: none;
+  }
+  [data-resizing] {
+    cursor: col-resize;
+    user-select: none;
+  }
+}
+
+/* Motion answers an action: the rail eases open and closed, groups unfold,
+   and a newly opened page fades in. Reduced motion gets the end state. */
+@media (prefers-reduced-motion: no-preference) {
+  .rail-toggle :is(.brand, .console-icon) {
+    transition: opacity 180ms ease-out;
+  }
+  @media (min-width: 60.001rem) {
+    .react-dashboard {
+      transition: grid-template-columns 220ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .react-dashboard[data-resizing] {
+      transition: none;
+    }
+    /* Alternate names restart the fade each time the rail changes state. */
+    .rail-moved > .rail > :not(.rail-menu),
+    .rail-moved > .rail > .rail-menu > :not(.react-nav),
+    .rail-moved .react-nav > * {
+      animation: rail-settle 220ms ease-out both;
+    }
+    .rail-moved.compact-rail > .rail > :not(.rail-menu),
+    .rail-moved.compact-rail > .rail > .rail-menu > :not(.react-nav),
+    .rail-moved.compact-rail .react-nav > * {
+      animation-name: rail-settle-compact;
+    }
+  }
+  .nav-group [data-slot='collapsible-content'] {
+    overflow: hidden;
+  }
+  .nav-group [data-slot='collapsible-content'][data-state='open'] {
+    animation: group-open 180ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .nav-group [data-slot='collapsible-content'][data-state='closed'] {
+    animation: group-close 150ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .react-dashboard > main > * {
+    animation: view-in 180ms ease-out;
+  }
+}
+@keyframes rail-settle {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rail-settle-compact {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes group-open {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-collapsible-content-height);
+  }
+}
+@keyframes group-close {
+  from {
+    height: var(--radix-collapsible-content-height);
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+@keyframes view-in {
+  from {
+    opacity: 0;
+  }
 }

@@ -286,7 +286,7 @@ function EmbedCode({
               checked={theme === value}
               onChange={() => setTheme(value)}
             />
-            {value === 'graphite' ? 'Graphite' : 'Light'}
+            {value === 'graphite' ? 'Night' : 'Light'}
           </label>
         ))}
       </fieldset>

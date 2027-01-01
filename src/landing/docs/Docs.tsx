@@ -785,7 +785,7 @@ export function Documentation() {
           <strong>New widget</strong>. Pick the readings, a time range of 1h,
           24h or 7 days, the name shown on the widget and the sites allowed to
           show it. The preview uses the server’s latest reports. Create the
-          widget, choose Graphite or Light and paste the{' '}
+          widget, choose Night or Light and paste the{' '}
           <code>&lt;iframe&gt;</code> code into your page.
         </p>
         <p>
@@ -1018,7 +1018,7 @@ export function Documentation() {
             service.
           </li>
           <li>
-            Save the title, description and Light or Graphite theme in{' '}
+            Save the title, description and Light or Night theme in{' '}
             <strong>Page settings</strong>. Review the saved services, incident
             history and public URL before you confirm{' '}
             <strong>Publish page</strong>.

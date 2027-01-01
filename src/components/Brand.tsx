@@ -7,9 +7,10 @@ const n = 'M0 2h4v1h1v4H4V3H2v4H0z';
 const i = 'M0 0h2v1H0z M0 2h2v5H0z';
 const e = 'M1 2h3v1h1v2H2v1h3v1H1V6H0V3h1z M2 3v1h2V3z';
 
-export function Brand({ href = '/' }: { href?: string }) {
-  return (
-    <a href={href} className="brand" aria-label={brandName}>
+// With href null the mark is static, for a header that is already home.
+export function Brand({ href = '/' }: { href?: string | null }) {
+  const marks = (
+    <>
       <svg
         className="brand-full"
         viewBox="0 0 48 8"
@@ -55,6 +56,15 @@ export function Brand({ href = '/' }: { href?: string }) {
           d="M0 0h5v1H2v1h2v1h1v3H4v1H0V6h3V3H0z"
         />
       </svg>
+    </>
+  );
+  return href === null ? (
+    <span className="brand" role="img" aria-label={brandName}>
+      {marks}
+    </span>
+  ) : (
+    <a href={href} className="brand" aria-label={brandName}>
+      {marks}
     </a>
   );
 }

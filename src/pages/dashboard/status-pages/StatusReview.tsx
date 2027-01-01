@@ -404,7 +404,7 @@ export function StatusReview(props: Props) {
                 }
               >
                 <Option value="light">Light</Option>
-                <Option value="graphite">Graphite</Option>
+                <Option value="graphite">Night</Option>
               </Dropdown>
             </label>
             <p>

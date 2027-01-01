@@ -18,6 +18,7 @@ import {
   lazy,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -30,7 +31,12 @@ import { Loading } from '../../ui/feedback.tsx';
 import type { Account, Session } from '../../shared/contracts.ts';
 import { HttpError, errorMessage, makeRequest } from '../../shared/http.ts';
 import type { Request } from '../../shared/http.ts';
-import { usePreferences } from '../../shared/preferences.ts';
+import {
+  railWidths,
+  usePreferences,
+  useSavedRailWidth,
+} from '../../shared/preferences.ts';
+import { themeNames } from '../../shared/theme.ts';
 import { Button } from '../../ui/shadcn/button.tsx';
 import {
   Collapsible,
@@ -249,9 +255,6 @@ const sections = {
 // Its own sidebar entry under the navigation, shown with an organization.
 const members = section(() => import('./members/Members.tsx'));
 
-// Shown only by the compact rail (and the toggle on wide screens); the .compact-rail rules size them.
-const railButton = `hidden place-items-center min-w-8 min-h-8 border border-solid border-transparent rounded-(--radius-control) bg-transparent
-  text-muted hover:bg-surface hover:text-text focus-visible:[outline:2px_solid_var(--focus)]`;
 const scheduledJobsIcon =
   'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM8 4v4l2.5 2';
 const membersIcon =
@@ -495,6 +498,20 @@ function DashboardLayout({
   const setTheme = usePreferences((state) => state.setTheme);
   const compact = usePreferences((state) => state.compact);
   const toggleCompact = usePreferences((state) => state.toggleCompact);
+  const railWidth = usePreferences((state) => state.railWidth);
+  const setRailWidth = usePreferences((state) => state.setRailWidth);
+  useSavedRailWidth();
+  // The server renders the default width from CSS; a saved one is applied here.
+  const shell = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    shell.current?.style.setProperty('--rail-width', railWidth + 'rem');
+  }, [railWidth]);
+  // The rail's contents fade only after someone opens or closes it, not on load.
+  const [railMoved, setRailMoved] = useState(false);
+  const toggleRail = () => {
+    setRailMoved(true);
+    toggleCompact();
+  };
   const Page = section === 'members' ? null : sections[section].Page;
   const available = (Object.keys(sections) as FeatureSection[]).filter(
     (key) => !visit || key !== 'developers',
@@ -859,7 +876,6 @@ function DashboardLayout({
           .includes(needle),
       )
     : [];
-  const toggleLabel = compact ? 'Expand sidebar' : 'Collapse sidebar';
   const workspaceLabel =
     (organization && organization.name !== account.workspace.name
       ? organization.name + ' / '
@@ -867,10 +883,11 @@ function DashboardLayout({
   const dashboard = (
     <div
       className={
-        compact
-          ? 'dashboard compact-rail react-dashboard'
-          : 'dashboard react-dashboard'
+        'dashboard react-dashboard' +
+        (compact ? ' compact-rail' : '') +
+        (railMoved ? ' rail-moved' : '')
       }
+      ref={shell}
       id="dashboard"
     >
       <a
@@ -888,15 +905,17 @@ function DashboardLayout({
         aria-label="Project navigation"
       >
         <div className="rail-header flex items-center justify-between">
-          <Brand href={demo ? '/demo' : '/app'} />
+          {/* Static while open; collapsed, the mark becomes the way back open. */}
+          <Brand href={null} />
           <button
-            className={'rail-toggle above-60rem:grid ' + railButton}
+            className="rail-toggle"
             type="button"
-            aria-label={toggleLabel}
-            title={toggleLabel}
+            aria-label={compact ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={compact ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-expanded={!compact}
-            onClick={toggleCompact}
+            onClick={toggleRail}
           >
+            <Brand href={null} />
             <svg
               className="console-icon"
               viewBox="0 0 16 16"
@@ -921,6 +940,7 @@ function DashboardLayout({
             <path d="M1 3h14M1 8h14M1 13h14" />
           </svg>
         </Button>
+        {!compact && <RailResizer width={railWidth} resize={setRailWidth} />}
         {!visit && !demo && <ApprovalLink />}
         {/* One panel on phones; on wider screens its groups sit in the rail. */}
         <div className="rail-menu">
@@ -991,7 +1011,7 @@ function DashboardLayout({
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="nav-group-toggle min-h-7 w-full justify-between px-2.5 text-xs text-text"
+                      className="nav-group-toggle min-h-7 w-full justify-between px-2.5 text-start text-xs text-text whitespace-normal"
                     >
                       {group.name}
                       <svg
@@ -1023,7 +1043,7 @@ function DashboardLayout({
                   className="flex-1 bg-card text-muted aria-pressed:border-accent-edge aria-pressed:bg-accent aria-pressed:text-text"
                   onClick={() => setTheme(value)}
                 >
-                  {value === 'graphite' ? 'Graphite' : 'Light'}
+                  {themeNames[value]}
                 </Button>
               ))}
             </div>
@@ -1041,7 +1061,7 @@ function DashboardLayout({
               title={workspaceLabel}
               onClick={() => {
                 if (compact) {
-                  toggleCompact();
+                  toggleRail();
                   setProfile(true);
                 } else setProfile(!profile);
               }}
@@ -1546,5 +1566,75 @@ function TimesSwitch() {
         </Button>
       ))}
     </div>
+  );
+}
+
+// Drag the rail's edge, or focus it and use the arrow keys; double-click resets.
+// Dragging writes the width straight to the shell, then saves it once on release.
+function RailResizer({
+  width,
+  resize,
+}: {
+  width: number;
+  resize(rem: number): void;
+}) {
+  return (
+    <div
+      className="rail-resizer"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Sidebar width"
+      aria-valuemin={railWidths.min}
+      aria-valuemax={railWidths.max}
+      aria-valuenow={width}
+      tabIndex={0}
+      title="Drag to resize. Double-click to reset."
+      onDoubleClick={() => resize(railWidths.default)}
+      onKeyDown={(event) => {
+        const next =
+          event.key === 'ArrowLeft'
+            ? width - 1
+            : event.key === 'ArrowRight'
+              ? width + 1
+              : event.key === 'Home'
+                ? railWidths.min
+                : event.key === 'End'
+                  ? railWidths.max
+                  : null;
+        if (next === null) return;
+        event.preventDefault();
+        resize(next);
+      }}
+      onPointerDown={(event) => {
+        const handle = event.currentTarget;
+        const shell = handle.closest<HTMLElement>('.react-dashboard');
+        if (event.button !== 0 || !shell) return;
+        event.preventDefault();
+        handle.setPointerCapture(event.pointerId);
+        const rem = parseFloat(
+          getComputedStyle(document.documentElement).fontSize,
+        );
+        const left = shell.getBoundingClientRect().left;
+        let next = width;
+        shell.dataset.resizing = '';
+        const move = (moved: PointerEvent) => {
+          next = Math.min(
+            railWidths.max,
+            Math.max(railWidths.min, (moved.clientX - left) / rem),
+          );
+          shell.style.setProperty('--rail-width', next + 'rem');
+        };
+        const end = () => {
+          handle.removeEventListener('pointermove', move);
+          handle.removeEventListener('pointerup', end);
+          handle.removeEventListener('pointercancel', end);
+          delete shell.dataset.resizing;
+          resize(next);
+        };
+        handle.addEventListener('pointermove', move);
+        handle.addEventListener('pointerup', end);
+        handle.addEventListener('pointercancel', end);
+      }}
+    />
   );
 }

@@ -117,11 +117,11 @@ before and after a change that touches loading; do not guess.
   breakpoints. Add CSS only when normal utilities cannot express the
   requirement; keep any exception narrowly scoped and explain why. No new global
   page styles or repeated declarations.
-- Keep the cartridge palette: plum-tinted Graphite and paper Light, never pure
-  black or neutral grey. Backgrounds carry only the faint whisper dots; the
-  sign-in console keeps its grid. Preserve Geist Mono, pixel artwork and
-  yellow/purple/coral signal colors. Pair color with text. Missing readings stay
-  blank.
+- Keep the cartridge palette: plum-tinted Night (`graphite`) and paper Light,
+  never pure black or neutral grey. Backgrounds carry only the faint whisper
+  dots; the sign-in console keeps its grid. Preserve Geist Mono, pixel artwork
+  and yellow/purple/coral signal colors. Pair color with text. Missing readings
+  stay blank.
 - Give each screen a clear task and next action. Remove repeated instructions,
   decorative cards, redundant labels and generic filler. Explain consequences
   where the user decides.
@@ -280,7 +280,15 @@ Monitors section at `#monitors?kind=jobs`; Servers is `#infrastructure`, and its
 route keeps its name. Only search opens a dialog. The theme switch stays
 visible, and the profile row opens an inline panel with workspaces, projects,
 invitations, account links and sign out. The frosted search is the one glass
-surface: it stays put while rows scroll beneath it.
+surface. The rail never scrolls or shows a scrollbar: only the page list scrolls
+when the window is short, with a fade at the cut edge. It is 16.5rem wide and
+can be dragged between 14rem and 24rem (arrow keys on the edge, double-click
+resets); the width is saved per browser. Open, the logo is static and the rail
+icon collapses it. Collapsed, the logo is the expand button and turns into the
+same rail icon after a short rest. Motion answers an action: the rail eases,
+groups unfold, a new page fades in and the theme cross-fades; reduced motion
+gets the end state. The dark theme is shown as Night; its stored value stays
+`graphite`.
 
 UI parts come from shadcn: owned source in `src/ui/shadcn/` on Radix, restyled
 through shadcn's token names in `tailwind.css`, which point at the cartridge
@@ -288,7 +296,7 @@ tokens. Signed-in screens (dashboard, sign-in, God Mode) use Button, Dialog,
 Input, Textarea and NativeSelect; CSS that places a button targets
 `[data-slot='button']`, with `data-variant` and `data-size`. Dialog keeps the
 native `<dialog>`, and the fields stay native inputs. Public pages keep the
-`.button` classes because the home page is at 93.5 KB of its 100 KB budget, so
+`.button` classes because the home page is at 93.9 KB of its 100 KB budget, so
 shared modules they import (ThemeToggle, feedback.tsx, layout.tsx) never import
 Button. Fetch a component with the shadcn CLI in a scratch folder, then adapt
 it: relative `.ts` imports, cartridge tokens, no `dark:` or animation utilities.

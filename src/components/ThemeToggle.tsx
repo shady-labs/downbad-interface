@@ -1,5 +1,5 @@
 import { usePreferences } from '../shared/preferences.ts';
-import { otherTheme, themeToggleLabel } from '../shared/theme.ts';
+import { otherTheme, themeNames, themeToggleLabel } from '../shared/theme.ts';
 
 // Static pages render this without React; theme-init wires it by data attribute
 // and the icon follows the document theme, so it is right before hydration too.
@@ -43,10 +43,8 @@ export function ThemeButton({ iconOnly = false }: { iconOnly?: boolean } = {}) {
             <path d="M20 15a8 8 0 0 1-11-11A8.5 8.5 0 1 0 20 15Z" />
           </svg>
         </>
-      ) : theme === 'light' ? (
-        'Graphite theme'
       ) : (
-        'Light theme'
+        themeNames[otherTheme(theme)] + ' theme'
       )}
     </button>
   );

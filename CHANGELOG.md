@@ -5,14 +5,18 @@
 - The dashboard sidebar groups pages by area: Monitoring (Monitors, Scheduled
   jobs), Incident response (Alerts, Status pages), Telemetry (Servers) and
   Settings (Integrations, Organization). Groups fold away and keep showing the
-  page you're on, search is a frosted field that stays at the top, the theme
-  switch is always at the bottom, and your profile opens in place with
-  workspaces, projects, invitations and sign out. Infrastructure is now called
-  Servers.
+  page you're on, the theme switch is always at the bottom, and your profile
+  opens in place with workspaces, projects, invitations and sign out.
+  Infrastructure is now called Servers.
 - Signed-in screens use one set of shadcn controls: buttons, dialogs and form
   fields share the cartridge styles, disabled buttons dim, and selects show the
   browser's arrow. On narrow phones with large text the page action moves under
   the title instead of covering it.
+- The sidebar is wider and can be dragged to the width you like; it keeps that
+  width. It no longer shows a scrollbar: only the page list scrolls in a short
+  window. Collapsed, the logo opens it again. Opening and closing the sidebar,
+  folding a group, opening a page and switching theme now animate smoothly. The
+  dark theme is now called Night.
 
 - A workspace now holds several projects. Switch between your own and shared
   workspaces from the top of the sidebar, create a project or a new workspace

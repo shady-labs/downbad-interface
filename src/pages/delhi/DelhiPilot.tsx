@@ -239,7 +239,7 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
               setTheme(t);
             }}
           >
-            {theme === 'light' ? 'Graphite' : 'Light'}
+            {theme === 'light' ? 'Night' : 'Light'}
           </button>
         </div>
       </header>
