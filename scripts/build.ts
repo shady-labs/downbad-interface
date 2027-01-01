@@ -184,7 +184,7 @@ const assets = new URL('../public/assets/', import.meta.url);
 await mkdir(assets, { recursive: true });
 const stable: [string, string][] = [
   ['assets/down-bad.svg', 'down-bad.svg'],
-  ['assets/down-bad.svg', 'pninefive.svg'],
+  ['assets/pninefive.svg', 'pninefive.svg'],
   ['assets/geist-mono-LICENSE.txt', 'geist-mono-LICENSE.txt'],
   ['assets/email/email-logo-v1.png', 'email-logo-v1.png'],
   ['assets/email/email-bot-v1.png', 'email-bot-v1.png'],

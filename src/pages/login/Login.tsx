@@ -46,6 +46,7 @@ export default function Login({
   const [login, setLogin] = useState(initialLogin || admin);
   const [choosing, choose] = useState(Boolean(connect && !admin));
   const help = useRef<HTMLDetailsElement>(null);
+  const passkeyFields = useRef<HTMLDivElement>(null);
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), [login]);
   const [draft, setDraft] = useState({ name: '', handle: '' });
@@ -54,6 +55,8 @@ export default function Login({
   const [working, setWorking] = useState(false);
   const [alternate, setAlternate] = useState(false);
   const [failure, setFailure] = useState('');
+  const [passkeySignup, setPasskeySignup] = useState(false);
+  const [revealHelp, setRevealHelp] = useState(false);
   const originalPage =
     location.origin === passkeyOrigin && !connect && !location.hash && !admin;
   // A link opens a plain dashboard, so setup and admin flows stay on passkeys.
@@ -114,10 +117,7 @@ export default function Login({
       } catch (err) {
         if (method === 'login' && canRetryInWindow(err, location.origin)) {
           setFailure('No passkey selected.');
-          if (help.current) {
-            help.current.open = true;
-            help.current.querySelector('summary')?.focus();
-          }
+          setRevealHelp(true);
           return;
         }
         throw err;
@@ -146,6 +146,7 @@ export default function Login({
   async function signIn(method: 'login' | 'window' | 'original') {
     if (working) return;
     setFailure('');
+    setRevealHelp(false);
     setWorking(true);
     try {
       await authenticate(method);
@@ -156,6 +157,58 @@ export default function Login({
       setWorking(false);
     }
   }
+
+  // The help only renders after a failure, so open it once it exists.
+  useEffect(() => {
+    if (!revealHelp || !help.current) return;
+    help.current.open = true;
+    help.current.querySelector('summary')?.focus();
+  }, [revealHelp]);
+
+  // The reveal button disappears, so keep keyboard focus on the new fields.
+  useEffect(() => {
+    if (passkeySignup) passkeyFields.current?.querySelector('input')?.focus();
+  }, [passkeySignup]);
+
+  const passkeyForm = (
+    <ActionForm
+      label="Create account with a passkey"
+      secondary={emailLinks}
+      submit={async (data) => {
+        try {
+          await authenticate('register', data);
+        } catch (err) {
+          throw friendlyPasskeyError(err);
+        }
+      }}
+    >
+      <label>
+        Workspace name
+        <Input
+          name="name"
+          value={draft.name}
+          onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+          maxLength={60}
+          placeholder="My team"
+          required
+        />
+      </label>
+      <label>
+        Username
+        <Input
+          name="handle"
+          value={draft.handle}
+          onChange={(e) => setDraft({ ...draft, handle: e.target.value })}
+          maxLength={32}
+          minLength={3}
+          spellCheck={false}
+          autoComplete="username webauthn"
+          placeholder="your-name"
+          required
+        />
+      </label>
+    </ActionForm>
+  );
 
   return (
     <main className="auth-layout relative grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] h-full min-h-0 overflow-hidden bg-background below-60rem:grid-cols-[1fr]">
@@ -303,7 +356,9 @@ export default function Login({
                     {connect
                       ? 'Keep the installer open. You’ll review the server next.'
                       : emailLinks
-                        ? 'Create a workspace with a passkey, or with a link sent to your email.'
+                        ? github
+                          ? 'Create a workspace with your email or GitHub, or with a passkey.'
+                          : 'Create a workspace with a link sent to your email, or with a passkey.'
                         : 'Create a workspace and save your passkey.'}
                   </p>
                 )}
@@ -322,6 +377,39 @@ export default function Login({
                   >
                     Create account on pninefive.xyz
                   </a>
+                ) : emailLinks ? (
+                  <>
+                    <OtherMethods request={request} github={github} />
+                    <div className="grid gap-2 mt-6 pt-5 [border-top:1px_dashed_var(--line)]">
+                      {login ? (
+                        <>
+                          {failure && (
+                            <p className="error-message" role="alert">
+                              {failure}
+                            </p>
+                          )}
+                          <button
+                            type="button"
+                            className="button secondary"
+                            disabled={working}
+                            onClick={() => void signIn('login')}
+                          >
+                            {working ? 'Working…' : 'Sign in with a passkey'}
+                          </button>
+                        </>
+                      ) : passkeySignup ? (
+                        <div ref={passkeyFields}>{passkeyForm}</div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="button secondary"
+                          onClick={() => setPasskeySignup(true)}
+                        >
+                          Create with a passkey
+                        </button>
+                      )}
+                    </div>
+                  </>
                 ) : login ? (
                   <>
                     {failure && (
@@ -347,114 +435,73 @@ export default function Login({
                         </a>
                       )}
                     </form>
-                    {emailLinks && (
-                      <OtherMethods request={request} github={github} />
-                    )}
                   </>
                 ) : (
-                  <ActionForm
-                    label="Create account with a passkey"
-                    submit={async (data) => {
-                      try {
-                        await authenticate('register', data);
-                      } catch (err) {
-                        throw friendlyPasskeyError(err);
-                      }
-                    }}
+                  passkeyForm
+                )}
+                {/* With email available, passkey help waits until a passkey
+                    attempt fails or the passkey signup form is open. */}
+                {(!emailLinks || (login ? failure !== '' : passkeySignup)) && (
+                  <details
+                    ref={help}
+                    key={login ? 'login' : 'signup'}
+                    className="mt-5 text-[.78rem] text-muted"
                   >
-                    <label>
-                      Workspace name
-                      <Input
-                        name="name"
-                        value={draft.name}
-                        onChange={(e) =>
-                          setDraft({ ...draft, name: e.target.value })
-                        }
-                        maxLength={60}
-                        placeholder="My team"
-                        required
-                      />
-                    </label>
-                    <label>
-                      Username
-                      <Input
-                        name="handle"
-                        value={draft.handle}
-                        onChange={(e) =>
-                          setDraft({ ...draft, handle: e.target.value })
-                        }
-                        maxLength={32}
-                        minLength={3}
-                        spellCheck={false}
-                        autoComplete="username webauthn"
-                        placeholder="your-name"
-                        required
-                      />
-                    </label>
-                  </ActionForm>
-                )}
-                {!login && emailLinks && (
-                  <OtherMethods request={request} github={github} />
-                )}
-                <details
-                  ref={help}
-                  key={login ? 'login' : 'signup'}
-                  className="mt-5 text-[.78rem] text-muted"
-                >
-                  <summary className="w-fit leading-[1.7] cursor-pointer">
-                    {login ? 'Can’t use your passkey?' : 'About your passkey'}
-                  </summary>
-                  {login && location.origin === publicOrigin ? (
-                    <div className="grid gap-2 mt-3">
-                      <button
-                        className="button secondary compact"
-                        type="button"
-                        disabled={working}
-                        onClick={() => signIn('window')}
-                      >
-                        Use a passkey from the old site
-                      </button>
-                      <small>
-                        Opens {new URL(passkeyOrigin).hostname} in a separate
-                        window.
-                      </small>
-                      <details>
-                        <summary>Lost your passkey?</summary>
-                        <PasskeyHelp />
-                      </details>
-                      {alternate && (
-                        <>
-                          <button
-                            type="button"
-                            className="button quiet compact"
-                            disabled={working}
-                            onClick={() => signIn('original')}
-                          >
-                            Try my old passkey on this page
-                          </button>
-                          {failure && (
-                            <a
-                              className="justify-self-center py-1"
-                              href={
-                                passkeyOrigin +
-                                (connect ? '/connect' : '/app') +
-                                location.search +
-                                location.hash
-                              }
+                    <summary className="w-fit leading-[1.7] cursor-pointer">
+                      {login ? 'Can’t use your passkey?' : 'About your passkey'}
+                    </summary>
+                    {login && location.origin === publicOrigin ? (
+                      <div className="grid gap-2 mt-3">
+                        <button
+                          className="button secondary compact"
+                          type="button"
+                          disabled={working}
+                          onClick={() => signIn('window')}
+                        >
+                          Use a passkey from the old site
+                        </button>
+                        <small>
+                          Opens {new URL(passkeyOrigin).hostname} in a separate
+                          window.
+                        </small>
+                        <details>
+                          <summary>Lost your passkey?</summary>
+                          <PasskeyHelp />
+                        </details>
+                        {alternate && (
+                          <>
+                            <button
+                              type="button"
+                              className="button quiet compact"
+                              disabled={working}
+                              onClick={() => signIn('original')}
                             >
-                              Open original sign-in page
-                            </a>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  ) : (
-                    <PasskeyHelp />
-                  )}
-                </details>
+                              Try my old passkey on this page
+                            </button>
+                            {failure && (
+                              <a
+                                className="justify-self-center py-1"
+                                href={
+                                  passkeyOrigin +
+                                  (connect ? '/connect' : '/app') +
+                                  location.search +
+                                  location.hash
+                                }
+                              >
+                                Open original sign-in page
+                              </a>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    ) : (
+                      <PasskeyHelp />
+                    )}
+                  </details>
+                )}
                 {!connect && !admin && (
                   <a
-                    className="auth-demo block w-fit mt-[1.8rem] mx-auto mb-0 text-[.7rem] text-muted no-underline hover:text-text hover:underline"
+                    className="auth-demo block w-fit mt-[1.8rem] mx-auto mb-0 px-3 py-[.45rem] text-[.72rem] bg-(--console-purple-panel) text-(--console-purple) border border-solid border-[color-mix(in_srgb,var(--console-purple)_35%,transparent)] no-underline hover:underline"
                     href="/demo"
                   >
                     Just looking? Try the demo
@@ -487,7 +534,49 @@ function OtherMethods({
     if (sent) status.current?.focus();
   }, [sent]);
   return (
-    <div className="grid gap-2 mt-6 pt-5 [border-top:1px_dashed_var(--line)]">
+    <div className="grid gap-2">
+      {sent ? (
+        <>
+          <p
+            ref={status}
+            tabIndex={-1}
+            role="status"
+            className="text-[.8rem] leading-[1.7]"
+          >
+            Check <bdi>{sent}</bdi>. The link works once for 15 minutes. It can
+            take a minute to arrive.
+          </p>
+          <button
+            type="button"
+            className="button quiet compact"
+            onClick={() => setSent(null)}
+          >
+            Use a different email
+          </button>
+        </>
+      ) : (
+        <ActionForm
+          label="Email me a link"
+          submit={async (form) => {
+            const email = field(form, 'email').trim();
+            await sendLink(request, email, false);
+            setSent(email);
+          }}
+        >
+          <label>
+            Email
+            <Input
+              name="email"
+              type="email"
+              autoComplete="email"
+              maxLength={254}
+              spellCheck={false}
+              placeholder="you@example.com"
+              required
+            />
+          </label>
+        </ActionForm>
+      )}
       {github && (
         <>
           <button
@@ -511,49 +600,6 @@ function OtherMethods({
             </p>
           )}
         </>
-      )}
-      {sent ? (
-        <>
-          <p
-            ref={status}
-            tabIndex={-1}
-            role="status"
-            className="text-[.8rem] leading-[1.7]"
-          >
-            Check <bdi>{sent}</bdi>. The link works once for 15 minutes. It can
-            take a minute to arrive.
-          </p>
-          <button
-            type="button"
-            className="button quiet compact"
-            onClick={() => setSent(null)}
-          >
-            Use a different email
-          </button>
-        </>
-      ) : (
-        <ActionForm
-          label="Email me a link"
-          secondary
-          submit={async (form) => {
-            const email = field(form, 'email').trim();
-            await sendLink(request, email, false);
-            setSent(email);
-          }}
-        >
-          <label>
-            Or use your email
-            <Input
-              name="email"
-              type="email"
-              autoComplete="email"
-              maxLength={254}
-              spellCheck={false}
-              placeholder="you@example.com"
-              required
-            />
-          </label>
-        </ActionForm>
       )}
     </div>
   );
