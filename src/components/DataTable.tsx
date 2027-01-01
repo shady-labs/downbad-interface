@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import {
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
 } from '../ui/shadcn/card.tsx';
@@ -22,12 +23,18 @@ export function DataTable({
   columns,
   rows,
   action,
+  description,
+  empty = 'No records yet.',
 }: {
   title: string;
   columns: string[];
   rows: { id: string; cells: ReactNode[] }[];
   /** The list's own action, such as Add service, on the title's row. */
   action?: ReactNode;
+  /** One line under the title, such as how records get here. */
+  description?: ReactNode;
+  /** What an empty list says, in the list's own words. */
+  empty?: string;
 }) {
   return (
     <Card>
@@ -39,6 +46,11 @@ export function DataTable({
           </span>
         </CardTitle>
         {action}
+        {description && (
+          <CardDescription className="col-span-full">
+            {description}
+          </CardDescription>
+        )}
       </CardHeader>
       <CardContent className="px-3">
         {rows.length ? (
@@ -71,7 +83,7 @@ export function DataTable({
             </TableBody>
           </Table>
         ) : (
-          <p className="hint px-2">No records yet.</p>
+          <p className="hint px-2">{empty}</p>
         )}
       </CardContent>
     </Card>

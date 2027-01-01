@@ -237,7 +237,7 @@ export function MCP({
             <Button variant="primary" onClick={() => setExpanded(true)}>
               Show {client} setup
             </Button>
-            <Button asChild variant="ghost">
+            <Button asChild variant="tertiary">
               <a href="#infrastructure">View servers</a>
             </Button>
           </div>
@@ -320,6 +320,7 @@ export function MCP({
                 type="button"
                 variant="secondary"
                 size="sm"
+                className="self-start"
                 onClick={refresh}
               >
                 Refresh tool use
@@ -343,9 +344,11 @@ export function MCP({
               </small>
             </>
           )}
-          <a href={hosted ? '#developers?api' : '#developers?connections'}>
-            {hosted ? 'Review keys' : 'Review connections'}
-          </a>
+          <Button asChild variant="tertiary" className="self-start">
+            <a href={hosted ? '#developers?api' : '#developers?connections'}>
+              {hosted ? 'Review keys' : 'Review connections'}
+            </a>
+          </Button>
         </Card>
       )}
     </div>

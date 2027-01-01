@@ -42,8 +42,14 @@ const clientCopy = {
     title: 'Connected assistants',
     login: 'downbad login --mcp',
     what: 'an assistant',
+    empty: 'No assistant is connected yet.',
   },
-  cli: { title: 'Signed-in CLIs', login: 'downbad login', what: 'the CLI' },
+  cli: {
+    title: 'Signed-in CLIs',
+    login: 'downbad login',
+    what: 'the CLI',
+    empty: 'No CLI is signed in yet.',
+  },
 };
 
 export function Connections({
@@ -62,20 +68,35 @@ export function Connections({
   const active = (k: DeveloperKey) => !k.revoked && k.expires > now;
   return (
     <>
-      <p className="hint">
-        Run <code>{copy.login}</code> to connect {copy.what}, then open the link
-        from your own terminal. Active credentials ·{' '}
-        {keys.filter(active).length} / 25, shared with{' '}
-        <a href="#developers?api">script keys</a>.
-      </p>
-      {clients.some((k) => !active(k)) && (
-        <Label className="w-fit cursor-pointer font-normal text-muted">
-          <Switch checked={history} onCheckedChange={showHistory} />
-          Show inactive clients
-        </Label>
-      )}
       <DataTable
         title={copy.title}
+        empty={copy.empty}
+        description={
+          <>
+            Run{' '}
+            <code className="rounded-(--radius-control) bg-surface px-1.5 py-0.5 text-text">
+              {copy.login}
+            </code>{' '}
+            to connect {copy.what}, then open the link from your own terminal.
+            Active credentials{' '}
+            <span className="text-text tabular-nums">
+              {keys.filter(active).length} / 25
+            </span>
+            , shared with{' '}
+            <a className="link-inline" href="#developers?api">
+              script keys
+            </a>
+            .
+          </>
+        }
+        action={
+          clients.some((k) => !active(k)) && (
+            <Label className="w-fit cursor-pointer font-normal text-muted">
+              <Switch checked={history} onCheckedChange={showHistory} />
+              Show inactive
+            </Label>
+          )
+        }
         columns={['Client', 'Permissions', 'Last used', 'Expires', 'Actions']}
         rows={clients
           .filter((k) => history || active(k))

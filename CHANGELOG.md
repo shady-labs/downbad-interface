@@ -29,6 +29,12 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- AI agents pass: View servers, Browse skills and Review connections are
+  tertiary, and Refresh tool use keeps its own width. The optional skills
+  disclosure is one line with its action. Connected assistants and Signed-in
+  CLIs explain how to connect under their title and say plainly when nothing is
+  connected. Inactive tabs no longer show the browser's grey button face, and
+  button links inside setup cards lose the stray underline.
 - Status pages pass: one primary per view (Preview steps back while an incident
   is open), Add service sits on the Services title row, the page row casts its
   shade, and list rows put their name and actions on one line with names in

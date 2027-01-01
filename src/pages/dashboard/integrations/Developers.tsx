@@ -33,11 +33,6 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from '../../../ui/shadcn/toggle-group.tsx';
-import {
-  Collapsible,
-  CollapsibleContent,
-  DisclosureTrigger,
-} from '../../../ui/shadcn/collapsible.tsx';
 
 const sections = [
   'Automation',
@@ -593,24 +588,17 @@ export default function Developers({
             api={api}
             demo={demo}
           />
-          <Collapsible className="my-5">
-            <DisclosureTrigger className="w-full justify-start">
-              Optional skills
-            </DisclosureTrigger>
-            <CollapsibleContent className="grid justify-items-start gap-3 pt-2">
-              <p>
-                Skills give your assistant instructions without granting project
-                access.
-              </p>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => chooseSection('Skills')}
-              >
-                Browse skills
-              </Button>
-            </CollapsibleContent>
-          </Collapsible>
+          <p className="hint my-5 flex flex-wrap items-center gap-x-2 gap-y-1">
+            Skills give your assistant instructions without granting project
+            access.
+            <Button
+              variant="tertiary"
+              size="sm"
+              onClick={() => chooseSection('Skills')}
+            >
+              Browse skills
+            </Button>
+          </p>
           {data && (
             <Connections
               keys={data.keys}
