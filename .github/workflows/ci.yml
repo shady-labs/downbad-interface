@@ -42,4 +42,5 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - run: node --test tests/delhi-review-command.test.ts
+      - shell: powershell
+        run: node --test tests/delhi-review-command.test.ts
