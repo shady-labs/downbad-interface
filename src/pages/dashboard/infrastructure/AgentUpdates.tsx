@@ -8,11 +8,12 @@ import type {
 import type { Request } from '../../../shared/http.ts';
 import { errorMessage } from '../../../shared/http.ts';
 import { ActionForm, CopyValue } from '../../../components/forms.tsx';
-import { Modal } from '../../../ui/feedback.tsx';
 import { time } from '../../../shared/time.ts';
-import { Input } from '../../../ui/controls.tsx';
 import { systems, updateCommand, type System } from './installation.ts';
 import { updatePolicy } from './updatePolicy.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { Dialog } from '../../../ui/shadcn/dialog.tsx';
+import { Input } from '../../../ui/shadcn/input.tsx';
 
 const status: Record<NonNullable<AgentUpdate['state']>, string> = {
   idle: 'Waiting for a check',
@@ -168,9 +169,10 @@ function Settings({
         </p>
       )}
       <div className="actions">
-        <button
+        <Button
           type="button"
-          className="button secondary compact"
+          variant="secondary"
+          size="sm"
           disabled={
             checking ||
             pending ||
@@ -180,7 +182,7 @@ function Settings({
           onClick={() => void checkNow()}
         >
           Check for updates
-        </button>
+        </Button>
         <a href="/source/agent/releases" target="_blank" rel="noreferrer">
           Changelog ↗
         </a>
@@ -255,7 +257,7 @@ export function AgentUpdates(props: Props) {
   const { server, close, demo } = props;
   const policy = server.updatePolicy;
   return (
-    <Modal title="Agent updates" close={close}>
+    <Dialog title="Agent updates" close={close}>
       <p>
         <strong>{server.name}</strong>
         {demo ? ' · Simulated settings' : ''}
@@ -275,6 +277,6 @@ export function AgentUpdates(props: Props) {
       ) : (
         <HostCommand server={server} enable />
       )}
-    </Modal>
+    </Dialog>
   );
 }

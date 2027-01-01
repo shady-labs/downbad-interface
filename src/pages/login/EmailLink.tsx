@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Brand } from '../../components/Brand.tsx';
 import { ThemeButton } from '../../components/ThemeToggle.tsx';
 import { ActionForm, field } from '../../components/forms.tsx';
-import { Input } from '../../ui/controls.tsx';
 import { useDocumentTheme } from '../../shared/preferences.ts';
 import { errorMessage, makeRequest } from '../../shared/http.ts';
 import {
@@ -13,6 +12,8 @@ import {
   type LinkPurpose,
 } from './emailLink.ts';
 import { SuggestPasskey } from './SuggestPasskey.tsx';
+import { Button } from '../../ui/shadcn/button.tsx';
+import { Input } from '../../ui/shadcn/input.tsx';
 
 type View =
   | { step: 'checking' }
@@ -87,9 +88,9 @@ export default function EmailLink({ hash }: { hash: string }) {
               This link has expired, was already used or is invalid. Each link
               works once for 15 minutes.
             </p>
-            <a className="button primary" href="/app?login">
-              Request a new link
-            </a>
+            <Button asChild variant="primary">
+              <a href="/app?login">Request a new link</a>
+            </Button>
           </>
         ) : view.step === 'failed' ? (
           <>
@@ -97,13 +98,13 @@ export default function EmailLink({ hash }: { hash: string }) {
               Couldn’t check this link.
             </h1>
             <p role="alert">{view.message}</p>
-            <button
+            <Button
               type="button"
-              className="button primary"
+              variant="primary"
               onClick={() => retry((n) => n + 1)}
             >
               Try again
-            </button>
+            </Button>
           </>
         ) : view.step === 'confirmed' ? (
           <>

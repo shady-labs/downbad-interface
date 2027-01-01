@@ -2,18 +2,20 @@ import { migrationSummary, passkeyLabel } from './passkeyMigration.ts';
 import CommunityProbes from './CommunityProbes.tsx';
 import Reports from './Reports.tsx';
 import type { AdminOverview } from '../../shared/contracts.ts';
-import { Input } from '../../ui/controls.tsx';
 import { useCallback, useEffect, useState, type ComponentProps } from 'react';
 import { ActionForm, field } from '../../components/forms.tsx';
 import { Brand } from '../../components/Brand.tsx';
 import { Heading, Table } from '../../components/layout.tsx';
-import { Loading, Modal, Pill } from '../../ui/feedback.tsx';
+import { Loading, Pill } from '../../ui/feedback.tsx';
 import { time } from '../../shared/time.ts';
 import { errorMessage } from '../../shared/http.ts';
 import { useAccess } from '../../shared/access.ts';
-import { AccessState } from '../../ui/feedback.tsx';
 import { ThemeButton } from '../../components/ThemeToggle.tsx';
 import { useResource } from '../../shared/useResource.ts';
+import { Button } from '../../ui/shadcn/button.tsx';
+import { Dialog } from '../../ui/shadcn/dialog.tsx';
+import { AccessState } from '../../components/AccessState.tsx';
+import { Input } from '../../ui/shadcn/input.tsx';
 
 const tabs = {
   overview: 'Overview',
@@ -374,15 +376,16 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
     kind && !row?.id ? (
       <span>Refresh to open</span>
     ) : (
-      <button
-        className="button secondary compact"
+      <Button
+        variant="secondary"
+        size="sm"
         disabled={busy || !!error}
         onClick={() =>
           setVisit({ workspace, kind, id: row?.id, name: row?.name })
         }
       >
         {kind ? 'Open ' + kind : 'Enter workspace'}
-      </button>
+      </Button>
     );
   const chosen =
     !error &&
@@ -404,13 +407,14 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
               r.name === visitTarget.name,
           )));
   const control = (kind: Action, target: string, label = labels[kind]) => (
-    <button
-      className="button quiet compact"
+    <Button
+      variant="ghost"
+      size="sm"
       disabled={!!error}
       onClick={() => setAction({ kind, target })}
     >
       {label}
-    </button>
+    </Button>
   );
   const selected = data?.workspaces.find(
     (item) => item.slug === action?.target,
@@ -504,13 +508,11 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
           {data && '@' + data.handle}
         </span>
         <ThemeButton />
-        <a
-          className="button secondary compact"
-          href="/app"
-          onClick={() => retire()}
-        >
-          Exit admin
-        </a>
+        <Button asChild variant="secondary" size="sm">
+          <a href="/app" onClick={() => retire()}>
+            Exit admin
+          </a>
+        </Button>
       </header>
       <main>
         <nav id="tabs" aria-label="Administration">
@@ -536,9 +538,9 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
                 : 'Verifying access…'
             }
           >
-            <button className="button secondary" onClick={refresh}>
+            <Button variant="secondary" onClick={refresh}>
               Refresh
-            </button>
+            </Button>
           </Heading>
         )}
         {receipt && <p role="status">{receipt}</p>}
@@ -564,22 +566,23 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
               />
             </label>
             {query && (
-              <button
-                className="button compact"
+              <Button
+                variant="plain"
+                size="sm"
                 onClick={() => {
                   setQuery('');
                   document.getElementById('search')?.focus();
                 }}
               >
                 Clear filter
-              </button>
+              </Button>
             )}
           </div>
         )}
         {customPanel && error && (
-          <button className="button" onClick={refresh}>
+          <Button variant="plain" onClick={refresh}>
             Retry access check
-          </button>
+          </Button>
         )}
         {data && (
           <section id="results">
@@ -800,20 +803,22 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
                 role="group"
                 aria-label="Server filter"
               >
-                <button
-                  className="button compact"
+                <Button
+                  variant="plain"
+                  size="sm"
                   aria-pressed={filter === 'missing'}
                   onClick={() => (location.hash = 'fleet?missing')}
                 >
                   Needs attention
-                </button>
-                <button
-                  className="button compact"
+                </Button>
+                <Button
+                  variant="plain"
+                  size="sm"
                   aria-pressed={!filter}
                   onClick={() => (location.hash = 'fleet')}
                 >
                   All servers
-                </button>
+                </Button>
               </div>
             )}
             {tab === 'fleet' && (
@@ -902,9 +907,10 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
                         row.attempts,
                         time(row.created),
                         row.state === 'failed' ? (
-                          <button
+                          <Button
                             type="button"
-                            className="button secondary compact"
+                            variant="secondary"
+                            size="sm"
                             disabled={busy || !!error}
                             onClick={() =>
                               setVisit({
@@ -916,7 +922,7 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
                             }
                           >
                             Review alerts
-                          </button>
+                          </Button>
                         ) : (
                           '—'
                         ),
@@ -960,7 +966,7 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
           </section>
         )}
         {visitTarget && (
-          <Modal title="Enter workspace?" close={() => setVisit(undefined)}>
+          <Dialog title="Enter workspace?" close={() => setVisit(undefined)}>
             <p>
               Visit {workspaceName(visitTarget.workspace)} (
               {visitTarget.workspace}) as a platform administrator. This visit
@@ -983,8 +989,8 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
                 Selection unavailable or changed. Refresh and select again.
               </p>
             )}
-            <button
-              className="button primary"
+            <Button
+              variant="primary"
               disabled={busy || !chosen}
               onClick={() => {
                 setVisit(undefined);
@@ -992,12 +998,12 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
               }}
             >
               Enter workspace
-            </button>
-          </Modal>
+            </Button>
+          </Dialog>
         )}
       </main>
       {action && data && (
-        <Modal
+        <Dialog
           title={
             (action.kind === 'policy'
               ? selected?.name + ' settings'
@@ -1084,7 +1090,7 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
               </p>
             )}
           </ActionForm>
-        </Modal>
+        </Dialog>
       )}
     </>
   );

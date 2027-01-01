@@ -1408,7 +1408,12 @@ test('deployment tooltip compares measured checks on both sides of the selected 
 
 test('dashboard keeps the opener available until a command is selected and preserves that command through navigation', () => {
   const initial = Object.freeze(
-    createDashboardState({ section: 'monitors', github: false }),
+    createDashboardState({
+      section: 'monitors',
+      github: false,
+      scheduledJobs: false,
+      integration: 'agents',
+    }),
   );
   const menu = dashboardReducer(initial, { type: 'menu-changed', open: true });
   const search = dashboardReducer(menu, {
@@ -1442,6 +1447,8 @@ test('dashboard keeps the opener available until a command is selected and prese
     type: 'route-changed',
     section: 'infrastructure',
     github: false,
+    scheduledJobs: false,
+    integration: 'agents',
   });
   assert.deepEqual(routed.command, command);
   assert.equal(
@@ -1453,7 +1460,12 @@ test('dashboard keeps the opener available until a command is selected and prese
 });
 
 test('dashboard resets are explicit and a new workspace inherits no transient state', () => {
-  const initial = createDashboardState({ section: 'monitors', github: false });
+  const initial = createDashboardState({
+    section: 'monitors',
+    github: false,
+    scheduledJobs: false,
+    integration: 'agents',
+  });
   const monitoring = dashboardReducer(initial, {
     type: 'monitoring-opened',
     step: 'ai',
@@ -1465,11 +1477,16 @@ test('dashboard resets are explicit and a new workspace inherits no transient st
   assert.equal(refreshed.revision, 1);
   assert.equal(closed.revision, 0);
   assert.deepEqual(
-    createDashboardState({ section: 'monitors', github: false }),
+    createDashboardState({
+      section: 'monitors',
+      github: false,
+      scheduledJobs: false,
+      integration: 'agents',
+    }),
     initial,
   );
   assert.equal(
-    dashboardReducer(monitoring, { type: 'dialog-opened', dialog: 'account' })
+    dashboardReducer(monitoring, { type: 'dialog-opened', dialog: 'passkeys' })
       .initialStep,
     null,
   );

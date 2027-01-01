@@ -32,6 +32,8 @@ import {
   type Resource,
   type Event,
 } from '../../../shared/monitoring.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { NativeSelect } from '../../../ui/shadcn/input.tsx';
 
 function caption(item: Resource) {
   if ('history' in item) return item.name + ' · ' + item.id.slice(-8);
@@ -360,14 +362,15 @@ export function Linked({
       );
   }
   const changeAddress = (
-    <button
+    <Button
       type="button"
-      className="button quiet compact"
+      variant="ghost"
+      size="sm"
       disabled={pending}
       onClick={backToDraft}
     >
       Change address
-    </button>
+    </Button>
   );
   const already = duplicate?.filter((m) => data?.selected.has(m.id)) ?? [];
   const matches = duplicate?.filter((m) => !data?.selected.has(m.id)) ?? [];
@@ -413,9 +416,10 @@ export function Linked({
       )}
       {!valid && <p role="alert">Selection changed. Choose again.</p>}
       <div className="actions">
-        <button
+        <Button
           type="button"
-          className="button primary compact"
+          variant="primary"
+          size="sm"
           disabled={!valid || pending}
           onClick={change}
         >
@@ -423,18 +427,19 @@ export function Linked({
             ? 'Confirm unlink'
             : 'Link existing check to ' +
               (fromServer ? source.name : target!.name)}
-        </button>
+        </Button>
         {duplicate ? (
           changeAddress
         ) : (
-          <button
+          <Button
             type="button"
-            className="button quiet compact"
+            variant="ghost"
+            size="sm"
             disabled={pending}
             onClick={backToDraft}
           >
             Cancel
-          </button>
+          </Button>
         )}
       </div>
     </div>
@@ -466,9 +471,10 @@ export function Linked({
                 : 'Agent online'}
           </ProblemPill>
         )}
-        <button
+        <Button
           type="button"
-          className="button compact secondary"
+          variant="secondary"
+          size="sm"
           disabled={(!canWrite && !open) || pending || checking}
           aria-expanded={open}
           onClick={() => {
@@ -485,7 +491,7 @@ export function Linked({
             : fromServer
               ? 'Add uptime check'
               : 'Link server'}
-        </button>
+        </Button>
       </div>
       {fromServer && !source.history.length && (
         <small>Website and port checks work without the agent.</small>
@@ -504,9 +510,9 @@ export function Linked({
       {error ? (
         <p role="alert">
           Links unavailable.{' '}
-          <button className="button compact secondary" onClick={refresh}>
+          <Button variant="secondary" size="sm" onClick={refresh}>
             Retry
-          </button>
+          </Button>
         </p>
       ) : !data ? (
         <p className="hint">Loading links…</p>
@@ -569,8 +575,7 @@ export function Linked({
               {duplicate.length > 1 && matches.length > 0 && (
                 <label>
                   Choose a matching monitor
-                  <select
-                    className="console-input"
+                  <NativeSelect
                     disabled={!canWrite}
                     value={choice?.target.id ?? ''}
                     onChange={(event) => {
@@ -587,7 +592,7 @@ export function Linked({
                         {caption(m)}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </label>
               )}
               {choice?.linked ? confirm : changeAddress}
@@ -612,8 +617,7 @@ export function Linked({
           {(!fromServer || existing) && candidates.length > 0 && (
             <label>
               Choose existing {fromServer ? 'monitor' : 'server'}
-              <select
-                className="console-input"
+              <NativeSelect
                 aria-label={fromServer ? 'Existing monitor' : 'Existing server'}
                 disabled={!canWrite}
                 value={choice?.linked && valid ? choice.target.id : ''}
@@ -637,7 +641,7 @@ export function Linked({
                       : ''}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </label>
           )}
           {choice?.linked && !duplicate && confirm}
@@ -690,9 +694,10 @@ export function Linked({
                         Manage monitor
                       </a>
                     )}
-                    <button
+                    <Button
                       type="button"
-                      className="button quiet compact"
+                      variant="ghost"
+                      size="sm"
                       aria-label={'Unlink only ' + other.name}
                       disabled={!canWrite}
                       onClick={() => {
@@ -703,7 +708,7 @@ export function Linked({
                       }}
                     >
                       Unlink only
-                    </button>
+                    </Button>
                   </div>
                 </details>
               )}

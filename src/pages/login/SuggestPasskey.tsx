@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Request } from '../../shared/http.ts';
 import { saveFirstPasskey, type SaveState } from './passkeySave.ts';
+import { Button } from '../../ui/shadcn/button.tsx';
 
 const notes: Partial<Record<SaveState, string>> = {
   retry: 'No passkey received. Try again or continue without one.',
@@ -10,7 +11,7 @@ const notes: Partial<Record<SaveState, string>> = {
   signedOut:
     'This sign-in is too old to save a first passkey. Sign in again first.',
   conflict: 'This account already has a passkey. Add more from Passkeys.',
-  uncertain: 'Save unconfirmed. Check Account → Passkeys & email.',
+  uncertain: 'Save unconfirmed. Check Settings → Account.',
 };
 
 // Offered once, right after the first sign-in without a passkey. The API
@@ -54,23 +55,18 @@ export function SuggestPasskey({
       {outcome && !saving && <p role="alert">{notes[outcome]}</p>}
       <div className="grid gap-3">
         {outcome !== 'signedOut' && outcome !== 'conflict' && (
-          <button
+          <Button
             type="button"
-            className="button primary"
+            variant="primary"
             disabled={saving}
             onClick={() => void save()}
           >
             {saving ? 'Confirm on your device…' : 'Save a passkey'}
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
-          className="button quiet"
-          disabled={saving}
-          onClick={done}
-        >
+        <Button type="button" variant="ghost" disabled={saving} onClick={done}>
           {outcome === null ? 'Not now' : 'Continue to dashboard'}
-        </button>
+        </Button>
       </div>
     </>
   );

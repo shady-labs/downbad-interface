@@ -6,10 +6,11 @@ import type {
   ConnectionRequest,
   DeveloperKey,
 } from '../../../shared/contracts.ts';
-import { Input } from '../../../ui/controls.tsx';
 import { HttpError, type Request } from '../../../shared/http.ts';
 import { useResource } from '../../../shared/useResource.ts';
 import { checkGrant, validID } from '../../../shared/connection.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { Input } from '../../../ui/shadcn/input.tsx';
 
 export const scopeList =
   'flex flex-wrap gap-1 [&_code]:[font:500_.75rem_var(--mono)] [&_code]:bg-surface [&_code]:border [&_code]:border-line [&_code]:p-[.15rem_.35rem]';
@@ -29,40 +30,51 @@ export function LastTool({ item }: { item: DeveloperKey }) {
   );
 }
 
+// Assistants (MCP) show under AI agents and CLI logins under API & CLI; both
+// are browser grants that count toward the same 25 active credentials.
+const clientCopy = {
+  mcp: {
+    title: 'Connected assistants',
+    login: 'downbad login --mcp',
+    what: 'an assistant',
+  },
+  cli: { title: 'Signed-in CLIs', login: 'downbad login', what: 'the CLI' },
+};
+
 export function Connections({
   keys,
+  client,
   revoke,
 }: {
   keys: DeveloperKey[];
+  client: 'mcp' | 'cli';
   revoke(key: DeveloperKey): void;
 }) {
   const [history, showHistory] = useState(false);
   const now = Date.now();
-  const clients = keys.filter((k) => k.client === 'cli' || k.client === 'mcp');
+  const copy = clientCopy[client];
+  const clients = keys.filter((k) => k.client === client);
   const active = (k: DeveloperKey) => !k.revoked && k.expires > now;
   return (
     <>
-      <h2>Browser grants</h2>
       <p className="hint">
-        Active credentials · {keys.filter(active).length} / 25 shared with{' '}
+        Run <code>{copy.login}</code> to connect {copy.what}, then open the link
+        from your own terminal. Active credentials ·{' '}
+        {keys.filter(active).length} / 25, shared with{' '}
         <a href="#developers?api">script keys</a>.
       </p>
-      <p className="hint">
-        Run <code>downbad login</code> for the CLI or{' '}
-        <code>downbad login --mcp</code> for an assistant. Open the link from
-        your own terminal.
-      </p>
       {clients.some((k) => !active(k)) && (
-        <button
-          className="button compact quiet"
+        <Button
+          variant="ghost"
+          size="sm"
           aria-pressed={history}
           onClick={() => showHistory(!history)}
         >
           {history ? 'Active only' : 'Show inactive clients'}
-        </button>
+        </Button>
       )}
       <Table
-        title="Connected clients"
+        title={copy.title}
         columns={['Client', 'Permissions', 'Last used', 'Expires', 'Actions']}
         rows={clients
           .filter((k) => history || active(k))
@@ -88,12 +100,9 @@ export function Connections({
               k.revoked || k.expires <= Date.now() ? (
                 <Pill state="paused">{k.revoked ? 'Revoked' : 'Expired'}</Pill>
               ) : (
-                <button
-                  className="button danger compact"
-                  onClick={() => revoke(k)}
-                >
+                <Button variant="danger" size="sm" onClick={() => revoke(k)}>
                   Revoke grant
-                </button>
+                </Button>
               ),
             ],
           }))}
@@ -194,17 +203,17 @@ export function Consent({
     return (
       <p role="alert">
         Couldn’t load this request.{' '}
-        <button className="button compact" onClick={retry}>
+        <Button variant="plain" size="sm" onClick={retry}>
           Retry
-        </button>
+        </Button>
       </p>
     );
   if (!data) return <Loading inline label="Checking connection request…" />;
   if (data.client === 'machine' && data.monitorTarget)
     return (
-      <a className="button primary" href={'/connect#request=' + id}>
-        Review server and uptime check
-      </a>
+      <Button asChild variant="primary">
+        <a href={'/connect#request=' + id}>Review server and uptime check</a>
+      </Button>
     );
   const elevated = data.scopes.filter((s) => !s.endsWith(':read'));
   return (
@@ -228,11 +237,11 @@ export function Consent({
           <p>
             Approve one installation. The agent will send CPU, memory, disk,
             network and system details to this private project until you remove
-            the server in Infrastructure.
+            the server in Servers.
           </p>
           <p>
             New agents install signed stable updates automatically. Change this
-            in Infrastructure → Agent updates.
+            in Servers → Agent updates.
           </p>
           <p>
             This gives the installer no project read access or MCP key. Check
@@ -306,19 +315,19 @@ export function Consent({
         </label>
         {failure && <p role="alert">{failure}</p>}
         <div className="actions">
-          <button className="button primary" disabled={busy}>
+          <Button variant="primary" disabled={busy}>
             {data.client === 'machine'
               ? 'Approve installation'
               : 'Approve connection'}
-          </button>
-          <button
-            className="button secondary"
+          </Button>
+          <Button
+            variant="secondary"
             type="button"
             disabled={busy}
             onClick={() => void decide('deny')}
           >
             Deny
-          </button>
+          </Button>
         </div>
       </form>
     </section>

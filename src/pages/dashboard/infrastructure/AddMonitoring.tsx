@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { CopyValue } from '../../../components/forms.tsx';
-import { Modal } from '../../../ui/feedback.tsx';
-import { Textarea } from '../../../ui/controls.tsx';
 
 import { importHash } from '../github/callback.ts';
 import { parseInventory, providers, type Provider } from './cloud.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { Dialog } from '../../../ui/shadcn/dialog.tsx';
+import { Textarea } from '../../../ui/shadcn/input.tsx';
 
 type Start = (
   command:
@@ -42,9 +43,10 @@ export function CloudVM({ start, demo }: { start: Start; demo: boolean }) {
     <>
       <div className="actions">
         {(Object.keys(providers) as Provider[]).map((p) => (
-          <button
+          <Button
             key={p}
-            className="button secondary compact"
+            variant="secondary"
+            size="sm"
             aria-pressed={provider === p}
             onClick={() => {
               choose(p);
@@ -54,7 +56,7 @@ export function CloudVM({ start, demo }: { start: Start; demo: boolean }) {
             }}
           >
             {providers[p].label}
-          </button>
+          </Button>
         ))}
       </div>
       <p>
@@ -65,12 +67,9 @@ export function CloudVM({ start, demo }: { start: Start; demo: boolean }) {
         <details key={provider}>
           <summary>Find a VM with {item.label}</summary>
           {demo ? (
-            <button
-              className="button secondary"
-              onClick={() => load(item.sample)}
-            >
+            <Button variant="secondary" onClick={() => load(item.sample)}>
               Load sample inventory
-            </button>
+            </Button>
           ) : (
             <>
               <p>
@@ -127,16 +126,16 @@ export function CloudVM({ start, demo }: { start: Start; demo: boolean }) {
             <strong>{selected}</strong>
           </p>
         )}
-        <button
-          className="button primary"
+        <Button
+          variant="primary"
           disabled={!!failure || (!!targets.length && !selected)}
           onClick={() => start('add-cloud', selected || item.label)}
         >
           Continue to server setup
-        </button>
+        </Button>
         {(!!failure || !!targets.length) && (
-          <button
-            className="button quiet"
+          <Button
+            variant="ghost"
             onClick={() => {
               show([]);
               fail('');
@@ -144,7 +143,7 @@ export function CloudVM({ start, demo }: { start: Start; demo: boolean }) {
             }}
           >
             Clear list
-          </button>
+          </Button>
         )}
       </div>
     </>
@@ -180,7 +179,7 @@ export default function AddMonitoring({
     ...(step === 'cloud' ? [['cloud', 'Find the VM']] : []),
   ];
   return (
-    <Modal title={ai ? 'Set up with AI' : 'Add monitoring'} close={close}>
+    <Dialog title={ai ? 'Set up with AI' : 'Add monitoring'} close={close}>
       <ol
         className="flex flex-wrap gap-x-4 gap-y-1 m-0 p-0 list-none text-[.75rem] text-muted"
         aria-label="Setup steps"
@@ -236,12 +235,13 @@ export default function AddMonitoring({
         </>
       ) : (
         <>
-          <button
-            className="button quiet compact"
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => set(step === 'cloud' ? 'server' : 'pick')}
           >
             ← Back
-          </button>
+          </Button>
           <h3>{both ? 'Server + public check' : 'Server only'}</h3>
           {both && (
             <p>
@@ -288,6 +288,6 @@ export default function AddMonitoring({
           )}
         </>
       )}
-    </Modal>
+    </Dialog>
   );
 }

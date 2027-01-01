@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+- The dashboard sidebar groups pages by area: Monitoring (Monitors, Scheduled
+  jobs), Incident response (Alerts, Status pages), Telemetry (Servers) and
+  Settings (Integrations, Organization). Groups fold away and keep showing the
+  page you're on, the theme switch is always at the bottom, and your profile
+  opens in place with workspaces, projects, invitations and sign out.
+  Infrastructure is now called Servers.
+- Signed-in screens use one set of shadcn controls: buttons, dialogs and form
+  fields share the cartridge styles, disabled buttons dim, and selects show the
+  browser's arrow. On narrow phones with large text the page action moves under
+  the title instead of covering it.
+- The sidebar is wider and can be dragged to the width you like; it keeps that
+  width. It no longer shows a scrollbar: only the page list scrolls in a short
+  window. Collapsed, the logo opens it again. Opening and closing the sidebar,
+  folding a group, opening a page and switching theme now animate smoothly. The
+  dark theme is now called Night.
+- Integrations is its own sidebar group: AI agents, API & CLI, Widgets (every
+  widget in one place) and Activity (assistant changes and API calls). Settings
+  has its own page for Account (sign-in methods, times, claiming a legacy
+  project) and Organization. The profile menu only switches projects and
+  workspaces, with Documentation and a sign-out icon, and a small icon beside it
+  switches theme. God Mode sits at the top right of every page for
+  administrators. The sidebar has a fine paper grain, yellow in Light, and cards
+  carry a fainter one.
 - Link Community Probes from radar. Show how to sign in for an invited trial,
   when the review queue is full, and how to see a decision or withdraw.
   Reviewers can decline a pending application separately from revoking a probe.

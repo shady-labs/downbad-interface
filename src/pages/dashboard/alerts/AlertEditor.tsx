@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { ActionForm, field } from '../../../components/forms.tsx';
 import { Heading } from '../../../components/layout.tsx';
-import { Dropdown, Input, Option } from '../../../ui/controls.tsx';
+import { Dropdown, Option } from '../../../ui/controls.tsx';
 import type {
   EmailAlerts,
   List,
@@ -12,6 +12,8 @@ import type { Request } from '../../../shared/http.ts';
 import { sourceName, serverName } from './alertIdentity.ts';
 import { EmailRuleForm } from './EmailRuleForm.tsx';
 import type { Source, SavedRule, Editor } from './emailRule.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { Input } from '../../../ui/shadcn/input.tsx';
 
 export function alertOrigin(hash: string): Source | undefined {
   const query = new URLSearchParams(hash.split('?')[1]);
@@ -238,23 +240,25 @@ export function AlertEditor({
           )}
           {!previous && choice && !missing && (
             <div className="actions">
-              <button
-                className="button secondary whitespace-normal"
+              <Button
+                variant="secondary"
+                className="whitespace-normal"
                 aria-pressed={channel === 'email'}
                 disabled={emailUnavailable || !email?.configured}
                 onClick={() => selectChannel('email')}
               >
                 {wide ? 'Email for this server' : 'Email'}
-              </button>
-              <button
-                className="button secondary whitespace-normal"
+              </Button>
+              <Button
+                variant="secondary"
+                className="whitespace-normal"
                 aria-pressed={hookReady}
                 onClick={() =>
                   wide ? requestScope(true) : selectChannel('webhook')
                 }
               >
                 {wide ? 'Webhook · all servers' : 'Webhook'}
-              </button>
+              </Button>
             </div>
           )}
           {reviewScope && wide && !missing && (
@@ -264,8 +268,8 @@ export function AlertEditor({
                 webhook?
               </p>
               <div className="actions">
-                <button
-                  className="button secondary"
+                <Button
+                  variant="secondary"
                   onClick={() => {
                     requestScope(false);
                     if (channel === 'webhook' && !wideConfirmed) {
@@ -283,9 +287,9 @@ export function AlertEditor({
                   }}
                 >
                   Cancel
-                </button>
-                <button
-                  className="button primary"
+                </Button>
+                <Button
+                  variant="primary"
                   onClick={() => {
                     confirmWide(true);
                     requestScope(false);
@@ -293,7 +297,7 @@ export function AlertEditor({
                   }}
                 >
                   Use all servers
-                </button>
+                </Button>
               </div>
             </div>
           )}

@@ -8,6 +8,7 @@ import type {
   WorkspaceLimits,
 } from '../../../shared/contracts.ts';
 import { useResource } from '../../../shared/useResource.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
 
 export const SetupContext = createContext<{
   api: Request;
@@ -30,9 +31,9 @@ function Limits({ api }: { api: Request }) {
     return (
       <p>
         Project limits unavailable.{' '}
-        <button className="button secondary compact" onClick={refresh}>
+        <Button variant="secondary" size="sm" onClick={refresh}>
           Retry
-        </button>
+        </Button>
       </p>
     );
   return data && typeof data.monitorLimit === 'number' ? (
@@ -58,9 +59,9 @@ function EmptyMonitors({ start }: { start(): void }) {
         you’re ready.
       </p>
       <div>
-        <button className="button primary" onClick={start}>
+        <Button variant="primary" onClick={start}>
           New monitor
-        </button>
+        </Button>
       </div>
     </section>
   );
@@ -83,10 +84,10 @@ function StartHere({
     return (
       <p role="alert">
         Couldn’t check existing servers.{' '}
-        <button className="button secondary" onClick={refresh}>
+        <Button variant="secondary" onClick={refresh}>
           Retry
-        </button>{' '}
-        <a href="#infrastructure">View Infrastructure</a>
+        </Button>{' '}
+        <a href="#infrastructure">View Servers</a>
       </p>
     );
   if (!data) return <p role="status">Checking existing servers…</p>;
@@ -112,30 +113,34 @@ function StartHere({
               )}
             </p>
             <div className="actions">
-              <a
-                className="button primary"
-                href={'#infrastructure?server=' + encodeURIComponent(server.id)}
-              >
-                View server
-              </a>
-              {server.history.length > 0 && (
+              <Button asChild variant="primary">
                 <a
-                  className="button secondary"
                   href={
-                    '#infrastructure?server=' +
-                    encodeURIComponent(server.id) +
-                    '&uptime=1'
+                    '#infrastructure?server=' + encodeURIComponent(server.id)
                   }
                 >
-                  Add uptime check
+                  View server
                 </a>
+              </Button>
+              {server.history.length > 0 && (
+                <Button asChild variant="secondary">
+                  <a
+                    href={
+                      '#infrastructure?server=' +
+                      encodeURIComponent(server.id) +
+                      '&uptime=1'
+                    }
+                  >
+                    Add uptime check
+                  </a>
+                </Button>
               )}
             </div>
           </div>
         ))}
-        <button className="button secondary" onClick={start}>
+        <Button variant="secondary" onClick={start}>
           New monitor
-        </button>
+        </Button>
       </section>
     );
   if (flow.skipped) return <EmptyMonitors start={start} />;
@@ -149,33 +154,35 @@ function StartHere({
         Check uptime from outside, or connect a server for CPU and memory. You
         can link them at any time.
       </p>
-      <a className="button secondary task-choice" href={importHash}>
-        Import from GitHub{' '}
-        <small>Choose a deployed service or resume setup →</small>
-      </a>
+      <Button asChild variant="secondary" className="task-choice">
+        <a href={importHash}>
+          Import from GitHub{' '}
+          <small>Choose a deployed service or resume setup →</small>
+        </a>
+      </Button>
       <div className="card card-body dev-tools">
         <h3>Monitor a website</h3>
         <p>Paste a public URL to start private uptime checks.</p>
         <div>
-          <button className="button primary" onClick={start}>
+          <Button variant="primary" onClick={start}>
             Add website
-          </button>
+          </Button>
         </div>
       </div>
-      <button className="button secondary task-choice" onClick={flow.server}>
+      <Button variant="secondary" className="task-choice" onClick={flow.server}>
         Connect a machine <small>CPU, memory, disk and private checks →</small>
-      </button>
-      <button className="button secondary task-choice" onClick={flow.page}>
+      </Button>
+      <Button variant="secondary" className="task-choice" onClick={flow.page}>
         Share service status <small>Publish updates without a monitor →</small>
-      </button>
+      </Button>
       <Limits api={flow.api} />
       <div className="actions">
-        <button className="button secondary compact" onClick={flow.backup}>
+        <Button variant="secondary" size="sm" onClick={flow.backup}>
           Add backup passkey
-        </button>
-        <button className="button quiet compact" onClick={flow.skip}>
+        </Button>
+        <Button variant="ghost" size="sm" onClick={flow.skip}>
           Skip for now
-        </button>
+        </Button>
       </div>
     </section>
   );

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { announceChange, useAccess } from '../../shared/access.ts';
-import { AccessState } from '../../ui/feedback.tsx';
 import { Brand } from '../../components/Brand.tsx';
 import { Loading } from '../../ui/feedback.tsx';
 import { time } from '../../shared/time.ts';
@@ -10,7 +9,7 @@ import type {
   List,
   Server,
 } from '../../shared/contracts.ts';
-import { Dropdown, Input, Option } from '../../ui/controls.tsx';
+import { Dropdown, Option } from '../../ui/controls.tsx';
 import { HttpError, machineProof, type Request } from '../../shared/http.ts';
 import { ThemeButton } from '../../components/ThemeToggle.tsx';
 import { useResource } from '../../shared/useResource.ts';
@@ -21,6 +20,9 @@ import {
   enrollmentID,
   validID,
 } from '../../shared/connection.ts';
+import { Button } from '../../ui/shadcn/button.tsx';
+import { AccessState } from '../../components/AccessState.tsx';
+import { Input } from '../../ui/shadcn/input.tsx';
 
 const progress = {
   approved: 'Approved. Waiting for your installer…',
@@ -53,14 +55,15 @@ function FindServer({ api, name }: { api: Request; name: string }) {
   );
   const { data } = useResource(load, 0);
   return (
-    <a
-      className="button secondary"
-      href={
-        data ? '/app#infrastructure?server=' + data.id : '/app#infrastructure'
-      }
-    >
-      {data ? 'View existing server · ' + data.name : 'View infrastructure'}
-    </a>
+    <Button asChild variant="secondary">
+      <a
+        href={
+          data ? '/app#infrastructure?server=' + data.id : '/app#infrastructure'
+        }
+      >
+        {data ? 'View existing server · ' + data.name : 'View servers'}
+      </a>
+    </Button>
   );
 }
 
@@ -314,21 +317,21 @@ function Review({
         {lastStage && <p>Last update · {lastStage}</p>}
         <p role="alert">
           {stage
-            ? 'Check this machine in Infrastructure. Restart setup only if the registration expired before it was claimed.'
-            : 'Check Infrastructure in the selected project before retrying on the intended host. An existing URL check alone does not confirm installation.'}
+            ? 'Check this machine in Servers. Restart setup only if the registration expired before it was claimed.'
+            : 'Check Servers in the selected project before retrying on the intended host. An existing URL check alone does not confirm installation.'}
         </p>
         <div className="actions">
           {data?.name && !data.serverId ? (
             <FindServer api={api} name={data.name} />
           ) : (
-            <a className="button secondary" href={destination}>
-              View infrastructure
-            </a>
+            <Button asChild variant="secondary">
+              <a href={destination}>View servers</a>
+            </Button>
           )}
           {!expired && (
-            <button className="button quiet" onClick={refresh}>
+            <Button variant="ghost" onClick={refresh}>
               Retry
-            </button>
+            </Button>
           )}
         </div>
       </>
@@ -343,8 +346,8 @@ function Review({
           {account.workspace.name}.
         </p>
         <p role="alert">
-          Check for an existing server with this machine name in Infrastructure.
-          If registered, check its service and keep the existing history.
+          Check for an existing server with this machine name in Servers. If
+          registered, check its service and keep the existing history.
         </p>
         {data.name && <FindServer api={api} name={data.name} />}
       </>
@@ -389,23 +392,17 @@ function Review({
         )}
         <div className="actions">
           {failed && data.serverId && validID(data.serverId) && (
-            <a className="button primary" href={destination + '&uptime=1'}>
-              Finish uptime setup
-            </a>
+            <Button asChild variant="primary">
+              <a href={destination + '&uptime=1'}>Finish uptime setup</a>
+            </Button>
           )}
-          <a
-            className={'button ' + (failed || issue ? 'secondary' : 'primary')}
-            href={destination}
-          >
-            View server
-          </a>
+          <Button asChild variant={failed || issue ? 'secondary' : 'primary'}>
+            <a href={destination}>View server</a>
+          </Button>
           {data.serverId && validID(data.serverId) && (
-            <a
-              className="button secondary"
-              href={'/app#alerts?server=' + data.serverId}
-            >
-              Set up alerts
-            </a>
+            <Button asChild variant="secondary">
+              <a href={'/app#alerts?server=' + data.serverId}>Set up alerts</a>
+            </Button>
           )}
         </div>
         {!data.monitorTarget && (
@@ -435,7 +432,7 @@ function Review({
           Keep the installer open until the first report arrives. If
           interrupted, check the existing server before starting again.
         </p>
-        <a href={destination}>Check Infrastructure</a>
+        <a href={destination}>Check Servers</a>
       </>
     );
   return (
@@ -488,13 +485,9 @@ function Review({
           </p>
         )}
         {reconfirm && data.monitorTarget && (
-          <button
-            type="button"
-            className="button secondary"
-            onClick={confirmChoice}
-          >
+          <Button type="button" variant="secondary" onClick={confirmChoice}>
             Confirm server and public check for {account.workspace.name}
-          </button>
+          </Button>
         )}
         {!data.monitorTarget && (
           <div
@@ -502,8 +495,9 @@ function Review({
             role="group"
             aria-label="Monitoring coverage"
           >
-            <button
-              className="button secondary compact"
+            <Button
+              variant="secondary"
+              size="sm"
               type="button"
               disabled={busy}
               aria-pressed={!reconfirm && !both}
@@ -514,9 +508,10 @@ function Review({
               }}
             >
               Server only
-            </button>
-            <button
-              className="button secondary compact"
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
               type="button"
               disabled={busy}
               aria-pressed={both}
@@ -527,7 +522,7 @@ function Review({
               }}
             >
               Server + public check
-            </button>
+            </Button>
           </div>
         )}
         {combined && (
@@ -565,8 +560,8 @@ function Review({
           </>
         )}
         <div className="actions">
-          <button
-            className="button primary"
+          <Button
+            variant="primary"
             disabled={busy || reconfirm || (combined && !validEndpoint(target))}
           >
             {busy
@@ -574,19 +569,20 @@ function Review({
               : combined
                 ? 'Connect & monitor'
                 : 'Connect machine'}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className="button secondary"
+            variant="secondary"
             disabled={busy}
             onClick={() => void decide('deny')}
           >
             Deny
-          </button>
+          </Button>
           {data.port !== undefined && (
-            <button
+            <Button
               type="button"
-              className="button quiet compact"
+              variant="ghost"
+              size="sm"
               disabled={busy}
               onClick={() => {
                 setManual(!manual);
@@ -594,7 +590,7 @@ function Review({
               }}
             >
               {automatic ? 'Use a code' : 'Use local access'}
-            </button>
+            </Button>
           )}
         </div>
       </form>

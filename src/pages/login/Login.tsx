@@ -5,7 +5,6 @@ import {
   friendlyPasskeyError,
   requirePasskeys,
 } from './Passkeys.tsx';
-import { Input } from '../../ui/controls.tsx';
 import { useEffect, useRef, useState } from 'react';
 import {
   canRetryInWindow,
@@ -21,6 +20,8 @@ import type { PasskeyLoginResult } from '../../shared/contracts.ts';
 import PasskeyUpgrade from './PasskeyUpgrade.tsx';
 import { errorMessage, type Request } from '../../shared/http.ts';
 import { ErrorRain } from './ErrorRain.tsx';
+import { Button } from '../../ui/shadcn/button.tsx';
+import { Input } from '../../ui/shadcn/input.tsx';
 
 const purple = 'text-(--console-purple)';
 export default function Login({
@@ -282,24 +283,25 @@ export default function Login({
                     ? 'New here? Create a workspace first.'
                     : 'Open the complete setup link on the machine you want to connect.'}
                 </p>
-                <button
-                  className="button primary"
+                <Button
+                  variant="primary"
                   onClick={() => {
                     setLogin(false);
                     choose(false);
                   }}
                 >
                   Create a free account
-                </button>
-                <button
-                  className="button quiet compact"
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={() => {
                     setLogin(true);
                     choose(false);
                   }}
                 >
                   Already have an account? Sign in
-                </button>
+                </Button>
                 <small className="text-[.8rem] text-muted">
                   Keep the installer open until the first report.
                 </small>
@@ -307,9 +309,10 @@ export default function Login({
             ) : (
               <>
                 {connect && !admin && (
-                  <button
+                  <Button
                     type="button"
-                    className="button quiet compact"
+                    variant="ghost"
+                    size="sm"
                     disabled={working}
                     onClick={() => {
                       setFailure('');
@@ -319,7 +322,7 @@ export default function Login({
                     {login
                       ? 'Need a workspace? Create account'
                       : 'Already registered? Sign in'}
-                  </button>
+                  </Button>
                 )}
                 {!admin && !connect && (
                   <div className="switcher" aria-label="Account access">
@@ -374,12 +377,11 @@ export default function Login({
                   </p>
                 )}
                 {originalPage && !login ? (
-                  <a
-                    className="button primary"
-                    href={publicOrigin + '/app?signup'}
-                  >
-                    Create account on pninefive.xyz
-                  </a>
+                  <Button asChild variant="primary">
+                    <a href={publicOrigin + '/app?signup'}>
+                      Create account on pninefive.xyz
+                    </a>
+                  </Button>
                 ) : emailLinks ? (
                   <>
                     <OtherMethods request={request} github={github} />
@@ -391,25 +393,25 @@ export default function Login({
                               {failure}
                             </p>
                           )}
-                          <button
+                          <Button
                             type="button"
-                            className="button secondary"
+                            variant="secondary"
                             disabled={working}
                             onClick={() => void signIn('login')}
                           >
                             {working ? 'Working…' : 'Sign in with a passkey'}
-                          </button>
+                          </Button>
                         </>
                       ) : passkeySignup ? (
                         <div ref={passkeyFields}>{passkeyForm}</div>
                       ) : (
-                        <button
+                        <Button
                           type="button"
-                          className="button secondary"
+                          variant="secondary"
                           onClick={() => setPasskeySignup(true)}
                         >
                           Create with a passkey
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </>
@@ -426,16 +428,15 @@ export default function Login({
                         void signIn('login');
                       }}
                     >
-                      <button className="button primary" disabled={working}>
+                      <Button variant="primary" disabled={working}>
                         {working ? 'Working…' : 'Sign in with a passkey'}
-                      </button>
+                      </Button>
                       {originalPage && (
-                        <a
-                          className="button secondary"
-                          href={publicOrigin + '/app?login'}
-                        >
-                          Sign in on pninefive.xyz
-                        </a>
+                        <Button asChild variant="secondary">
+                          <a href={publicOrigin + '/app?login'}>
+                            Sign in on pninefive.xyz
+                          </a>
+                        </Button>
                       )}
                     </form>
                   </>
@@ -455,14 +456,15 @@ export default function Login({
                     </summary>
                     {login && location.origin === publicOrigin ? (
                       <div className="grid gap-2 mt-3">
-                        <button
-                          className="button secondary compact"
+                        <Button
+                          variant="secondary"
+                          size="sm"
                           type="button"
                           disabled={working}
                           onClick={() => signIn('window')}
                         >
                           Use a passkey from the old site
-                        </button>
+                        </Button>
                         <small>
                           Opens {new URL(passkeyOrigin).hostname} in a separate
                           window.
@@ -473,14 +475,15 @@ export default function Login({
                         </details>
                         {alternate && (
                           <>
-                            <button
+                            <Button
                               type="button"
-                              className="button quiet compact"
+                              variant="ghost"
+                              size="sm"
                               disabled={working}
                               onClick={() => signIn('original')}
                             >
                               Try my old passkey on this page
-                            </button>
+                            </Button>
                             {failure && !passkeyOnly && (
                               <a
                                 className="justify-self-center py-1"
@@ -549,13 +552,14 @@ function OtherMethods({
             Check <bdi>{sent}</bdi>. The link works once for 15 minutes. It can
             take a minute to arrive.
           </p>
-          <button
+          <Button
             type="button"
-            className="button quiet compact"
+            variant="ghost"
+            size="sm"
             onClick={() => setSent(null)}
           >
             Use a different email
-          </button>
+          </Button>
         </>
       ) : (
         <ActionForm
@@ -582,9 +586,9 @@ function OtherMethods({
       )}
       {github && (
         <>
-          <button
+          <Button
             type="button"
-            className="button secondary"
+            variant="secondary"
             disabled={leaving}
             onClick={() => {
               setLeaving(true);
@@ -596,7 +600,7 @@ function OtherMethods({
             }}
           >
             {leaving ? 'Opening GitHub…' : 'Continue with GitHub'}
-          </button>
+          </Button>
           {failure && (
             <p className="error-message" role="alert">
               {failure}

@@ -13,13 +13,12 @@ import {
   useAccess,
   useAccessChanges,
 } from '../../shared/access.ts';
-import { AccessState } from '../../ui/feedback.tsx';
-import { Input } from '../../ui/controls.tsx';
 import {
   Suspense,
   lazy,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -28,16 +27,35 @@ import {
 } from 'react';
 import { ActionForm, field } from '../../components/forms.tsx';
 import { Brand } from '../../components/Brand.tsx';
-import { Loading, Modal } from '../../ui/feedback.tsx';
+import { Loading } from '../../ui/feedback.tsx';
 import type { Account, Session } from '../../shared/contracts.ts';
 import { HttpError, errorMessage, makeRequest } from '../../shared/http.ts';
 import type { Request } from '../../shared/http.ts';
-import { usePreferences } from '../../shared/preferences.ts';
-import { ThemeSwitch, TimesSwitch } from '../../components/ThemeToggle.tsx';
+import {
+  railWidths,
+  usePreferences,
+  useSavedRailWidth,
+} from '../../shared/preferences.ts';
+import { otherTheme, themeToggleLabel } from '../../shared/theme.ts';
+import { Button } from '../../ui/shadcn/button.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '../../ui/shadcn/collapsible.tsx';
+import {
+  scheduledJobsRoute,
+  isScheduledJobsRoute,
+} from '../../shared/monitoring.ts';
 import type { createDemo } from './demo/demoModel.ts';
 import Login from '../login/Login.tsx';
 import { ActivityFeed, ApprovalLink } from './integrations/ActivityFeed.tsx';
 import type { FeatureCommand } from './contracts.ts';
+import {
+  integrationPage,
+  integrationPages,
+  type IntegrationPage,
+} from './integrations/pages.ts';
 
 import { importHash } from './github/callback.ts';
 import {
@@ -45,8 +63,10 @@ import {
   invitationToken,
   ownedWorkspaceLimit,
   roleNames,
-  workspaceActions,
 } from './members/model.ts';
+import { Dialog } from '../../ui/shadcn/dialog.tsx';
+import { AccessState } from '../../components/AccessState.tsx';
+import { Input } from '../../ui/shadcn/input.tsx';
 const Invitation = lazy(() => import('./members/Invitation.tsx'));
 // An invitation link carries its token in the fragment. Take it out of the
 // address bar once, as this module loads and before anything renders, and keep
@@ -216,7 +236,7 @@ const sections = {
     ...section(() => import('./monitors/Monitors.tsx')),
   },
   infrastructure: {
-    label: 'Infrastructure',
+    label: 'Servers',
     icon: 'M2 2h12v5H2zM2 9h12v5H2zM4 4.5h2M4 11.5h2',
     ...section(() => import('./infrastructure/Infrastructure.tsx')),
   },
@@ -226,7 +246,7 @@ const sections = {
     ...section(() => import('./alerts/Alerts.tsx')),
   },
   status: {
-    label: 'Status Pages',
+    label: 'Status pages',
     icon: 'M2 2h12v12H2zM3 6h10M5 9h6M5 11h4',
     ...section(() => import('./status-pages/StatusPages.tsx')),
   },
@@ -238,10 +258,31 @@ const sections = {
 };
 // Its own sidebar entry under the navigation, shown with an organization.
 const members = section(() => import('./members/Members.tsx'));
+// Account, sign-in and preferences; first in the settings list.
+const settings = section(() => import('./Settings.tsx'));
+// One icon per Integrations page in the sidebar.
+const integrationIcons: Record<IntegrationPage, string> = {
+  // A four-point spark: work an assistant does for you.
+  agents: 'M8 1.5 9.4 6.6 14.5 8 9.4 9.4 8 14.5 6.6 9.4 1.5 8 6.6 6.6z',
+  // A prompt: scripts and the command line.
+  api: 'M1.5 2.5h13v11h-13zM4 6l2.5 2L4 10M8 10.5h4',
+  // A framed card: readings shown on another site.
+  widgets: 'M1.5 3h13v10h-13zM4 10V8M6.5 10V6M9 10V7.5M11.5 10V5.5',
+  // A list with a clock: what happened, in order.
+  activity:
+    'M2 3.5h7M2 7h5M2 10.5h4M11.5 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM11.5 9.5V11l1 .7',
+};
+// A door with an arrow leaving it.
+const signOutIcon = 'M6 2.5H2.5v11H6M10 5l3 3-3 3M13 8H6';
+// A shield: administrator tools.
+const godModeIcon =
+  'M8 1.5 13.5 3.5v4c0 3.4-2.3 5.9-5.5 7-3.2-1.1-5.5-3.6-5.5-7v-4z';
+// A toothed cog, so it never reads as the theme switch's sun.
+const settingsIcon =
+  'M6.9 1.5h2.2l.4 1.8 1.5.9 1.8-.6 1.1 1.9-1.4 1.3v1.6l1.4 1.3-1.1 1.9-1.8-.6-1.5.9-.4 1.8H6.9l-.4-1.8-1.5-.9-1.8.6-1.1-1.9 1.4-1.3V7.2L1.6 5.9l1.1-1.9 1.8.6 1.5-.9zM8 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z';
 
-// Shown only by the compact rail (and the toggle on wide screens); the .compact-rail rules size them.
-const railButton = `hidden place-items-center min-w-8 min-h-8 border border-solid border-transparent rounded-(--radius-control) bg-transparent
-  text-muted hover:bg-surface hover:text-text focus-visible:[outline:2px_solid_var(--focus)]`;
+const scheduledJobsIcon =
+  'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM8 4v4l2.5 2';
 const membersIcon =
   'M6 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM1.5 14c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5M11 2.7a2.5 2.5 0 0 1 0 4.6M12.5 9.8c1.3.7 2 2.2 2 4.2';
 // The first letter stands for a workspace or person in the compact rail.
@@ -390,11 +431,15 @@ type Demo = ReturnType<typeof createDemo>;
 
 function currentSection(): Section {
   const hash = location.hash.slice(1).split('?')[0] ?? '';
-  if (hash === 'members') return hash;
+  if (hash === 'members' || hash === 'settings') return hash;
   return Object.hasOwn(sections, hash) ? (hash as Section) : 'monitors';
 }
 function loader(key: Section) {
-  return key === 'members' ? members : sections[key];
+  return key === 'members'
+    ? members
+    : key === 'settings'
+      ? settings
+      : sections[key];
 }
 
 // Fetch the open section alongside the session check, then the rest when the
@@ -409,6 +454,7 @@ function preloadSections() {
   for (const key of Object.keys(sections) as FeatureSection[])
     sections[key].preload().catch(ignore);
   members.preload().catch(ignore);
+  settings.preload().catch(ignore);
 }
 
 // Network Information is Chromium-only and untyped; read it as unknown.
@@ -437,6 +483,8 @@ function DashboardLayout({
     createDashboardState({
       section: currentSection(),
       github: location.hash === importHash,
+      scheduledJobs: isScheduledJobsRoute(location.hash),
+      integration: integrationPage(location.hash),
     }),
   );
   const {
@@ -449,6 +497,8 @@ function DashboardLayout({
     command,
     notice,
     menu,
+    scheduledJobs,
+    integration,
   } = state;
   const consumeCommand = useCallback(
     () => dispatch({ type: 'command-consumed' }),
@@ -477,19 +527,37 @@ function DashboardLayout({
       /* Keep the choice for this page. */
     }
   }
+  const theme = usePreferences((state) => state.theme);
+  const setTheme = usePreferences((state) => state.setTheme);
   const compact = usePreferences((state) => state.compact);
   const toggleCompact = usePreferences((state) => state.toggleCompact);
-  const Page = section === 'members' ? null : sections[section].Page;
+  const railWidth = usePreferences((state) => state.railWidth);
+  const setRailWidth = usePreferences((state) => state.setRailWidth);
+  useSavedRailWidth();
+  // The server renders the default width from CSS; a saved one is applied here.
+  const shell = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    shell.current?.style.setProperty('--rail-width', railWidth + 'rem');
+  }, [railWidth]);
+  // The rail's contents fade only after someone opens or closes it, not on load.
+  const [railMoved, setRailMoved] = useState(false);
+  const toggleRail = () => {
+    setRailMoved(true);
+    toggleCompact();
+  };
+  const Page =
+    section === 'members' || section === 'settings'
+      ? null
+      : sections[section].Page;
+  const inSettings = section === 'settings' || section === 'members';
   const available = (Object.keys(sections) as FeatureSection[]).filter(
     (key) => !visit || key !== 'developers',
   );
   const main = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const menuHeading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (dialog === 'switch' || dialog === 'account')
-      menuHeading.current?.focus();
-  }, [dialog]);
+  // The profile panel opens in place above its row, not as a dialog.
+  const [profile, setProfile] = useState(false);
+  const [closedGroups, setClosedGroups] = useState<string[]>([]);
   useEffect(() => {
     if (typeof requestIdleCallback === 'undefined') {
       const timer = setTimeout(preloadSections, 2000);
@@ -540,12 +608,15 @@ function DashboardLayout({
         type: 'route-changed',
         section: currentSection(),
         github: location.hash === importHash,
+        scheduledJobs: isScheduledJobsRoute(location.hash),
+        integration: integrationPage(location.hash),
       });
       window.scrollTo(0, 0);
     }
     function handleKey(event: KeyboardEvent) {
       if (event.defaultPrevented || document.querySelector('dialog[open]'))
         return;
+      if (event.key === 'Escape') setProfile(false);
       if (
         event.key === 'Escape' &&
         menuButton.current?.getAttribute('aria-expanded') === 'true'
@@ -605,59 +676,205 @@ function DashboardLayout({
       ),
     }),
   );
-  const tools = (
-    <section className="rail-menu-body" aria-label="Account">
-      <div className="flex items-center gap-3 pb-2 border-b border-line">
-        <span className="rail-initial" aria-hidden="true">
-          {initial(account.user.name)}
-        </span>
-        <h3 tabIndex={-1} ref={menuHeading} className="m-0 min-w-0">
-          {account.user.name}
-          {account.user.handle && (
-            <small className="block text-muted font-[400]">
-              @{account.user.handle}
-            </small>
+  const nameTwin = (item: { name: string; slug: string }) =>
+    account.workspaces.some(
+      (other) => other.name === item.name && other.slug !== item.slug,
+    );
+  // Where you work, opened in place above the profile row: switch project or
+  // workspace, then Documentation and a sign-out icon. Everything you manage
+  // lives in Settings, the row just below; God Mode sits at the page's top.
+  const profilePanel = (
+    <section
+      id="profile-panel"
+      className="profile-panel"
+      aria-label="Profile and workspaces"
+    >
+      {projectGroups.map(({ org, projects }) => (
+        <div key={org?.slug ?? 'projects'} className="grid gap-1">
+          <div className="profile-group">
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              {org ? org.name : 'Projects'}
+              {org && <small> · {roleNames[org.role]}</small>}
+            </span>
+          </div>
+          {projects.length === 0 && (
+            <p className="hint m-0">No projects chosen for you yet.</p>
           )}
-        </h3>
-      </div>
-      {!demo && !visit && (
-        <button
-          className="button secondary compact"
+          {projects.map((item) => {
+            const open = item.slug === account.workspace.slug;
+            return (
+              <button
+                key={item.slug}
+                type="button"
+                className="rail-item"
+                aria-current={open ? 'true' : undefined}
+                disabled={Boolean(demo || visit || open)}
+                onClick={() =>
+                  void accountAction('/workspace/select', { slug: item.slug })
+                }
+              >
+                <span className="rail-initial" aria-hidden="true">
+                  {initial(item.name)}
+                </span>
+                <span className="rail-label">
+                  {item.name}
+                  {nameTwin(item) && <small>{item.slug}</small>}
+                </span>
+                {open && (
+                  <svg
+                    className="console-icon ml-auto shrink-0 text-(--graph)"
+                    viewBox="0 0 16 16"
+                    aria-label="Open now"
+                    role="img"
+                  >
+                    <path d="M3 8.5 6.5 12 13 4.5" />
+                  </svg>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      ))}
+      {organizations.length > 0 && !demo && !visit && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="profile-new justify-self-start"
+          disabled={!canCreateWorkspace(organizations)}
+          title={
+            canCreateWorkspace(organizations)
+              ? 'For a separate team or client. You can own ' +
+                ownedWorkspaceLimit +
+                '.'
+              : 'You own ' +
+                ownedWorkspaceLimit +
+                ' workspaces, the most allowed.'
+          }
           onClick={() =>
-            dispatch({ type: 'dialog-opened', dialog: 'passkeys' })
+            dispatch({ type: 'dialog-opened', dialog: 'new-workspace' })
           }
         >
-          Passkeys &amp; email
-        </button>
+          + New workspace
+        </Button>
       )}
-      {account.admin && !visit && (
-        <a className="button secondary compact" href="/admin">
-          God Mode
-        </a>
-      )}
-      <a className="button secondary compact" href="/docs">
-        Documentation
-      </a>
-      <div className="grid gap-2 py-2">
-        <ThemeSwitch />
-        <TimesSwitch />
-      </div>
-      <div className="pt-2 border-t border-line">
+      <div className="profile-links">
+        <a href="/docs">Documentation</a>
         {demo ? (
-          <a className="button quiet compact" href="/">
-            Exit demo
+          <a
+            href="/"
+            className="profile-exit"
+            aria-label="Exit demo"
+            title="Exit demo"
+          >
+            <svg
+              className="console-icon"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+            >
+              <path d={signOutIcon} />
+            </svg>
           </a>
         ) : (
           <button
-            className="button quiet compact"
+            type="button"
+            className="profile-exit"
+            aria-label="Sign out"
+            title="Sign out"
             onClick={() => void accountAction('/sign-out')}
           >
-            Sign out
+            <svg
+              className="console-icon"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+            >
+              <path d={signOutIcon} />
+            </svg>
           </button>
         )}
       </div>
     </section>
   );
+
+  // Areas of the product, each a group of pages. Logs and errors join
+  // Telemetry and a new Errors group once the API collects them.
+  const navGroups = [
+    {
+      name: 'Monitoring',
+      items: [
+        {
+          label: 'Monitors',
+          href: '#monitors',
+          icon: sections.monitors.icon,
+          current: section === 'monitors' && !scheduledJobs,
+        },
+        {
+          label: 'Scheduled jobs',
+          href: scheduledJobsRoute,
+          icon: scheduledJobsIcon,
+          current: section === 'monitors' && scheduledJobs,
+        },
+      ],
+    },
+    {
+      name: 'Incident response',
+      items: [
+        {
+          label: sections.alerts.label,
+          href: '#alerts',
+          icon: sections.alerts.icon,
+          current: section === 'alerts',
+        },
+        {
+          label: sections.status.label,
+          href: '#status',
+          icon: sections.status.icon,
+          current: section === 'status',
+        },
+      ],
+    },
+    {
+      name: 'Telemetry',
+      items: [
+        {
+          label: sections.infrastructure.label,
+          href: '#infrastructure',
+          icon: sections.infrastructure.icon,
+          current: section === 'infrastructure',
+        },
+      ],
+    },
+    {
+      name: 'Integrations',
+      items: available.includes('developers')
+        ? integrationPages.map((item) => ({
+            label: item.label,
+            href: item.hash,
+            icon: integrationIcons[item.page],
+            current: section === 'developers' && integration === item.page,
+          }))
+        : [],
+    },
+  ].filter((group) => group.items.length);
+  // Settings: your account first, then what you manage in this workspace.
+  const settingsLinks = [
+    {
+      label: 'Account',
+      href: '#settings',
+      icon: settingsIcon,
+      current: section === 'settings',
+    },
+    ...(organization && !visit
+      ? [
+          {
+            label: 'Organization',
+            href: '#members',
+            icon: membersIcon,
+            current: section === 'members',
+          },
+        ]
+      : []),
+  ];
 
   const needle = search.trim().toLowerCase();
   const favorites = [
@@ -683,18 +900,130 @@ function DashboardLayout({
           .includes(needle),
       )
     : [];
-  const toggleLabel = compact ? 'Expand sidebar' : 'Collapse sidebar';
   const workspaceLabel =
     (organization && organization.name !== account.workspace.name
       ? organization.name + ' / '
       : '') + account.workspace.name;
+  const sectionView =
+    section === 'settings' ? (
+      <Suspense fallback={<Loading inline />}>
+        <settings.Page
+          request={request}
+          direct={!demo && !visit}
+          claim={() => dispatch({ type: 'dialog-opened', dialog: 'link' })}
+        />
+      </Suspense>
+    ) : section === 'members' ? (
+      organization && !visit ? (
+        <Suspense fallback={<Loading inline />}>
+          <members.Page
+            key={account.workspace.slug + ':members'}
+            api={api}
+            self={account.user.handle ?? null}
+            demo={Boolean(demo)}
+            current={account.workspace.slug}
+            leave={() => {
+              if (!retire()) return;
+              announceChange('session');
+              location.replace('/app');
+            }}
+            newProject={() =>
+              dispatch({ type: 'dialog-opened', dialog: 'new-project' })
+            }
+            renamed={() => {
+              if (!retire()) return;
+              announceChange('session');
+              location.reload();
+            }}
+          />
+        </Suspense>
+      ) : (
+        <p role="alert">
+          {visit
+            ? 'Organization needs a direct session.'
+            : 'This project isn’t part of a workspace yet.'}
+        </p>
+      )
+    ) : !Page || !available.includes(section) ? (
+      <p role="alert">Developer access requires a direct project session.</p>
+    ) : (
+      <SetupContext.Provider
+        value={
+          visit || demo
+            ? null
+            : {
+                name: account.workspace.name,
+                api,
+                skipped,
+                skip: dismissSetup,
+                backup: () =>
+                  dispatch({ type: 'dialog-opened', dialog: 'backup' }),
+                server: () => {
+                  dispatch({
+                    type: 'command-selected',
+                    command: {
+                      section: 'infrastructure',
+                      action: 'add-server',
+                      both: false,
+                      target: null,
+                    },
+                  });
+                  location.hash = 'infrastructure';
+                },
+                page: () => {
+                  location.hash = 'status';
+                },
+              }
+        }
+      >
+        <Suspense fallback={<Loading inline />}>
+          {github && !demo && !visit ? (
+            <GitHubImport
+              key={account.workspace.slug}
+              api={api}
+              workspace={account.workspace.name}
+            />
+          ) : (
+            <Page
+              // Monitors and Scheduled jobs share a section; a new key
+              // reopens it with the other view's list.
+              key={
+                account.workspace.slug +
+                ':' +
+                section +
+                (scheduledJobs ? ':jobs' : '')
+              }
+              workspaceName={account.workspace.name}
+              incidentDrafts={incidentDrafts}
+              command={
+                command?.section === section ? command.action : undefined
+              }
+              consumeCommand={consumeCommand}
+              visit={Boolean(visit)}
+              both={command?.section === section && command.both}
+              cloudTarget={
+                command?.section === section
+                  ? (command.target ?? undefined)
+                  : undefined
+              }
+              workspace={account.workspace.slug}
+              api={api}
+              demo={Boolean(demo)}
+              pilot={Boolean(account.workspace.pilot)}
+              revision={revision}
+            />
+          )}
+        </Suspense>
+      </SetupContext.Provider>
+    );
   const dashboard = (
     <div
       className={
-        compact
-          ? 'dashboard compact-rail react-dashboard'
-          : 'dashboard react-dashboard'
+        'dashboard react-dashboard' +
+        (compact ? ' compact-rail' : '') +
+        (railMoved ? ' rail-moved' : '')
       }
+      ref={shell}
       id="dashboard"
     >
       <a
@@ -712,15 +1041,17 @@ function DashboardLayout({
         aria-label="Project navigation"
       >
         <div className="rail-header flex items-center justify-between">
-          <Brand href={demo ? '/demo' : '/app'} />
+          {/* Static while open; collapsed, the mark becomes the way back open. */}
+          <Brand href={null} />
           <button
-            className={'rail-toggle above-60rem:grid ' + railButton}
+            className="rail-toggle"
             type="button"
-            aria-label={toggleLabel}
-            title={toggleLabel}
+            aria-label={compact ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={compact ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-expanded={!compact}
-            onClick={toggleCompact}
+            onClick={toggleRail}
           >
+            <Brand href={null} />
             <svg
               className="console-icon"
               viewBox="0 0 16 16"
@@ -731,37 +1062,10 @@ function DashboardLayout({
             </svg>
           </button>
         </div>
-        <div className="workspace-control">
-          <button
-            className="rail-item workspace-picker"
-            type="button"
-            aria-label={'Switch project. Current: ' + workspaceLabel}
-            title={workspaceLabel}
-            aria-haspopup="dialog"
-            onClick={() =>
-              dispatch({ type: 'dialog-opened', dialog: 'switch' })
-            }
-          >
-            <span className="rail-initial" aria-hidden="true">
-              {initial(account.workspace.name)}
-            </span>
-            <span className="rail-label">
-              {organization && organization.name !== account.workspace.name && (
-                <small>{organization.name}</small>
-              )}
-              {account.workspace.name}
-            </span>
-            <svg
-              className="console-icon rail-label"
-              viewBox="0 0 16 16"
-              aria-hidden="true"
-            >
-              <path d="m4 6 4 4 4-4" />
-            </svg>
-          </button>
-        </div>
-        <button
-          className="button secondary compact mobile-menu"
+        <Button
+          variant="secondary"
+          size="sm"
+          className="mobile-menu"
           ref={menuButton}
           aria-label="Menu"
           aria-expanded={menu}
@@ -771,111 +1075,189 @@ function DashboardLayout({
           <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true">
             <path d="M1 3h14M1 8h14M1 13h14" />
           </svg>
-        </button>
+        </Button>
+        {!compact && <RailResizer width={railWidth} resize={setRailWidth} />}
         {!visit && !demo && <ApprovalLink />}
         {/* One panel on phones; on wider screens its groups sit in the rail. */}
         <div className="rail-menu">
-          <div className="rail-tools">
-            <button
-              className="rail-item rail-search"
-              type="button"
-              aria-label="Search and quick actions"
-              aria-keyshortcuts="Meta+K Control+K"
-              title={'Search and quick actions (' + searchKeys + ')'}
-              onClick={() => dispatch({ type: 'quick-actions-opened' })}
+          <button
+            className="rail-item rail-search"
+            type="button"
+            aria-label="Search and quick actions"
+            aria-keyshortcuts="Meta+K Control+K"
+            title={'Search and quick actions (' + searchKeys + ')'}
+            onClick={() => dispatch({ type: 'quick-actions-opened' })}
+          >
+            <svg
+              className="console-icon"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
             >
-              <svg
-                className="console-icon"
-                viewBox="0 0 16 16"
-                aria-hidden="true"
-              >
-                <circle cx="7" cy="7" r="4.5" />
-                <path d="m10.5 10.5 4 4" />
-              </svg>
-              <span className="rail-label">Search</span>
-              <kbd className="rail-label">{searchKeys}</kbd>
-            </button>
-            <button
-              className="button secondary compact rail-add"
-              type="button"
-              title="Add monitoring"
-              aria-label="Add monitoring"
-              aria-haspopup="dialog"
-              onClick={() => {
-                dispatch({ type: 'monitoring-opened', step: null });
-              }}
-            >
-              <svg
-                aria-hidden="true"
-                className="console-icon"
-                viewBox="0 0 16 16"
-              >
-                <path d="M8 2v12M2 8h12" />
-              </svg>
-              <span className="rail-label">Add monitoring</span>
-            </button>
-          </div>
+              <circle cx="7" cy="7" r="4.5" />
+              <path d="m10.5 10.5 4 4" />
+            </svg>
+            <span className="rail-label">Search</span>
+            <kbd className="rail-label">
+              {searchKeys === '⌘K' ? (
+                <>
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M6 6V4a2 2 0 1 0-2 2h8a2 2 0 1 0-2-2v8a2 2 0 1 0 2-2H4a2 2 0 1 0 2 2V6" />
+                  </svg>
+                  K
+                </>
+              ) : (
+                searchKeys
+              )}
+            </kbd>
+          </button>
           <nav
             id="workspace-navigation"
             className="react-nav"
-            onClick={() => dispatch({ type: 'menu-changed', open: false })}
+            onClick={(event) => {
+              if ((event.target as Element).closest('a'))
+                dispatch({ type: 'menu-changed', open: false });
+            }}
             aria-label="Workspace"
           >
-            {available.map((key) => (
-              <a
-                key={key}
-                href={'#' + key}
-                title={sections[key].label}
-                aria-label={sections[key].label}
-                aria-current={section === key ? 'page' : undefined}
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 16 16"
-                  className="console-icon"
+            {navGroups.map((group) => {
+              // A closed group still shows its open page, so you never lose
+              // your place; the collapsed rail always lists every page.
+              const open = compact || !closedGroups.includes(group.name);
+              const link = (item: (typeof group.items)[number]) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  title={compact ? item.label : undefined}
+                  aria-label={item.label}
+                  aria-current={item.current ? 'page' : undefined}
                 >
-                  <path d={sections[key].icon} />
-                </svg>
-                <span>{sections[key].label}</span>
-              </a>
-            ))}
-            {organization && !visit && (
-              <a
-                href="#members"
-                title="People & projects"
-                aria-label="People & projects"
-                aria-current={section === 'members' ? 'page' : undefined}
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 16 16"
-                  className="console-icon"
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 16 16"
+                    className="console-icon"
+                  >
+                    <path d={item.icon} />
+                  </svg>
+                  <span>{item.label}</span>
+                </a>
+              );
+              return (
+                <Collapsible
+                  key={group.name}
+                  className="nav-group"
+                  open={open}
+                  onOpenChange={(next) =>
+                    setClosedGroups((closed) =>
+                      next
+                        ? closed.filter((name) => name !== group.name)
+                        : [...closed, group.name],
+                    )
+                  }
                 >
-                  <path d={membersIcon} />
-                </svg>
-                <span>People &amp; projects</span>
-              </a>
-            )}
+                  <CollapsibleTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="nav-group-toggle min-h-7 w-full justify-between px-2.5 text-start text-xs text-text whitespace-normal"
+                    >
+                      {group.name}
+                      <svg
+                        className="console-icon"
+                        viewBox="0 0 16 16"
+                        aria-hidden="true"
+                      >
+                        <path d={open ? 'm4 6 4 4 4-4' : 'm6 4 4 4-4 4'} />
+                      </svg>
+                    </Button>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="grid gap-[2px]">
+                    {group.items.map(link)}
+                  </CollapsibleContent>
+                  {!open &&
+                    group.items.filter((item) => item.current).map(link)}
+                </Collapsible>
+              );
+            })}
           </nav>
           <div className="react-rail-actions">
-            <button
-              className="rail-item rail-account"
-              type="button"
-              aria-haspopup="dialog"
-              aria-label={'Account: ' + account.user.name}
-              title={account.user.name}
-              onClick={() =>
-                dispatch({ type: 'dialog-opened', dialog: 'account' })
-              }
+            {profile && !compact && profilePanel}
+            <a
+              className="rail-item rail-settings"
+              href="#settings"
+              aria-label="Settings"
+              title={compact ? 'Settings' : undefined}
+              aria-current={inSettings ? 'page' : undefined}
             >
-              <span className="rail-initial" aria-hidden="true">
-                {initial(account.user.name)}
-              </span>
-              <span className="rail-label">
-                {account.user.name}
-                {account.user.handle && <small>@{account.user.handle}</small>}
-              </span>
-            </button>
+              <svg
+                className="console-icon"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <path d={settingsIcon} />
+              </svg>
+              <span className="rail-label">Settings</span>
+            </a>
+            <div className="rail-profile">
+              <button
+                className="rail-item rail-account"
+                type="button"
+                aria-expanded={profile && !compact}
+                aria-controls="profile-panel"
+                aria-label={
+                  'Profile and workspaces: ' +
+                  account.user.name +
+                  ', ' +
+                  workspaceLabel
+                }
+                title={workspaceLabel}
+                onClick={() => {
+                  if (compact) {
+                    toggleRail();
+                    setProfile(true);
+                  } else setProfile(!profile);
+                }}
+              >
+                <span className="rail-initial" aria-hidden="true">
+                  {initial(account.workspace.name)}
+                </span>
+                <span className="rail-label">
+                  {account.workspace.name}
+                  <small>
+                    {organization &&
+                    organization.name !== account.workspace.name
+                      ? organization.name + ' · '
+                      : ''}
+                    {account.user.name}
+                  </small>
+                </span>
+                <svg
+                  className="console-icon rail-label"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                >
+                  <path d="m4 10 4-4 4 4" />
+                </svg>
+              </button>
+              <button
+                className="rail-theme-toggle"
+                type="button"
+                aria-label={themeToggleLabel(theme)}
+                title={themeToggleLabel(theme)}
+                onClick={() => setTheme(otherTheme(theme))}
+              >
+                <svg
+                  className="console-icon"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                >
+                  {theme === 'light' ? (
+                    <path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z" />
+                  ) : (
+                    <path d="M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1" />
+                  )}
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </aside>
@@ -885,48 +1267,65 @@ function DashboardLayout({
         tabIndex={0}
         aria-label="Project content"
       >
+        {account.admin && !visit && (
+          <div className="god-mode-bar">
+            <a href="/admin">
+              <svg
+                className="console-icon"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <path d={godModeIcon} />
+              </svg>
+              God Mode
+            </a>
+          </div>
+        )}
         {visit && (
           <section className="admin-visit">
             <strong>God Mode · {account.workspace.name}</strong>
             <span>Changes are live and logged</span>
-            <button
-              className="button secondary compact"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => void exitVisit()}
             >
               Exit project
-            </button>
+            </Button>
           </section>
         )}
         {demo && (
           <section className="demo-tools" aria-label="Demo controls">
             <strong>Simulated data</strong>
             <small>Changes reset on reload.</small>
-            <button
-              className="button quiet compact"
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() =>
                 dispatch({ type: 'dialog-opened', dialog: 'demo' })
               }
             >
               Options
-            </button>
-            <a className="button secondary compact" href="/app?signup">
-              Create a workspace
-            </a>
-            <button
-              className="button secondary compact"
+            </Button>
+            <Button asChild variant="secondary" size="sm">
+              <a href="/app?signup">Create a workspace</a>
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 const failed = demo.toggle();
                 dispatch({
                   type: 'notice-changed',
                   message: failed
-                    ? 'API down. Check Alerts and Status Pages.'
+                    ? 'API down. Check Alerts and Status pages.'
                     : 'API restored. The incident is resolved.',
                 });
                 refresh();
               }}
             >
               {demo.outage ? 'Restore API' : 'Simulate outage'}
-            </button>
+            </Button>
           </section>
         )}
         {notice && (
@@ -945,103 +1344,31 @@ function DashboardLayout({
             )}
           </p>
         )}
-        {section === 'members' ? (
-          organization && !visit ? (
-            <Suspense fallback={<Loading inline />}>
-              <members.Page
-                key={account.workspace.slug + ':members'}
-                api={api}
-                self={account.user.handle ?? null}
-                demo={Boolean(demo)}
-                current={account.workspace.slug}
-                leave={() => {
-                  if (!retire()) return;
-                  announceChange('session');
-                  location.replace('/app');
-                }}
-                newProject={() =>
-                  dispatch({ type: 'dialog-opened', dialog: 'new-project' })
-                }
-                renamed={() => {
-                  if (!retire()) return;
-                  announceChange('session');
-                  location.reload();
-                }}
-              />
-            </Suspense>
-          ) : (
-            <p role="alert">
-              {visit
-                ? 'People & projects needs a direct session.'
-                : 'This project isn’t part of a workspace yet.'}
-            </p>
-          )
-        ) : !Page || !available.includes(section) ? (
-          <p role="alert">
-            Developer access requires a direct project session.
-          </p>
+        {inSettings ? (
+          <div className="settings-layout">
+            <nav className="settings-nav" aria-label="Settings">
+              <h2 className="settings-nav-title">Settings</h2>
+              {settingsLinks.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  aria-current={item.current ? 'page' : undefined}
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 16 16"
+                    className="console-icon"
+                  >
+                    <path d={item.icon} />
+                  </svg>
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+            <div className="min-w-0">{sectionView}</div>
+          </div>
         ) : (
-          <SetupContext.Provider
-            value={
-              visit || demo
-                ? null
-                : {
-                    name: account.workspace.name,
-                    api,
-                    skipped,
-                    skip: dismissSetup,
-                    backup: () =>
-                      dispatch({ type: 'dialog-opened', dialog: 'backup' }),
-                    server: () => {
-                      dispatch({
-                        type: 'command-selected',
-                        command: {
-                          section: 'infrastructure',
-                          action: 'add-server',
-                          both: false,
-                          target: null,
-                        },
-                      });
-                      location.hash = 'infrastructure';
-                    },
-                    page: () => {
-                      location.hash = 'status';
-                    },
-                  }
-            }
-          >
-            <Suspense fallback={<Loading inline />}>
-              {github && !demo && !visit ? (
-                <GitHubImport
-                  key={account.workspace.slug}
-                  api={api}
-                  workspace={account.workspace.name}
-                />
-              ) : (
-                <Page
-                  key={account.workspace.slug + ':' + section}
-                  workspaceName={account.workspace.name}
-                  incidentDrafts={incidentDrafts}
-                  command={
-                    command?.section === section ? command.action : undefined
-                  }
-                  consumeCommand={consumeCommand}
-                  visit={Boolean(visit)}
-                  both={command?.section === section && command.both}
-                  cloudTarget={
-                    command?.section === section
-                      ? (command.target ?? undefined)
-                      : undefined
-                  }
-                  workspace={account.workspace.slug}
-                  api={api}
-                  demo={Boolean(demo)}
-                  pilot={Boolean(account.workspace.pilot)}
-                  revision={revision}
-                />
-              )}
-            </Suspense>
-          </SetupContext.Provider>
+          sectionView
         )}
       </main>
       {dialog === 'monitoring' && (
@@ -1069,158 +1396,38 @@ function DashboardLayout({
         </Suspense>
       )}
       {dialog === 'demo' && demo && (
-        <Modal
+        <Dialog
           title="Interactive demo"
           close={() => dispatch({ type: 'dialog-closed' })}
         >
           <p>All data is simulated. Your changes reset on reload.</p>
           <div className="actions">
-            <a href="/demo" className="button secondary">
-              Reset demo
-            </a>
-            <a href="/app?signup" className="button primary">
-              Create account
-            </a>
+            <Button asChild variant="secondary">
+              <a href="/demo">Reset demo</a>
+            </Button>
+            <Button asChild variant="primary">
+              <a href="/app?signup">Create account</a>
+            </Button>
           </div>
-        </Modal>
+        </Dialog>
       )}
       {(dialog === 'passkeys' || dialog === 'backup') && !demo && !visit && (
-        <Modal
+        <Dialog
           title="Passkeys &amp; email"
           close={() => dispatch({ type: 'dialog-closed' })}
         >
           <Passkeys request={request} backup={dialog === 'backup'} />
-        </Modal>
-      )}
-      {dialog === 'account' && (
-        <Modal
-          title="Account"
-          close={() => dispatch({ type: 'dialog-closed' })}
-        >
-          {tools}
-        </Modal>
-      )}
-      {dialog === 'switch' && (
-        <Modal
-          title="Switch project"
-          close={() => dispatch({ type: 'dialog-closed' })}
-        >
-          <section className="rail-menu-body" aria-label="Projects">
-            <h3
-              tabIndex={-1}
-              ref={menuHeading}
-              className="[overflow-wrap:anywhere]"
-            >
-              {organizations.length ? 'Workspaces and projects' : 'Projects'}
-            </h3>
-            {projectGroups.map(({ org, projects }) => (
-              <div key={org?.slug ?? 'projects'} className="grid gap-2">
-                {org && (
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h4 className="m-0 min-w-0 [overflow-wrap:anywhere]">
-                      {org.name}{' '}
-                      <small className="text-muted font-[400]">
-                        · {roleNames[org.role]}
-                      </small>
-                    </h4>
-                    {org.slug === organization?.slug &&
-                      workspaceActions(org.role).manageProjects &&
-                      !demo &&
-                      !visit && (
-                        <button
-                          type="button"
-                          className="button quiet compact"
-                          onClick={() =>
-                            dispatch({
-                              type: 'dialog-opened',
-                              dialog: 'new-project',
-                            })
-                          }
-                        >
-                          New project
-                        </button>
-                      )}
-                  </div>
-                )}
-                {projects.length === 0 && (
-                  <p className="hint m-0">
-                    No projects chosen for you yet. Ask an owner or admin.
-                  </p>
-                )}
-                {projects.map((item) => (
-                  <button
-                    key={item.slug}
-                    className="button secondary"
-                    aria-current={
-                      item.slug === account.workspace.slug ? 'true' : undefined
-                    }
-                    disabled={Boolean(
-                      demo || visit || item.slug === account.workspace.slug,
-                    )}
-                    onClick={() =>
-                      void accountAction('/workspace/select', {
-                        slug: item.slug,
-                      })
-                    }
-                  >
-                    {item.name}
-                    {item.slug === account.workspace.slug && ' · Open now'}
-                    {account.workspaces.some(
-                      (other) =>
-                        other.name === item.name && other.slug !== item.slug,
-                    ) && <small> · {item.slug}</small>}
-                  </button>
-                ))}
-              </div>
-            ))}
-            {organizations.length > 0 && !demo && !visit && (
-              <div className="grid gap-1 pt-2 border-t border-line">
-                <button
-                  type="button"
-                  className="button secondary compact justify-self-start"
-                  disabled={!canCreateWorkspace(organizations)}
-                  onClick={() =>
-                    dispatch({ type: 'dialog-opened', dialog: 'new-workspace' })
-                  }
-                >
-                  New workspace
-                </button>
-                <small className="text-muted">
-                  {canCreateWorkspace(organizations)
-                    ? 'For a separate team or client. You can own ' +
-                      ownedWorkspaceLimit +
-                      '.'
-                    : 'You own ' +
-                      ownedWorkspaceLimit +
-                      ' workspaces, the most allowed. Leave one or make someone else its owner first.'}
-                </small>
-              </div>
-            )}
-          </section>
-          {!demo && !visit && (
-            <details>
-              <summary>Advanced</summary>
-              <button
-                className="button quiet compact"
-                onClick={() =>
-                  dispatch({ type: 'dialog-opened', dialog: 'link' })
-                }
-              >
-                Claim a project with a legacy key
-              </button>
-            </details>
-          )}
-        </Modal>
+        </Dialog>
       )}
       {dialog === 'new-project' && organization && (
-        <Modal
+        <Dialog
           title="New project"
           close={() => dispatch({ type: 'dialog-closed' })}
         >
           <p>
             A project has its own monitors, servers, alerts and status page.
             Every owner and admin of {organization.name} can open it; choose
-            which members can under People &amp; projects.
+            which members can under Organization.
           </p>
           <ActionForm
             label="Create project"
@@ -1231,7 +1438,9 @@ function DashboardLayout({
                 'POST',
                 { name: field(data, 'name').trim() },
               );
-              await accountAction('/workspace/select', { slug: created.slug });
+              await accountAction('/workspace/select', {
+                slug: created.slug,
+              });
             }}
           >
             <label>
@@ -1245,10 +1454,10 @@ function DashboardLayout({
               />
             </label>
           </ActionForm>
-        </Modal>
+        </Dialog>
       )}
       {dialog === 'new-workspace' && (
-        <Modal
+        <Dialog
           title="New workspace"
           close={() => dispatch({ type: 'dialog-closed' })}
         >
@@ -1281,10 +1490,10 @@ function DashboardLayout({
               />
             </label>
           </ActionForm>
-        </Modal>
+        </Dialog>
       )}
       {dialog === 'link' && (
-        <Modal
+        <Dialog
           title="Claim a project with a legacy key"
           close={() => dispatch({ type: 'dialog-closed' })}
         >
@@ -1331,10 +1540,10 @@ function DashboardLayout({
               />
             </label>
           </ActionForm>
-        </Modal>
+        </Dialog>
       )}
       {dialog === 'quick' && (
-        <Modal
+        <Dialog
           title="Quick actions"
           close={() => dispatch({ type: 'dialog-closed' })}
         >
@@ -1352,71 +1561,80 @@ function DashboardLayout({
               placeholder="Try link monitor, AWS or API key"
               value={search}
               onChange={(event) =>
-                dispatch({ type: 'search-changed', value: event.target.value })
+                dispatch({
+                  type: 'search-changed',
+                  value: event.target.value,
+                })
               }
             />
           </label>
           {!destinations.length && !matches.length && (
             <p role="status">
               No actions found.{' '}
-              <button
-                className="button secondary compact"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => dispatch({ type: 'search-changed', value: '' })}
               >
                 Clear search
-              </button>
+              </Button>
             </p>
           )}
           <div className="actions">
             {destinations.map((key) => (
-              <a
-                className="button secondary compact"
-                key={key}
-                href={'#' + key}
-                onClick={() => dispatch({ type: 'dialog-closed' })}
-              >
-                {sections[key].label}
-              </a>
+              <Button asChild key={key} variant="secondary" size="sm">
+                <a
+                  href={'#' + key}
+                  onClick={() => dispatch({ type: 'dialog-closed' })}
+                >
+                  {sections[key].label}
+                </a>
+              </Button>
             ))}
             {matches.map((item) => (
-              <a
+              <Button
+                asChild
                 key={item.label}
-                className="button secondary task-choice"
-                href={item.hash ?? '#' + item.section}
-                onClick={(event) => {
-                  if (
-                    event.ctrlKey ||
-                    event.metaKey ||
-                    event.shiftKey ||
-                    event.altKey
-                  )
-                    return;
-                  if (item.step) {
-                    event.preventDefault();
-                    dispatch({ type: 'monitoring-opened', step: item.step });
-                    return;
-                  }
-                  dispatch({
-                    type: 'command-selected',
-                    command: item.action
-                      ? {
-                          section: item.section,
-                          action: item.action,
-                          target: null,
-                          both: false,
-                        }
-                      : null,
-                  });
-                }}
+                variant="secondary"
+                className="task-choice"
               >
-                {item.label}
-                <small>
-                  {sections[item.section].label} · {item.detail}
-                </small>
-              </a>
+                <a
+                  href={item.hash ?? '#' + item.section}
+                  onClick={(event) => {
+                    if (
+                      event.ctrlKey ||
+                      event.metaKey ||
+                      event.shiftKey ||
+                      event.altKey
+                    )
+                      return;
+                    if (item.step) {
+                      event.preventDefault();
+                      dispatch({ type: 'monitoring-opened', step: item.step });
+                      return;
+                    }
+                    dispatch({
+                      type: 'command-selected',
+                      command: item.action
+                        ? {
+                            section: item.section,
+                            action: item.action,
+                            target: null,
+                            both: false,
+                          }
+                        : null,
+                    });
+                  }}
+                >
+                  {item.label}
+                  <small>
+                    {sections[item.section].label} · {item.detail}
+                  </small>
+                </a>
+              </Button>
             ))}
           </div>
-        </Modal>
+        </Dialog>
       )}
     </div>
   );
@@ -1426,5 +1644,76 @@ function DashboardLayout({
     <ActivityFeed api={api} demo={Boolean(demo)}>
       {dashboard}
     </ActivityFeed>
+  );
+}
+
+// Dates and exact times in UTC (the default) or the browser's own zone.
+// Drag the rail's edge, or focus it and use the arrow keys; double-click resets.
+// Dragging writes the width straight to the shell, then saves it once on release.
+function RailResizer({
+  width,
+  resize,
+}: {
+  width: number;
+  resize(rem: number): void;
+}) {
+  return (
+    <div
+      className="rail-resizer"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Sidebar width"
+      aria-valuemin={railWidths.min}
+      aria-valuemax={railWidths.max}
+      aria-valuenow={width}
+      tabIndex={0}
+      title="Drag to resize. Double-click to reset."
+      onDoubleClick={() => resize(railWidths.default)}
+      onKeyDown={(event) => {
+        const next =
+          event.key === 'ArrowLeft'
+            ? width - 1
+            : event.key === 'ArrowRight'
+              ? width + 1
+              : event.key === 'Home'
+                ? railWidths.min
+                : event.key === 'End'
+                  ? railWidths.max
+                  : null;
+        if (next === null) return;
+        event.preventDefault();
+        resize(next);
+      }}
+      onPointerDown={(event) => {
+        const handle = event.currentTarget;
+        const shell = handle.closest<HTMLElement>('.react-dashboard');
+        if (event.button !== 0 || !shell) return;
+        event.preventDefault();
+        handle.setPointerCapture(event.pointerId);
+        const rem = parseFloat(
+          getComputedStyle(document.documentElement).fontSize,
+        );
+        const left = shell.getBoundingClientRect().left;
+        let next = width;
+        shell.dataset.resizing = '';
+        const move = (moved: PointerEvent) => {
+          next = Math.min(
+            railWidths.max,
+            Math.max(railWidths.min, (moved.clientX - left) / rem),
+          );
+          shell.style.setProperty('--rail-width', next + 'rem');
+        };
+        const end = () => {
+          handle.removeEventListener('pointermove', move);
+          handle.removeEventListener('pointerup', end);
+          handle.removeEventListener('pointercancel', end);
+          delete shell.dataset.resizing;
+          resize(next);
+        };
+        handle.addEventListener('pointermove', move);
+        handle.addEventListener('pointerup', end);
+        handle.addEventListener('pointercancel', end);
+      }}
+    />
   );
 }

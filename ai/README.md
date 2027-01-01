@@ -117,9 +117,10 @@ before and after a change that touches loading; do not guess.
   breakpoints. Add CSS only when normal utilities cannot express the
   requirement; keep any exception narrowly scoped and explain why. No new global
   page styles or repeated declarations.
-- Keep the cartridge palette: plum-tinted Graphite and paper Light, never pure
-  black or neutral grey. Backgrounds carry only the faint whisper dots; the
-  sign-in console keeps its grid. Preserve Geist Mono, pixel artwork and
+- Keep the cartridge palette: plum-tinted Night (`graphite`) and paper Light,
+  never pure black or neutral grey. Backgrounds carry only the faint whisper
+  dots; the sign-in console keeps its grid and dashboard sidebar and cards a
+  fine paper grain (`grain.png`). Preserve Geist Mono, pixel artwork and
   yellow/purple/coral signal colors. Pair color with text. Missing readings stay
   blank.
 - Give each screen a clear task and next action. Remove repeated instructions,
@@ -270,6 +271,52 @@ Build first (`node scripts/build.ts`) when the test reads built assets.
   evidence and reconcile issue/board status after authorized delivery. Keep
   partial issues and epics open until their full scope is verified. Never put
   private project data in public updates.
+
+## Current work · Sidebar groups · 1 Jan 2027
+
+The sidebar lists pages in collapsible groups: Monitoring, Incident response,
+Telemetry and Settings. A closed group still shows its open page. Logs and an
+Errors group are added once the API collects them. Scheduled jobs is the
+Monitors section at `#monitors?kind=jobs`; Servers is `#infrastructure`, and its
+route keeps its name. Only search opens a dialog. Integrations is a sidebar
+group of four pages in the one `#developers` section: AI agents (MCP, skills,
+connected assistants), API & CLI (keys, CLI and its logins, explorer, config as
+code, deployments), Widgets (every widget, one row per server, opening the same
+builder as Servers → Embed) and Activity (assistant changes and API calls).
+`integrations/pages.ts` maps every existing `#developers?…` link to one page.
+Settings (`#settings`) is one row above the profile: Account (sign-in, times,
+the rare legacy claim) and Organization (`#members`). The profile row only
+switches projects and workspaces, links Documentation and signs out from an
+icon; a small sun/moon icon beside it switches theme. Administrators get a God
+Mode link at the top right of every page. The sidebar and cards carry a fine
+random paper grain from a 256px grey tile behind their contents: soft light in
+Night, yellow fibres in Light, fainter on cards. The ⌘ in the search keycap is
+drawn at the K's cap height. The frosted search is the one glass surface. The
+rail never scrolls or shows a scrollbar: only the page list scrolls when the
+window is short, with a fade at the cut edge. It is 16.5rem wide and can be
+dragged between 14rem and 24rem (arrow keys on the edge, double-click resets);
+the width is saved per browser. Open, the logo is static and the rail icon
+collapses it. Collapsed, the logo is the expand button and turns into the same
+rail icon after a short rest. Motion answers an action: the rail eases, groups
+unfold, a new page fades in and the theme cross-fades; reduced motion gets the
+end state. The dark theme is shown as Night; its stored value stays `graphite`.
+
+UI parts come from shadcn: owned source in `src/ui/shadcn/` on Radix, restyled
+through shadcn's token names in `tailwind.css`, which point at the cartridge
+tokens. Signed-in screens (dashboard, sign-in, God Mode) use Button, Dialog,
+Input, Textarea and NativeSelect; CSS that places a button targets
+`[data-slot='button']`, with `data-variant` and `data-size`. Dialog keeps the
+native `<dialog>`, and the fields stay native inputs. Public pages keep the
+`.button` classes because the home page is at 93.9 KB of its 100 KB budget, so
+shared modules they import (ThemeToggle, feedback.tsx, layout.tsx) never import
+Button. Fetch a component with the shadcn CLI in a scratch folder, then adapt
+it: relative `.ts` imports, cartridge tokens, no `dark:` or animation utilities.
+Measure before adding one: Radix Tooltip and ToggleGroup cost about 24 KB gzip
+together. First-load JS: dashboard 133 KB (was about 108 KB), God Mode 116 KB
+(was 100 KB), home unchanged.
+
+Notifications, toasts, command palette icons and a fuller organization page are
+the next changes. No API change. Rollback: revert the PR.
 
 ## Current work · Workspaces and projects · 1 Jan 2027
 
@@ -497,6 +544,17 @@ Rollback: revert this PR; GitHub sessions keep working until they expire.
 | `src/pages/login/GitHubReturn.tsx`             | GitHub sign-in return: finish, create account or connected       | Shown from `/app?sign-in=github` before the dashboard loads; own lazy chunk  |
 | `src/pages/login/githubSignIn.ts`              | GitHub sign-in requests and response validation                  | Shared by the sign-in form, the return page and the Passkeys & email dialog  |
 | `src/pages/login/SuggestPasskey.tsx`           | One skippable first-passkey offer after email or GitHub sign-in  | Reused by both return pages; neither owns the other                          |
+| `src/ui/shadcn/`                               | Owned shadcn components in the cartridge palette                 | Radix behaviour with our tokens; copied source we edit, not a styled package |
+| `src/ui/shadcn/cn.ts`                          | shadcn class joiner (clsx and tailwind-merge)                    | Every shadcn component merges caller classes the same way                    |
+| `src/ui/shadcn/button.tsx`                     | Button variants: primary, secondary, ghost, danger, plain        | Every signed-in screen; public pages keep .button for their JS budget        |
+| `src/ui/shadcn/collapsible.tsx`                | Open and closed regions, such as sidebar groups                  | Radix handles aria-expanded and focus; reused by later accordions            |
+| `src/ui/shadcn/dialog.tsx`                     | Dialog: shadcn's API on the native dialog element                | Every signed-in dialog; public pages never load it                           |
+| `src/ui/shadcn/input.tsx`                      | Input, Textarea, checkbox and NativeSelect fields                | Native fields with one inset style for every signed-in form                  |
+| `src/components/AccessState.tsx`               | Signed-in access failure screen with a way back to sign-in       | Dashboard, setup and God Mode share it; feedback.tsx stays free of Button    |
+| `src/pages/dashboard/Settings.tsx`             | Account settings: sign-in, times and the legacy project claim    | Lazy section at `#settings`; no existing section owns your own account       |
+| `src/pages/dashboard/grain.png`                | 256px random paper grain tile for the sidebar and cards          | Runtime artwork; CSP blocks `data:` images, so it ships as a hashed file     |
+| `src/pages/dashboard/integrations/pages.ts`    | Maps `#developers?…` links to the four Integrations pages        | Shared by the sidebar and the Integrations section; no view imports it back  |
+| `src/pages/dashboard/integrations/Widgets.tsx` | Widgets page: every widget, one row per server                   | Integrations owns the page; the builder stays with Servers and is reused     |
 | `src/assets/pninefive.svg`                     | Tab icon and status-page mark: the short p95 wordmark            | `down-bad.svg` keeps its fixed URL for mail clients and other sites          |
 
 ## Current work · Linux signed probe updates · 30 Dec 2026

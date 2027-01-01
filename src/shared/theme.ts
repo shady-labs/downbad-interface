@@ -21,6 +21,12 @@ export function saveTheme(theme: Theme) {
 export const otherTheme = (theme: Theme): Theme =>
   theme === 'light' ? 'graphite' : 'light';
 
+/** What people see; 'graphite' stays the stored and wire value. */
+export const themeNames: Record<Theme, string> = {
+  graphite: 'Night',
+  light: 'Light',
+};
+
 /** The theme button names the theme it switches to. */
 export const themeToggleLabel = (theme: Theme) =>
-  'Use ' + otherTheme(theme) + ' theme';
+  'Use ' + themeNames[otherTheme(theme)].toLowerCase() + ' theme';

@@ -2,16 +2,17 @@ import { announceChange, useAccessChanges } from '../../../shared/access.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
 import { Heading, Table } from '../../../components/layout.tsx';
-import { Loading, Modal, Pill } from '../../../ui/feedback.tsx';
+import { Loading, Pill } from '../../../ui/feedback.tsx';
 import { time } from '../../../shared/time.ts';
 import type {
   DeveloperKey,
   DeveloperOverview,
   IssuedKey,
 } from '../../../shared/contracts.ts';
-import { Input } from '../../../ui/controls.tsx';
 import { useResource } from '../../../shared/useResource.ts';
-import { Explorer, Guide, MCP, tabGroup } from './DeveloperTools.tsx';
+import { Explorer, Guide, MCP } from './DeveloperTools.tsx';
+import { Widgets } from './Widgets.tsx';
+import { integrationPages, type IntegrationPage } from './pages.ts';
 import { CodeSnippet } from '../../../components/forms.tsx';
 import type { FeatureProps } from '../contracts.ts';
 
@@ -20,6 +21,9 @@ import { Connections, Consent, LastTool, scopeList } from './Connections.tsx';
 import { requestID } from '../../../shared/connection.ts';
 import { approvalsHash, useActivity } from './ActivityFeed.tsx';
 import { CLI } from './CLI.tsx';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { Dialog } from '../../../ui/shadcn/dialog.tsx';
+import { Input } from '../../../ui/shadcn/input.tsx';
 
 const sections = [
   'Automation',
@@ -32,25 +36,35 @@ const sections = [
   'Monitoring as code',
   'API explorer',
   'Deployments',
+  'Widgets',
   'Audit log',
 ] as const;
 type Section = (typeof sections)[number];
-const groups = [
-  { name: 'Assistants', items: ['MCP', 'Skills'] },
-  {
-    name: 'API & CLI',
-    items: [
-      'Automation',
-      'API keys',
-      'CLI',
-      'Monitoring as code',
-      'API explorer',
-      'Deployments',
-    ],
-  },
-  { name: 'Connections', items: ['Connections'] },
-  { name: 'Activity', items: ['Assistant activity', 'Audit log'] },
-] satisfies { name: string; items: [Section, ...Section[]] }[];
+// The sidebar picks the page; a page with several views switches inside it.
+const pageOf: Record<Section, IntegrationPage> = {
+  MCP: 'agents',
+  Skills: 'agents',
+  Connections: 'agents',
+  Automation: 'api',
+  'API keys': 'api',
+  CLI: 'api',
+  'Monitoring as code': 'api',
+  'API explorer': 'api',
+  Deployments: 'api',
+  Widgets: 'widgets',
+  'Assistant activity': 'activity',
+  'Audit log': 'activity',
+};
+const pageCopy: Record<IntegrationPage, string> = {
+  agents: 'Let Claude, Codex or Cursor read this project and propose changes.',
+  api: 'Script access, the command line and configuration as code.',
+  widgets: 'Show a server’s readings on another site.',
+  activity: 'What assistants proposed and what scripts and tools did.',
+};
+const activityViews: [Section, string][] = [
+  ['Assistant activity', 'Assistant changes'],
+  ['Audit log', 'API calls'],
+];
 const links: Record<Section, string> = {
   Automation: '#developers?automation',
   MCP: '#developers?mcp',
@@ -60,6 +74,7 @@ const links: Record<Section, string> = {
   'Monitoring as code': '#developers?config',
   'API explorer': '#developers?explorer',
   Deployments: '#developers?deployments',
+  Widgets: '#developers?widgets',
   Connections: '#developers?connections',
   'Assistant activity': approvalsHash,
   'Audit log': '#developers?audit',
@@ -106,20 +121,22 @@ function Permissions() {
         Read presets replace all selections, including writes.
       </p>
       <div className="actions" role="group" aria-label="Read presets">
-        <button
+        <Button
           type="button"
-          className="button secondary compact"
+          variant="secondary"
+          size="sm"
           onClick={() => preset('monitors')}
         >
           Monitor reports
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className="button secondary compact"
+          variant="secondary"
+          size="sm"
           onClick={() => preset('servers')}
         >
           Server health
-        </button>
+        </Button>
       </div>
       <fieldset className={permissions}>
         <legend>Read access</legend>
@@ -192,10 +209,8 @@ function Permissions() {
 function Keys({
   data,
   revoke,
-  embedded,
 }: {
   data: DeveloperOverview;
-  embedded?: boolean;
   revoke(key: DeveloperKey): void;
 }) {
   const now = Date.now();
@@ -205,25 +220,20 @@ function Keys({
   return (
     <>
       <h2>API keys</h2>
-      {embedded ? (
-        <p className="hint">
-          Keys work independently of browser grants. Revoking a shared key
-          disconnects every client using it.
-        </p>
-      ) : (
-        <p className="hint">
-          Active credentials · {data.keys.filter(active).length} / 25 shared by
-          scripts and <a href="#developers?connections">connected clients</a>.
-        </p>
-      )}
+      <p className="hint">
+        Active credentials · {data.keys.filter(active).length} / 25, shared by
+        scripts, <a href="#developers?mcp">assistants</a> and{' '}
+        <a href="#developers?cli">CLIs</a>.
+      </p>
       {scripts.some((k) => !active(k)) && (
-        <button
-          className="button compact quiet"
+        <Button
+          variant="ghost"
+          size="sm"
           aria-pressed={history}
           onClick={() => showHistory(!history)}
         >
           {history ? 'Active only' : 'Show inactive keys'}
-        </button>
+        </Button>
       )}
       <Table
         title="Script keys"
@@ -254,12 +264,9 @@ function Keys({
               ) : key.expires <= now ? (
                 <Pill state="paused">Expired</Pill>
               ) : (
-                <button
-                  className="button danger compact"
-                  onClick={() => revoke(key)}
-                >
+                <Button variant="danger" size="sm" onClick={() => revoke(key)}>
                   Revoke
-                </button>
+                </Button>
               ),
             ],
           }))}
@@ -312,9 +319,9 @@ export default function Developers({
       location.hash = links[next];
     }
   }
-  const active = groups.find((group) =>
-    (group.items as Section[]).includes(section),
-  )!;
+  const page = pageOf[section];
+  const pageLabel =
+    integrationPages.find((item) => item.page === page)?.label ?? 'AI agents';
   const close = () => setDialog(undefined);
   const load = useCallback(
     (signal: AbortSignal) =>
@@ -369,44 +376,24 @@ export default function Developers({
     );
   return (
     <>
-      <Heading
-        title="Integrations"
-        description="Connect tools and review project access."
-      />
-      <div
-        className={
-          tabGroup + ' below-60rem:grid below-60rem:grid-cols-[1fr_1fr]'
-        }
-        role="group"
-        aria-label="Integrations"
-      >
-        {groups.map((group) => (
-          <button
-            className="button compact"
-            key={group.name}
-            aria-pressed={active === group}
-            onClick={() => chooseSection(group.items[0])}
-          >
-            {group.name}
-          </button>
-        ))}
-      </div>
-      {active.name === 'Activity' && (
+      <Heading title={pageLabel} description={pageCopy[page]} />
+      {page === 'activity' && (
         <div
           className={`actions mb-4 [&_button[aria-pressed=true]]:[background:var(--console-purple-panel)] [&_button[aria-pressed=true]]:text-text
       [&_button[aria-pressed=true]]:border-(--console-purple)`}
           role="group"
-          aria-label={active.name}
+          aria-label="Activity"
         >
-          {active.items.map((item) => (
-            <button
-              className="button compact quiet"
+          {activityViews.map(([item, label]) => (
+            <Button
+              variant="ghost"
+              size="sm"
               key={item}
               aria-pressed={section === item}
               onClick={() => chooseSection(item)}
             >
-              {item}
-            </button>
+              {label}
+            </Button>
           ))}
         </div>
       )}
@@ -417,62 +404,62 @@ export default function Developers({
         [&_.task-choice]:p-[1rem_1.25rem] [&_.task-choice]:text-[1rem] [&_small]:font-[400] [&_small]:text-[.8rem]`}
           >
             {automation.slice(0, 2).map(([name, hint]) => (
-              <button
+              <Button
                 key={name}
-                className="button secondary task-choice"
+                variant="secondary"
+                className="task-choice"
                 aria-label={name}
                 onClick={() => chooseSection(name)}
               >
                 {name}
                 <small>{hint}</small>
-              </button>
+              </Button>
             ))}
           </div>
           <div
-            className={`grid mt-4 gap-1 [&_.button]:justify-between [&_.button]:text-left [&_.button]:flex-wrap [&_.button]:gap-[.25rem_1rem]
-        [&_.button]:min-h-11 [&_.button]:border-b [&_.button]:border-b-line [&_small]:font-[400] [&_small]:text-muted`}
+            className={`grid mt-4 gap-1 [&_[data-slot=button]]:justify-between [&_[data-slot=button]]:text-left [&_[data-slot=button]]:flex-wrap [&_[data-slot=button]]:gap-[.25rem_1rem]
+        [&_[data-slot=button]]:min-h-11 [&_[data-slot=button]]:border-b [&_[data-slot=button]]:border-b-line [&_small]:font-[400] [&_small]:text-muted`}
           >
             {automation.slice(2).map(([name, hint]) => (
-              <button
+              <Button
                 key={name}
-                className="button quiet compact"
+                variant="ghost"
+                size="sm"
                 aria-label={name}
                 onClick={() => chooseSection(name)}
               >
                 {name}
                 <small>{hint}</small>
-              </button>
+              </Button>
             ))}
-            <a className="button quiet compact" href="#alerts">
-              Manage webhooks in Alerts
-            </a>
+            <Button asChild variant="ghost" size="sm">
+              <a href="#alerts">Manage webhooks in Alerts</a>
+            </Button>
           </div>
         </>
       )}
-      {active.name === 'API & CLI' && section !== 'Automation' && (
-        <button
-          className="button compact quiet"
+      {page === 'api' && section !== 'Automation' && (
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => chooseSection('Automation')}
         >
           ← All automation tools
-        </button>
+        </Button>
       )}
       {section === 'Skills' && (
-        <button
-          className="button compact quiet"
-          onClick={() => chooseSection('MCP')}
-        >
-          ← Assistants
-        </button>
+        <Button variant="ghost" size="sm" onClick={() => chooseSection('MCP')}>
+          ← AI agents
+        </Button>
       )}
       {section === 'API keys' && (
         <div className="actions">
-          <button
-            className="button primary"
+          <Button
+            variant="primary"
             onClick={() => setDialog({ kind: 'issue' })}
           >
             Create API key
-          </button>
+          </Button>
           <p className="hint">
             Create and revoke credentials for scripts and automation.
           </p>
@@ -481,21 +468,22 @@ export default function Developers({
       {notice && <p role="status">{notice}</p>}
       {!notice &&
         changed &&
-        ['API keys', 'Connections', 'API explorer', 'MCP'].includes(
+        ['API keys', 'Connections', 'API explorer', 'MCP', 'CLI'].includes(
           section,
         ) && (
           <p role="status">
             Developer access changed. Check active keys before retrying.{' '}
-            <button
+            <Button
               type="button"
-              className="button compact"
+              variant="plain"
+              size="sm"
               onClick={() => {
                 showChange(false);
                 refresh();
               }}
             >
               Refresh keys
-            </button>
+            </Button>
           </p>
         )}
       {error && (
@@ -505,32 +493,9 @@ export default function Developers({
       )}
       {!data &&
         !error &&
-        ['API keys', 'Connections', 'Deployments', 'Audit log'].includes(
-          section,
-        ) && <Loading inline label="Loading developer tools…" />}
-      {section === 'Connections' && (
-        <>
-          <p className="hint">
-            Workspace · <bdi>{workspaceName}</bdi> · <bdi>{workspace}</bdi>
-          </p>
-          <button className="button compact secondary" onClick={refresh}>
-            Refresh clients
-          </button>
-          {data && (
-            <>
-              <Connections
-                keys={data.keys}
-                revoke={(key) => setDialog({ kind: 'revoke', key })}
-              />
-              <Keys
-                data={data}
-                embedded
-                revoke={(key) => setDialog({ kind: 'revoke', key })}
-              />
-            </>
-          )}
-        </>
-      )}
+        ['API keys', 'Deployments', 'Audit log'].includes(section) && (
+          <Loading inline label="Loading developer tools…" />
+        )}
       {section === 'Assistant activity' && (
         <AssistantActivity
           api={api}
@@ -549,9 +514,9 @@ export default function Developers({
         <>
           <div className="actions">
             <span className="hint">Most recent 100 events</span>
-            <button className="button compact secondary" onClick={refresh}>
+            <Button variant="secondary" size="sm" onClick={refresh}>
               Refresh
-            </button>
+            </Button>
           </div>
           <Table
             title="API activity"
@@ -573,12 +538,12 @@ export default function Developers({
       {data && section === 'Deployments' && (
         <>
           <div className="actions">
-            <button
-              className="button secondary"
+            <Button
+              variant="secondary"
               onClick={() => setDialog({ kind: 'deployment' })}
             >
               Record deployment
-            </button>
+            </Button>
             <a href="/docs#deployments">CLI guide ↗</a>
           </div>
           <Table
@@ -600,7 +565,7 @@ export default function Developers({
           <CodeSnippet code="downbad deployments record --environment production --commit $(git rev-parse HEAD)" />
         </>
       )}
-      {section === 'MCP' && (
+      {(section === 'MCP' || section === 'Connections') && (
         <>
           <MCP
             keys={data?.keys ?? []}
@@ -619,24 +584,46 @@ export default function Developers({
               Skills give your assistant instructions without granting project
               access.
             </p>
-            <button
-              className="button secondary compact"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => chooseSection('Skills')}
             >
               Browse skills
-            </button>
+            </Button>
           </details>
+          {data && (
+            <Connections
+              keys={data.keys}
+              client="mcp"
+              revoke={(key) => setDialog({ kind: 'revoke', key })}
+            />
+          )}
         </>
+      )}
+      {section === 'Widgets' && (
+        <Widgets api={api} demo={demo} revision={revision} />
       )}
       {section === 'API explorer' && (
         <Explorer key={access} api={api} demo={demo} />
       )}
-      {section === 'CLI' && <CLI demo={demo} />}
+      {section === 'CLI' && (
+        <>
+          <CLI demo={demo} />
+          {data && (
+            <Connections
+              keys={data.keys}
+              client="cli"
+              revoke={(key) => setDialog({ kind: 'revoke', key })}
+            />
+          )}
+        </>
+      )}
       {(section === 'Skills' || section === 'Monitoring as code') && (
         <Guide section={section} />
       )}
       {dialog?.kind === 'issue' && (
-        <Modal close={close} title="Create API key">
+        <Dialog close={close} title="Create API key">
           <ActionForm
             close={close}
             label="Create key"
@@ -677,10 +664,10 @@ export default function Developers({
             </div>
             <Permissions />
           </ActionForm>
-        </Modal>
+        </Dialog>
       )}
       {dialog?.kind === 'issued' && (
-        <Modal close={close} title={demo ? 'Demo key' : 'Save your key now'}>
+        <Dialog close={close} title={demo ? 'Demo key' : 'Save your key now'}>
           <p>
             {demo
               ? 'This example cannot access a real project.'
@@ -688,14 +675,14 @@ export default function Developers({
           </p>
           <CopyValue label="API key" value={dialog.token} />
           <div className="actions end">
-            <button className="button primary" onClick={close}>
+            <Button variant="primary" onClick={close}>
               Done
-            </button>
+            </Button>
           </div>
-        </Modal>
+        </Dialog>
       )}
       {dialog?.kind === 'revoke' && (
-        <Modal
+        <Dialog
           close={close}
           title={
             (dialog.key.client === 'mcp' || dialog.key.client === 'cli'
@@ -737,10 +724,10 @@ export default function Developers({
               will lose access immediately.
             </p>
           </ActionForm>
-        </Modal>
+        </Dialog>
       )}
       {dialog?.kind === 'deployment' && (
-        <Modal close={close} title="Record deployment">
+        <Dialog close={close} title="Record deployment">
           <ActionForm
             close={close}
             label="Record deployment"
@@ -775,7 +762,7 @@ export default function Developers({
               This adds a timestamp to project graphs. It won’t deploy any code.
             </p>
           </ActionForm>
-        </Modal>
+        </Dialog>
       )}
     </>
   );

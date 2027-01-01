@@ -10,7 +10,6 @@ import { HttpError, type Request } from '../../../shared/http.ts';
 import { useResource } from '../../../shared/useResource.ts';
 import { dayLabel, exactTime } from '../../../shared/time.ts';
 import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
-import { Input } from '../../../ui/controls.tsx';
 import { Loading } from '../../../ui/feedback.tsx';
 import { Heading } from '../../../components/layout.tsx';
 import {
@@ -20,6 +19,8 @@ import {
   roleScope,
   workspaceActions,
 } from './model.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { Input } from '../../../ui/shadcn/input.tsx';
 
 type Editing =
   | { kind: 'remove'; member: OrganizationMember }
@@ -103,7 +104,7 @@ export default function Members({
     return (
       <>
         <Heading
-          title="People & projects"
+          title="Organization"
           description="Who can open each project in this workspace"
         />
         {error ? (
@@ -122,7 +123,7 @@ export default function Members({
   return (
     <div ref={page} tabIndex={-1} className="outline-none">
       <Heading
-        title="People & projects"
+        title="Organization"
         description={
           view.name +
           ' · You are ' +
@@ -132,24 +133,24 @@ export default function Members({
         }
       >
         {can.renameWorkspace && !demo && (
-          <button
+          <Button
             type="button"
-            className="button secondary"
+            variant="secondary"
             onClick={(event) =>
               open({ kind: 'rename-workspace' }, event.currentTarget)
             }
           >
             Rename workspace
-          </button>
+          </Button>
         )}
         {manager && (
-          <button
+          <Button
             type="button"
-            className="button primary"
+            variant="primary"
             onClick={(event) => open({ kind: 'invite' }, event.currentTarget)}
           >
             Invite
-          </button>
+          </Button>
         )}
       </Heading>
       <p role="status" className="m-0 empty:hidden">
@@ -165,13 +166,15 @@ export default function Members({
             once and expires in 7 days.
           </p>
           <CopyValue label="Invitation link" value={link.url} />
-          <button
+          <Button
             type="button"
-            className="button quiet compact justify-self-start"
+            variant="ghost"
+            size="sm"
+            className="justify-self-start"
             onClick={() => setLink(null)}
           >
             Done
-          </button>
+          </Button>
         </section>
       )}
 
@@ -290,13 +293,14 @@ export default function Members({
             Projects
           </h2>
           {can.manageProjects && !demo && (
-            <button
+            <Button
               type="button"
-              className="button secondary compact"
+              variant="secondary"
+              size="sm"
               onClick={newProject}
             >
               New project
-            </button>
+            </Button>
           )}
         </div>
         <p className="hint m-0">
@@ -316,16 +320,17 @@ export default function Members({
                 )}
               </span>
               {can.manageProjects && !demo && (
-                <button
+                <Button
                   type="button"
-                  className="button quiet compact"
+                  variant="ghost"
+                  size="sm"
                   aria-label={'Rename ' + project.name}
                   onClick={(e) =>
                     open({ kind: 'rename-project', project }, e.currentTarget)
                   }
                 >
                   Rename
-                </button>
+                </Button>
               )}
             </li>
           ))}
@@ -359,37 +364,40 @@ export default function Members({
                 </small>
                 <span className="flex flex-wrap gap-2 empty:hidden">
                   {can.chooseProjects && (
-                    <button
+                    <Button
                       type="button"
-                      className="button secondary compact"
+                      variant="secondary"
+                      size="sm"
                       onClick={(e) =>
                         open({ kind: 'projects', member }, e.currentTarget)
                       }
                     >
                       Projects
-                    </button>
+                    </Button>
                   )}
                   {can.changeRole && (
-                    <button
+                    <Button
                       type="button"
-                      className="button secondary compact"
+                      variant="secondary"
+                      size="sm"
                       onClick={(e) =>
                         open({ kind: 'role', member }, e.currentTarget)
                       }
                     >
                       Change role
-                    </button>
+                    </Button>
                   )}
                   {(can.remove || can.leave) && (
-                    <button
+                    <Button
                       type="button"
-                      className="button quiet compact"
+                      variant="ghost"
+                      size="sm"
                       onClick={(e) =>
                         open({ kind: 'remove', member }, e.currentTarget)
                       }
                     >
                       {can.leave ? 'Leave workspace' : 'Remove'}
-                    </button>
+                    </Button>
                   )}
                 </span>
               </li>
@@ -747,26 +755,28 @@ function Invitations({
                 ' · ' + invitation.projects.map(projectName).join(', ')}
             </small>
             <span className="flex gap-2">
-              <button
+              <Button
                 type="button"
-                className="button secondary compact"
+                variant="secondary"
+                size="sm"
                 disabled={busy === invitation.id}
                 onClick={() =>
                   void run(invitation.id, () => resend(invitation))
                 }
               >
                 Resend
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className="button quiet compact"
+                variant="ghost"
+                size="sm"
                 disabled={busy === invitation.id}
                 onClick={() =>
                   void run(invitation.id, () => revoke(invitation))
                 }
               >
                 Revoke
-              </button>
+              </Button>
             </span>
           </li>
         ))}

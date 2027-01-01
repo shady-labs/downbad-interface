@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { ActionForm } from '../../../components/forms.tsx';
-import { Modal, Pill, ProblemPill } from '../../../ui/feedback.tsx';
+import { Pill, ProblemPill } from '../../../ui/feedback.tsx';
 import { Table } from '../../../components/layout.tsx';
 import { time } from '../../../shared/time.ts';
 import type {
@@ -16,6 +16,8 @@ import { RecipientForm, RuleReceipt } from './EmailRuleForm.tsx';
 import { sourceName, serverName } from './alertIdentity.ts';
 import type { Source, SavedRule } from './emailRule.ts';
 import { emailAlertsPath, emailSummary } from './emailRule.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { Dialog } from '../../../ui/shadcn/dialog.tsx';
 
 const events: Record<string, string> = {
   verify: 'Verification',
@@ -167,9 +169,9 @@ export function EmailPanel({
       {error && (
         <p role="alert">
           Email alerts unavailable.{' '}
-          <button className="button quiet compact" onClick={refresh}>
+          <Button variant="ghost" size="sm" onClick={refresh}>
             Retry
-          </button>
+          </Button>
         </p>
       )}
       {data && (
@@ -250,39 +252,43 @@ export function EmailPanel({
                     ),
                     <div
                       className={`flex flex-wrap items-start gap-2 [&_details]:text-left [&_summary]:min-h-11 [&_summary]:p-2.5 [&_summary]:cursor-pointer
-            [&_.button.compact]:min-h-11 [&_.button.compact]:whitespace-normal [&_details_button]:block`}
+            [&_[data-size=sm]]:min-h-11 [&_[data-size=sm]]:whitespace-normal [&_details_button]:block`}
                     >
                       {count ? (
-                        <button
-                          className="button secondary compact"
+                        <Button
+                          variant="secondary"
+                          size="sm"
                           disabled={pending || !ready || !rule.enabled}
                           onClick={() => void test(rule.id)}
                         >
                           Send test to {count}{' '}
                           {count === 1 ? 'recipient' : 'recipients'}
-                        </button>
+                        </Button>
                       ) : (
-                        <button
-                          className="button secondary compact"
+                        <Button
+                          variant="secondary"
+                          size="sm"
                           disabled={pending || !ready}
                           onClick={() => replace(rule)}
                         >
                           Choose recipients
-                        </button>
+                        </Button>
                       )}
                       <details>
                         <summary>More</summary>
                         {!!count && (
-                          <button
-                            className="button quiet compact"
+                          <Button
+                            variant="ghost"
+                            size="sm"
                             disabled={pending || !ready}
                             onClick={() => replace(rule)}
                           >
                             Edit
-                          </button>
+                          </Button>
                         )}
-                        <button
-                          className="button quiet compact"
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           disabled={
                             pending || !!error || (!ready && !rule.enabled)
                           }
@@ -296,14 +302,15 @@ export function EmailPanel({
                           }
                         >
                           {rule.enabled ? 'Pause' : 'Resume'}
-                        </button>
-                        <button
-                          className="button quiet compact"
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           disabled={pending || !!error}
                           onClick={() => open({ kind: 'rule', item: rule })}
                         >
                           Delete
-                        </button>
+                        </Button>
                       </details>
                     </div>,
                   ],
@@ -340,8 +347,9 @@ export function EmailPanel({
                         : 'Pending'}
                   </Pill>
                   {!r.verified && !r.stoppedAt && (
-                    <button
-                      className="button secondary compact"
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       disabled={pending || !ready}
                       onClick={() =>
                         void act(
@@ -353,20 +361,21 @@ export function EmailPanel({
                       }
                     >
                       Resend
-                    </button>
+                    </Button>
                   )}
                   {data.rules.some((rule) =>
                     rule.recipientIds.includes(r.id),
                   ) ? (
                     <small>In use</small>
                   ) : (
-                    <button
-                      className="button quiet compact"
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       disabled={pending || !!error}
                       onClick={() => open({ kind: 'recipient', item: r })}
                     >
                       Remove
-                    </button>
+                    </Button>
                   )}
                 </div>
               ))}
@@ -410,17 +419,18 @@ export function EmailPanel({
                 }))}
               />
               {deliveries.length > 3 && (
-                <button
-                  className="button quiet compact"
+                <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={() => more(!showAll)}
                 >
                   {showAll ? 'Show fewer emails' : 'All email deliveries'}
-                </button>
+                </Button>
               )}
             </>
           )}
           {edit && (
-            <Modal
+            <Dialog
               title={
                 edit.kind === 'rule'
                   ? 'Delete email alert?'
@@ -462,7 +472,7 @@ export function EmailPanel({
                   </p>
                 )}
               </ActionForm>
-            </Modal>
+            </Dialog>
           )}
         </>
       )}

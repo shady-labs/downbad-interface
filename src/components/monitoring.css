@@ -63,7 +63,7 @@ details[open] > summary {
   .react-dashboard .page-title p {
     font-size: 0.78rem;
   }
-  .react-dashboard .page-title .button {
+  .react-dashboard .page-title :is(.button, [data-slot='button']) {
     font-size: 0.78rem;
     padding: 0.5rem 0.65rem;
   }
@@ -169,7 +169,7 @@ details[open] > summary {
 .linked-panel .link-inline {
   font-size: 0.875rem;
 }
-.linked-panel .console-input {
+.linked-panel :is([data-slot='input'], [data-slot='select']) {
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -220,7 +220,7 @@ details[open] > summary {
 .auth-card form,
 .auth-card label,
 .auth-card .actions,
-.auth-card .button,
+.auth-card :is(.button, [data-slot='button']),
 .auth-card .switcher button {
   min-width: 0;
   max-width: 100%;
@@ -249,7 +249,7 @@ details[open] > summary {
     gap: 0.65rem;
     padding-top: 0.65rem;
   }
-  .machine-connect .button {
+  .machine-connect :is(.button, [data-slot='button']) {
     white-space: normal;
     max-width: 100%;
     min-height: 2.75rem;
@@ -564,9 +564,6 @@ details[open] > summary {
   background: var(--surface);
   font-weight: 600;
 }
-.compose-fields select.console-input:not([type]) {
-  appearance: auto;
-}
 .post-audience {
   padding: 0.8rem;
   border-left: 2px solid var(--muted);
@@ -641,23 +638,18 @@ details[open] > summary {
 .link-review .actions {
   flex-wrap: wrap;
 }
-.monitor-editor select.console-input,
-.linked-choices select.console-input {
-  appearance: auto;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
 .monitor-editor form :is(label, input, select, .two-fields, .console-select),
 .linked-choices label {
   min-width: 0;
 }
-.monitor-editor :is(button, .button),
+.monitor-editor :is(button, .button, [data-slot='button']),
 .link-review button {
   white-space: normal;
   overflow-wrap: anywhere;
   max-width: 100%;
 }
-.monitor-editor .console-input:not([type='checkbox']) {
+.monitor-editor
+  :is([data-slot='input'], [data-slot='select'], [data-slot='textarea']) {
   width: 100%;
 }
 .server-console .linked-panel {
@@ -696,7 +688,7 @@ details[open] > summary {
   overflow-wrap: anywhere;
 }
 
-.compose-fields .button[aria-pressed='true'] {
+.compose-fields :is(.button, [data-slot='button'])[aria-pressed='true'] {
   border-color: var(--console-purple);
   background: var(--surface);
   box-shadow: inset 0 -3px var(--action-fill);

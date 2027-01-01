@@ -5,7 +5,6 @@ import type {
   GitHubPlan,
   GitHubService,
 } from '../../../shared/contracts.ts';
-import { Input } from '../../../ui/controls.tsx';
 import { exactTime } from '../../../shared/time.ts';
 import {
   active,
@@ -19,6 +18,8 @@ import {
   steps,
   temporaryVercel,
 } from './model.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { Input, NativeSelect } from '../../../ui/shadcn/input.tsx';
 
 const sources = {
   homepage: 'GitHub homepage',
@@ -100,24 +101,26 @@ export function Target({
       )}
       {(proposal || service.kind === 'existing') && (
         <div className="actions">
-          <button
+          <Button
             type="button"
-            className="button secondary compact"
+            variant="secondary"
+            size="sm"
             disabled={busy}
             aria-pressed={!manual}
             onClick={() => setManual(false)}
           >
             {proposal ? 'Propose' : 'Use'} {service.route}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className="button secondary compact"
+            variant="secondary"
+            size="sm"
             disabled={busy}
             aria-pressed={manual}
             onClick={() => setManual(true)}
           >
             Use another endpoint
-          </button>
+          </Button>
         </div>
       )}
       {custom ? (
@@ -141,9 +144,9 @@ export function Target({
       ) : choices.length > 1 ? (
         <label>
           Production domain
-          <select
+          <NativeSelect
             required
-            className="console-input"
+
             value={target}
             disabled={busy}
             onChange={(event) => {
@@ -161,7 +164,7 @@ export function Target({
               </option>
             ))}
             <option value="custom">Enter another URL</option>
-          </select>
+          </NativeSelect>
         </label>
       ) : (
         selected && (
@@ -173,14 +176,15 @@ export function Target({
                 <wbr />
                 {route}
               </strong>
-              <button
+              <Button
                 type="button"
-                className="button secondary compact"
+                variant="secondary"
+                size="sm"
                 disabled={busy}
                 onClick={() => edit(true)}
               >
                 Edit
-              </button>
+              </Button>
             </div>
           </div>
         )
@@ -199,12 +203,9 @@ export function Target({
         )
       )}
       <div>
-        <button
-          className="button primary"
-          disabled={busy || invalid || !target.trim()}
-        >
+        <Button variant="primary" disabled={busy || invalid || !target.trim()}>
           Review setup
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -256,13 +257,13 @@ export function Review({
         </>
       )}
       <div className="actions">
-        <button
-          className="button primary"
+        <Button
+          variant="primary"
           disabled={busy || (pr && !plan.diff) || (reuse && !plan.monitor)}
           onClick={commit}
         >
           {pr ? 'Open setup PR' : reuse ? 'Use existing' : 'Start monitoring'}
-        </button>
+        </Button>
         {plan.monitor && (
           <a href={monitorHref(plan.monitor)} className="link-inline">
             View monitor
@@ -411,51 +412,48 @@ export function Progress({
       )}
       <div className="actions">
         {pr && (
-          <a
-            className="button secondary"
-            href={pr}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            View PR ↗
-          </a>
+          <Button asChild variant="secondary">
+            <a href={pr} target="_blank" rel="noopener noreferrer">
+              View PR ↗
+            </a>
+          </Button>
         )}
         {job.monitor && (
-          <a className="button primary" href={monitorHref(job.monitor)}>
-            View monitor
-          </a>
+          <Button asChild variant="primary">
+            <a href={monitorHref(job.monitor)}>View monitor</a>
+          </Button>
         )}
         {paused && pending && (
-          <button
-            className="button secondary"
+          <Button
+            variant="secondary"
             disabled={busy}
             onClick={() => update('refresh')}
           >
             Resume updates
-          </button>
+          </Button>
         )}
         {job.state === 'failed' && (
-          <button
-            className="button primary"
+          <Button
+            variant="primary"
             disabled={busy}
             onClick={() => update('retry')}
           >
             Retry after redeploy
-          </button>
+          </Button>
         )}
         {job.state === 'manual' && (
-          <button
-            className="button primary"
+          <Button
+            variant="primary"
             disabled={busy}
             onClick={() => update('verify')}
           >
             Verify live endpoint
-          </button>
+          </Button>
         )}
         {!pending && job.state !== 'ready' && (
-          <button className="button secondary" onClick={back}>
+          <Button variant="secondary" onClick={back}>
             Choose repository
-          </button>
+          </Button>
         )}
         {job.monitor && result && (
           <a
@@ -472,13 +470,14 @@ export function Progress({
           <p>
             Stop pending setup. Existing GitHub changes and monitors remain.
           </p>
-          <button
-            className="button danger compact"
+          <Button
+            variant="danger"
+            size="sm"
             disabled={busy}
             onClick={() => update('cancel')}
           >
             Confirm cancellation
-          </button>
+          </Button>
         </details>
       )}
     </section>

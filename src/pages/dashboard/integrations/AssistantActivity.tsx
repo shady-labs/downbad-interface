@@ -6,7 +6,7 @@ import {
   type Feed,
 } from './ActivityFeed.tsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Loading, Modal } from '../../../ui/feedback.tsx';
+import { Loading } from '../../../ui/feedback.tsx';
 import { Table } from '../../../components/layout.tsx';
 import { time } from '../../../shared/time.ts';
 import type {
@@ -21,6 +21,8 @@ import { useResource } from '../../../shared/useResource.ts';
 import { validID } from '../../../shared/connection.ts';
 
 import { describeChange } from './proposal.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { Dialog } from '../../../ui/shadcn/dialog.tsx';
 type Props = {
   api: Request;
   workspace: string;
@@ -169,13 +171,14 @@ function ActivityPage({
       revoked: 'Revoked · No change applied',
     })[item.state];
   const review = (item: AssistantPlan) => (
-    <button
-      className="button compact secondary"
+    <Button
+      variant="secondary"
+      size="sm"
       disabled={locked === updatedAt}
       onClick={() => setPlan(item)}
     >
       {item.state === 'pending' ? 'Review' : 'View'} plan
-    </button>
+    </Button>
   );
   return (
     <>
@@ -199,9 +202,9 @@ function ActivityPage({
         <span className="hint">
           Workspace · <bdi>{workspaceName}</bdi> · <bdi>{workspace}</bdi>
         </span>
-        <button className="button compact secondary" onClick={refresh}>
+        <Button variant="secondary" size="sm" onClick={refresh}>
           Refresh
-        </button>
+        </Button>
       </div>
       {notice && <p role="status">{notice}</p>}
       {proposals.length > 0 && (
@@ -273,21 +276,22 @@ function ActivityPage({
       </details>
       <div className="actions">
         {cursor && (
-          <button className="button compact" onClick={() => move('')}>
+          <Button variant="plain" size="sm" onClick={() => move('')}>
             Newest
-          </button>
+          </Button>
         )}
         {data.nextCursor && (
-          <button
-            className="button compact"
+          <Button
+            variant="plain"
+            size="sm"
             onClick={() => move(data.nextCursor)}
           >
             Older events
-          </button>
+          </Button>
         )}
       </div>
       {plan && change && (
-        <Modal close={close} title={change.title}>
+        <Dialog close={close} title={change.title}>
           <div className="dev-tools">
             <p>
               Workspace · <bdi>{workspaceName}</bdi>
@@ -341,31 +345,27 @@ function ActivityPage({
               validID(plan.id) &&
               plan.digest && (
                 <div className="actions">
-                  <button
-                    className="button secondary"
+                  <Button
+                    variant="secondary"
                     disabled={busy}
                     onClick={() => void decide('cancel')}
                   >
                     Reject proposal
-                  </button>
-                  <button
-                    className="button primary"
+                  </Button>
+                  <Button
+                    variant="primary"
                     disabled={busy || !data.writesEnabled || !change.name}
                     onClick={() => void decide('approve')}
                   >
                     Approve and apply
-                  </button>
-                  <button
-                    className="button quiet"
-                    disabled={busy}
-                    onClick={close}
-                  >
+                  </Button>
+                  <Button variant="ghost" disabled={busy} onClick={close}>
                     Close review
-                  </button>
+                  </Button>
                 </div>
               )}
           </div>
-        </Modal>
+        </Dialog>
       )}
     </>
   );

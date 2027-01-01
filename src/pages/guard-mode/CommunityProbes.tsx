@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AdminPilot } from '../../shared/contracts.ts';
 import { Heading, Table } from '../../components/layout.tsx';
-import { Loading, Modal, Pill } from '../../ui/feedback.tsx';
-import { Input, Textarea } from '../../ui/controls.tsx';
+import { Loading, Pill } from '../../ui/feedback.tsx';
 import { HttpError, type Request } from '../../shared/http.ts';
 import { useResource } from '../../shared/useResource.ts';
 import {
@@ -16,6 +15,9 @@ import {
 } from './community.ts';
 import { CustomerProbes, type CustomerProbeChange } from './CustomerProbes.tsx';
 import { ProbeApplications } from './ProbeApplications.tsx';
+import { Button } from '../../ui/shadcn/button.tsx';
+import { Dialog } from '../../ui/shadcn/dialog.tsx';
+import { Input, Textarea } from '../../ui/shadcn/input.tsx';
 
 const states: Record<AdminPilot['state'], string> = {
   empty: 'No participant',
@@ -110,9 +112,9 @@ function CreateInvite({
         limits, provider logs and backup retention with the host.
       </label>
       <div className="flex flex-wrap items-center gap-3">
-        <button className="button primary" disabled={busy || !confirmed}>
+        <Button variant="primary" disabled={busy || !confirmed}>
           Create invite
-        </button>
+        </Button>
         <span className="metric">One private link · expires in 15 minutes</span>
       </div>
     </form>
@@ -152,8 +154,8 @@ function Handoff({
       )}
       <div className="flex flex-wrap gap-2">
         {!manual && (
-          <button
-            className="button primary"
+          <Button
+            variant="primary"
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(link);
@@ -164,11 +166,11 @@ function Handoff({
             }}
           >
             Copy private link
-          </button>
+          </Button>
         )}
-        <button className="button secondary" onClick={() => clear(false)}>
+        <Button variant="secondary" onClick={() => clear(false)}>
           Dismiss link
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -344,14 +346,14 @@ export default function CommunityProbes({ request }: { request: Request }) {
   }
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 [overflow-wrap:anywhere] [&_.button]:whitespace-normal [&_.pill]:whitespace-normal">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 [overflow-wrap:anywhere] [&_[data-slot=button]]:whitespace-normal [&_.pill]:whitespace-normal">
       <Heading
         title="Community probes"
         description="Review contributors and manage the New Delhi pilot."
       >
-        <button className="button secondary" onClick={refresh} disabled={busy}>
+        <Button variant="secondary" onClick={refresh} disabled={busy}>
           Refresh
-        </button>
+        </Button>
       </Heading>
       <ProbeApplications request={request} />
       {notice && <p role="status">{notice}</p>}
@@ -486,13 +488,12 @@ export default function CommunityProbes({ request }: { request: Request }) {
                 {controls(pilot).map(
                   (control) =>
                     control !== 'invite' && (
-                      <button
+                      <Button
                         key={control}
-                        className={
-                          'button ' +
-                          (['revoke', 'delete'].includes(control)
+                        variant={
+                          ['revoke', 'delete'].includes(control)
                             ? 'danger'
-                            : 'secondary')
+                            : 'secondary'
                         }
                         disabled={busy}
                         onClick={() =>
@@ -504,7 +505,7 @@ export default function CommunityProbes({ request }: { request: Request }) {
                         }
                       >
                         {labels[control]}
-                      </button>
+                      </Button>
                     ),
                 )}
               </div>
@@ -534,7 +535,7 @@ export default function CommunityProbes({ request }: { request: Request }) {
         />
       )}
       {pilot && action && (
-        <Modal
+        <Dialog
           title={labels[action] + '?'}
           close={() => !busy && select(undefined)}
         >
@@ -550,28 +551,27 @@ export default function CommunityProbes({ request }: { request: Request }) {
             </p>
           )}
           <div className="actions end">
-            <button
+            <Button
               data-initial-focus
-              className="button secondary"
+              variant="secondary"
               disabled={busy}
               onClick={() => select(undefined)}
             >
               Cancel
-            </button>
-            <button
-              className={
-                'button ' +
-                (action === 'resume' || action === 'promote'
+            </Button>
+            <Button
+              variant={
+                action === 'resume' || action === 'promote'
                   ? 'primary'
-                  : 'danger')
+                  : 'danger'
               }
               disabled={busy}
               onClick={() => apply(action)}
             >
               {busy ? 'Saving…' : labels[action]}
-            </button>
+            </Button>
           </div>
-        </Modal>
+        </Dialog>
       )}
     </div>
   );

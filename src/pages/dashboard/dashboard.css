@@ -1,15 +1,20 @@
+/* --rail-width is the saved drag width (Dashboard.tsx); it never takes more
+   than 40% of a narrow desktop window. */
 .react-dashboard {
   display: grid;
-  grid-template-columns: 14.75rem minmax(0, 1fr);
+  grid-template-columns: min(var(--rail-width, 16.5rem), 40vw) minmax(0, 1fr);
   height: 100%;
   min-height: 0;
   overflow: hidden;
 }
 
+/* The rail never scrolls as a whole: the brand, search and profile stay put and
+   only the page list scrolls, without a visible bar, when the window is short. */
 .react-dashboard > .rail {
+  position: relative;
   min-height: 0;
   height: 100%;
-  overflow: auto;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -101,16 +106,6 @@
 }
 .service-stack summary:hover {
   background: var(--console-purple-panel);
-}
-.rail-menu-body {
-  display: grid;
-  gap: 0.35rem;
-  padding-block: 0.35rem;
-}
-.rail-menu-body > a:not(.button) {
-  font-size: 0.75rem;
-  padding: 0.45rem;
-  color: var(--muted);
 }
 .react-dashboard .metric-tile {
   margin: 0;
@@ -285,16 +280,6 @@
   border-radius: var(--radius-control);
 }
 
-.rail-menu-body .button {
-  justify-content: flex-start;
-  text-align: start;
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
-.rail-menu-body .button:disabled {
-  cursor: default;
-}
-
 .machine-connect {
   width: min(100% - 2rem, 40rem);
   margin: clamp(1rem, 8svh, 6rem) auto;
@@ -346,17 +331,154 @@
 .rail-menu {
   display: contents;
 }
-/* Sidebar: one row style for every item. The workspace, search and account
-   rows share .rail-item; sections are links of the same height. */
-.rail-tools,
+/* Sidebar: one row style for every item. Search, projects and the profile
+   share .rail-item; pages are links of the same height, grouped by area. */
 .react-nav {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  flex: 0 1 auto;
+  min-height: 0;
+  /* Room for the focus ring, which the scroll box would otherwise clip. */
+  margin: -4px;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.react-nav::-webkit-scrollbar {
+  display: none;
+}
+/* Without a bar, a fade at the cut edge shows there are more pages below. */
+@supports (animation-timeline: scroll()) {
+  .react-nav {
+    animation: nav-more linear both;
+    animation-timeline: scroll(self);
+  }
+}
+@keyframes nav-more {
+  0%,
+  98% {
+    mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent);
+  }
+  100% {
+    mask-image: none;
+  }
+}
+.nav-group {
   display: grid;
   gap: 0.25rem;
 }
+/* Rows take the rail's width, never their text's; long names wrap at 200% text. */
+.react-nav,
+.nav-group,
+.nav-group [data-slot='collapsible-content'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.react-nav a span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nav-group-toggle .console-icon {
+  width: 0.85rem;
+  height: 0.85rem;
+  color: var(--muted);
+}
 .react-rail-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
   margin-top: auto;
   padding-top: 0.75rem;
   border-top: 1px solid var(--line);
+}
+/* The profile row ends in a small theme switch, the size of the collapse icon. */
+.rail-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.rail-profile > .rail-account {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+/* The time zone choice keeps its two buttons on one row. */
+.profile-panel [role='group'] {
+  flex-wrap: nowrap;
+}
+.profile-panel [role='group'] > button {
+  flex: 1;
+}
+/* The profile opens in place above its row: projects, account and sign out. */
+.profile-panel {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  font-size: 0.78rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--background);
+}
+.profile-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  padding-inline: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.profile-group small {
+  color: var(--muted);
+  font-weight: 400;
+}
+.profile-panel .rail-item[aria-current='true'] {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--text);
+  cursor: default;
+}
+.profile-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--line);
+}
+/* Sign out (or Exit demo) is a quiet icon at the end of the menu's last row. */
+.profile-links > .profile-exit {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border-radius: var(--radius-control);
+}
+.profile-links > .profile-exit:hover {
+  background: var(--surface);
+}
+.profile-new {
+  color: var(--muted);
+}
+.profile-links > :is(a, button) {
+  padding: 0.45rem 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.profile-links > :is(a, button):hover {
+  color: var(--text);
+}
+.profile-links > :is(a, button):focus-visible {
+  outline: 2px solid var(--focus);
 }
 .rail-item,
 .react-nav a {
@@ -375,6 +497,9 @@
   font-size: 0.82rem;
   text-align: start;
   cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
 }
 .rail-item:hover,
 .react-nav a:hover {
@@ -386,7 +511,9 @@
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
-.react-nav a[aria-current='page'] {
+.react-nav a[aria-current='page'],
+.rail-settings[aria-current='page'],
+.settings-nav a[aria-current='page'] {
   background: var(--surface);
   color: var(--text);
   font-weight: 600;
@@ -394,7 +521,8 @@
   border-inline-start: 3px solid var(--action-fill);
   padding-inline-start: calc(0.65rem - 2px);
 }
-.react-nav a[aria-current='page'] .console-icon {
+:is(.react-nav a, .rail-settings, .settings-nav a)[aria-current='page']
+  .console-icon {
   color: var(--healthy);
 }
 .rail-label {
@@ -412,14 +540,9 @@
   font-size: 0.7rem;
   font-weight: 400;
 }
-.workspace-picker,
 .rail-account {
   color: var(--text);
   font-weight: 600;
-}
-.workspace-picker {
-  border-color: var(--line-strong);
-  background: var(--background);
 }
 .rail-initial {
   display: grid;
@@ -433,22 +556,43 @@
   font-weight: 600;
   font-size: 0.78rem;
 }
+/* Frosted search field over the rail's panel. Forced colors keeps a system field. */
 .rail-search {
-  border-color: var(--line);
-  background: var(--background);
+  flex: none;
+  border-color: color-mix(in srgb, var(--line-strong) 70%, transparent);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  backdrop-filter: blur(10px) saturate(1.4);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--muted);
 }
+@media (forced-colors: active) {
+  .rail-search {
+    backdrop-filter: none;
+    background: Field;
+  }
+}
+/* A quiet keycap: the command glyph is drawn at the K's cap height, since the
+   font's own ⌘ sits smaller than its letters. */
 .rail-search kbd {
   flex: none;
-  padding: 0.05rem 0.35rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15em;
+  height: 1.35em;
+  padding: 0 0.4em;
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: 4px;
   font: inherit;
   font-size: 0.68rem;
+  line-height: 1;
+  color: var(--muted);
 }
-.rail-add {
-  justify-content: flex-start;
-  gap: 0.6rem;
-  min-height: 2.5rem;
+.rail-search kbd svg {
+  width: 0.78em;
+  height: 0.78em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
 }
 
 /* Wide screens can collapse the rail to icons; names stay in aria-label and title. */
@@ -460,10 +604,6 @@
     padding: 1rem 0.5rem;
     align-items: center;
   }
-  .compact-rail .rail-header {
-    flex-direction: column;
-    gap: 0.75rem;
-  }
   .compact-rail .brand-full,
   .compact-rail .rail-label,
   .compact-rail .react-nav a span,
@@ -474,7 +614,13 @@
     display: block;
     height: 1rem;
   }
-  .compact-rail :is(.rail-item, .react-nav a, .rail-add, .rail-toggle),
+  .compact-rail .nav-group-toggle {
+    display: none;
+  }
+  .compact-rail .rail-profile {
+    flex-direction: column;
+  }
+  .compact-rail :is(.rail-item, .react-nav a),
   .compact-rail .rail > .approval-link {
     width: 2.75rem;
     height: 2.75rem;
@@ -485,7 +631,7 @@
   .compact-rail .react-nav a[aria-current='page'] {
     padding-inline-start: 0;
   }
-  .compact-rail .rail .console-icon {
+  .compact-rail .rail :is(.rail-menu, .approval-link) .console-icon {
     width: 1.25rem;
     height: 1.25rem;
   }
@@ -514,6 +660,14 @@
     align-items: center;
     overflow: visible;
   }
+  /* At 200% text the logo is wider than a 320px phone: it shrinks to keep
+     the menu button on screen. */
+  .react-dashboard > .rail > .rail-header,
+  .react-dashboard > .rail .brand,
+  .react-dashboard > .rail .brand svg {
+    min-width: 0;
+    max-width: 100%;
+  }
   .react-dashboard > .rail > .mobile-menu {
     display: grid;
     place-items: center;
@@ -522,11 +676,6 @@
     min-height: 2.75rem;
     min-width: 2.75rem;
     padding: 0.5rem;
-  }
-  .rail .workspace-control {
-    min-width: 0;
-    grid-column: 2;
-    grid-row: 1;
   }
   .rail > .approval-link {
     grid-column: 3;
@@ -556,23 +705,28 @@
     gap: 0.75rem;
     max-height: calc(100svh - 4.5rem);
     overflow-y: auto;
+    scrollbar-width: none;
     padding: 0.75rem 0.8rem 1rem;
     border-block: 1px solid var(--line);
     background: var(--panel);
   }
+  .open-nav .rail-menu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The panel scrolls as one; the list inside it doesn't. */
+  .open-nav .react-nav {
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    animation: none;
+  }
   .open-nav .react-nav a,
-  .open-nav .rail-item,
-  .open-nav .rail-add {
+  .open-nav .rail-item {
     min-height: 2.75rem;
   }
   .open-nav .react-rail-actions {
     margin: 0;
     padding-top: 0.5rem;
-  }
-}
-@media (max-width: 60rem) and (min-width: 30rem) {
-  .open-nav .react-nav {
-    grid-template-columns: 1fr 1fr;
   }
 }
 
@@ -630,7 +784,7 @@
     font-size: 0.7rem;
     padding: 0.4rem;
   }
-  .react-dashboard .demo-tools .button {
+  .react-dashboard .demo-tools [data-slot='button'] {
     font-size: 0.7rem;
     padding: 0.45rem;
   }
@@ -648,7 +802,7 @@
   .react-dashboard .demo-tools .quiet {
     justify-self: end;
   }
-  .react-dashboard .demo-tools .button {
+  .react-dashboard .demo-tools [data-slot='button'] {
     justify-content: center;
     white-space: normal;
   }
@@ -659,10 +813,6 @@
   width: 1rem;
   height: 1rem;
   flex: none;
-}
-.rail-menu-body details summary {
-  cursor: pointer;
-  padding: 0.6rem;
 }
 .dialog-body .actions .task-choice {
   display: grid;
@@ -685,7 +835,7 @@
       border: 0;
       border-top: 1px solid var(--line);
     }
-    .react-dashboard main :is(.button, .pill) {
+    .react-dashboard main :is([data-slot='button'], .pill) {
       max-width: 100%;
       white-space: normal;
       overflow-wrap: anywhere;
@@ -695,7 +845,9 @@
 
 /* Phones: compact controls, filter chips and disclosures keep a 44px target. */
 @media (max-width: 48rem) {
-  .react-dashboard main :is(.button.compact, [role='group'] > button) {
+  .react-dashboard
+    main
+    :is([data-slot='button'][data-size='sm'], [role='group'] > button) {
     min-height: 2.75rem;
   }
   /* Padding, not flex, so the disclosure marker stays. */
@@ -708,4 +860,352 @@
    they are not controls, so they show no ring. */
 .react-dashboard :is(h1, h2, h3)[tabindex='-1']:focus {
   outline: none;
+}
+
+/* Open: the mark is static and the rail icon on its right collapses the rail.
+   Collapsed: the mark itself is the button; resting on it turns it into the
+   same rail icon, at the same size, and a click opens the rail. */
+.rail-toggle,
+.rail-theme-toggle {
+  display: none;
+  place-items: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+.rail-theme-toggle {
+  display: grid;
+  flex: none;
+}
+.rail-toggle:hover,
+.rail-theme-toggle:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+.rail-toggle:focus-visible,
+.rail-theme-toggle:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.rail-toggle > * {
+  grid-area: 1 / 1;
+}
+.rail-toggle .brand {
+  display: none;
+}
+.rail-resizer {
+  display: none;
+}
+@media (min-width: 60.001rem) {
+  .rail-toggle {
+    display: grid;
+  }
+  .compact-rail .rail-header > .brand {
+    display: none;
+  }
+  .compact-rail .rail-toggle {
+    width: 100%;
+    min-height: 2.5rem;
+  }
+  .compact-rail .rail-toggle:hover {
+    background: transparent;
+  }
+  .compact-rail .rail-toggle .brand {
+    display: inline-flex;
+    min-height: 0;
+  }
+  .compact-rail .rail-toggle .brand-short {
+    height: 1rem;
+  }
+  .compact-rail .rail-toggle .console-icon {
+    opacity: 0;
+  }
+  /* A short rest, not a passing pointer, swaps the mark; focus swaps at once. */
+  .compact-rail .rail-toggle:is(:hover, :focus-visible) .brand {
+    opacity: 0;
+    transition-delay: 450ms;
+  }
+  .compact-rail .rail-toggle:is(:hover, :focus-visible) .console-icon {
+    opacity: 1;
+    transition-delay: 450ms;
+  }
+  .compact-rail .rail-toggle:focus-visible :is(.brand, .console-icon) {
+    transition-delay: 0s;
+  }
+
+  .rail-resizer {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 0.375rem;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .rail-resizer::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 2px;
+    background: transparent;
+    transition: background-color 120ms ease-out;
+  }
+  .rail-resizer:hover::after,
+  .rail-resizer:focus-visible::after,
+  [data-resizing] .rail-resizer::after {
+    background: var(--console-purple);
+  }
+  .rail-resizer:focus-visible {
+    outline: none;
+  }
+  [data-resizing] {
+    cursor: col-resize;
+    user-select: none;
+  }
+}
+
+/* Motion answers an action: the rail eases open and closed, groups unfold,
+   and a newly opened page fades in. Reduced motion gets the end state. */
+@media (prefers-reduced-motion: no-preference) {
+  .rail-toggle :is(.brand, .console-icon) {
+    transition: opacity 180ms ease-out;
+  }
+  @media (min-width: 60.001rem) {
+    .react-dashboard {
+      transition: grid-template-columns 220ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .react-dashboard[data-resizing] {
+      transition: none;
+    }
+    /* Alternate names restart the fade each time the rail changes state. */
+    .rail-moved > .rail > :not(.rail-menu),
+    .rail-moved > .rail > .rail-menu > :not(.react-nav),
+    .rail-moved .react-nav > * {
+      animation: rail-settle 220ms ease-out both;
+    }
+    .rail-moved.compact-rail > .rail > :not(.rail-menu),
+    .rail-moved.compact-rail > .rail > .rail-menu > :not(.react-nav),
+    .rail-moved.compact-rail .react-nav > * {
+      animation-name: rail-settle-compact;
+    }
+  }
+  .nav-group [data-slot='collapsible-content'] {
+    overflow: hidden;
+  }
+  .nav-group [data-slot='collapsible-content'][data-state='open'] {
+    animation: group-open 180ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .nav-group [data-slot='collapsible-content'][data-state='closed'] {
+    animation: group-close 150ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .react-dashboard > main > * {
+    animation: view-in 180ms ease-out;
+  }
+}
+@keyframes rail-settle {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rail-settle-compact {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes group-open {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-collapsible-content-height);
+  }
+}
+@keyframes group-close {
+  from {
+    height: var(--radix-collapsible-content-height);
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+@keyframes view-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Settings: a short list of areas beside the open one, like a second column
+   inside the page. Phones put the list in one row above. */
+.settings-layout {
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+}
+/* Beside the settings list the page is narrower. When it can't hold the
+   title and its actions on one line, the actions move below the title
+   together instead of splitting a word or each other. */
+.settings-layout > :last-child {
+  container-type: inline-size;
+}
+@container (max-width: 44rem) {
+  .settings-layout .page-title {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .settings-layout .page-title > :first-child {
+    flex: 1 1 100%;
+  }
+}
+.settings-nav {
+  position: sticky;
+  top: 0;
+  display: grid;
+  gap: 2px;
+}
+.settings-nav-title {
+  margin: 0 0 0.5rem;
+  padding-inline: 0.65rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.settings-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-decoration: none;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+.settings-nav a:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+.settings-nav a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.settings-card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem;
+}
+.settings-card > .card-title {
+  margin: 0;
+}
+@media (max-width: 48rem) {
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings-nav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .settings-nav-title {
+    flex-basis: 100%;
+  }
+}
+
+/* Paper grain on the rail and on cards: a 256px gray tile of fine random
+   grain with faint fibre-sized mottling (grain.png), on a layer behind the
+   contents. In Night, soft light only lightens and darkens the plum, so the
+   hue holds. In Light, the grain is screened onto the signal yellow and
+   multiplied onto the paper, so its specks read as fine yellow fibres.
+   Cards carry it more faintly than the rail so readings stay clear. */
+.react-dashboard > .rail,
+.react-dashboard .card {
+  isolation: isolate;
+  --grain: 0.45;
+}
+.react-dashboard .card {
+  position: relative;
+  --grain: 0.28;
+}
+[data-theme='light'] .react-dashboard > .rail {
+  --grain: 0.3;
+}
+[data-theme='light'] .react-dashboard .card {
+  --grain: 0.16;
+}
+.react-dashboard > .rail::before,
+.react-dashboard .card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--grain);
+  mix-blend-mode: soft-light;
+  background: url('./grain.png') 0 0 / 256px 256px;
+  image-rendering: pixelated;
+}
+[data-theme='light'] .react-dashboard > .rail::before,
+[data-theme='light'] .react-dashboard .card::before {
+  mix-blend-mode: multiply;
+  background-color: var(--action-fill);
+  background-blend-mode: screen;
+}
+/* On dense screens each grain is one device pixel. */
+@media (min-resolution: 2dppx) {
+  .react-dashboard > .rail::before,
+  .react-dashboard .card::before {
+    background-size: 128px 128px;
+  }
+}
+@media (forced-colors: active) {
+  .react-dashboard > .rail::before,
+  .react-dashboard .card::before {
+    display: none;
+  }
+}
+
+/* God Mode, for administrators: a quiet link at the top right of every page,
+   above the page's own title and actions. */
+.god-mode-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-block: -0.5rem 0.25rem;
+}
+.god-mode-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+.god-mode-bar a:hover {
+  border-color: var(--attention);
+  color: var(--text);
+}
+.god-mode-bar a:focus-visible {
+  outline: 2px solid var(--focus);
+}
+.god-mode-bar svg {
+  color: var(--attention);
 }

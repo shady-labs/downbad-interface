@@ -19,9 +19,11 @@ import {
   serviceIncident,
   summary,
 } from '../../../shared/statusSummary.ts';
-import { Input, Textarea, Dropdown, Option } from '../../../ui/controls.tsx';
+import { Dropdown, Option } from '../../../ui/controls.tsx';
 import { useResource } from '../../../shared/useResource.ts';
 import type { StatusData } from './PostStatus.tsx';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { Input, Textarea } from '../../../ui/shadcn/input.tsx';
 
 export type StatusAction =
   | { kind: 'component'; item?: Service }
@@ -105,20 +107,20 @@ function AddService({
       <div className="card card-body compose-fields">
         {!current && (
           <div className="actions">
-            <button
-              className="button secondary"
+            <Button
+              variant="secondary"
               aria-pressed={!manual}
               onClick={() => setManual(false)}
             >
               Use an existing monitor
-            </button>
-            <button
-              className="button secondary"
+            </Button>
+            <Button
+              variant="secondary"
               aria-pressed={manual}
               onClick={() => setManual(true)}
             >
               Set status manually
-            </button>
+            </Button>
           </div>
         )}
         {error && (
@@ -181,14 +183,14 @@ function AddService({
                   {sourceName(m, checks.items)} · Already listed
                 </a>
               ) : (
-                <button
+                <Button
                   key={m.id}
-                  className="button secondary"
+                  variant="secondary"
                   aria-pressed={choice?.id === m.id}
                   onClick={() => choose(m)}
                 >
                   {sourceName(m, checks.items)} · {m.type}
-                </button>
+                </Button>
               ),
             )}
             {!error && checks?.items.length === 0 && (
@@ -333,7 +335,7 @@ export function StatusReview(props: Props) {
         </button>
       ) : (
         <button className="link-inline" onClick={close}>
-          ← Back to Status Pages
+          ← Back to Status pages
         </button>
       )}
       <Heading title={title} description={page.path} />
@@ -354,9 +356,9 @@ export function StatusReview(props: Props) {
               <small>Check the audience and history again.</small>
             </ActionForm>
           ) : (
-            <button className="button secondary" onClick={close}>
-              Return to Status Pages
-            </button>
+            <Button variant="secondary" onClick={close}>
+              Return to Status pages
+            </Button>
           )}
         </section>
       )}
@@ -402,7 +404,7 @@ export function StatusReview(props: Props) {
                 }
               >
                 <Option value="light">Light</Option>
-                <Option value="graphite">Graphite</Option>
+                <Option value="graphite">Night</Option>
               </Dropdown>
             </label>
             <p>
@@ -412,8 +414,8 @@ export function StatusReview(props: Props) {
             </p>
           </ActionForm>
           <div className="actions">
-            <button
-              className="button secondary"
+            <Button
+              variant="secondary"
               onClick={() => (dirty ? preview(true) : review())}
             >
               {dirty
@@ -421,11 +423,11 @@ export function StatusReview(props: Props) {
                 : page.enabled
                   ? 'Preview saved page'
                   : 'Review publication'}
-            </button>
+            </Button>
             {page.enabled && !demo && !dirty && (
-              <button className="button quiet" onClick={unpublish}>
+              <Button variant="ghost" onClick={unpublish}>
                 Unpublish
-              </button>
+              </Button>
             )}
           </div>
         </section>

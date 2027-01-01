@@ -10,6 +10,7 @@ import { History } from '../../../components/StatusHistory.tsx';
 import { Loading } from '../../../ui/feedback.tsx';
 import type { Request } from '../../../shared/http.ts';
 import { useResource } from '../../../shared/useResource.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
 
 const ranges = [
   [1, '24h'],
@@ -136,9 +137,9 @@ export function ReviewHistory({
       {error ? (
         <p role="alert">
           History unavailable.{' '}
-          <button className="button secondary compact" onClick={refresh}>
+          <Button variant="secondary" size="sm" onClick={refresh}>
             Retry
-          </button>
+          </Button>
         </p>
       ) : visible ? (
         monitors.map((m) => {

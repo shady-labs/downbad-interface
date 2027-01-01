@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getWindowAssertion } from './passkeyWindow.ts';
 import { publicOrigin } from '../../shared/brand.ts';
-import { Input } from '../../ui/controls.tsx';
 import { ActionForm, field } from '../../components/forms.tsx';
 import { time } from '../../shared/time.ts';
 import { errorMessage, type Request } from '../../shared/http.ts';
@@ -14,6 +13,8 @@ import {
   unlinkGitHub,
 } from './githubSignIn.ts';
 import { saveFirstPasskey, type SaveState } from './passkeySave.ts';
+import { Button } from '../../ui/shadcn/button.tsx';
+import { Input } from '../../ui/shadcn/input.tsx';
 
 export function PasskeyHelp() {
   return (
@@ -165,9 +166,9 @@ export function Passkeys({
       {error && (
         <p role="alert">
           Couldn’t check your passkeys.{' '}
-          <button className="button secondary compact" onClick={refresh}>
+          <Button variant="secondary" size="sm" onClick={refresh}>
             Retry
-          </button>
+          </Button>
         </p>
       )}
       {!adding && data && (
@@ -181,8 +182,9 @@ export function Passkeys({
                 {lastUsed ? time(lastUsed) : 'not recorded'}
               </p>
               {id && (!editing || editing === id) && (
-                <button
-                  className="button quiet compact"
+                <Button
+                  variant="ghost"
+                  size="sm"
                   type="button"
                   aria-expanded={editing === id}
                   onClick={(event) => {
@@ -196,7 +198,7 @@ export function Passkeys({
                   }}
                 >
                   Edit label
-                </button>
+                </Button>
               )}
               {id && editing === id && (
                 <div ref={editor}>
@@ -238,17 +240,17 @@ export function Passkeys({
         </p>
       )}
       {!adding && !editing && (
-        <button
+        <Button
           ref={addButton}
           type="button"
-          className="button secondary"
+          variant="secondary"
           onClick={() => {
             showBackup(true);
             setSaved(false);
           }}
         >
           {first ? 'Save a passkey' : 'Add backup passkey'}
-        </button>
+        </Button>
       )}
       {adding && (
         <div className="dev-tools" tabIndex={-1} ref={editor}>
@@ -371,9 +373,10 @@ function SignInMethods({
                 Connect GitHub to sign in with it. Only your public profile is
                 read.
               </p>
-              <button
+              <Button
                 type="button"
-                className="button secondary compact"
+                variant="secondary"
+                size="sm"
                 disabled={connecting}
                 onClick={() => {
                   setConnecting(true);
@@ -385,7 +388,7 @@ function SignInMethods({
                 }}
               >
                 {connecting ? 'Opening GitHub…' : 'Connect GitHub'}
-              </button>
+              </Button>
               {githubFailure && <p role="alert">{githubFailure}</p>}
             </>
           )}
@@ -437,13 +440,14 @@ function SignInMethods({
             </ActionForm>
           ) : (
             <div className="flex flex-wrap gap-2">
-              <button
+              <Button
                 type="button"
-                className="button secondary compact"
+                variant="secondary"
+                size="sm"
                 onClick={() => setChanging(true)}
               >
                 Change email
-              </button>
+              </Button>
               {!onlyMethod && (
                 <ActionForm
                   label="Remove email"

@@ -13,6 +13,7 @@ import type { Request } from '../../../shared/http.ts';
 import { Loading, Pill } from '../../../ui/feedback.tsx';
 import { Table } from '../../../components/layout.tsx';
 import { time } from '../../../shared/time.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
 
 const ratio = (used: number, total: number) =>
   total > 0 && Number.isFinite(used) ? (100 * used) / total : NaN;
@@ -180,20 +181,22 @@ export function ServerMetrics({
           role="group"
           aria-label="Graph style"
         >
-          <button
-            className="button compact"
+          <Button
+            variant="plain"
+            size="sm"
             aria-pressed={mode === 'blocks'}
             onClick={() => setMode('blocks')}
           >
             Blocks
-          </button>
-          <button
-            className="button compact"
+          </Button>
+          <Button
+            variant="plain"
+            size="sm"
             aria-pressed={mode === 'line'}
             onClick={() => setMode('line')}
           >
             Line
-          </button>
+          </Button>
         </div>
       </div>
       <div className="telemetry-window flex items-center flex-wrap gap-[.5rem_.85rem] mt-3 mb-4">

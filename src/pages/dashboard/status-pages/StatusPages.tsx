@@ -3,7 +3,7 @@ import { StatusReview, type StatusAction } from './StatusReview.tsx';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm } from '../../../components/forms.tsx';
 import { Heading, Table } from '../../../components/layout.tsx';
-import { Loading, Modal, Pill, ProblemPill } from '../../../ui/feedback.tsx';
+import { Loading, Pill, ProblemPill } from '../../../ui/feedback.tsx';
 import { time } from '../../../shared/time.ts';
 import type {
   Incident,
@@ -14,6 +14,8 @@ import type {
 } from '../../../shared/contracts.ts';
 import { useResource } from '../../../shared/useResource.ts';
 import type { FeatureProps } from '../contracts.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { Dialog } from '../../../ui/shadcn/dialog.tsx';
 
 type Mode = StatusAction | { kind: 'remove'; item: Service };
 
@@ -139,24 +141,24 @@ export default function StatusPages({
   return (
     <>
       <Heading
-        title="Status Pages"
+        title="Status pages"
         description="Services and incidents your visitors see."
       >
         {/* One primary: a page needs a service before an incident means much. */}
         {empty ? (
-          <button
-            className="button primary"
+          <Button
+            variant="primary"
             onClick={() => setMode({ kind: 'component' })}
           >
             Add service
-          </button>
+          </Button>
         ) : (
-          <button
-            className={active.length ? 'button secondary' : 'button primary'}
+          <Button
+            variant={active.length ? 'secondary' : 'primary'}
             onClick={() => (location.hash = 'status?post=new')}
           >
             New incident
-          </button>
+          </Button>
         )}
       </Heading>
       {notice && <p role="alert">{notice}</p>}
@@ -182,8 +184,8 @@ export default function StatusPages({
                   {time(item.opened)}
                 </small>
               </div>
-              <button
-                className={index === 0 ? 'button primary' : 'button secondary'}
+              <Button
+                variant={index === 0 ? 'primary' : 'secondary'}
                 onClick={() =>
                   (location.hash =
                     'status?post=update&incident=' +
@@ -191,7 +193,7 @@ export default function StatusPages({
                 }
               >
                 {item.automatic ? 'View timeline' : 'Update incident'}
-              </button>
+              </Button>
             </article>
           ))}
         </section>
@@ -211,41 +213,39 @@ export default function StatusPages({
           </small>
           {!demo && page.enabled && <span className="metric">{page.path}</span>}
         </div>
-        <div className="flex flex-wrap items-center gap-2 below-48rem:[&_.button.compact]:min-h-11 below-28rem:w-full below-28rem:justify-between">
+        <div className="flex flex-wrap items-center gap-2 below-48rem:[&_[data-size=sm]]:min-h-11 below-28rem:w-full below-28rem:justify-between">
           {demo || !page.enabled ? (
-            <button
-              className={
-                empty || page.enabled
-                  ? 'button quiet compact'
-                  : 'button primary compact'
-              }
+            <Button
+              variant={empty || page.enabled ? 'ghost' : 'primary'}
+              size="sm"
               onClick={() => setMode({ kind: 'preview' })}
             >
               Preview
-            </button>
+            </Button>
           ) : (
             page.enabled && (
-              <a className="button quiet compact" href={page.path}>
-                Open status page
-              </a>
+              <Button asChild variant="ghost" size="sm">
+                <a href={page.path}>Open status page</a>
+              </Button>
             )
           )}
-          <button
-            className="button secondary compact"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => setMode({ kind: 'settings' })}
           >
             Page settings
-          </button>
+          </Button>
         </div>
       </section>
       {!empty && (
         <div className="actions">
-          <button
-            className="button secondary"
+          <Button
+            variant="secondary"
             onClick={() => setMode({ kind: 'component' })}
           >
             Add service
-          </button>
+          </Button>
         </div>
       )}
       <div className="grid [align-items:start] gap-4 my-3 *:min-w-0 [&_.card]:mx-0 below-60rem:grid-cols-[minmax(0,1fr)] above-74rem:grid-cols-[minmax(0,1.9fr)_minmax(18rem,1fr)]">
@@ -275,18 +275,20 @@ export default function StatusPages({
                   />,
                   'Manual',
                   <div className="actions">
-                    <button
-                      className="button secondary compact"
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       onClick={() => setMode({ kind: 'component', item })}
                     >
                       Edit
-                    </button>
-                    <button
-                      className="button quiet compact"
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={() => setMode({ kind: 'remove', item })}
                     >
                       Remove
-                    </button>
+                    </Button>
                   </div>,
                 ],
               })),
@@ -328,12 +330,13 @@ export default function StatusPages({
                     <Pill state={item.state} />
                     <h3>{item.title}</h3>
                   </div>
-                  <div className="flex items-baseline justify-between flex-wrap gap-1.5 [&_.button]:px-2 below-48rem:[&_.button.compact]:min-h-11">
+                  <div className="flex items-baseline justify-between flex-wrap gap-1.5 [&_[data-slot=button]]:px-2 below-48rem:[&_[data-size=sm]]:min-h-11">
                     <small className="min-w-0 [overflow-wrap:anywhere]">
                       {time(item.opened)}
                     </small>{' '}
-                    <button
-                      className="button quiet compact"
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={() =>
                         (location.hash =
                           'status?post=update&incident=' +
@@ -341,7 +344,7 @@ export default function StatusPages({
                       }
                     >
                       {item.automatic ? 'View timeline' : 'Post update'}
-                    </button>
+                    </Button>
                   </div>
                 </li>
               ))}
@@ -352,7 +355,7 @@ export default function StatusPages({
         </section>
       </div>
       {mode?.kind === 'remove' && mode.item && (
-        <Modal title="Remove service?" close={close}>
+        <Dialog title="Remove service?" close={close}>
           <ActionForm
             label="Remove from page"
             close={close}
@@ -381,7 +384,7 @@ export default function StatusPages({
               keep running.
             </p>
           </ActionForm>
-        </Modal>
+        </Dialog>
       )}
     </>
   );

@@ -1,7 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
 import { type Request } from '../../shared/http.ts';
 import { useResource } from '../../shared/useResource.ts';
-import { Loading, Modal } from '../../ui/feedback.tsx';
+import { Loading } from '../../ui/feedback.tsx';
+import { Button } from '../../ui/shadcn/button.tsx';
+import { Dialog } from '../../ui/shadcn/dialog.tsx';
 
 type Probe = {
   id: string;
@@ -108,49 +110,49 @@ export function ProbeApplications({ request }: { request: Request }) {
               <div className="flex flex-wrap gap-2">
                 {probe.state === 'pending' && (
                   <>
-                    <button
+                    <Button
                       type="button"
-                      className="button primary"
+                      variant="primary"
                       disabled={busy}
                       onClick={() => void apply(probe.id, 'approve')}
                     >
                       Approve trial
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
-                      className="button secondary"
+                      variant="secondary"
                       disabled={busy}
                       onClick={() =>
                         setConfirmation({ id: probe.id, action: 'decline' })
                       }
                     >
                       Decline
-                    </button>
+                    </Button>
                   </>
                 )}
                 {(probe.state === 'running' || probe.state === 'paused') &&
                   probe.wantsOngoing &&
                   !probe.ongoing && (
-                    <button
+                    <Button
                       type="button"
-                      className="button secondary"
+                      variant="secondary"
                       disabled={busy}
                       onClick={() => void apply(probe.id, 'promote')}
                     >
                       Approve ongoing
-                    </button>
+                    </Button>
                   )}
                 {probe.state !== 'pending' && probe.state !== 'declined' && (
-                  <button
+                  <Button
                     type="button"
-                    className="button secondary"
+                    variant="secondary"
                     disabled={busy}
                     onClick={() =>
                       setConfirmation({ id: probe.id, action: 'revoke' })
                     }
                   >
                     Revoke
-                  </button>
+                  </Button>
                 )}
               </div>
             </li>
@@ -158,7 +160,7 @@ export function ProbeApplications({ request }: { request: Request }) {
         </ul>
       )}
       {confirmation && (
-        <Modal
+        <Dialog
           title={
             confirmation.action === 'decline'
               ? 'Decline application?'
@@ -172,25 +174,25 @@ export function ProbeApplications({ request }: { request: Request }) {
               : 'This stops new checks and removes the probe from the cohort.'}
           </p>
           <div className="actions end mt-3">
-            <button
+            <Button
               data-initial-focus
-              className="button secondary"
+              variant="secondary"
               disabled={busy}
               onClick={() => setConfirmation(null)}
             >
               Cancel
-            </button>
-            <button
-              className="button danger"
+            </Button>
+            <Button
+              variant="danger"
               disabled={busy}
               onClick={() => void apply(confirmation.id, confirmation.action)}
             >
               {confirmation.action === 'decline'
                 ? 'Decline application'
                 : 'Revoke probe'}
-            </button>
+            </Button>
           </div>
-        </Modal>
+        </Dialog>
       )}
     </section>
   );

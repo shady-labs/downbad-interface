@@ -6,10 +6,12 @@ import type {
   ReportSummary,
 } from '../../shared/contracts.ts';
 import { Heading } from '../../components/layout.tsx';
-import { Loading, Modal } from '../../ui/feedback.tsx';
-import { Input } from '../../ui/controls.tsx';
+import { Loading } from '../../ui/feedback.tsx';
 import type { Request } from '../../shared/http.ts';
 import { useResource } from '../../shared/useResource.ts';
+import { Button } from '../../ui/shadcn/button.tsx';
+import { Dialog } from '../../ui/shadcn/dialog.tsx';
+import { Input, NativeSelect } from '../../ui/shadcn/input.tsx';
 
 const root = '/admin/reports';
 const identifier = /^[a-z0-9-]{1,64}$/;
@@ -23,9 +25,9 @@ function Retry({ refresh }: { refresh(): void }) {
   return (
     <p role="alert">
       Couldn’t load this report view.{' '}
-      <button className="button secondary compact" onClick={refresh}>
+      <Button variant="secondary" size="sm" onClick={refresh}>
         Retry
-      </button>
+      </Button>
     </p>
   );
 }
@@ -104,17 +106,18 @@ function Capture({
   const [failed, setFailed] = useState(false);
   const [zoom, setZoom] = useState(false);
   return (
-    <Modal title={image.label} close={close}>
+    <Dialog title={image.label} close={close}>
       {image.detail && <p>{image.detail}</p>}
       {failed ? (
         <p role="alert">
           Screenshot unavailable.{' '}
-          <button
-            className="button secondary compact"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => setFailed(false)}
           >
             Retry
-          </button>
+          </Button>
         </p>
       ) : (
         <div
@@ -136,7 +139,7 @@ function Capture({
           </button>
         </div>
       )}
-    </Modal>
+    </Dialog>
   );
 }
 
@@ -176,13 +179,14 @@ function Entry({
             {row.images.map(
               (image, index) =>
                 identifier.test(image.asset) && (
-                  <button
+                  <Button
                     key={image.asset + ':' + index}
-                    className="button secondary compact"
+                    variant="secondary"
+                    size="sm"
                     onClick={() => open(image)}
                   >
                     {image.label}
-                  </button>
+                  </Button>
                 ),
             )}
           </div>
@@ -256,8 +260,9 @@ function Reader({ slug, request }: { slug: string; request: Request }) {
       {sections.length > 1 && (
         <div className="actions" role="group" aria-label="Report sections">
           {sections.map((s, i) => (
-            <button
-              className="button secondary compact"
+            <Button
+              variant="secondary"
+              size="sm"
               key={s.title}
               aria-pressed={index === i}
               onClick={() => {
@@ -267,7 +272,7 @@ function Reader({ slug, request }: { slug: string; request: Request }) {
               }}
             >
               {s.title}
-            </button>
+            </Button>
           ))}
         </div>
       )}
@@ -281,8 +286,7 @@ function Reader({ slug, request }: { slug: string; request: Request }) {
             onChange={(e) => search(e.target.value)}
           />
           {!!priorities.length && (
-            <select
-              className="console-input"
+            <NativeSelect
               value={priority}
               aria-label="Priority"
               onChange={(e) => filter(e.target.value)}
@@ -291,7 +295,7 @@ function Reader({ slug, request }: { slug: string; request: Request }) {
               {priorities.map((p) => (
                 <option key={p}>{p}</option>
               ))}
-            </select>
+            </NativeSelect>
           )}
           <small role="status">
             {rows.length} of {section.entries.length}

@@ -42,6 +42,29 @@
   --color-green: var(--green);
   --color-amber: var(--amber);
   --color-red: var(--red);
+
+  /* shadcn's names for the same tokens, used by src/ui/shadcn. */
+  --color-foreground: var(--text);
+  --color-primary: var(--action-fill);
+  --color-primary-hover: var(--action-hover);
+  --color-primary-foreground: var(--action-ink);
+  --color-secondary: var(--secondary-tint);
+  --color-secondary-foreground: var(--text);
+  --color-accent: var(--console-purple-panel);
+  --color-accent-edge: var(--console-purple);
+  --color-accent-foreground: var(--text);
+  --color-destructive: var(--red);
+  --color-destructive-surface: var(--red-surface);
+  --color-card: var(--panel);
+  --color-popover: var(--panel);
+  --color-popover-foreground: var(--text);
+  --color-border: var(--line);
+  --color-input: var(--secondary-edge);
+  --color-ring: var(--focus);
+  --radius-md: var(--radius-control);
+  --text-xs: 0.72rem;
+  --text-sm: 0.8125rem;
+  --font-weight-medium: 600;
 }
 
 /*
