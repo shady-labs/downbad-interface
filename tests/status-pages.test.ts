@@ -349,8 +349,8 @@ test('a few failed checks colour an interval as attention, most as down', () => 
       total: 2900,
       passing: 2437,
       buckets: [
-        { slot: 88, total: 1440, passing: 1436 },
-        { slot: 89, total: 1440, passing: 1000 },
+        { slot: 88, total: 1440, passing: 1436, degraded: false },
+        { slot: 89, total: 1440, passing: 1000, degraded: false },
       ],
     },
   ];
