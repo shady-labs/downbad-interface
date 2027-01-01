@@ -158,6 +158,9 @@
   background: var(--plot);
   box-shadow: inset 0 0 0 1px var(--plot-ink);
 }
+[data-theme='light'] .metric-key span::before {
+  background: var(--plot-ink);
+}
 .react-dashboard .card.metric-tile {
   border-inline-start: 1px solid var(--line);
 }

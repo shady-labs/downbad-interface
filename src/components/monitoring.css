@@ -515,7 +515,7 @@ details[open] > summary {
 }
 .history-legend span::before {
   content: '■';
-  color: var(--action-fill);
+  color: var(--healthy);
   margin-right: 0.3rem;
 }
 .history-legend span:nth-child(2)::before {
