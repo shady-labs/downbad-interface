@@ -7,12 +7,16 @@ import {
 import { Loading } from '../ui/feedback.tsx';
 import { useDocumentTheme, useDocumentTimes } from '../shared/preferences.ts';
 
-import { clearCallback } from '../pages/dashboard/github/callback.ts';
+import {
+  clearCallback,
+  githubCallback,
+} from '../pages/dashboard/github/callback.ts';
 import { passkeyOrigin } from '../shared/brand.ts';
 import { promptPath } from '../pages/login/passkeyWindow.ts';
 const PasskeyPrompt = lazy(() => import('../pages/login/PasskeyPrompt.tsx'));
 const VerifyEmail = lazy(() => import('../pages/login/VerifyEmail.tsx'));
 const EmailLink = lazy(() => import('../pages/login/EmailLink.tsx'));
+const GitHubReturn = lazy(() => import('../pages/login/GitHubReturn.tsx'));
 const Dashboard = lazy(() => import('../pages/dashboard/Dashboard.tsx'));
 const Demo = lazy(() => import('../pages/dashboard/demo/Demo.tsx'));
 const GuardMode = lazy(() => import('../pages/guard-mode/GuardMode.tsx'));
@@ -39,7 +43,14 @@ function BrowserPage({ page }: { page: string }) {
 const root = document.getElementById('overline-root');
 if (root) {
   const page = root.dataset.page ?? '';
-  if (page === 'workspace') clearCallback();
+  // GitHub sign-in returns with its own marker; the import callback has none.
+  const query = new URLSearchParams(location.search);
+  const githubReturn =
+    page === 'workspace' && query.get('sign-in') === 'github'
+      ? (githubCallback(query) ?? 'cancelled')
+      : null;
+  if (githubReturn) history.replaceState(null, '', '/app');
+  else if (page === 'workspace') clearCallback();
   const app = (
     <ErrorBoundary>
       <Suspense fallback={<Loading />}>
@@ -64,7 +75,15 @@ if (root) {
   const stop = location.hash.startsWith('#stop-email=');
   const signInLink =
     page === 'workspace' && location.hash.startsWith('#email-sign-in=');
-  if (signInLink) {
+  if (githubReturn) {
+    createRoot(root).render(
+      <ErrorBoundary>
+        <Suspense fallback={<Loading />}>
+          <GitHubReturn callback={githubReturn} />
+        </Suspense>
+      </ErrorBoundary>,
+    );
+  } else if (signInLink) {
     const hash = location.hash;
     history.replaceState(null, '', '/app');
     createRoot(root).render(

@@ -22,7 +22,10 @@ export function githubCallback(query: URLSearchParams): Callback | undefined {
 }
 
 export function clearCallback() {
-  pending = githubCallback(new URLSearchParams(location.search));
+  const query = new URLSearchParams(location.search);
+  // GitHub sign-in returns with its own marker and is finished by its own page.
+  if (query.get('sign-in') === 'github') return;
+  pending = githubCallback(query);
   if (!pending) return;
   history.replaceState(null, '', '/app' + importHash);
   window.addEventListener(

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Sign in or create an account with GitHub. Existing accounts connect GitHub
+  under Workspace & account → Passkeys & email; accounts are never matched by
+  email. pninefive reads only your public GitHub ID and username. Administrator
+  access still needs a passkey.
 - Sign in or create an account with a one-time link sent to your email, as an
   alternative to a passkey. Add, change or remove your sign-in email under
   Workspace & account → Passkeys & email. Administrator access still needs a

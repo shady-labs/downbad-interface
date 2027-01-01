@@ -3,7 +3,11 @@ import test from 'node:test';
 import { createSite } from '../src/server/site.ts';
 import type { GitHubRepo } from '../src/shared/contracts.ts';
 import { HttpError } from '../src/shared/http.ts';
-import { githubCallback } from '../src/pages/dashboard/github/callback.ts';
+import {
+  clearCallback,
+  githubCallback,
+  takeCallback,
+} from '../src/pages/dashboard/github/callback.ts';
 import {
   domainChoices,
   failure,
@@ -339,4 +343,18 @@ test('production target fills only the selected health path and excludes tempora
       '',
     );
   }
+});
+
+test('a GitHub sign-in return is never taken as an import callback', (t) => {
+  const location = {
+    search: '?sign-in=github&code=abc&state=' + 'a'.repeat(43),
+  };
+  const history = { replaceState: () => assert.fail('import rewrote the URL') };
+  Object.assign(globalThis, { location, history });
+  t.after(() => {
+    Reflect.deleteProperty(globalThis, 'location');
+    Reflect.deleteProperty(globalThis, 'history');
+  });
+  clearCallback();
+  assert.equal(takeCallback(), undefined);
 });

@@ -7,6 +7,7 @@ import {
 import { requestID, validID } from '../../shared/connection.ts';
 import { SetupContext } from './monitors/FirstSteps.tsx';
 import { Passkeys } from '../login/Passkeys.tsx';
+import { githubOffered } from '../login/githubSignIn.ts';
 import {
   announceChange,
   useAccess,
@@ -172,6 +173,7 @@ export default function Dashboard({
         }
         admin={false}
         error={state.error}
+        github={githubOffered(state.session)}
       />
     );
   if (connect) return <Connect account={state.session} request={request} />;

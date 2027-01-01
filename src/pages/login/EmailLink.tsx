@@ -12,7 +12,7 @@ import {
   type LinkPreview,
   type LinkPurpose,
 } from './emailLink.ts';
-import { saveFirstPasskey, type SaveState } from './passkeySave.ts';
+import { SuggestPasskey } from './SuggestPasskey.tsx';
 
 type View =
   | { step: 'checking' }
@@ -20,24 +20,12 @@ type View =
   | { step: 'failed'; message: string }
   | { step: 'ready'; preview: LinkPreview }
   | { step: 'confirmed' }
-  | { step: 'suggest'; saving: SaveState | null };
+  | { step: 'suggest' };
 
 const headings: Record<LinkPurpose, string> = {
   'sign-in': 'Sign in to pninefive?',
   'sign-up': 'Create your account',
   'add-email': 'Use this email to sign in?',
-};
-
-const saveNotes: Partial<Record<SaveState, string>> = {
-  saving: 'Confirm on your device.',
-  retry: 'No passkey received. Try again or continue without one.',
-  duplicate: 'This device already has a passkey for this account.',
-  unavailable: 'This browser couldn’t create a passkey. Try another device.',
-  renew: 'That request expired. Try again.',
-  signedOut:
-    'This sign-in is too old to save a first passkey. Request a new email link.',
-  conflict: 'This account already has a passkey. Add more from Passkeys.',
-  uncertain: 'Save unconfirmed. Check Workspace & account → Passkeys.',
 };
 
 // The link page is reached only with a proof taken from the address bar. It
@@ -49,8 +37,6 @@ export default function EmailLink({ hash }: { hash: string }) {
   const [view, setView] = useState<View>({ step: 'checking' });
   const [attempt, retry] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
-  const saving = useRef<AbortController | null>(null);
-  useEffect(() => () => saving.current?.abort(), []);
   useEffect(() => {
     if (!token) {
       setView({ step: 'unavailable' });
@@ -78,18 +64,8 @@ export default function EmailLink({ hash }: { hash: string }) {
     if (!token) return;
     const result = await followLink(request, token, account);
     if (result.purpose === 'add-email') setView({ step: 'confirmed' });
-    else if (result.suggestPasskey) setView({ step: 'suggest', saving: null });
+    else if (result.suggestPasskey) setView({ step: 'suggest' });
     else openDashboard();
-  }
-  async function savePasskey() {
-    if (saving.current) return;
-    const controller = (saving.current = new AbortController());
-    setView({ step: 'suggest', saving: 'saving' });
-    const outcome = await saveFirstPasskey(request, controller.signal);
-    saving.current = null;
-    if (controller.signal.aborted) return;
-    if (outcome === 'saved') openDashboard();
-    else setView({ step: 'suggest', saving: outcome });
   }
 
   return (
@@ -140,40 +116,11 @@ export default function EmailLink({ hash }: { hash: string }) {
             </p>
           </>
         ) : view.step === 'suggest' ? (
-          <>
-            <h1 ref={heading} tabIndex={-1}>
-              You’re signed in.
-            </h1>
-            <p>
-              Save a passkey to sign in without waiting for email. It stays on
-              your device or password manager and can’t be phished.
-            </p>
-            {view.saving && view.saving !== 'saving' && (
-              <p role="alert">{saveNotes[view.saving]}</p>
-            )}
-            <div className="grid gap-3">
-              {view.saving !== 'signedOut' && view.saving !== 'conflict' && (
-                <button
-                  type="button"
-                  className="button primary"
-                  disabled={view.saving === 'saving'}
-                  onClick={() => void savePasskey()}
-                >
-                  {view.saving === 'saving'
-                    ? 'Confirm on your device…'
-                    : 'Save a passkey'}
-                </button>
-              )}
-              <button
-                type="button"
-                className="button quiet"
-                disabled={view.saving === 'saving'}
-                onClick={openDashboard}
-              >
-                {view.saving === null ? 'Not now' : 'Continue to dashboard'}
-              </button>
-            </div>
-          </>
+          <SuggestPasskey
+            request={request}
+            reason="without waiting for email"
+            done={openDashboard}
+          />
         ) : (
           <>
             <h1 ref={heading} tabIndex={-1}>
