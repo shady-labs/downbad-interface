@@ -72,7 +72,7 @@ export function Connections({
         title={copy.title}
         empty={copy.empty}
         description={
-          <>
+          <p>
             Run{' '}
             <code className="rounded-(--radius-control) bg-surface px-1.5 py-0.5 text-text">
               {copy.login}
@@ -87,7 +87,7 @@ export function Connections({
               script keys
             </a>
             .
-          </>
+          </p>
         }
         action={
           clients.some((k) => !active(k)) && (

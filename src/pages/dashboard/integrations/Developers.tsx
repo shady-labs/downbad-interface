@@ -112,8 +112,10 @@ const resources = [
   'deployments',
 ];
 
-const permissions = `grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-[.8rem] min-w-0 m-0 p-[.8rem] border border-line
-  [&_legend]:font-[600] [&_legend]:text-[.85rem]`;
+// A quiet panel instead of the fieldset's box; the floated legend becomes an
+// ordinary first row inside it.
+const permissions = `grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-[.8rem] min-w-0 m-0 p-[.8rem] border-0 rounded-md bg-background
+  [&_legend]:float-left [&_legend]:col-span-full [&_legend]:p-0 [&_legend]:font-[600] [&_legend]:text-[.85rem]`;
 
 function Permissions() {
   const [writes, setWrites] = useState(false);
@@ -214,9 +216,11 @@ function Permissions() {
 function Keys({
   data,
   revoke,
+  create,
 }: {
   data: DeveloperOverview;
   revoke(key: DeveloperKey): void;
+  create(): void;
 }) {
   const now = Date.now();
   const [history, showHistory] = useState(false);
@@ -224,21 +228,41 @@ function Keys({
   const active = (key: DeveloperKey) => !key.revoked && key.expires > now;
   return (
     <>
-      <h2>API keys</h2>
-      <p className="hint">
-        Active credentials · {data.keys.filter(active).length} / 25, shared by
-        scripts, <a href="#developers?mcp">assistants</a> and{' '}
-        <a href="#developers?cli">CLIs</a>.
-      </p>
-      {scripts.some((k) => !active(k)) && (
-        <Label className="w-fit cursor-pointer font-normal text-muted">
-          <Switch checked={history} onCheckedChange={showHistory} />
-          Show inactive keys
-        </Label>
-      )}
       <DataTable
         title="Script keys"
-        columns={['Key', 'Permissions', 'Last used', 'Expires', 'Access']}
+        empty="No script keys yet. Create one for each integration."
+        description={
+          <p>
+            One key per integration, limited to 120 requests per minute. Active
+            credentials{' '}
+            <span className="text-text tabular-nums">
+              {data.keys.filter(active).length} / 25
+            </span>
+            , shared by scripts,{' '}
+            <a className="link-inline" href="#developers?mcp">
+              assistants
+            </a>{' '}
+            and{' '}
+            <a className="link-inline" href="#developers?cli">
+              CLIs
+            </a>
+            .
+          </p>
+        }
+        action={
+          <div className="flex flex-wrap items-center gap-3">
+            {scripts.some((k) => !active(k)) && (
+              <Label className="w-fit cursor-pointer font-normal text-muted">
+                <Switch checked={history} onCheckedChange={showHistory} />
+                Show inactive
+              </Label>
+            )}
+            <Button variant="primary" size="sm" onClick={create}>
+              Create API key
+            </Button>
+          </div>
+        }
+        columns={['Key', 'Permissions', 'Last used', 'Expires', 'Actions']}
         rows={scripts
           .filter((k) => history || active(k))
           .map((key) => ({
@@ -272,10 +296,6 @@ function Keys({
             ],
           }))}
       />
-      <p className="hint">
-        Use a separate key per integration. Each key is limited to 120 requests
-        per minute.
-      </p>
     </>
   );
 }
@@ -451,19 +471,6 @@ export default function Developers({
           ← AI agents
         </Button>
       )}
-      {section === 'API keys' && (
-        <div className="actions">
-          <Button
-            variant="primary"
-            onClick={() => setDialog({ kind: 'issue' })}
-          >
-            Create API key
-          </Button>
-          <p className="hint">
-            Create and revoke credentials for scripts and automation.
-          </p>
-        </div>
-      )}
       {notice && (
         <Alert role="status">
           <AlertDescription className="text-text">{notice}</AlertDescription>
@@ -518,18 +525,22 @@ export default function Developers({
         <Keys
           data={data}
           revoke={(key) => setDialog({ kind: 'revoke', key })}
+          create={() => setDialog({ kind: 'issue' })}
         />
       )}
       {data && section === 'Audit log' && (
         <>
-          <div className="actions">
-            <span className="hint">Most recent 100 events</span>
-            <Button variant="secondary" size="sm" onClick={refresh}>
-              Refresh
-            </Button>
-          </div>
           <DataTable
             title="API activity"
+            empty="No API calls yet."
+            description={
+              <p>The most recent 100 calls made with script keys.</p>
+            }
+            action={
+              <Button variant="secondary" size="sm" onClick={refresh}>
+                Refresh
+              </Button>
+            }
             columns={['Time', 'Key', 'Action']}
             rows={data.audit.map((entry, index) => ({
               id: entry.keyId + ':' + index,
@@ -547,17 +558,30 @@ export default function Developers({
       )}
       {data && section === 'Deployments' && (
         <>
-          <div className="actions">
-            <Button
-              variant="secondary"
-              onClick={() => setDialog({ kind: 'deployment' })}
-            >
-              Record deployment
-            </Button>
-            <a href="/docs#deployments">CLI guide ↗</a>
-          </div>
           <DataTable
             title="Project deployments"
+            empty="No deployments recorded yet."
+            description={
+              <>
+                <p>
+                  Monitor history marks deployments across the project and keeps
+                  the latest 500. Record one from CI with the CLI.{' '}
+                  <a className="link-inline" href="/docs#deployments">
+                    CLI guide ↗
+                  </a>
+                </p>
+                <CodeSnippet code="downbad deployments record --environment production --commit $(git rev-parse HEAD)" />
+              </>
+            }
+            action={
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setDialog({ kind: 'deployment' })}
+              >
+                Record deployment
+              </Button>
+            }
             columns={['Time', 'Environment', 'Commit']}
             rows={data.deployments.map((event) => ({
               id: event.id,
@@ -568,11 +592,6 @@ export default function Developers({
               ],
             }))}
           />
-          <p className="hint">
-            Monitor history marks deployments across the project. The latest 500
-            events are retained.
-          </p>
-          <CodeSnippet code="downbad deployments record --environment production --commit $(git rev-parse HEAD)" />
         </>
       )}
       {(section === 'MCP' || section === 'Connections') && (

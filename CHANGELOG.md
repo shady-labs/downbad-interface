@@ -29,6 +29,11 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- API & CLI pass: Create API key, Record deployment and the audit Refresh sit on
+  their list's title row with the notes that explain them, instead of loose rows
+  above and below. Revoke sits beside each key's name, the deployment command
+  sits inside its card, the key dialog's read permissions are a quiet panel
+  instead of a box, and each empty list says what is missing.
 - AI agents pass: View servers, Browse skills and Review connections are
   tertiary, and Refresh tool use keeps its own width. The optional skills
   disclosure is one line with its action. Connected assistants and Signed-in

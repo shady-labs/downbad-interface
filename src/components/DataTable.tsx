@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '../ui/shadcn/card.tsx';
@@ -47,9 +46,9 @@ export function DataTable({
         </CardTitle>
         {action}
         {description && (
-          <CardDescription className="col-span-full">
+          <div className="col-span-full grid gap-2 text-sm text-muted">
             {description}
-          </CardDescription>
+          </div>
         )}
       </CardHeader>
       <CardContent className="px-3">
