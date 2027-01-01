@@ -540,37 +540,37 @@ Rollback: revert this PR; GitHub sessions keep working until they expire.
 
 ## File additions for this change
 
-| Path                                           | Purpose                                                                | Why an existing owner cannot hold it                                         |
-| ---------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `IDEAS.md`                                     | Cross-repository security research and pilot decisions                 | The short web roadmap omits source reviews and experiment details            |
-| `tests/delhi-review-command.test.ts`           | Verify review commands with real shell interpreters and fake downloads | The standalone Windows CI job runs this without building the web server      |
-| `src/pages/dashboard/members/`                 | Organization members, invitations and history (#174)                   | A new dashboard feature; no existing section owns people or roles            |
-| `src/pages/dashboard/members/Members.tsx`      | Members section: roles, projects, invitations, history                 | Lazy section chunk at `#members`, off the first screen                       |
-| `src/pages/dashboard/members/Invitation.tsx`   | Invitation review and accept page                                      | Shown before sign-in from `#invite=`; separate chunk from the dashboard      |
-| `src/pages/dashboard/members/model.ts`         | Pure role permissions, history lines and token parsing                 | Shared by both views and tested without rendering                            |
-| `src/pages/widget/`                            | Framed system stats widget page (#202)                                 | The only page other sites may frame; no existing screen is public and framed |
-| `src/pages/widget/Widget.tsx`                  | Widget page: refreshes one widget, shows unavailable                   | Owns the framed page's polling and revoked state                             |
-| `src/entries/widget.tsx`                       | Standalone entry for the framed widget                                 | Keeps main.js and the dashboard out of other sites' frames                   |
-| `src/components/WidgetCard.tsx`                | Renders a widget's readings and charts                                 | Reused by the framed page and the dashboard builder preview                  |
-| `src/shared/widget.ts`                         | Widget validation, embed code and frame-ancestors                      | Shared by the server route, the framed page and the builder                  |
-| `src/pages/dashboard/infrastructure/Embed.tsx` | Widget builder: create, edit, embed code, delete                       | Lazy dialog opened from a selected server, off the first screen              |
-| `src/pages/login/EmailLink.tsx`                | Email sign-in link page: check, then sign in, sign up or confirm       | Shown from `#email-sign-in=` before the dashboard loads; its own lazy chunk  |
-| `src/pages/login/emailLink.ts`                 | Email link token, response validation and requests                     | Shared by the sign-in form, the link page and the Passkeys & email dialog    |
-| `src/pages/login/GitHubReturn.tsx`             | GitHub sign-in return: finish, create account or connected             | Shown from `/app?sign-in=github` before the dashboard loads; own lazy chunk  |
-| `src/pages/login/githubSignIn.ts`              | GitHub sign-in requests and response validation                        | Shared by the sign-in form, the return page and the Passkeys & email dialog  |
-| `src/pages/login/SuggestPasskey.tsx`           | One skippable first-passkey offer after email or GitHub sign-in        | Reused by both return pages; neither owns the other                          |
-| `src/ui/shadcn/`                               | Owned shadcn components in the cartridge palette                       | Radix behaviour with our tokens; copied source we edit, not a styled package |
-| `src/ui/shadcn/cn.ts`                          | shadcn class joiner (clsx and tailwind-merge)                          | Every shadcn component merges caller classes the same way                    |
-| `src/ui/shadcn/button.tsx`                     | Button variants: primary, secondary, ghost, danger, plain              | Every signed-in screen; public pages keep .button for their JS budget        |
-| `src/ui/shadcn/collapsible.tsx`                | Open and closed regions, such as sidebar groups                        | Radix handles aria-expanded and focus; reused by later accordions            |
-| `src/ui/shadcn/dialog.tsx`                     | Dialog: shadcn's API on the native dialog element                      | Every signed-in dialog; public pages never load it                           |
-| `src/ui/shadcn/input.tsx`                      | Input, Textarea, checkbox and NativeSelect fields                      | Native fields with one inset style for every signed-in form                  |
-| `src/components/AccessState.tsx`               | Signed-in access failure screen with a way back to sign-in             | Dashboard, setup and God Mode share it; feedback.tsx stays free of Button    |
-| `src/pages/dashboard/Settings.tsx`             | Account settings: sign-in, times and the legacy project claim          | Lazy section at `#settings`; no existing section owns your own account       |
-| `src/pages/dashboard/grain.png`                | 256px random paper grain tile for the sidebar and cards                | Runtime artwork; CSP blocks `data:` images, so it ships as a hashed file     |
-| `src/pages/dashboard/integrations/pages.ts`    | Maps `#developers?…` links to the four Integrations pages              | Shared by the sidebar and the Integrations section; no view imports it back  |
-| `src/pages/dashboard/integrations/Widgets.tsx` | Widgets page: every widget, one row per server                         | Integrations owns the page; the builder stays with Servers and is reused     |
-| `src/assets/pninefive.svg`                     | Tab icon and status-page mark: the short p95 wordmark                  | `down-bad.svg` keeps its fixed URL for mail clients and other sites          |
+| Path                                           | Purpose                                                          | Why an existing owner cannot hold it                                         |
+| ---------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `IDEAS.md`                                     | Cross-repository security research and pilot decisions           | The short web roadmap omits source reviews and experiment details            |
+| `tests/delhi-review-command.test.ts`           | Shell and checksum tests for probe review                        | Windows CI runs it without the web build                                     |
+| `src/pages/dashboard/members/`                 | Organization members, invitations and history (#174)             | A new dashboard feature; no existing section owns people or roles            |
+| `src/pages/dashboard/members/Members.tsx`      | Members section: roles, projects, invitations, history           | Lazy section chunk at `#members`, off the first screen                       |
+| `src/pages/dashboard/members/Invitation.tsx`   | Invitation review and accept page                                | Shown before sign-in from `#invite=`; separate chunk from the dashboard      |
+| `src/pages/dashboard/members/model.ts`         | Pure role permissions, history lines and token parsing           | Shared by both views and tested without rendering                            |
+| `src/pages/widget/`                            | Framed system stats widget page (#202)                           | The only page other sites may frame; no existing screen is public and framed |
+| `src/pages/widget/Widget.tsx`                  | Widget page: refreshes one widget, shows unavailable             | Owns the framed page's polling and revoked state                             |
+| `src/entries/widget.tsx`                       | Standalone entry for the framed widget                           | Keeps main.js and the dashboard out of other sites' frames                   |
+| `src/components/WidgetCard.tsx`                | Renders a widget's readings and charts                           | Reused by the framed page and the dashboard builder preview                  |
+| `src/shared/widget.ts`                         | Widget validation, embed code and frame-ancestors                | Shared by the server route, the framed page and the builder                  |
+| `src/pages/dashboard/infrastructure/Embed.tsx` | Widget builder: create, edit, embed code, delete                 | Lazy dialog opened from a selected server, off the first screen              |
+| `src/pages/login/EmailLink.tsx`                | Email sign-in link page: check, then sign in, sign up or confirm | Shown from `#email-sign-in=` before the dashboard loads; its own lazy chunk  |
+| `src/pages/login/emailLink.ts`                 | Email link token, response validation and requests               | Shared by the sign-in form, the link page and the Passkeys & email dialog    |
+| `src/pages/login/GitHubReturn.tsx`             | GitHub sign-in return: finish, create account or connected       | Shown from `/app?sign-in=github` before the dashboard loads; own lazy chunk  |
+| `src/pages/login/githubSignIn.ts`              | GitHub sign-in requests and response validation                  | Shared by the sign-in form, the return page and the Passkeys & email dialog  |
+| `src/pages/login/SuggestPasskey.tsx`           | One skippable first-passkey offer after email or GitHub sign-in  | Reused by both return pages; neither owns the other                          |
+| `src/ui/shadcn/`                               | Owned shadcn components in the cartridge palette                 | Radix behaviour with our tokens; copied source we edit, not a styled package |
+| `src/ui/shadcn/cn.ts`                          | shadcn class joiner (clsx and tailwind-merge)                    | Every shadcn component merges caller classes the same way                    |
+| `src/ui/shadcn/button.tsx`                     | Button variants: primary, secondary, ghost, danger, plain        | Every signed-in screen; public pages keep .button for their JS budget        |
+| `src/ui/shadcn/collapsible.tsx`                | Open and closed regions, such as sidebar groups                  | Radix handles aria-expanded and focus; reused by later accordions            |
+| `src/ui/shadcn/dialog.tsx`                     | Dialog: shadcn's API on the native dialog element                | Every signed-in dialog; public pages never load it                           |
+| `src/ui/shadcn/input.tsx`                      | Input, Textarea, checkbox and NativeSelect fields                | Native fields with one inset style for every signed-in form                  |
+| `src/components/AccessState.tsx`               | Signed-in access failure screen with a way back to sign-in       | Dashboard, setup and God Mode share it; feedback.tsx stays free of Button    |
+| `src/pages/dashboard/Settings.tsx`             | Account settings: sign-in, times and the legacy project claim    | Lazy section at `#settings`; no existing section owns your own account       |
+| `src/pages/dashboard/grain.png`                | 256px random paper grain tile for the sidebar and cards          | Runtime artwork; CSP blocks `data:` images, so it ships as a hashed file     |
+| `src/pages/dashboard/integrations/pages.ts`    | Maps `#developers?…` links to the four Integrations pages        | Shared by the sidebar and the Integrations section; no view imports it back  |
+| `src/pages/dashboard/integrations/Widgets.tsx` | Widgets page: every widget, one row per server                   | Integrations owns the page; the builder stays with Servers and is reused     |
+| `src/assets/pninefive.svg`                     | Tab icon and status-page mark: the short p95 wordmark            | `down-bad.svg` keeps its fixed URL for mail clients and other sites          |
 
 ## Current work · Linux signed probe updates · 30 Dec 2026
 

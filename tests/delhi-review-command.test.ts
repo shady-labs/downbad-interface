@@ -83,6 +83,8 @@ try {
   throw 'Review did not stop.'
 } catch {
   if ($_.Exception.Message -ne 'Probe checksum mismatch.') { throw }
+  Write-Output 'Checksum rejected'
+  exit 0
 }`,
       ],
       {
@@ -91,6 +93,7 @@ try {
         timeout: 10000,
       },
     );
-    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /Checksum rejected/);
   },
 );
