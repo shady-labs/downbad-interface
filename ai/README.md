@@ -395,8 +395,11 @@ fixture and check the live dispatch gate stays closed.
 
 The review email opens pilot controls. Without a pilot browser session, this
 link opens offer review recovery directly. The paired machine's selected
-platform determines the command. A signed device review link opens the same
-review screen. Invitation and pairing links keep their setup flow.
+platform determines the command. It downloads the pinned signed release into a
+temporary folder, checks its SHA-256 and runs review with the original user's
+identity. Keep release tag and checksum pins together. An older service
+supervisor can keep running while the compatible release handles review.
+Invitation and pairing links keep their setup flow.
 
 The Delhi pilot links to signed Windows, Linux and macOS releases after
 verifying their assets and publisher signatures. The platform choice is local to

@@ -6,6 +6,8 @@
   status and allow sending review instructions for a pending offer. Show the
   recovery command for the host's chosen platform. Open recovery directly from
   emailed offer links when the pilot browser session is missing.
+- Use a temporary, checksum-verified review binary on Windows, Linux and macOS
+  so older probe launchers can stay in service.
 
 - The dashboard sidebar groups pages by area: Monitoring (Monitors, Scheduled
   jobs), Incident response (Alerts, Status pages), Telemetry (Servers) and
