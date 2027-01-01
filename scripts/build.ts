@@ -59,6 +59,7 @@ const builds = await Promise.all([
     ...fingerprint,
     entryPoints: {
       guide: 'src/entries/guide.ts',
+      scrollbars: 'src/entries/scrollbars.ts',
       delhi: 'src/entries/delhi.ts',
       analytics: 'src/entries/analytics.ts',
     },

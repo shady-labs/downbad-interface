@@ -42,6 +42,7 @@ export function delhiPilotHtml() {
           <link rel="stylesheet" href={asset('delhi-style.css')} />
           <link rel="stylesheet" href={asset('delhi-pilot-style.css')} />
           <link rel="stylesheet" href={asset('tailwind.css')} />
+          <script type="module" src={asset('scrollbars.js')} />
           <script src={asset('theme-init.js')} />
           <script type="module" src={asset('delhi-pilot.js')} />
         </head>
@@ -171,6 +172,7 @@ function documentPage(
             <link key={style} rel="stylesheet" href={asset(style + '.css')} />
           ))}
           <link rel="stylesheet" href={asset('tailwind.css')} />
+          <script type="module" src={asset('scrollbars.js')} />
           {!options.status && <script src={asset('theme-init.js')} />}
           {options.status && (
             <script type="module" src={asset('status-history.js')} />
@@ -522,6 +524,7 @@ export function widgetHtml(
           <title>{(snapshot?.name ?? 'Widget') + ' · ' + brandName}</title>
           <link rel="stylesheet" href={asset('theme.css')} />
           <link rel="stylesheet" href={asset('tailwind.css')} />
+          <script type="module" src={asset('scrollbars.js')} />
           {snapshot && (
             <>
               <script type="module" src={asset('widget.js')} />

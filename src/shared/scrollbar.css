@@ -1,45 +1,105 @@
-/* Native scrollbar controls share the pixel track across pages and panels. */
+@property --scrollbar-visibility {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+/* Only the paint changes. The native gutter stays the same size. */
 @media (forced-colors: none) {
+  :root[data-scrollbars-auto],
+  :root[data-scrollbars-auto] * {
+    --scrollbar-visibility: 0;
+  }
+
+  /* Chromium can paint the viewport scrollbar from the body's style. */
+  :root[data-scrollbars-auto] > body {
+    --scrollbar-visibility: inherit;
+  }
+
+  :root[data-scrollbars-auto][data-scrollbar-visible],
+  :root[data-scrollbars-auto] [data-scrollbar-visible] {
+    --scrollbar-visibility: 1;
+  }
+
   *::-webkit-scrollbar {
     width: 12px;
     height: 12px;
   }
 
+  *::-webkit-scrollbar-track,
+  *::-webkit-scrollbar-thumb,
+  *::-webkit-scrollbar-corner {
+    --scrollbar-paint: calc(100% * var(--scrollbar-visibility, 1));
+    --scrollbar-panel: color-mix(
+      in srgb,
+      var(--panel) var(--scrollbar-paint),
+      transparent
+    );
+    --scrollbar-line: color-mix(
+      in srgb,
+      var(--line) var(--scrollbar-paint),
+      transparent
+    );
+    --scrollbar-console-purple: color-mix(
+      in srgb,
+      var(--console-purple) var(--scrollbar-paint),
+      transparent
+    );
+    --scrollbar-action-fill: color-mix(
+      in srgb,
+      var(--action-fill) var(--scrollbar-paint),
+      transparent
+    );
+    --scrollbar-action-ink: color-mix(
+      in srgb,
+      var(--action-ink) var(--scrollbar-paint),
+      transparent
+    );
+  }
+
+  /* Keep native dragging visible even when a browser handles it outside DOM events. */
+  *::-webkit-scrollbar-track:hover,
+  *::-webkit-scrollbar-track:active,
+  *::-webkit-scrollbar-thumb:hover,
+  *::-webkit-scrollbar-thumb:active {
+    --scrollbar-visibility: 1;
+  }
+
   *::-webkit-scrollbar-track:vertical {
     background: repeating-linear-gradient(
       to bottom,
-      var(--panel) 0 7px,
-      var(--line) 7px 8px
+      var(--scrollbar-panel) 0 7px,
+      var(--scrollbar-line) 7px 8px
     );
-    border-inline-start: 1px solid var(--line);
+    border-inline-start: 1px solid var(--scrollbar-line);
   }
 
   *::-webkit-scrollbar-track:horizontal {
     background: repeating-linear-gradient(
       to right,
-      var(--panel) 0 7px,
-      var(--line) 7px 8px
+      var(--scrollbar-panel) 0 7px,
+      var(--scrollbar-line) 7px 8px
     );
-    border-block-start: 1px solid var(--line);
+    border-block-start: 1px solid var(--scrollbar-line);
   }
 
   *::-webkit-scrollbar-thumb {
-    background: var(--console-purple);
-    border: 2px solid var(--panel);
+    background: var(--scrollbar-console-purple);
+    border: 2px solid var(--scrollbar-panel);
     border-radius: 0;
   }
 
   *::-webkit-scrollbar-thumb:vertical {
     min-height: 40px;
     background:
-      linear-gradient(var(--action-ink), var(--action-ink)) 1px 3px / 2px 2px
-        no-repeat,
-      linear-gradient(var(--action-ink), var(--action-ink)) 5px 3px / 2px 2px
-        no-repeat,
+      linear-gradient(var(--scrollbar-action-ink), var(--scrollbar-action-ink))
+        1px 3px / 2px 2px no-repeat,
+      linear-gradient(var(--scrollbar-action-ink), var(--scrollbar-action-ink))
+        5px 3px / 2px 2px no-repeat,
       linear-gradient(
         to bottom,
-        var(--action-fill) 0 10px,
-        var(--console-purple) 10px
+        var(--scrollbar-action-fill) 0 10px,
+        var(--scrollbar-console-purple) 10px
       );
   }
 
@@ -47,18 +107,28 @@
     min-width: 40px;
   }
 
-  *::-webkit-scrollbar-thumb:hover {
-    background: var(--action-fill);
+  *::-webkit-scrollbar-thumb:hover,
+  *::-webkit-scrollbar-thumb:active {
+    background: var(--scrollbar-action-fill);
   }
 
   *::-webkit-scrollbar-corner {
-    background: var(--panel);
+    background: var(--scrollbar-panel);
   }
 
   @supports not selector(::-webkit-scrollbar) {
     * {
       scrollbar-width: thin;
-      scrollbar-color: var(--console-purple) var(--panel);
+      scrollbar-color: color-mix(
+          in srgb,
+          var(--console-purple) calc(100% * var(--scrollbar-visibility, 1)),
+          transparent
+        )
+        color-mix(
+          in srgb,
+          var(--panel) calc(100% * var(--scrollbar-visibility, 1)),
+          transparent
+        );
     }
   }
 }
