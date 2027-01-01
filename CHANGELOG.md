@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Provide pinned, signed Delhi probe downloads for Windows, Linux and macOS with
+  platform-specific setup and update instructions.
+
 - Add separate Delhi beta controls for administrators, paired hosts and admitted
   workspace owners. A customer can explicitly add Delhi as a comparison. The
   managed primary still controls alerts.
