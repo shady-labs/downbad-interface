@@ -66,6 +66,7 @@ test('only measured HTTP observations offer a collapsed timing breakdown', async
         item: monitor,
         demo: false,
         outdated: false,
+        regional: false,
         children: null,
         api: async () => {
           throw new Error('Unexpected request');

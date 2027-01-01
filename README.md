@@ -7,8 +7,11 @@ gateway; the monitoring API and database run separately.
 [Security roadmap](IDEAS.md) · Proposed private intrusion detection for Linux
 and Docker, separate from website checks.
 
-[Regional monitoring roadmap](ai/roadmap.md#current-questions) · Managed primary
-selection, per-region views and a separate opt-in New Delhi beta.
+When regional monitoring is available, edit a website monitor to choose Auto or
+pin a primary location. Use **Additional locations** to compare probe results in
+the same monitor history. The primary controls normal alert decisions. See
+[the regional roadmap](ai/roadmap.md#current-questions) for rollout and the
+separate opt-in New Delhi beta.
 
 ## Run locally
 

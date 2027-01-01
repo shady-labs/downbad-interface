@@ -1,4 +1,11 @@
-import type { Monitor, Server, Incident, ServerSample } from './contracts.ts';
+import type {
+  Check,
+  Monitor,
+  Region,
+  Server,
+  Incident,
+  ServerSample,
+} from './contracts.ts';
 import { locations } from './diagnostics.ts';
 
 export function targetIdentity(value: string, type: string) {
@@ -216,10 +223,65 @@ export function describeMonitor(m: Monitor) {
     safeTarget(m.target, m.type)
   );
 }
+export const managedRegions: readonly Region[] = ['iad1', 'bom1', 'sin1'];
+
+export function isManagedRegion(value: unknown): value is Region {
+  return value === 'iad1' || value === 'bom1' || value === 'sin1';
+}
+
+export function secondaryRegions(item?: Monitor): Region[] {
+  const requested = item?.secondaryRegions;
+  return Array.isArray(requested)
+    ? managedRegions.filter((region) => requested.includes(region))
+    : [];
+}
+
+export function checkLocationLabel(
+  item: Monitor,
+  check: Check | undefined,
+  now = Date.now(),
+) {
+  if (item.type !== 'http') return null;
+  if (!check || !isManagedRegion(check.region))
+    return item.checkedAt || check ? 'Location unavailable' : null;
+  const earlier =
+    item.paused ||
+    item.freshness === 'stale' ||
+    (item.coverageGap ?? 0) >= check.time ||
+    now - check.time > (item.intervalSeconds + 90) * 1000;
+  return (
+    (earlier ? 'Last checked from ' : 'Checked from ') + locations[check.region]
+  );
+}
+
+// Recent regional checks share interval columns. The latest sample within a
+// column wins and missing samples remain empty.
+export function alignRegionChecks(checks: Check[], width: number, end: number) {
+  const newest = new Map<number, Check>();
+  const slots = 24;
+  const endSlot = Math.floor(end / width);
+  for (const check of checks) {
+    const slot = Math.floor(check.time / width);
+    if (slot > endSlot || slot <= endSlot - slots) continue;
+    const previous = newest.get(slot);
+    if (!previous || previous.time < check.time) newest.set(slot, check);
+  }
+  return Array.from({ length: slots }, (_, i) => {
+    const slot = endSlot - slots + 1 + i;
+    return { start: slot * width, sample: newest.get(slot) ?? null };
+  });
+}
+
 export function settingsMatch(before: Monitor, now?: Monitor) {
   return (
     !!now &&
-    unchanged(before, now) &&
+    unchanged(
+      before.regionMode === 'auto' ? { ...before, region: now.region } : before,
+      now,
+    ) &&
+    (before.regionMode ?? 'pinned') === (now.regionMode ?? 'pinned') &&
+    secondaryRegions(before).join() === secondaryRegions(now).join() &&
+    before.timeoutSeconds === now.timeoutSeconds &&
     before.paused === now.paused &&
     before.published === now.published &&
     before.visibility === now.visibility &&

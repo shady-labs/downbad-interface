@@ -266,14 +266,21 @@ Build first (`node scripts/build.ts`) when the test reads built assets.
   partial issues and epics open until their full scope is verified. Never put
   private project data in public updates.
 
-## Current work · Regional monitoring planning · 30 Dec 2026
+## Current work · Managed probe selection · 1 Jan 2027
 
-The [regional roadmap](roadmap.md#current-questions) links two P1 epics owned by
-@lakgarg. Ship managed primary selection and source labels first. Optional
-per-region comparisons reuse the existing monitor graph. Delhi customer coverage
-depends on the shared picker, matched validation, consent for expanded work and
-independent review. Keep the first customer beta opt-in and leave delivery dates
-to the board.
+[Managed probes #205](https://github.com/shady-labs/downbad-infra/issues/205)
+adds Auto and pinned primary choices, observed check locations and a view for
+comparing selected locations. The Go API owns placement and capacity. The
+monitor editor keeps location settings together. History uses one cancellable
+regional request per time range and retains the legacy endpoints when the API
+has not advertised the new contract. Additional locations are diagnostic.
+Missing coverage does not establish uptime or recovery.
+
+Check the API before enabling the web control. Verify both themes and narrow
+layouts on a disposable session, then confirm the deployed revision and
+scheduled results.
+[Delhi #204](https://github.com/shady-labs/downbad-infra/issues/204) remains a
+separate launch.
 
 ## Current work · Intrusion detection planning · 30 Dec 2026
 
