@@ -327,7 +327,14 @@ export default function CommunityProbes({ request }: { request: Request }) {
         });
       } else {
         snapshot(result);
-        notify(control === 'delete' ? 'Pilot data deleted.' : 'Pilot updated.');
+        notify(
+          control === 'offer-customer-scope' ||
+            control === 'email-customer-scope'
+            ? 'Review email queued.'
+            : control === 'delete'
+              ? 'Pilot data deleted.'
+              : 'Pilot updated.',
+        );
       }
     } catch (err) {
       notify(

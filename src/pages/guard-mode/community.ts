@@ -79,7 +79,12 @@ export function snapshot(pilot: AdminPilot) {
       pilot.canPromote,
       pilot.customerControls,
       pilot.customerDispatchOpen,
+      pilot.customerReviewEmailReady,
     ].some((v) => v !== undefined && typeof v !== 'boolean') ||
+    (pilot.customerReviewEmail !== undefined &&
+      !['queued', 'accepted', 'failed', 'cancelled'].includes(
+        pilot.customerReviewEmail,
+      )) ||
     (pilot.customerScope !== undefined &&
       (!pilot.ongoing || !customerScopeValid(pilot.customerScope))) ||
     (pilot.customerProject !== undefined &&

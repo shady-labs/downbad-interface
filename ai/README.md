@@ -387,6 +387,12 @@ unchanged gutter width. Production rollout is pending CI and merge.
 
 ## Current work · Delhi customer beta · 1 Jan 2027
 
+**1 Jan 2027 UTC** · God Mode asks for the paired host’s email when confirming
+an offer. A pending offer without mail has a separate send action. The backend
+queues one notification per offer revision and reports delivery status. Deploy
+migration 056 and API first, then verify the admin form against an isolated
+fixture and check the live dispatch gate stays closed.
+
 The Delhi pilot links to signed Windows, Linux and macOS releases after
 verifying their assets and publisher signatures. The platform choice is local to
 the guide. Keep the existing pairing and first-party scope. macOS uses a login
