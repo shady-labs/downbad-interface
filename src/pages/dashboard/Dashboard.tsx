@@ -810,7 +810,7 @@ function DashboardLayout({
             if (value === 'graphite' || value === 'system' || value === 'light')
               setThemeChoice(value);
           }}
-          className="ml-auto flex gap-0.5 rounded-(--radius-control) bg-surface p-0.5"
+          className="ml-auto flex gap-0.5 rounded-(--radius-control) bg-background p-0.5"
         >
           {themeChoices.map((choice) => (
             <DropdownMenuSegment
@@ -1165,16 +1165,16 @@ function DashboardLayout({
             </svg>
             <span className="rail-label">Search</span>
             <kbd className="rail-label">
-              {searchKeys === '⌘K' ? (
-                <>
+              <span>
+                {searchKeys === '⌘K' ? (
                   <svg viewBox="0 0 16 16" aria-hidden="true">
                     <path d="M6 6V4a2 2 0 1 0-2 2h8a2 2 0 1 0-2-2v8a2 2 0 1 0 2-2H4a2 2 0 1 0 2 2V6" />
                   </svg>
-                  K
-                </>
-              ) : (
-                searchKeys
-              )}
+                ) : (
+                  'Ctrl'
+                )}
+              </span>
+              <span>K</span>
             </kbd>
           </button>
           <nav

@@ -25,8 +25,10 @@
   --glass-tint: var(--panel);
   --glass-edge: var(--line);
   /* The pixel shade every raised thing casts: cards, menus, dialogs and the
-     filled controls. Elements tint it with --pixel-tint (see tailwind.css). */
-  --shadow-base: #050408;
+     filled controls. Elements tint it with --pixel-tint (see tailwind.css).
+     On Night it is a lit plum edge, lighter than any surface, so it shows;
+     on paper it is a darker step of the page. */
+  --shadow-base: #2c2442;
   --glass-shadow: 4px 4px 0 var(--shadow-base);
   --healthy: var(--action-fill);
   /* Healthy as text: the signal itself on Night, darkened on paper for 4.5:1. */
@@ -80,7 +82,7 @@
   --glass: var(--panel);
   --glass-tint: var(--panel);
   --glass-edge: var(--line);
-  --shadow-base: #e2d8ba;
+  --shadow-base: #d9cda9;
   --glass-shadow: 4px 4px 0 var(--shadow-base);
   --grid-pixel: #ece5cf;
   --healthy: var(--graph);

@@ -64,7 +64,8 @@
   --color-teal: var(--teal);
   --color-teal-ink: var(--teal-ink);
   --color-teal-surface: var(--teal-surface);
-  --color-popover: var(--panel);
+  /* Menus sit on the surface step, never a lighter sheet than the page. */
+  --color-popover: var(--surface);
   --color-popover-foreground: var(--text);
   --color-border: var(--line);
   --color-input: var(--secondary-edge);
