@@ -391,7 +391,7 @@ export function Linked({
               className={
                 duplicate
                   ? undefined
-                  : 'p-4 [border-inline-start:3px_solid_var(--console-purple)] bg-(--console-purple-panel) [overflow-wrap:anywhere]'
+                  : 'p-4 bg-(--console-purple-panel) [overflow-wrap:anywhere]'
               }
             >
               Already linked to {others.join(', ')}. Those links stay in place.

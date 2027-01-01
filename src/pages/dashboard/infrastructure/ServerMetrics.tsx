@@ -384,7 +384,7 @@ export function ServerMetrics({
                   {coverageLabel(checks, services.checks.length, 'check')}
                 </span>
                 {failed.length > 0 && (
-                  <span className="p-4 [border-inline-start:3px_solid_var(--console-purple)] bg-(--console-purple-panel) [overflow-wrap:anywhere]">
+                  <span className="p-4 bg-(--console-purple-panel) [overflow-wrap:anywhere]">
                     {checks === 'complete'
                       ? 'Failing'
                       : 'Last reported failures'}{' '}

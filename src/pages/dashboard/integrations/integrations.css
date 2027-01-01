@@ -20,7 +20,7 @@
 .dev-tools blockquote {
   margin: 0;
   padding: 0.8rem 1rem;
-  border-left: 3px solid var(--console-purple);
+  border: 1px solid var(--line);
   background: var(--background);
 }
 .dev-tools small {

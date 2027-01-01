@@ -199,8 +199,7 @@ export default function StatusPages({
         </section>
       )}
       <section
-        className={`flex items-center justify-between gap-[.75rem_1rem] my-3 py-3.5 px-4 border border-line border-l-2
-      border-l-[color:color-mix(in_srgb,var(--console-purple)_58%,var(--line))] rounded-(--radius-panel)
+        className={`flex items-center justify-between gap-[.75rem_1rem] my-3 py-3.5 px-4 border border-line rounded-(--radius-panel)
       [background:color-mix(in_srgb,var(--console-purple-panel)_45%,var(--panel))] below-28rem:items-start below-28rem:flex-col`}
         aria-label="Public status page"
       >
@@ -320,7 +319,7 @@ export default function StatusPages({
             <ul className="m-0 p-0 list-none">
               {past.map((item) => (
                 <li
-                  className={`py-3.5 px-4 border-l-2 border-l-(--console-purple) [&+&]:border-t [&+&]:border-t-line
+                  className={`py-3.5 px-4 [&+&]:border-t [&+&]:border-t-line
           focus:[outline:2px_solid_var(--console-purple)] focus:[outline-offset:-2px]`}
                   id={'timeline-' + item.id}
                   tabIndex={-1}

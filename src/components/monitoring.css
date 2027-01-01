@@ -205,7 +205,6 @@ details[open] > summary {
 .target-list button:hover,
 .target-list button:focus-visible {
   border-color: var(--text);
-  box-shadow: inset 3px 0 #ffd733;
 }
 .target-list small {
   grid-column: 1;
@@ -265,7 +264,6 @@ details[open] > summary {
 }
 .coverage-plan {
   border: 1px solid var(--line);
-  border-left: 3px solid var(--console-purple);
   background: var(--background);
   padding: 0.85rem;
 }
@@ -615,7 +613,6 @@ details[open] > summary {
   padding: 1rem;
   gap: 0.6rem;
   border: 1px solid var(--line);
-  border-left: 3px solid var(--console-purple);
   background: var(--background);
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -726,7 +723,6 @@ details[open] > summary {
   font-size: 0.85rem;
 }
 .data-table tr:has(.rule-saved) {
-  box-shadow: inset 3px 0 var(--action-fill);
   background: var(--surface);
 }
 .status-review .history {

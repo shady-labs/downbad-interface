@@ -71,7 +71,6 @@ time,
   padding: 1.3rem;
   margin: 1.75rem 0;
   border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
-  border-left: 4px solid;
   background: var(--surface);
 }
 .summary svg {
@@ -140,7 +139,8 @@ ol {
   scroll-margin-top: 1rem;
 }
 .incident:target {
-  box-shadow: inset 3px 0 var(--console-purple);
+  outline: 2px solid var(--console-purple);
+  outline-offset: 2px;
 }
 h3 {
   margin: 0;
@@ -297,7 +297,7 @@ footer a {
 }
 
 .snapshot-warning {
-  border-left: 3px solid var(--attention);
+  border: 1px solid var(--attention);
   background: var(--attention-surface);
   color: var(--attention);
   padding: 0.75rem 1rem;

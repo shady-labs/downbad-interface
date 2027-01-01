@@ -247,7 +247,7 @@ export default function Login({
               </>
             )}
           </h1>
-          <p className="max-w-[34ch] mt-[1.8rem] ps-4 [border-inline-start:2px_solid_var(--console-purple)] text-muted text-[.85rem] leading-[1.8]">
+          <p className="max-w-[34ch] mt-[1.8rem] text-muted text-[.85rem] leading-[1.8]">
             {connect
               ? 'Choose your workspace. Review the server. Verify its first report.'
               : 'Your endpoints, servers and status pages. One place to keep an eye on them.'}

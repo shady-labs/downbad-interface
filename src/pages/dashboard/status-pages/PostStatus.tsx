@@ -592,7 +592,7 @@ export function PostStatus({
                       : 'An incident does not change the check result.'}
                   </p>
                 )}
-                <article className="grid gap-[.9rem] mt-3.5 p-4 bg-background border border-line border-l-3 border-l-(--console-purple)">
+                <article className="grid gap-[.9rem] mt-3.5 p-4 bg-background border border-line">
                   <div className="actions">
                     <Pill state={state} />
                     {severity && (

@@ -421,7 +421,6 @@ footer .brand {
 .radar-service:hover,
 .radar-service:focus-visible {
   background: var(--surface);
-  box-shadow: inset 3px 0 var(--action-fill);
 }
 .radar a:focus-visible,
 .radar button:focus-visible {
