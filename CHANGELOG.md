@@ -29,6 +29,9 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- Docs: Set up your workspace now follows the current sign-in order: Email me a
+  link first, Continue with GitHub when offered, then a passkey. It names
+  Settings → Account → Sign-in methods where the email address lives.
 - Radar pass: the monitor list, detail chart and period comparison drop their
   outlines and keep the pixel shadow, and the detail chart loses its inner
   rules. A service's state in the detail header carries the same colour dot as
