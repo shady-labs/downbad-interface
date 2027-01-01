@@ -822,7 +822,7 @@ function ServerOverview({
             aria-current={server.id === selected ? 'true' : undefined}
             onClick={() => select(server.id)}
           >
-            <span className="flex flex-wrap items-center gap-2 min-w-0 font-[650] break-words">
+            <span className="flex flex-wrap items-center gap-2 min-w-0 font-[650] [overflow-wrap:anywhere]">
               {server.name}
               <ProblemPill state={stale ? 'stale' : server.state} />
             </span>
