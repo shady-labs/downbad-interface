@@ -147,6 +147,7 @@ details[open] > summary {
 .linked-panel .actions {
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
 }
 .linked-panel small {
   color: var(--muted);
@@ -216,7 +217,6 @@ details[open] > summary {
   overflow-wrap: anywhere;
 }
 .coverage-plan {
-  border: 1px solid var(--line);
   background: var(--background);
   padding: 0.85rem;
 }
@@ -447,9 +447,6 @@ details[open] > summary {
   gap: 0.5rem;
   padding: 1rem;
 }
-.observation > div + div {
-  border-left: 1px solid var(--line);
-}
 .history-heading,
 .history-legend {
   display: flex;
@@ -487,7 +484,8 @@ details[open] > summary {
   padding: 1rem;
   margin: 0;
   background: var(--panel);
-  border: 1px solid var(--line);
+  border: 0;
+  box-shadow: var(--glass-shadow);
 }
 .monitor-settings summary {
   padding: 0;
@@ -540,10 +538,6 @@ details[open] > summary {
   }
   .observation > div:first-child {
     grid-column: 1/-1;
-    border-bottom: 1px solid var(--line);
-  }
-  .observation > div:nth-child(2) {
-    border: 0;
   }
   .observation time {
     display: block;
@@ -560,7 +554,6 @@ details[open] > summary {
 .link-review {
   padding: 1rem;
   gap: 0.6rem;
-  border: 1px solid var(--line);
   background: var(--background);
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -600,7 +593,8 @@ details[open] > summary {
 .server-console .linked-panel {
   padding: 1rem;
   background: var(--panel);
-  border: 1px solid var(--line);
+  border: 0;
+  box-shadow: var(--glass-shadow);
   margin-block: 1rem;
 }
 .linked-choices {

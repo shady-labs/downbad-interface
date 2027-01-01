@@ -92,6 +92,13 @@ function readings(checks: Check[], type: Monitor['type']): Point[] {
     .reverse()
     .map((c) => reading(c, type, peak));
 }
+// A reading in its signal colour; healthy readings keep the text colour.
+const stateInk: Record<string, string> = {
+  down: 'text-destructive',
+  degraded: 'text-attention',
+  stale: 'text-attention',
+};
+
 export function CheckStrip({
   checks,
   type,
@@ -594,7 +601,9 @@ export function CheckHistory({
           <small>Monitor status</small>
           <strong>
             <StatusBadge state={checkState(item)} />{' '}
-            {last.httpStatus ? 'HTTP ' + last.httpStatus : latest?.detail}
+            <span className={stateInk[checkState(item)]}>
+              {last.httpStatus ? 'HTTP ' + last.httpStatus : latest?.detail}
+            </span>
           </strong>
           {retry && <small>{retry}</small>}
         </div>
@@ -627,13 +636,15 @@ export function CheckHistory({
             <div>
               <small>{tcp ? 'TCP connection time' : 'Response time'}</small>
               <strong>
-                {last.durationMs != null
-                  ? ms(last.durationMs)
-                  : !latest
-                    ? 'Waiting for first check'
-                    : latest.state === 'down'
-                      ? 'No response'
-                      : 'Not measured'}{' '}
+                {last.durationMs != null ? (
+                  ms(last.durationMs)
+                ) : !latest ? (
+                  'Waiting for first check'
+                ) : latest.state === 'down' ? (
+                  <span className="text-destructive">No response</span>
+                ) : (
+                  'Not measured'
+                )}{' '}
                 {latest && <ObservedAt at={latest.time} />}
               </strong>
             </div>
@@ -900,7 +911,7 @@ export function CheckHistory({
               />
             )}
             {checks.length > 3 && (
-              <Button variant="ghost" onClick={() => showAll(!all)}>
+              <Button variant="tertiary" onClick={() => showAll(!all)}>
                 {all ? 'Show fewer' : 'Show all ' + checks.length + ' checks'}
               </Button>
             )}

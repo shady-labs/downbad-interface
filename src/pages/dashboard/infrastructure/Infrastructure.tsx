@@ -395,7 +395,7 @@ export default function Infrastructure({
             />
           )}
           <div id="server-telemetry">
-            <div className="server-heading flex items-center flex-wrap gap-[.5rem_1rem] [&_h2]:text-[1.65rem] [&_h2]:tracking-[-.04em] [&_h2]:[overflow-wrap:anywhere] [&_[data-slot=button]]:ml-auto">
+            <div className="server-heading flex items-center flex-wrap gap-[.5rem_1rem] [&_h2]:text-[1.65rem] [&_h2]:tracking-[-.04em] [&_h2]:[overflow-wrap:anywhere]">
               <div className="min-w-0 [overflow-wrap:anywhere]">
                 <h2 className="selected-server">{selected.name}</h2>
                 {sample && (
@@ -406,27 +406,35 @@ export default function Infrastructure({
                   />
                 )}
               </div>
+              <div className="ml-auto flex flex-wrap gap-2 below-28rem:ml-0">
+                {agentAttention && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={!!error}
+                    onClick={() =>
+                      manage({
+                        workspace,
+                        id: selected.id,
+                        name: selected.name,
+                      })
+                    }
+                  >
+                    {agentLabel}
+                  </Button>
+                )}
+                {sample && (
+                  <Button asChild variant="secondary" size="sm">
+                    <a
+                      href={'#alerts?server=' + encodeURIComponent(selected.id)}
+                    >
+                      Review alerts
+                    </a>
+                  </Button>
+                )}
+              </div>
             </div>
             <div className="actions items-start">
-              {sample && (
-                <Button asChild variant="secondary" size="sm">
-                  <a href={'#alerts?server=' + encodeURIComponent(selected.id)}>
-                    Review alerts
-                  </a>
-                </Button>
-              )}
-              {agentAttention && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={!!error}
-                  onClick={() =>
-                    manage({ workspace, id: selected.id, name: selected.name })
-                  }
-                >
-                  {agentLabel}
-                </Button>
-              )}
               <Collapsible className="min-w-0">
                 <DisclosureTrigger>Manage server</DisclosureTrigger>
                 <CollapsibleContent className="grid gap-3">
@@ -905,7 +913,7 @@ function ServerOverview({
             variant="plain"
             className={
               columns +
-              ' h-auto w-full rounded-none border-t-line px-3 py-2 text-left font-normal whitespace-normal @max-[34rem]:px-2 aria-current:bg-teal-surface'
+              ' h-auto w-full rounded-none border-t-line px-3 py-2 text-left font-normal whitespace-normal @max-[34rem]:px-2 aria-current:bg-teal-surface aria-current:text-teal-ink'
             }
             aria-current={server.id === selected ? 'true' : undefined}
             onClick={() => select(server.id)}

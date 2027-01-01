@@ -148,6 +148,13 @@ const problemWords: Record<string, string> = {
   degraded: 'is slow',
   stale: 'is overdue',
 };
+// The callout takes its problem's signal: coral for down, purple for slow,
+// the plain panel for overdue, each with the matching pixel shade.
+const problemSurfaces: Record<string, string> = {
+  down: 'bg-destructive-surface pixel-tint-destructive',
+  degraded: 'bg-accent pixel-tint-attention',
+  stale: 'bg-panel',
+};
 const problemTones: Record<string, string> = {
   down: 'down',
   degraded: 'degraded',
@@ -184,13 +191,17 @@ function ProblemCallout({
   ].filter((fact, i, all) => fact !== null && all.indexOf(fact) === i);
   return (
     <section
-      className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4 bg-panel [overflow-wrap:anywhere]"
+      className={
+        'flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4 shadow-pixel-lg [overflow-wrap:anywhere] ' +
+        problemSurfaces[state]
+      }
       data-tone={problemTones[state]}
       aria-label="Needs attention"
     >
       <div className="min-w-0">
         <strong className="block">
-          {first.name} {problemWords[state]}
+          {first.name}{' '}
+          <span className={summaryInk[state]}>{problemWords[state]}</span>
         </strong>
         <small className="block mt-1 text-muted">
           {[
@@ -1510,7 +1521,9 @@ export default function Monitors({
                       ].map((state) => (
                         <ToggleGroupItem key={state} value={state}>
                           {state === 'all' ? 'All' : stateNames[state]}{' '}
-                          {state === 'all' ? monitors.length : counts[state]}
+                          <span className={summaryInk[state]}>
+                            {state === 'all' ? monitors.length : counts[state]}
+                          </span>
                         </ToggleGroupItem>
                       ))}
                     </ToggleGroup>

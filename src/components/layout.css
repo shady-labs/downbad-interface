@@ -168,8 +168,8 @@ form {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-bottom: 1.625rem;
-  border: 1px solid var(--line);
   border-radius: var(--radius-panel);
+  box-shadow: var(--glass-shadow);
   /* Eased (sine in-out) rather than linear, so the blend has no visible band. */
   background: linear-gradient(
     var(--surface),

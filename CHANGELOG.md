@@ -29,6 +29,11 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- Monitors and Servers pass: the problem callout takes its signal colour, filter
+  counts and the latest reading are coloured by state, network traffic reads in
+  teal instead of a purple that meant attention, a server's Review alerts sits
+  on its name's row, and the last outlined panels lose their borders for the
+  pixel shade.
 - Page actions sit on the same row as the title, on the right. Buttons come in
   three roles: yellow primary, filled secondary and transparent teal tertiary.
   Selected filters, tabs, time ranges and rows are teal, and cards and controls

@@ -221,6 +221,12 @@
   --plot: var(--signal-idle);
   --plot-ink: var(--muted);
 }
+/* Traffic readings have no capacity, so no health: they read as information
+   in teal rather than an idle grey that passes for purple attention. */
+:is(.metric-tile, .metric-key) [data-tone='neutral'] {
+  --plot: var(--teal);
+  --plot-ink: var(--teal-ink);
+}
 /* A comparison series, such as an additional check location, draws its
    healthy readings in teal so it never reads as the primary. */
 .plot-compare [data-tone='healthy'] {
