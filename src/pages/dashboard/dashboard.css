@@ -182,10 +182,6 @@
   margin: 0;
 }
 
-:focus-visible) {
-  border-color: var(--console-purple);
-}
-
 /* Shared dashboard chrome and live telemetry */
 .react-dashboard :is(.table-header, .admin-visit) {
   background: color-mix(in srgb, var(--console-purple-panel) 45%, var(--panel));
