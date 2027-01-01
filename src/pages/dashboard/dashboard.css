@@ -703,3 +703,9 @@
     padding-block: 0.7rem;
   }
 }
+
+/* Headings take focus after navigation so screen readers announce the page;
+   they are not controls, so they show no ring. */
+.react-dashboard :is(h1, h2, h3)[tabindex='-1']:focus {
+  outline: none;
+}

@@ -21,8 +21,9 @@ export function AgentReport({
           : 'the agent service';
   return (
     <>
-      <p className="hint">
-        Agent {server.agent?.version || 'version unknown'} ·{' '}
+      {/* Two items rather than a dot, so a wrap never leaves a dangling separator. */}
+      <p className="hint flex flex-wrap gap-x-4">
+        <span>Agent {server.agent?.version || 'version unknown'}</span>
         <span className="whitespace-nowrap">
           Last agent report{' '}
           <ObservedAt at={sample.time} label="Last agent report" />

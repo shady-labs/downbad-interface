@@ -682,7 +682,7 @@ export function CheckHistory({
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             {regionalHistory && sources.length > 1 && (
               <select
-                className="console-input max-w-full w-auto appearance-auto! px-2"
+                className="console-input max-w-full w-auto"
                 aria-label="History location"
                 value={view}
                 onChange={(event) => {
