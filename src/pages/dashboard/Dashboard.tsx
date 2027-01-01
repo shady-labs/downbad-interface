@@ -292,7 +292,7 @@ function ThemeSwitch({
   choose(theme: Theme): void;
 }) {
   return (
-    <label className="theme-switch" title={themeToggleLabel(theme)}>
+    <span className="theme-switch" title={themeToggleLabel(theme)}>
       <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true">
         <path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z" />
       </svg>
@@ -301,7 +301,7 @@ function ThemeSwitch({
         checked={theme === 'graphite'}
         onCheckedChange={(night) => choose(night ? 'graphite' : 'light')}
       />
-    </label>
+    </span>
   );
 }
 // A door with an arrow leaving it.

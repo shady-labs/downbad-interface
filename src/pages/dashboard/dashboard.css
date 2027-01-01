@@ -1059,7 +1059,6 @@
   align-items: center;
   gap: 0.4rem;
   color: var(--muted);
-  cursor: pointer;
 }
 
 /* Links inside sentences read as links: sea-glass teal with a soft underline
