@@ -539,7 +539,7 @@ Rollback: revert this PR; GitHub sessions keep working until they expire.
 | `src/ui/shadcn/input.tsx`                      | Input, Textarea, checkbox and NativeSelect fields                | Native fields with one inset style for every signed-in form                  |
 | `src/components/AccessState.tsx`               | Signed-in access failure screen with a way back to sign-in       | Dashboard, setup and God Mode share it; feedback.tsx stays free of Button    |
 | `src/pages/dashboard/Settings.tsx`             | Account settings: sign-in, times and the legacy project claim    | Lazy section at `#settings`; no existing section owns your own account       |
-| `src/pages/dashboard/grain.png`                | 64px pixel grain tile for the sidebar                            | Runtime artwork; CSP blocks `data:` images, so it ships as a hashed file     |
+| `src/pages/dashboard/grain.png`                | 256px random paper grain tile for the sidebar                    | Runtime artwork; CSP blocks `data:` images, so it ships as a hashed file     |
 | `src/assets/pninefive.svg`                     | Tab icon and status-page mark: the short p95 wordmark            | `down-bad.svg` keeps its fixed URL for mail clients and other sites          |
 
 ## Current work · Linux signed probe updates · 30 Dec 2026
