@@ -10,8 +10,9 @@
   --panel: #13101b;
   --surface: #191522;
   --hover: #211b2d;
-  --line: #29233d;
-  --line-strong: #473d63;
+  --line: #241f35;
+  /* Control edges sit one quiet step above --line: visible, never a highlight. */
+  --line-strong: #332b48;
   --text: #f3eddb;
   --muted: #b4aac8;
   --focus: #ffd447;
@@ -61,8 +62,9 @@
   --panel: #fcf8ec;
   --surface: #efe8d3;
   --hover: #e7dfc6;
-  --line: #ddd3b4;
-  --line-strong: #b3a687;
+  --line: #e4dbbf;
+  /* Control edges sit one quiet step above --line: visible, never a highlight. */
+  --line-strong: #d3c8a6;
   --text: #2a2139;
   --muted: #675c78;
   --focus: #5a3ea6;

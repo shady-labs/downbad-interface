@@ -12,7 +12,7 @@ const alertVariants = cva(
     variants: {
       variant: {
         default: 'border-border bg-card text-text',
-        attention: 'border-accent-edge bg-accent text-text',
+        attention: 'border-transparent bg-accent text-text',
         destructive:
           'border-destructive bg-destructive-surface text-destructive *:data-[slot=alert-description]:text-destructive',
         info: 'border-teal bg-teal-surface text-text',
