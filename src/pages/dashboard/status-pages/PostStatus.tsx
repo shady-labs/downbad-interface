@@ -249,7 +249,7 @@ export function PostStatus({
         ← Back to timeline
       </a>
       <Heading
-        title="Post status"
+        title={update ? 'Update incident' : 'New incident'}
         description={data.page.title + ' · ' + data.page.path}
       />
       {restored && (

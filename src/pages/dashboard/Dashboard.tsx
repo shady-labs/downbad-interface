@@ -265,7 +265,7 @@ const shortcuts: Task[] = [
     section: 'monitors',
     hash: '#monitors?new=1',
     label: 'New monitor',
-    detail: 'Check a public URL or TCP port',
+    detail: 'Website, TCP port or scheduled job',
     aliases: 'website uptime http ip endpoint add website',
   },
   {
@@ -333,9 +333,9 @@ const shortcuts: Task[] = [
   {
     section: 'status',
     action: 'post-incident',
-    label: 'Post status',
-    detail: 'Report an incident or post an update',
-    aliases: 'outage downtime',
+    label: 'New incident',
+    detail: 'Report an incident on your status page',
+    aliases: 'post status update outage downtime',
   },
   {
     section: 'status',
@@ -659,7 +659,7 @@ function DashboardLayout({
     'Add server',
     'Set up with AI',
     'Create alert',
-    'Post status',
+    'New incident',
   ];
   const matches = shortcuts.filter(
     (item) =>

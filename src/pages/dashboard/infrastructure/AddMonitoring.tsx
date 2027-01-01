@@ -192,9 +192,9 @@ export default function AddMonitoring({
             )}
             {!ai && (
               <button onClick={() => start('new-monitor')}>
-                Monitor a website
+                New monitor
                 <small>
-                  Public URL, TCP port or scheduled job. No agent required.
+                  Website, TCP port or scheduled job. No agent required.
                 </small>
               </button>
             )}
