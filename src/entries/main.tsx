@@ -12,6 +12,7 @@ import { passkeyOrigin } from '../shared/brand.ts';
 import { promptPath } from '../pages/login/passkeyWindow.ts';
 const PasskeyPrompt = lazy(() => import('../pages/login/PasskeyPrompt.tsx'));
 const VerifyEmail = lazy(() => import('../pages/login/VerifyEmail.tsx'));
+const EmailLink = lazy(() => import('../pages/login/EmailLink.tsx'));
 const Dashboard = lazy(() => import('../pages/dashboard/Dashboard.tsx'));
 const Demo = lazy(() => import('../pages/dashboard/demo/Demo.tsx'));
 const GuardMode = lazy(() => import('../pages/guard-mode/GuardMode.tsx'));
@@ -53,14 +54,27 @@ if (root) {
     window.addEventListener(
       'hashchange',
       (event) => {
-        if (!/^#(?:verify|stop)-email=/.test(location.hash)) return;
+        if (!/^#(?:(?:verify|stop)-email|email-sign-in)=/.test(location.hash))
+          return;
         event.stopImmediatePropagation();
         location.reload();
       },
       true,
     );
   const stop = location.hash.startsWith('#stop-email=');
-  if (
+  const signInLink =
+    page === 'workspace' && location.hash.startsWith('#email-sign-in=');
+  if (signInLink) {
+    const hash = location.hash;
+    history.replaceState(null, '', '/app');
+    createRoot(root).render(
+      <ErrorBoundary>
+        <Suspense fallback={<Loading />}>
+          <EmailLink hash={hash} />
+        </Suspense>
+      </ErrorBoundary>,
+    );
+  } else if (
     page === 'workspace' &&
     (stop || location.hash.startsWith('#verify-email='))
   ) {

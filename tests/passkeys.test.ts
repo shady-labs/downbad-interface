@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { HttpError, type Request } from '../src/shared/http.ts';
-import { messages, saveUpgrade } from '../src/pages/login/passkeySave.ts';
+import {
+  messages,
+  saveFirstPasskey,
+  saveUpgrade,
+} from '../src/pages/login/passkeySave.ts';
+import {
+  followLink,
+  linkToken,
+  previewLink,
+  signInEmail,
+} from '../src/pages/login/emailLink.ts';
 import { passkeyOrigin, publicOrigin } from '../src/shared/brand.ts';
 import {
   canRetryInWindow,
@@ -238,5 +248,66 @@ test('only offer native enrollment for the new origin, its exact RP and a verifi
         publicOrigin,
       ),
     );
+  }
+});
+
+test('an email link proof is used only when exact, and only by an explicit choice', async () => {
+  const token = 'a'.repeat(43);
+  assert.equal(linkToken('#email-sign-in=' + token), token);
+  for (const hash of [
+    '#email-sign-in=short',
+    '#email-sign-in=' + token + 'x',
+    '#email-sign-in=' + token + '&next=/admin',
+    '#verify-email=' + token,
+  ])
+    assert.equal(linkToken(hash), null);
+
+  // Checking a link never uses it; a used or expired link reads as unavailable.
+  const paths: string[] = [];
+  const expired: Request = async (path) => {
+    paths.push(path);
+    throw new HttpError(400, 'This link is invalid or no longer available.');
+  };
+  assert.equal(await previewLink(expired, token, signal), null);
+  assert.deepEqual(paths, ['/app/auth/email/preview']);
+  const malformed: Request = async <T>() => ({ purpose: 'admin' }) as T;
+  await assert.rejects(previewLink(malformed, token, signal));
+
+  // Only an explicit server confirmation counts as signed in.
+  const unconfirmed: Request = async <T>() => ({ purpose: 'sign-in' }) as T;
+  await assert.rejects(followLink(unconfirmed, token, null));
+  const confirmed: Request = async <T>() =>
+    ({ ok: true, purpose: 'sign-up', suggestPasskey: true }) as T;
+  assert.deepEqual(await followLink(confirmed, token, null), {
+    purpose: 'sign-up',
+    suggestPasskey: true,
+  });
+
+  // Older APIs omit the address, so settings stay hidden instead of claiming none.
+  assert.deepEqual(signInEmail({ user: { name: 'Ada' } }), {
+    kind: 'unsupported',
+  });
+  assert.deepEqual(signInEmail({ user: { name: 'Ada', email: null } }), {
+    kind: 'none',
+  });
+  assert.deepEqual(signInEmail({ user: { email: 'ada@example.test' } }), {
+    kind: 'set',
+    address: 'ada@example.test',
+  });
+});
+
+test('a refused first passkey never opens a device prompt', async () => {
+  for (const [status, expected] of [
+    [401, 'signedOut'],
+    [409, 'conflict'],
+    [503, 'unavailable'],
+  ] as const) {
+    const paths: string[] = [];
+    const request: Request = async (path) => {
+      paths.push(path);
+      throw new HttpError(status, 'refused');
+    };
+    assert.equal(await saveFirstPasskey(request, signal), expected);
+    assert.deepEqual(paths, ['/app/auth/passkeys/first']);
   }
 });

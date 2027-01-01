@@ -6,12 +6,15 @@ import { ActionForm, field } from '../../components/forms.tsx';
 import { time } from '../../shared/time.ts';
 import { type Request } from '../../shared/http.ts';
 import { useResource } from '../../shared/useResource.ts';
+import { removeEmail, sendLink, signInEmail } from './emailLink.ts';
+import { saveFirstPasskey, type SaveState } from './passkeySave.ts';
 
 export function PasskeyHelp() {
   return (
     <p className="hint">
       Your device or password manager saves your passkey. Sync depends on your
-      provider. Without a working passkey, there is no password or email reset.
+      provider. Without a passkey, sign in with a link sent to your sign-in
+      email. There is no password.
     </p>
   );
 }
@@ -88,11 +91,20 @@ export function Passkeys({
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
   const [original, setOriginal] = useState(false);
+  const first = data?.passkeys.length === 0;
   async function add() {
     const key = requirePasskeys();
     const { signal } = (pending.current = new AbortController());
     setSaved(false);
     try {
+      if (first) {
+        const outcome = await saveFirstPasskey(request, signal);
+        if (outcome !== 'saved') throw new Error(firstPasskeyNotes[outcome]);
+        setSaved(true);
+        finishBackup();
+        refresh();
+        return;
+      }
       let proof;
       if (original && location.origin === publicOrigin) {
         proof = await getWindowAssertion(request, signal, 'passkeys');
@@ -143,6 +155,7 @@ export function Passkeys({
   }
   return (
     <div className="dev-tools">
+      <SignInEmailSettings request={request} passkeys={data?.passkeys.length} />
       {error && (
         <p role="alert">
           Couldn’t check your passkeys.{' '}
@@ -213,7 +226,11 @@ export function Passkeys({
           ))}
         </>
       )}
-      {saved && <p role="status">Backup passkey saved.</p>}
+      {saved && (
+        <p role="status">
+          {first ? 'Passkey saved.' : 'Backup passkey saved.'}
+        </p>
+      )}
       {!adding && !editing && (
         <button
           ref={addButton}
@@ -224,13 +241,13 @@ export function Passkeys({
             setSaved(false);
           }}
         >
-          Add backup passkey
+          {first ? 'Save a passkey' : 'Add backup passkey'}
         </button>
       )}
       {adding && (
         <div className="dev-tools" tabIndex={-1} ref={editor}>
           <h3>Add a passkey</h3>
-          {location.origin === publicOrigin && (
+          {!first && location.origin === publicOrigin && (
             <label>
               <input
                 type="checkbox"
@@ -241,11 +258,20 @@ export function Passkeys({
             </label>
           )}
           <p>
-            Verify with an existing passkey first. Then save a passkey for{' '}
-            {location.hostname}.
+            {first
+              ? 'Save a passkey for ' +
+                location.hostname +
+                '. Your first passkey needs a sign-in from the last 15 minutes.'
+              : 'Verify with an existing passkey first. Then save a passkey for ' +
+                location.hostname +
+                '.'}
           </p>
           <PasskeyHelp />
-          <ActionForm label="Verify and add" submit={add} close={finishBackup}>
+          <ActionForm
+            label={first ? 'Save passkey' : 'Verify and add'}
+            submit={add}
+            close={finishBackup}
+          >
             <p className="hint">
               Before replacing your device, open {location.host} in a private
               window and test signing in with the backup. Keep this session
@@ -255,5 +281,117 @@ export function Passkeys({
         </div>
       )}
     </div>
+  );
+}
+
+const firstPasskeyNotes: Record<SaveState, string> = {
+  ready: 'Try again.',
+  saving: 'Confirm on your device.',
+  saved: 'Passkey saved.',
+  retry: 'No passkey received. Try again.',
+  duplicate: 'This device already has a passkey for this account.',
+  unavailable: 'This browser couldn’t create a passkey. Try another device.',
+  renew: 'That request expired. Try again.',
+  verifying: 'Confirm on your device.',
+  stopped: 'Saving stopped. Try again.',
+  conflict: 'This account already has a passkey. Refresh this list.',
+  uncertain: 'Save unconfirmed. Refresh this list before trying again.',
+  signedOut:
+    'Sign in again with an email link, then save your first passkey within 15 minutes.',
+};
+
+// The sign-in email is read from the session so each opening shows the
+// current address, including one confirmed in another tab.
+function SignInEmailSettings({
+  request,
+  passkeys,
+}: {
+  request: Request;
+  passkeys: number | undefined;
+}) {
+  const load = useCallback(
+    (signal: AbortSignal) =>
+      request<unknown>('/app/auth/session', 'GET', undefined, signal),
+    [request],
+  );
+  const { data, refresh } = useResource(load, 0);
+  const [sent, setSent] = useState<string | null>(null);
+  const [changing, setChanging] = useState(false);
+  const email = signInEmail(data);
+  if (data === undefined || email.kind === 'unsupported') return null;
+  const onlyMethod = email.kind === 'set' && passkeys === 0;
+  return (
+    <section className="grid gap-2" aria-label="Sign-in email">
+      <h3>Sign-in email</h3>
+      {email.kind === 'set' ? (
+        <p>
+          <bdi>{email.address}</bdi> can receive a one-time sign-in link.
+        </p>
+      ) : (
+        <p>
+          Add an email to sign in with a link when you don’t have your passkey.
+        </p>
+      )}
+      {sent ? (
+        <p role="status">
+          Check <bdi>{sent}</bdi> and open the link within 15 minutes to confirm
+          it.
+        </p>
+      ) : email.kind === 'none' || changing ? (
+        <ActionForm
+          label="Send confirmation link"
+          close={email.kind === 'set' ? () => setChanging(false) : undefined}
+          submit={async (form) => {
+            const address = field(form, 'email').trim();
+            await sendLink(request, address, true);
+            setSent(address);
+            setChanging(false);
+          }}
+        >
+          <label>
+            {email.kind === 'set' ? 'New email' : 'Email'}
+            <Input
+              name="email"
+              type="email"
+              autoComplete="email"
+              maxLength={254}
+              spellCheck={false}
+              placeholder="you@example.com"
+              required
+            />
+          </label>
+        </ActionForm>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="button secondary compact"
+            onClick={() => setChanging(true)}
+          >
+            Change email
+          </button>
+          {!onlyMethod && (
+            <ActionForm
+              label="Remove email"
+              secondary
+              submit={async () => {
+                await removeEmail(request);
+                refresh();
+              }}
+            >
+              <p className="hint">
+                Removing it stops email links. Your passkeys keep working.
+              </p>
+            </ActionForm>
+          )}
+        </div>
+      )}
+      {onlyMethod && (
+        <p className="hint">
+          This email is your only way to sign in. Save a passkey before you can
+          remove it.
+        </p>
+      )}
+    </section>
   );
 }

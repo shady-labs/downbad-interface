@@ -601,7 +601,7 @@ function DashboardLayout({
             dispatch({ type: 'dialog-opened', dialog: 'passkeys' })
           }
         >
-          Passkeys
+          Passkeys &amp; email
         </button>
       )}
       {organization && !visit && (
@@ -1052,7 +1052,7 @@ function DashboardLayout({
       )}
       {(dialog === 'passkeys' || dialog === 'backup') && !demo && !visit && (
         <Modal
-          title="Passkeys"
+          title="Passkeys &amp; email"
           close={() => dispatch({ type: 'dialog-closed' })}
         >
           <Passkeys request={request} backup={dialog === 'backup'} />
