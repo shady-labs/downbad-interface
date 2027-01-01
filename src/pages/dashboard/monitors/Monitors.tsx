@@ -16,6 +16,7 @@ import {
 } from '../../../shared/monitoring.ts';
 import type { Association } from '../../../shared/monitoring.ts';
 import { locations } from '../../../shared/diagnostics.ts';
+import { canSelectDelhi, delhiLabel } from '../../../shared/community.ts';
 import { stateNames } from '../../../shared/statusSummary.ts';
 import { Linked } from './Linked.tsx';
 import { unchanged } from '../../../shared/monitoring.ts';
@@ -36,6 +37,7 @@ import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
 import { Heading } from '../../../components/layout.tsx';
 import { Loading, Modal, Pill } from '../../../ui/feedback.tsx';
 import type {
+  DelhiBeta,
   List,
   Monitor,
   Server,
@@ -175,6 +177,7 @@ function EndpointChange({
 function MonitorForm({
   regions,
   regional,
+  delhiBeta,
   proposal,
   job,
   dirty,
@@ -192,6 +195,7 @@ function MonitorForm({
 }: {
   regions: Region[];
   regional: boolean;
+  delhiBeta: DelhiBeta | null;
   proposal?: string;
   job?: boolean;
   dirty(): void;
@@ -271,10 +275,14 @@ function MonitorForm({
   const limited = remote && !editedRemote && Number(requested) < min;
   const interval = limited ? String(min) : requested;
   const [name, setName] = useState(item?.name ?? '');
+  const [delhi, setDelhi] = useState(!!item?.delhiCommunity);
   const changed =
     item &&
     type !== 'heartbeat' &&
     targetIdentity(target, type) !== targetIdentity(item.target ?? '', type);
+  const canAddDelhi = canSelectDelhi(delhiBeta, target);
+  const compareDelhi =
+    delhi && (canAddDelhi || (!changed && !!item?.delhiCommunity));
   const fromServer = !!server && !!serverId && type !== 'heartbeat';
   const defaultName = fromServer
     ? (host?.name ?? '')
@@ -329,6 +337,10 @@ function MonitorForm({
                       ? {
                           regionMode: primary === 'auto' ? 'auto' : 'pinned',
                           secondaryRegions: extra,
+                          ...(delhiBeta?.canManage &&
+                          compareDelhi !== !!item?.delhiCommunity
+                            ? { delhiCommunity: compareDelhi }
+                            : {}),
                         }
                       : {}),
                     ...(remote && (item?.timeoutSeconds ?? 8) > 8
@@ -569,6 +581,28 @@ function MonitorForm({
                         </label>
                       );
                     })}
+                  {delhiBeta?.canManage && (
+                    <>
+                      <label className="checkbox">
+                        <Input
+                          type="checkbox"
+                          checked={compareDelhi}
+                          disabled={!canAddDelhi && !compareDelhi}
+                          onChange={(e) => setDelhi(e.target.checked)}
+                        />
+                        {delhiLabel}
+                      </label>
+                      <small className="text-muted">
+                        {changed && item?.delhiCommunity && !canAddDelhi
+                          ? 'Changing the target removes its Delhi comparison.'
+                          : canAddDelhi
+                            ? 'Compare a public check from the volunteer connection. Your primary still drives alerts.'
+                            : delhiBeta.enabled
+                              ? 'Available for the workspace’s approved endpoint.'
+                              : 'Enable workspace opt-in under Monitors first.'}
+                      </small>
+                    </>
+                  )}
                 </fieldset>
               )}
             </>
@@ -662,6 +696,7 @@ function MonitorForm({
                 extra.length > 0 &&
                 ' · Also check from ' +
                   extra.map((r) => locations[r]).join(', ')}
+              {type === 'http' && compareDelhi && ' · ' + delhiLabel}
             </span>
           )}
           {host && <span>Linked server · {host.name}</span>}
@@ -688,6 +723,7 @@ export default function Monitors({
   workspace,
   workspaceName = workspace,
   demo,
+  visit,
   pilot,
   revision,
   command,
@@ -699,6 +735,7 @@ export default function Monitors({
         List<Monitor> & {
           remoteRegions?: Region[];
           regionalMonitoring?: boolean;
+          delhiBeta?: DelhiBeta;
         }
       >('/monitors?recentChecks=24', 'GET', undefined, signal),
     [api],
@@ -857,6 +894,7 @@ export default function Monitors({
       <MonitorForm
         regions={data?.remoteRegions ?? []}
         regional={data?.regionalMonitoring === true}
+        delhiBeta={!demo && !visit ? (data?.delhiBeta ?? null) : null}
         stale={!!stale}
         dirty={() => {
           dirty.current = true;
@@ -1161,6 +1199,38 @@ export default function Monitors({
             </Heading>
           )}
           {!data && !error && <Loading inline label="Loading monitors…" />}
+          {!demo && !visit && data?.delhiBeta?.canManage && (
+            <details className="card card-body min-w-0">
+              <summary>{delhiLabel}</summary>
+              <ActionForm
+                label={
+                  data.delhiBeta.enabled
+                    ? 'Withdraw workspace opt-in'
+                    : 'Opt in to Delhi comparisons'
+                }
+                disabled={!!error}
+                submit={async () => {
+                  const enabled = !data.delhiBeta?.enabled;
+                  await api('/community-opt-in', 'POST', { enabled });
+                  notify(
+                    enabled
+                      ? 'Workspace opted in. Choose Delhi on the approved monitor.'
+                      : 'Workspace opt-in withdrawn.',
+                  );
+                  refresh();
+                }}
+              >
+                <p>
+                  Opt in to make Delhi available for the verified public
+                  endpoint. Add it from that monitor’s Additional locations. The
+                  volunteer device can see the endpoint you select.
+                </p>
+                <p className="hint [overflow-wrap:anywhere]">
+                  {data.delhiBeta.endpoint}
+                </p>
+              </ActionForm>
+            </details>
+          )}
           {data && !monitors.length && (
             <FirstSteps start={() => (location.hash = createRoute())} />
           )}

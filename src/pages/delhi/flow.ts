@@ -2,7 +2,8 @@ import type { PilotSession } from '../../shared/contracts.ts';
 import { validID } from './pilot.ts';
 
 export type Link =
-  { kind: 'invite' | 'pair'; value: string } | { kind: 'invalid' | 'plain' };
+  | { kind: 'invite' | 'pair' | 'review'; value: string }
+  | { kind: 'invalid' | 'plain' };
 
 export function parseLink(hash: string): Link {
   if (!hash) return { kind: 'plain' };
@@ -10,6 +11,7 @@ export function parseLink(hash: string): Link {
   if (validID(value)) {
     if (hash.startsWith('#invite=')) return { kind: 'invite', value };
     if (hash.startsWith('#pair=')) return { kind: 'pair', value };
+    if (hash.startsWith('#review=')) return { kind: 'review', value };
   }
   return { kind: 'invalid' };
 }

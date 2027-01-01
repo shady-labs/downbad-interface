@@ -6,13 +6,13 @@ import {
   firstCheckLabel,
   alignRegionChecks,
   checkLocationLabel,
-  isManagedRegion,
+  isProbeRegion,
+  probeRegionName,
   secondaryRegions,
 } from '../../../shared/monitoring.ts';
 import { DiagnosticCopy } from '../../../components/DiagnosticCopy.tsx';
 import {
   httpTimings,
-  locations,
   probeEvidence,
   monitorReport,
   deploymentSlots,
@@ -28,7 +28,7 @@ import type {
   Monitor,
   MonitorAnalytics,
   MonitorRegions,
-  Region,
+  ProbeRegion,
   RegionHistory,
   RadarBucket,
 } from '../../../shared/contracts.ts';
@@ -226,11 +226,7 @@ function HttpTimings({ check }: { check: Check }) {
   );
 }
 
-type RegionView = 'primary' | 'all' | Region;
-
-function regionName(region: unknown) {
-  return isManagedRegion(region) ? locations[region] : 'Location unavailable';
-}
+type RegionView = 'primary' | 'all' | ProbeRegion;
 
 function RegionObservation({
   source,
@@ -240,6 +236,10 @@ function RegionObservation({
   item: Monitor;
 }) {
   const latest = source.items[0];
+  const interval =
+    source.region === 'del1'
+      ? source.expectedIntervalSeconds
+      : item.intervalSeconds;
   const note = item.paused
     ? 'Paused'
     : source.coverageGap !== null &&
@@ -247,7 +247,7 @@ function RegionObservation({
       ? 'Coverage unavailable'
       : source.checkedAt === null
         ? 'Waiting for first check'
-        : Date.now() - source.checkedAt > (item.intervalSeconds + 90) * 1000
+        : interval && Date.now() - source.checkedAt > (interval + 90) * 1000
           ? 'Last result overdue'
           : latest
             ? null
@@ -262,6 +262,49 @@ function RegionObservation({
       )}{' '}
       {source.checkedAt !== null && <ObservedAt at={source.checkedAt} />}
     </>
+  );
+}
+
+function CommunityEvidence({ source }: { source: RegionHistory }) {
+  const facts = source.website;
+  return (
+    <details className="min-w-0">
+      <summary>Provisional website observations</summary>
+      <p className="hint">
+        An invited community probe reported these measurements. Review any
+        suspected issue using a managed check.
+      </p>
+      {facts ? (
+        <dl className="grid gap-1 m-0 [&_dd]:m-0">
+          <dt>Observed</dt>
+          <dd>{exactTime(facts.at)}</dd>
+          <dt>Certificate valid until</dt>
+          <dd>{exactTime(facts.validUntil)}</dd>
+          <dt>Negotiated TLS</dt>
+          <dd>{facts.tls}</dd>
+          <dt>Headers present</dt>
+          <dd>
+            {[
+              facts.hsts && 'HSTS',
+              facts.csp && 'CSP',
+              facts.nosniff && 'X-Content-Type-Options',
+            ]
+              .filter(Boolean)
+              .join(', ') || 'None of the sampled headers'}
+          </dd>
+          <dt>DNS comparison data</dt>
+          <dd>
+            {!facts.dnsObserved
+              ? 'Unavailable'
+              : facts.dnsChanged
+                ? 'Changed since the previous Delhi reading'
+                : 'Observed'}
+          </dd>
+        </dl>
+      ) : (
+        <p>Waiting for a qualifying HTTPS check.</p>
+      )}
+    </details>
   );
 }
 
@@ -299,7 +342,7 @@ function CompareRegions({
         Same time scale across locations. Alerts follow the primary.
       </small>
       {regions.sources.map((source) => {
-        const location = regionName(source.region);
+        const location = probeRegionName(source.region);
         const points =
           span === 'Live'
             ? end && source.items.length > 0
@@ -334,6 +377,11 @@ function CompareRegions({
                 <RegionObservation source={source} item={item} />
               </small>
             </div>
+            {source.region === 'del1' && (
+              <small className="text-muted">
+                Community comparison · Alerts follow the managed primary.
+              </small>
+            )}
             {points.length > 0 && (
               <Chart
                 key={span}
@@ -370,16 +418,17 @@ export function CheckHistory({
   const regionalHistory = regional && item.type === 'http' && !demo;
   const configured = item.region ?? 'iad1';
   const additional = secondaryRegions(item);
-  const sources = [
+  const sources: ProbeRegion[] = [
     configured,
     ...additional.filter((region) => region !== configured),
+    ...(item.delhiCommunity ? (['del1'] as const) : []),
   ];
-  const placementKey = additional.join(',');
+  const placementKey = sources.join(',');
   const view: RegionView =
     regionalHistory &&
     (requestedView === 'all'
       ? sources.length > 1
-      : isManagedRegion(requestedView) && sources.includes(requestedView))
+      : isProbeRegion(requestedView) && sources.includes(requestedView))
       ? requestedView
       : 'primary';
   const load = useCallback(
@@ -462,6 +511,7 @@ export function CheckHistory({
   const selected = regionalData?.sources.find(
     (source) => source.region === sourceRegion,
   );
+  const delhi = selected?.region === 'del1';
   const compare = view === 'all' && regionalData !== null;
   const checks = selected?.items ?? data?.checks ?? [];
   const stats = selected?.analytics ?? data?.stats;
@@ -499,6 +549,7 @@ export function CheckHistory({
   const failure = checks.find((c) => c.state === 'down');
   const stale =
     !item.paused &&
+    !delhi &&
     checks[0] &&
     Date.now() - checks[0].time > (item.intervalSeconds + 90) * 1000;
   return (
@@ -561,7 +612,7 @@ export function CheckHistory({
               </strong>
               {!tcp && regionalHistory && (
                 <small>
-                  Primary · {regionName(configured)}
+                  Primary · {probeRegionName(configured)}
                   {item.regionMode === 'auto' ? ' (Auto)' : ' (pinned)'}
                   {last.region && last.region !== configured
                     ? ' · Latest sample used a different source'
@@ -626,17 +677,17 @@ export function CheckHistory({
                   if (
                     value === 'primary' ||
                     value === 'all' ||
-                    isManagedRegion(value)
+                    isProbeRegion(value)
                   )
                     setView(value);
                 }}
               >
                 <option value="primary">
-                  Primary · {regionName(configured)}
+                  Primary · {probeRegionName(configured)}
                 </option>
                 {sources.map((region) => (
                   <option key={region} value={region}>
-                    {regionName(region)}
+                    {probeRegionName(region)}
                   </option>
                 ))}
                 <option value="all">All enabled</option>
@@ -669,10 +720,11 @@ export function CheckHistory({
           <>
             {selected && (
               <p className="hint">
-                {regionName(selected.region)} ·{' '}
+                {probeRegionName(selected.region)} ·{' '}
                 <RegionObservation source={selected} item={item} />
               </p>
             )}
+            {delhi && <CommunityEvidence source={selected} />}
             {stats && (
               <p className="hint">
                 {stats.total} checks · {span}
@@ -690,7 +742,7 @@ export function CheckHistory({
               )}
               label={
                 item.name +
-                (selected ? ' · ' + regionName(selected.region) : '') +
+                (selected ? ' · ' + probeRegionName(selected.region) : '') +
                 (job ? ' heartbeats' : tcp ? ' connection' : ' response')
               }
               className="metric-plot"
@@ -714,7 +766,7 @@ export function CheckHistory({
             </small>
             <details>
               <summary>Details</summary>
-              {item.type === 'http' && latest && !degraded && (
+              {!delhi && item.type === 'http' && latest && !degraded && (
                 <p className="hint">{threshold}</p>
               )}
               {failure && (
@@ -723,23 +775,28 @@ export function CheckHistory({
                   {failure.detail}
                 </small>
               )}
-              <div className="actions">
-                <DiagnosticCopy
-                  label="Copy latest checks for AI"
-                  report={monitorReport(
-                    item,
-                    view === 'primary' ? observations : checks,
-                    visibleEvents,
-                  )}
-                />
-              </div>
+              {!delhi && (
+                <div className="actions">
+                  <DiagnosticCopy
+                    label="Copy latest checks for AI"
+                    report={monitorReport(
+                      item,
+                      view === 'primary' ? observations : checks,
+                      visibleEvents,
+                    )}
+                  />
+                </div>
+              )}
               <small>
                 {job ? 'Heartbeat statistics' : 'Statistics & percentiles'} ·{' '}
                 {span}
               </small>
               <dl className="grid grid-cols-[repeat(4,minmax(0,1fr))] gap-px mx-0 my-4 [border:1px_solid_var(--line)] bg-line below-32rem:grid-cols-[repeat(2,minmax(0,1fr))]">
                 {Object.entries({
-                  Uptime: uptime(s.passing, s.total),
+                  [delhi ? 'Success rate' : 'Uptime']: uptime(
+                    s.passing,
+                    s.total,
+                  ),
                   Passing: s.passing,
                   Failed: s.total - s.passing,
                   ...(job

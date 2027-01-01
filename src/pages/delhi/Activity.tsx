@@ -3,7 +3,7 @@ import type { PilotSession } from '../../shared/contracts.ts';
 import { Promotion } from './Consent.tsx';
 import { Download } from './Setup.tsx';
 import { probeCommand, type ProbePlatform } from './flow.ts';
-import { validHours, localTime, type Send } from './pilot.ts';
+import { customerPolicy, validHours, localTime, type Send } from './pilot.ts';
 
 const labels = {
   setup: 'Download the probe',
@@ -104,6 +104,28 @@ export function Activity({
     !stopped && ['waiting', 'fresh', 'paused', 'stale'].includes(host.state);
   const ended =
     stopped && host.state !== 'revoked' && host.state !== 'quarantined';
+  if (host.customerReviewOnly) {
+    const scope = host.customerScope;
+    return (
+      <div className="grid gap-3">
+        {scope &&
+        (available || host.state === 'held') &&
+        (scope.state === 'pending' || scope.state === 'accepted') ? (
+          <CustomerScope key={scope.revision} host={host} send={send} />
+        ) : (
+          <p role="status">
+            There is no active customer check offer to review.
+          </p>
+        )}
+        <button
+          className="justify-self-start"
+          onClick={() => send({ action: 'logout' })}
+        >
+          Sign out of this review
+        </button>
+      </div>
+    );
+  }
   return (
     <div className="grid gap-5">
       {host.guided &&
@@ -111,6 +133,16 @@ export function Activity({
         host.promotionPending &&
         (available || host.state === 'held') && (
           <Promotion host={host} send={send} platform={platform} />
+        )}
+      {host.ongoing &&
+        (available || host.state === 'held') &&
+        host.customerScope &&
+        ['pending', 'accepted'].includes(host.customerScope.state) && (
+          <CustomerScope
+            key={host.customerScope.revision}
+            host={host}
+            send={send}
+          />
         )}
       <h2>
         {ended
@@ -367,5 +399,83 @@ export function Activity({
         )}
       </div>
     </div>
+  );
+}
+
+function CustomerScope({ host, send }: { host: PilotSession; send: Send }) {
+  const scope = host.customerScope;
+  const [confirmed, confirm] = useState(false);
+  if (!scope) return null;
+  const customerRevision = scope.revision;
+  return (
+    <section
+      className="grid gap-3 min-w-0 bg-surface p-4 border border-line"
+      aria-label="Customer check scope"
+    >
+      <h2>
+        Customer checks ·{' '}
+        {scope.state === 'pending' ? 'Review offer' : 'Accepted'}
+      </h2>
+      <p>
+        Your paired probe can send HTTPS requests to{' '}
+        <bdi className="[overflow-wrap:anywhere]">{scope.endpoint}</bdi>. The
+        endpoint can see your connection IP.
+      </p>
+      <p>
+        Up to {scope.maxChecksPerHour} customer checks per hour during your
+        active hours ({hour(host.start)}–{hour(host.end)} IST), within your
+        existing local data limit. pninefive receives timing, status and limited
+        certificate, TLS, DNS and security-header observations.
+      </p>
+      <p>
+        The customer sees a separate preview reading. The existing managed check
+        still drives alerts. You can withdraw this approval here without
+        disconnecting your probe.
+      </p>
+      {scope.state === 'pending' ? (
+        <>
+          <label className="flex items-start gap-2">
+            <input
+              type="checkbox"
+              checked={confirmed}
+              onChange={(e) => confirm(e.target.checked)}
+            />
+            I approve this endpoint and traffic limit.
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <button
+              className="primary"
+              disabled={!confirmed}
+              onClick={() =>
+                send({
+                  action: 'accept-customer-scope',
+                  customerRevision,
+                  consent: true,
+                  policy: customerPolicy,
+                })
+              }
+            >
+              Accept customer checks
+            </button>
+            <button
+              onClick={() =>
+                send({ action: 'decline-customer-scope', customerRevision })
+              }
+            >
+              Decline
+            </button>
+          </div>
+        </>
+      ) : (
+        <button
+          className="justify-self-start"
+          onClick={() =>
+            send({ action: 'withdraw-customer-scope', customerRevision })
+          }
+        >
+          Withdraw customer check access
+        </button>
+      )}
+    </section>
   );
 }

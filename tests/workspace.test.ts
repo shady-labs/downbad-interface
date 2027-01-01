@@ -6,6 +6,8 @@ import {
 // Dashboard features: the simulated demo, monitor state, links, alerts, diagnostics, telemetry and the sign-in Tetris.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { canSelectDelhi } from '../src/shared/community.ts';
+import { isManagedRegion, isProbeRegion } from '../src/shared/monitoring.ts';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type {
@@ -377,6 +379,23 @@ test('regional charts align by interval without carrying a sample across a cover
     { start: 3000, sample: other },
     { start: 4000, sample: null },
   ]);
+});
+
+test('Delhi is a separate comparison available only to an opted-in owner at the exact endpoint', () => {
+  const endpoint = 'https://api.example.org/health';
+  const beta = { enabled: true, canManage: true, endpoint };
+  assert.equal(canSelectDelhi(beta, endpoint), true);
+  assert.equal(canSelectDelhi({ ...beta, canManage: false }, endpoint), false);
+  assert.equal(canSelectDelhi({ ...beta, enabled: false }, endpoint), false);
+  assert.equal(canSelectDelhi(null, endpoint), false);
+  assert.equal(canSelectDelhi(beta, 'https://api.example.org/readyz'), false);
+  assert.equal(canSelectDelhi(beta, endpoint + '?token=secret'), false);
+  assert.equal(
+    canSelectDelhi(beta, 'https://user:secret@api.example.org/health'),
+    false,
+  );
+  assert.equal(isManagedRegion('del1'), false);
+  assert.equal(isProbeRegion('del1'), true);
 });
 
 test('retry evidence requires a matching snapshot and never replaces the monitor decision', () => {

@@ -5,7 +5,7 @@ import { Brand } from '../../components/Brand.tsx';
 import { DelhiSkyline } from './DelhiSkyline.tsx';
 import { Consent, Invite } from './Consent.tsx';
 import { Setup } from './Setup.tsx';
-import { stage, type Link, type ProbePlatform } from './flow.ts';
+import { probeCommand, stage, type Link, type ProbePlatform } from './flow.ts';
 import { Activity } from './Activity.tsx';
 import { updatePilot, type Send } from './pilot.ts';
 
@@ -31,6 +31,7 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
   const title = useRef<HTMLHeadingElement>(null);
   const updates = useRef<BroadcastChannel | null>(null);
   const session = 'session' in screen ? screen.session : undefined;
+  const reviewOnly = 'session' in screen && screen.customerReviewOnly === true;
   const send: Send = useCallback(
     async (change) => {
       if (request.current) return;
@@ -39,7 +40,11 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
       setBusy(true);
       const { action } = change;
       if (action !== 'status') setMessage('');
-      if (action === 'redeem' || action === 'connect')
+      if (
+        action === 'redeem' ||
+        action === 'redeem-review' ||
+        action === 'connect'
+      )
         setLink({ kind: 'plain' });
       try {
         const data = await updatePilot(change, session, controller.signal);
@@ -49,11 +54,15 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
             action === 'connect' ? 'connecting' : 'refresh',
           );
         if (!('session' in data)) {
-          setMessage(done[data.state]);
+          setMessage(
+            reviewOnly && data.state === 'signed_out'
+              ? 'Signed out of this review. Refresh to check your original pilot session.'
+              : done[data.state],
+          );
           show({ state: 'finished' });
           return;
         }
-        if (session && session !== data.session) {
+        if (session && session !== data.session && action !== 'redeem-review') {
           setMessage(
             'The active invitation changed in another tab. Reload to review.',
           );
@@ -71,6 +80,12 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
           );
         if (action === 'decline-promotion')
           setMessage('Your trial end time is unchanged.');
+        if (action === 'accept-customer-scope')
+          setMessage('Customer check scope accepted.');
+        if (action === 'decline-customer-scope')
+          setMessage('Customer check scope declined.');
+        if (action === 'withdraw-customer-scope')
+          setMessage('Customer check access withdrawn.');
         if (action === 'approve')
           setMessage('Pairing approved. A first result is still required.');
         if (action === 'resume')
@@ -82,7 +97,15 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
       } catch (error) {
         if (controller.signal.aborted) return;
         const status = error instanceof HttpError ? error.status : 0;
-        if (status === 401) {
+        if (
+          action === 'redeem-review' &&
+          [400, 401, 403, 409, 410].includes(status)
+        ) {
+          show({ state: 'login' });
+          setMessage(
+            'The review link is invalid or expired. Open a fresh link from your paired probe.',
+          );
+        } else if (status === 401) {
           show({ state: 'login' });
           if (session || action !== 'status')
             setMessage(
@@ -128,7 +151,7 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
         }
       }
     },
-    [session],
+    [session, reviewOnly],
   );
   const onLoad = useRef(send);
   useEffect(() => {
@@ -328,11 +351,18 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
             <details>
               <summary>Already hosting in the background?</summary>
               <p>
-                Reopen the verified program to pause, resume or uninstall.
-                Browser controls expire 48 hours after invitation. Ask the
-                coordinator to revoke access or delete data if you lose this
+                Reopen the verified program to pause, resume or uninstall. Ask
+                the coordinator to revoke access or delete data if you lose this
                 session.
               </p>
+              {platform === 'windows' && (
+                <p>
+                  To review a customer check offer, run the verified customer
+                  beta worker as your usual user on the paired Windows PC. Use{' '}
+                  <code>{probeCommand(platform)} review-customer-scope</code> to
+                  open a fresh review link.
+                </p>
+              )}
             </details>
           ) : (
             <p>

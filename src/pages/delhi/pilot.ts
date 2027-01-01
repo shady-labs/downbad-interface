@@ -4,9 +4,11 @@ import type {
   PilotReading,
 } from '../../shared/contracts.ts';
 import { makeRequest } from '../../shared/http.ts';
+import { customerScopeValid } from '../../shared/community.ts';
 
 export const policy = 'delhi-1';
 export const ongoingPolicy = 'delhi-ongoing-1';
+export const customerPolicy = 'delhi-customer-1';
 export const validID = (text: string) => /^[A-Za-z0-9_-]{43}$/.test(text);
 export const validHours = (start: number, end: number) =>
   Number.isInteger(start) &&
@@ -69,9 +71,15 @@ export function parsePilot(data: unknown): PilotOutcome {
   )
     throw invalid;
   if (
-    [item.guided, item.ongoing, item.promotionPending].some(
-      (v) => v !== undefined && typeof v !== 'boolean',
-    )
+    [
+      item.guided,
+      item.ongoing,
+      item.promotionPending,
+      item.customerReviewOnly,
+    ].some((v) => v !== undefined && typeof v !== 'boolean') ||
+    (item.customerReviewOnly && !item.ongoing) ||
+    (item.customerScope !== undefined &&
+      (!item.ongoing || !customerScopeValid(item.customerScope)))
   )
     throw invalid;
   if (item.state === 'setup' || item.state === 'pairing') {
@@ -96,10 +104,21 @@ export function parsePilot(data: unknown): PilotOutcome {
 type Change =
   | { action: 'status' }
   | { action: 'redeem'; invite: string }
+  | { action: 'redeem-review'; review: string }
   | { action: 'approve'; device: string; consent: true }
   | { action: 'accept'; consent: true; policy?: typeof ongoingPolicy }
   | { action: 'promote'; consent: true; policy: typeof ongoingPolicy }
   | { action: 'decline-promotion' }
+  | {
+      action: 'accept-customer-scope';
+      customerRevision: string;
+      consent: true;
+      policy: typeof customerPolicy;
+    }
+  | {
+      action: 'decline-customer-scope' | 'withdraw-customer-scope';
+      customerRevision: string;
+    }
   | { action: 'connect'; locator: string }
   | { action: 'schedule'; start: number; end: number }
   | { action: 'deny' | 'pause' | 'resume' | 'revoke' | 'delete' | 'logout' };
@@ -120,9 +139,22 @@ export async function updatePilot(
     throw new Error('Consent required');
   if (action === 'promote' && change.policy !== ongoingPolicy)
     throw new Error('Ongoing consent required');
+  if (
+    action === 'accept-customer-scope' &&
+    (change.policy !== customerPolicy || change.consent !== true)
+  )
+    throw new Error('Customer check consent required');
+  if (
+    'customerRevision' in change &&
+    (!change.customerRevision || change.customerRevision.length > 64)
+  )
+    throw new Error('Current offer required');
+  if (action === 'redeem-review' && !validID(change.review))
+    throw new Error('Invalid probe review link');
   if (action === 'connect' && !validID(change.locator))
     throw new Error('Invalid pairing link');
-  const isPublic = action === 'status' || action === 'redeem';
+  const isPublic =
+    action === 'status' || action === 'redeem' || action === 'redeem-review';
   if (!isPublic && !session) throw new Error('No pilot session');
   const payload = isPublic
     ? body

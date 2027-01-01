@@ -14,6 +14,7 @@ import {
   snapshot,
   type Control,
 } from './community.ts';
+import { CustomerProbes, type CustomerProbeChange } from './CustomerProbes.tsx';
 
 const states: Record<AdminPilot['state'], string> = {
   empty: 'No participant',
@@ -288,7 +289,15 @@ export default function CommunityProbes({ request }: { request: Request }) {
   }, [link, pilot, error, refresh]);
 
   async function apply(control: Control, skipTrial = false) {
-    if (!pilot || writing.current || !controls(pilot).includes(control)) return;
+    if (!pilot || !controls(pilot).includes(control)) return;
+    return write(adminChange(control, pilot.revision, skipTrial));
+  }
+
+  async function write(
+    change: ReturnType<typeof adminChange> | CustomerProbeChange,
+  ) {
+    if (!pilot || writing.current || change.revision !== pilot.revision) return;
+    const control = change.action;
     const controller = new AbortController();
     writing.current = controller;
     saving(true);
@@ -298,7 +307,7 @@ export default function CommunityProbes({ request }: { request: Request }) {
       const result = await request<AdminPilot>(
         pilotPath,
         'POST',
-        adminChange(control, pilot.revision, skipTrial),
+        change,
         AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
       );
       if (control === 'invite') {
@@ -320,7 +329,9 @@ export default function CommunityProbes({ request }: { request: Request }) {
     } catch (err) {
       notify(
         err instanceof HttpError && err.status === 409
-          ? 'The pilot changed. Check its current state before continuing.'
+          ? control === 'admit-customer-project'
+            ? 'Admission is unavailable. Check the TXT record, endpoint and current workspace admission.'
+            : 'The pilot changed. Check its current state before continuing.'
           : 'Couldn’t confirm this change. Check the refreshed status before retrying.',
       );
     } finally {
@@ -511,6 +522,14 @@ export default function CommunityProbes({ request }: { request: Request }) {
             </span>
           </div>
         </section>
+      )}
+      {pilot && (
+        <CustomerProbes
+          key={pilot.revision}
+          pilot={pilot}
+          busy={busy}
+          send={write}
+        />
       )}
       {pilot && action && (
         <Modal

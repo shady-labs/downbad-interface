@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { createSite } from '../src/server/site.ts';
 import type { AdminOverview, AdminPilot } from '../src/shared/contracts.ts';
 import {
   adminChange,
   controls,
+  customerProof,
   pilotPath,
   privateLink,
   snapshot,
@@ -33,6 +35,32 @@ const empty: AdminPilot = {
   issued: 0,
   recent: [],
 };
+
+test('DNS proof binds the exact workspace and approved health endpoint', async () => {
+  const endpoint = 'https://api.example.org/health';
+  const proof = await customerProof('project', endpoint);
+  assert.deepEqual(proof, {
+    workspace: 'project',
+    endpoint,
+    name: '_pninefive-delhi.api.example.org',
+    value:
+      'pninefive-delhi=' +
+      createHash('sha256')
+        .update('project\n' + endpoint)
+        .digest('base64url'),
+  });
+  assert.notEqual(
+    (await customerProof('other', endpoint))?.value,
+    proof?.value,
+  );
+  for (const target of [
+    'https://api.example.org/',
+    endpoint + '?private=1',
+    'https://user:secret@api.example.org/health',
+    'http://api.example.org/health',
+  ])
+    assert.equal(await customerProof('project', target), null);
+});
 
 test('trial is the default, only explicit skip bypasses it, offers require guided active hosts', () => {
   assert.deepEqual(adminChange('invite', 'one'), {

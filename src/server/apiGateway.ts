@@ -7,6 +7,8 @@ import { pipeline } from 'node:stream/promises';
 import type { ReadableStream as WebReadableStream } from 'node:stream/web';
 import type { Request, Response } from 'express';
 
+const pilotCookie = /^__Host-p95pilot(?:-review)?=/;
+
 /** Proxies one request to the API. `render` replaces the body with a page when the API answers OK. */
 export type Forward = (
   req: Request,
@@ -91,16 +93,25 @@ export function gateway(origin: string, appOrigin: string | null): Forward {
       process.env.VERCEL_ENV === 'production';
     const community = target.pathname.startsWith('/v1/community/');
     const pilotBrowser =
-      /^\/v1\/community\/browser\/(?:status|redeem|accept|promote|decline-promotion|connect|approve|deny|pause|resume|schedule|revoke|delete|logout)$/.test(
+      /^\/v1\/community\/browser\/(?:status|redeem|redeem-review|accept|promote|decline-promotion|accept-customer-scope|decline-customer-scope|withdraw-customer-scope|connect|approve|deny|pause|resume|schedule|revoke|delete|logout)$/.test(
         path,
       );
+    const betaDevice = /^\/v1\/community\/beta-(?:review|poll|result)$/.test(
+      path,
+    );
     if (
       community &&
       (req.method !== 'POST' ||
         (!pilotBrowser &&
+          !betaDevice &&
           !/^\/v1\/community\/(poll|result|pair|mode)$/.test(path)))
     ) {
       res.sendStatus(404);
+      return;
+    }
+    if (betaDevice && req.headers.origin !== undefined) {
+      res.set('Cache-Control', 'private, no-store');
+      res.sendStatus(403);
       return;
     }
     const headers = new Headers();
@@ -176,12 +187,15 @@ export function gateway(origin: string, appOrigin: string | null): Forward {
       if (pilotBrowser) {
         const pilotCookies = (req.headers.cookie ?? '')
           .split(/;\s*/)
-          .filter((pair) => /^__Host-p95pilot=/.test(pair));
-        if (pilotCookies.length > 1) {
+          .filter((pair) => pilotCookie.test(pair));
+        const names = new Set(
+          pilotCookies.map((pair) => pair.split('=', 1)[0]),
+        );
+        if (names.size !== pilotCookies.length) {
           res.sendStatus(400);
           return;
         }
-        if (pilotCookies[0]) headers.set('cookie', pilotCookies[0]);
+        if (pilotCookies.length) headers.set('cookie', pilotCookies.join('; '));
       }
     }
     const cookies = (req.headers.cookie || '')
@@ -264,8 +278,8 @@ export function gateway(origin: string, appOrigin: string | null): Forward {
     for (const cookie of response.headers.getSetCookie()) {
       if (
         community
-          ? pilotBrowser && cookie.startsWith('__Host-p95pilot=')
-          : !cookie.startsWith('__Host-p95pilot=')
+          ? pilotBrowser && pilotCookie.test(cookie)
+          : !pilotCookie.test(cookie)
       ) {
         res.append('Set-Cookie', cookie);
       }
