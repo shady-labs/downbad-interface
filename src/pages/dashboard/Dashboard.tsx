@@ -33,7 +33,7 @@ import type { Account, Session } from '../../shared/contracts.ts';
 import { HttpError, errorMessage, makeRequest } from '../../shared/http.ts';
 import type { Request } from '../../shared/http.ts';
 import { usePreferences } from '../../shared/preferences.ts';
-import { ThemeButton, TimesSwitch } from '../../components/ThemeToggle.tsx';
+import { ThemeSwitch, TimesSwitch } from '../../components/ThemeToggle.tsx';
 import type { createDemo } from './demo/demoModel.ts';
 import Login from '../login/Login.tsx';
 import { ActivityFeed, ApprovalLink } from './integrations/ActivityFeed.tsx';
@@ -601,9 +601,19 @@ function DashboardLayout({
   );
   const tools = (
     <section className="rail-menu-body" aria-label="Account">
-      <h3 tabIndex={-1} ref={dialog === 'account' ? menuHeading : undefined}>
-        Account
-      </h3>
+      <div className="flex items-center gap-3 pb-2 border-b border-line">
+        <span className="rail-initial" aria-hidden="true">
+          {initial(account.user.name)}
+        </span>
+        <h3 tabIndex={-1} ref={menuHeading} className="m-0 min-w-0">
+          {account.user.name}
+          {account.user.handle && (
+            <small className="block text-muted font-[450]">
+              @{account.user.handle}
+            </small>
+          )}
+        </h3>
+      </div>
       {!demo && !visit && (
         <button
           className="button secondary compact"
@@ -614,38 +624,35 @@ function DashboardLayout({
           Passkeys &amp; email
         </button>
       )}
-      {organization && !visit && (
-        <a
-          className="button secondary compact"
-          href="#members"
-          aria-current={section === 'members' ? 'page' : undefined}
-          onClick={() => dispatch({ type: 'dialog-closed' })}
-        >
-          Members
-        </a>
-      )}
-      <ThemeButton />
-      <TimesSwitch />
       {account.admin && !visit && (
-        <a className="button quiet compact" href="/admin">
+        <a className="button secondary compact" href="/admin">
           God Mode
         </a>
       )}
-      {demo ? (
-        <a className="button quiet compact" href="/">
-          Exit demo
-        </a>
-      ) : (
-        <button
-          className="button quiet compact"
-          onClick={() => void accountAction('/sign-out')}
-        >
-          Sign out
-        </button>
-      )}
-      <a href="/docs">Documentation</a>
+      <a className="button secondary compact" href="/docs">
+        Documentation
+      </a>
+      <div className="grid gap-2 py-2">
+        <ThemeSwitch />
+        <TimesSwitch />
+      </div>
+      <div className="pt-2 border-t border-line">
+        {demo ? (
+          <a className="button quiet compact" href="/">
+            Exit demo
+          </a>
+        ) : (
+          <button
+            className="button quiet compact"
+            onClick={() => void accountAction('/sign-out')}
+          >
+            Sign out
+          </button>
+        )}
+      </div>
     </section>
   );
+
   const needle = search.trim().toLowerCase();
   const favorites = [
     'New monitor',
@@ -1067,17 +1074,21 @@ function DashboardLayout({
           <Passkeys request={request} backup={dialog === 'backup'} />
         </Modal>
       )}
-      {(dialog === 'switch' || dialog === 'account') && (
+      {dialog === 'account' && (
         <Modal
-          title="Workspace &amp; account"
+          title="Account"
           close={() => dispatch({ type: 'dialog-closed' })}
         >
-          {dialog === 'account' && tools}
+          {tools}
+        </Modal>
+      )}
+      {dialog === 'switch' && (
+        <Modal
+          title="Switch workspace"
+          close={() => dispatch({ type: 'dialog-closed' })}
+        >
           <section className="rail-menu-body" aria-label="Projects">
-            <h3
-              tabIndex={-1}
-              ref={dialog === 'switch' ? menuHeading : undefined}
-            >
+            <h3 tabIndex={-1} ref={menuHeading}>
               {organizations.length
                 ? 'Organizations and projects'
                 : 'Workspaces'}
@@ -1117,7 +1128,6 @@ function DashboardLayout({
               </div>
             ))}
           </section>
-          {dialog === 'switch' && tools}
           {!demo && !visit && (
             <details>
               <summary>Advanced</summary>
