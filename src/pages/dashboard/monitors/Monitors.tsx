@@ -21,6 +21,7 @@ import { stateNames } from '../../../shared/statusSummary.ts';
 import { Linked } from './Linked.tsx';
 import { unchanged } from '../../../shared/monitoring.ts';
 import { FirstSteps } from './FirstSteps.tsx';
+import { emailAlertsPath } from '../alerts/emailRule.ts';
 import { HttpError, type Request } from '../../../shared/http.ts';
 import {
   targetIdentity,
@@ -38,10 +39,12 @@ import { Heading } from '../../../components/layout.tsx';
 import { Loading, Modal, Pill } from '../../../ui/feedback.tsx';
 import type {
   DelhiBeta,
+  EmailAlerts,
   List,
   Monitor,
   Server,
   Region,
+  Webhook,
 } from '../../../shared/contracts.ts';
 import type { FeatureProps } from '../contracts.ts';
 import { useResource } from '../../../shared/useResource.ts';
@@ -111,7 +114,13 @@ const problemTones: Record<string, string> = {
   stale: 'neutral',
 };
 
-function ProblemCallout({ monitors }: { monitors: Monitor[] }) {
+function ProblemCallout({
+  monitors,
+  api,
+}: {
+  monitors: Monitor[];
+  api: Request;
+}) {
   const problems = monitors
     .filter((m) => problemOrder.includes(checkState(m)))
     .sort(
@@ -154,10 +163,57 @@ function ProblemCallout({ monitors }: { monitors: Monitor[] }) {
             .join(' · ') || stateNames[state]}
         </small>
       </div>
-      <a className="button secondary compact" href={monitorRoute(first.id)}>
-        Inspect check
-      </a>
+      <div className="flex flex-wrap items-center gap-3">
+        <AlertCoverage api={api} monitor={first.id} />
+        <a className="button secondary compact" href={monitorRoute(first.id)}>
+          Inspect check
+        </a>
+      </div>
     </section>
+  );
+}
+
+// Mounted only while a monitor needs attention, so the alert read is skipped otherwise.
+function AlertCoverage({ api, monitor }: { api: Request; monitor: string }) {
+  const load = useCallback(
+    async (signal: AbortSignal) => {
+      const [hooks, email] = await Promise.all([
+        api<List<Webhook>>('/webhooks', 'GET', undefined, signal),
+        api<EmailAlerts>(emailAlertsPath, 'GET', undefined, signal),
+      ]);
+      return { hooks: hooks.items, email: email.rules };
+    },
+    [api],
+  );
+  const { data } = useResource(load, 0);
+  if (!data || !Array.isArray(data.hooks) || !Array.isArray(data.email))
+    return null;
+  const covered =
+    data.hooks.some(
+      (rule) =>
+        rule.enabled &&
+        rule.event !== 'infrastructure' &&
+        (!rule.monitor || rule.monitor === monitor),
+    ) ||
+    data.email.some(
+      (rule) =>
+        rule.enabled &&
+        rule.source === 'monitors' &&
+        (!rule.targetId || rule.targetId === monitor),
+    );
+  if (covered) return null;
+  return (
+    <>
+      <small className="text-muted">
+        No alert rule covers it, so no one is notified.
+      </small>
+      <a
+        className="button primary compact"
+        href={'#alerts?monitor=' + encodeURIComponent(monitor) + '&new=1'}
+      >
+        Create alert
+      </a>
+    </>
   );
 }
 
@@ -1306,7 +1362,9 @@ export default function Monitors({
           {data && !monitors.length && (
             <FirstSteps start={() => (location.hash = createRoute())} />
           )}
-          {!!monitors.length && <ProblemCallout monitors={monitors} />}
+          {!!monitors.length && (
+            <ProblemCallout monitors={monitors} api={api} />
+          )}
           {!!monitors.length && (
             <section
               className="card card-body grid grid-cols-[minmax(0,1fr)] gap-2 [container-type:inline-size]"
