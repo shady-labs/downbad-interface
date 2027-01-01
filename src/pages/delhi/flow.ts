@@ -5,6 +5,17 @@ export type Link =
   | { kind: 'invite' | 'pair' | 'review'; value: string }
   | { kind: 'invalid' | 'plain' };
 
+export function isReviewEntry(
+  link: Link,
+  invitationEntry: boolean,
+  needsSession: boolean,
+) {
+  return (
+    link.kind === 'review' ||
+    (link.kind === 'plain' && !invitationEntry && needsSession)
+  );
+}
+
 export function parseLink(hash: string): Link {
   if (!hash) return { kind: 'plain' };
   const value = hash.slice(hash.indexOf('=') + 1);

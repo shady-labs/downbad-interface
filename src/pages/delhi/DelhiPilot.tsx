@@ -7,6 +7,7 @@ import { Consent, Invite } from './Consent.tsx';
 import { Setup } from './Setup.tsx';
 import {
   isProbePlatform,
+  isReviewEntry,
   probeCommand,
   probePlatforms,
   probeRelease,
@@ -28,7 +29,13 @@ const done = {
 };
 type Screen =
   PilotSession | { state: 'loading' | 'login' | 'unavailable' | 'finished' };
-export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
+export function DelhiPilot({
+  invitationEntry,
+  takeLink,
+}: {
+  invitationEntry: boolean;
+  takeLink: () => Link;
+}) {
   const [platform, setPlatform] = useState<ProbePlatform>('windows');
   const [link, setLink] = useState<Link>(takeLink);
   const firstPair = useRef(link.kind === 'pair' ? link.value : null);
@@ -228,22 +235,80 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
     'Connect this computer',
     'Contribute',
   ];
+  const header = (
+    <header>
+      <div className="wrap flex items-center justify-between gap-3 py-4 flex-wrap">
+        <Brand />
+        <button
+          onClick={() => {
+            const t = theme === 'light' ? 'graphite' : 'light';
+            document.documentElement.dataset.theme = t;
+            setTheme(t);
+          }}
+        >
+          {theme === 'light' ? 'Night' : 'Light'}
+        </button>
+      </div>
+    </header>
+  );
+  if (
+    reviewOnly ||
+    isReviewEntry(
+      link,
+      invitationEntry,
+      ['loading', 'login', 'unavailable'].includes(screen.state),
+    )
+  ) {
+    return (
+      <>
+        {header}
+        <main className="wrap grid gap-5 py-10 max-w-[45rem]">
+          <h1 ref={title} tabIndex={-1}>
+            Review your probe offer<b>.</b>
+          </h1>
+          <section className="panel p-6 below-35rem:p-4" aria-busy={busy}>
+            {message && (
+              <p role="status" className="mb-4">
+                {message}
+              </p>
+            )}
+            <fieldset disabled={busy}>
+              {screen.state === 'loading' ? (
+                <p role="status">Checking access…</p>
+              ) : link.kind === 'review' ? (
+                <div className="grid gap-3">
+                  <p>
+                    Continue with the link printed or opened by your paired
+                    probe.
+                  </p>
+                  <button
+                    className="primary justify-self-start"
+                    onClick={() =>
+                      send({ action: 'redeem-review', review: link.value })
+                    }
+                  >
+                    Review offer
+                  </button>
+                </div>
+              ) : host && reviewOnly ? (
+                <Activity host={host} send={send} platform={platform} />
+              ) : (
+                <ReviewAccess />
+              )}
+            </fieldset>
+          </section>
+          {!host && link.kind === 'plain' && screen.state !== 'loading' && (
+            <a href="/delhi/pilot#invitation">
+              Setting up a new probe? Open invitation setup
+            </a>
+          )}
+        </main>
+      </>
+    );
+  }
   return (
     <>
-      <header>
-        <div className="wrap flex items-center justify-between gap-3 py-4 flex-wrap">
-          <Brand />
-          <button
-            onClick={() => {
-              const t = theme === 'light' ? 'graphite' : 'light';
-              document.documentElement.dataset.theme = t;
-              setTheme(t);
-            }}
-          >
-            {theme === 'light' ? 'Night' : 'Light'}
-          </button>
-        </div>
-      </header>
+      {header}
       <main className="wrap grid gap-8 py-10 below-40rem:py-6 max-w-[69rem] grid-cols-[minmax(0,2fr)_minmax(0,3fr)] below-58rem:grid-cols-1">
         <div className="min-w-0">
           <div className="eyebrow">
@@ -365,7 +430,7 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
           {screen.state === 'login' || screen.state === 'unavailable' ? (
             <details>
               <summary>Already hosting in the background?</summary>
-              <ReviewAccess />
+              <a href="/delhi/pilot">Review a probe offer</a>
               <p>
                 Reopen the verified program to pause, resume or uninstall. Ask
                 the coordinator to revoke access or delete data if you lose this
@@ -391,9 +456,8 @@ function ReviewAccess() {
   return (
     <div className="grid gap-2">
       <p>
-        To review an offer, use the account that paired the probe. Choose the
-        operating system and architecture of that host, even if you opened this
-        page on another device.
+        Open this page in the browser you used to pair the probe, or get a fresh
+        review link from the paired machine below.
       </p>
       <label className="grid gap-2">
         Paired probe platform
@@ -418,8 +482,8 @@ function ReviewAccess() {
           <a href={release.guide} rel="noreferrer">
             signed {release.label} release
           </a>
-          . On the paired host, open its download folder in an interactive
-          terminal and run{' '}
+          . Use the account that paired the probe. In an interactive terminal on
+          that machine, open the download folder and run{' '}
           <code>{probeCommand(platform)} review-customer-scope</code>.{' '}
           {release.os === 'Windows'
             ? 'The review opens in your browser.'

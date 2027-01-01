@@ -8,6 +8,7 @@ import {
 } from '../src/pages/delhi/communityEnrollment.ts';
 import {
   isProbePlatform,
+  isReviewEntry,
   parseLink,
   probeCommand,
   probeRelease,
@@ -20,6 +21,20 @@ import {
   validHours,
   validID,
 } from '../src/pages/delhi/pilot.ts';
+
+test('an emailed pilot link opens review recovery without a browser session', () => {
+  const emailedLink = parseLink('');
+  assert.equal(isReviewEntry(emailedLink, false, true), true);
+  assert.equal(isReviewEntry(emailedLink, false, false), false);
+  assert.equal(isReviewEntry(emailedLink, true, true), false);
+  const value = 'x'.repeat(43);
+  assert.equal(
+    isReviewEntry(parseLink('#invite=' + value), false, true),
+    false,
+  );
+  assert.equal(isReviewEntry(parseLink('#pair=' + value), false, true), false);
+  assert.equal(isReviewEntry(parseLink('#review=' + value), false, true), true);
+});
 
 test('community setup is credential-free HTML and its API takes only the account session', async (t) => {
   const seen: (string | undefined)[] = [];
@@ -112,6 +127,7 @@ test('manual checks have no API access, pilot has no analytics, login or URL cre
   );
   const manual = await guide.text();
   assert.match(manual, /href="\/delhi\/pilot"/);
+  assert.match(manual, /href="\/delhi\/pilot#invitation"/);
   assert.doesNotMatch(manual, /delhi-pilot-[A-Z0-9]{8}\.js|probe-v0\.1\.0/);
   const route = base + '/delhi/pilot';
   const shell = await fetch(route);
