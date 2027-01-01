@@ -47,6 +47,11 @@ import {
 } from '../../ui/shadcn/dropdown-menu.tsx';
 import { CheckIcon } from '../../ui/shadcn/icons.tsx';
 import { SwitchIndicator } from '../../ui/shadcn/switch.tsx';
+import {
+  otherTheme,
+  themeNames,
+  themeToggleLabel,
+} from '../../shared/theme.ts';
 import { Button } from '../../ui/shadcn/button.tsx';
 import {
   Collapsible,
@@ -282,6 +287,10 @@ const integrationIcons: Record<IntegrationPage, string> = {
   activity:
     'M2 3.5h7M2 7h5M2 10.5h4M11.5 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM11.5 9.5V11l1 .7',
 };
+// The theme in use: a crescent for Night, a rayed sun for Light.
+const moonIcon = 'M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z';
+const sunIcon =
+  'M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1';
 // An open book.
 const docsIcon =
   'M8 4C6.5 3 4.5 2.5 2 2.5v10c2.5 0 4.5.5 6 1.5 1.5-1 3.5-1.5 6-1.5v-10c-2.5 0-4.5.5-6 1.5zM8 4v10';
@@ -691,9 +700,9 @@ function DashboardLayout({
       (other) => other.name === item.name && other.slug !== item.slug,
     );
   // Where you work, a shadcn menu from the profile row: switch project or
-  // workspace, then God Mode for administrators, the Night theme, Documentation
-  // and sign out. Everything you manage lives in Settings, the row just above.
-  // The theme item stays open on select so the change is seen in place.
+  // workspace, then God Mode for administrators, the theme, Documentation and
+  // sign out. Everything you manage lives in Settings, the row just above. The
+  // theme item names the theme in use and stays open, so the change is seen.
   const profileMenu = (
     <DropdownMenuContent
       side={compact ? 'right' : 'top'}
@@ -784,17 +793,18 @@ function DashboardLayout({
         </DropdownMenuItem>
       )}
       <DropdownMenuItem
-        role="menuitemcheckbox"
-        aria-checked={theme === 'graphite'}
+        aria-label={
+          themeNames[theme] + ' theme, ' + themeToggleLabel(theme).toLowerCase()
+        }
         onSelect={(event) => {
           event.preventDefault();
-          setTheme(theme === 'graphite' ? 'light' : 'graphite');
+          setTheme(otherTheme(theme));
         }}
       >
         <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z" />
+          <path d={theme === 'graphite' ? moonIcon : sunIcon} />
         </svg>
-        Night theme
+        {themeNames[theme]} theme
         <span className="ml-auto">
           <SwitchIndicator checked={theme === 'graphite'} />
         </span>
