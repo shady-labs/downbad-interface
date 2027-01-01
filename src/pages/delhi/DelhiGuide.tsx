@@ -72,6 +72,8 @@ export function DelhiGuide() {
         <link rel="icon" href="/assets/pninefive.svg" />
         <link rel="license" href="/assets/geist-mono-LICENSE.txt" />
         <link rel="stylesheet" href={asset('delhi-style.css')} />
+        {/* The shared theme tints the guide plum and paper like the rest. */}
+        <link rel="stylesheet" href={asset('theme.css')} />
         <script src={asset('theme-init.js')} />
         <script type="module" src={asset('scrollbars.js')} />
         <script type="module" src={asset('delhi.js')} />
@@ -111,8 +113,8 @@ export function DelhiGuide() {
                   </h1>
                   <p>
                     Invited to host? Open your private invite in a trusted
-                    browser and choose Windows or Linux. The three timing checks
-                    below are optional.
+                    browser and choose Windows, Linux or macOS. The three timing
+                    checks below are optional.
                   </p>
                   <a className="pilot-link" href="/delhi/pilot">
                     Pilot information →

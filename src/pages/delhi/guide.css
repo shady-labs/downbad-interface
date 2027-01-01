@@ -458,9 +458,7 @@ nav [aria-current='location'] {
 .eyebrow {
   font-size: 12px;
   gap: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  font-weight: 700;
+  font-weight: 650;
   color: var(--violet);
 }
 .eyebrow i {
@@ -1188,6 +1186,7 @@ footer .brand {
 
 .intro .pilot-link {
   display: inline-block;
+  margin-right: 1.25rem;
   font-weight: 700;
   color: var(--violet);
   margin-top: 1rem;

@@ -33,6 +33,9 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- Delhi guide: loads the shared theme, so Night is plum and Light is paper
+  instead of neutral grey. Eyebrows drop uppercase, the two hero links have room
+  between them, and the hero names macOS alongside Windows and Linux.
 - Community probes: Contribute a probe and the probe download show as the yellow
   button again (the page loads the Delhi styles, which had no rule for a link
   styled as a button), and the theme button shows its icon. Panels drop their
