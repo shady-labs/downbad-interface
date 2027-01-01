@@ -36,8 +36,7 @@ export default function AccountSettings({
             Sign-in methods
           </CardTitle>
         </CardHeader>
-        {/* Each method is a small labelled section under the card's title. */}
-        <CardContent className="grid gap-5 [&_h3]:m-0 [&_h3]:text-sm [&_h3]:font-semibold">
+        <CardContent>
           {direct ? (
             <Passkeys request={request} />
           ) : (
@@ -59,18 +58,24 @@ export default function AccountSettings({
       </Card>
       {direct && (
         <Card role="region" aria-labelledby="legacy-title">
-          <CardHeader>
-            <CardTitle id="legacy-title" className="m-0">
-              Legacy project
-            </CardTitle>
-            <CardDescription className="m-0">
-              Projects made before accounts open with their original key. Claim
-              one to add it to your account.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button type="button" size="sm" onClick={claim}>
-              Claim with a legacy key
+          <CardContent className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 below-28rem:grid-cols-[minmax(0,1fr)]">
+            <div className="grid min-w-0 gap-0.5">
+              <CardTitle id="legacy-title" className="m-0">
+                Legacy project
+              </CardTitle>
+              <CardDescription className="m-0 text-xs">
+                Projects made before accounts open with their original key.
+                Claim one to add it to your account.
+              </CardDescription>
+            </div>
+            <Button
+              type="button"
+              variant="tertiary"
+              size="sm"
+              className="justify-self-end below-28rem:justify-self-start"
+              onClick={claim}
+            >
+              Claim with a key
             </Button>
           </CardContent>
         </Card>
@@ -83,31 +88,31 @@ function TimesSwitch() {
   const times = usePreferences((state) => state.times);
   const setTimes = usePreferences((state) => state.setTimes);
   return (
-    <div className="grid gap-2">
-      <div className="flex flex-wrap items-center gap-1">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 below-28rem:grid-cols-[minmax(0,1fr)]">
+      <div className="grid min-w-0 gap-0.5">
         <span
           id="times-switch-label"
-          className="mr-2 min-w-14 text-sm font-semibold text-text"
+          className="text-[.8125rem] font-semibold text-text"
         >
           Times
         </span>
-        <ToggleGroup
-          type="single"
-          value={times}
-          onValueChange={(value) => {
-            if (value === 'utc' || value === 'local') setTimes(value);
-          }}
-          aria-labelledby="times-switch-label"
-          aria-describedby="times-switch-hint"
-        >
-          <ToggleGroupItem value="utc">UTC</ToggleGroupItem>
-          <ToggleGroupItem value="local">Local</ToggleGroupItem>
-        </ToggleGroup>
+        <p id="times-switch-hint" className="m-0 text-xs text-muted">
+          Dates and exact times everywhere in the dashboard. Saved in this
+          browser.
+        </p>
       </div>
-      <p id="times-switch-hint" className="hint m-0">
-        Dates and exact times everywhere in the dashboard. Saved in this
-        browser.
-      </p>
+      <ToggleGroup
+        type="single"
+        value={times}
+        onValueChange={(value) => {
+          if (value === 'utc' || value === 'local') setTimes(value);
+        }}
+        aria-labelledby="times-switch-label"
+        aria-describedby="times-switch-hint"
+      >
+        <ToggleGroupItem value="utc">UTC</ToggleGroupItem>
+        <ToggleGroupItem value="local">Local</ToggleGroupItem>
+      </ToggleGroup>
     </div>
   );
 }
