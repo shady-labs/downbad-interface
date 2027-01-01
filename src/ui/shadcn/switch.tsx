@@ -28,14 +28,3 @@ export function Switch({
     </Primitive.Root>
   );
 }
-
-/** The switch's look without its button, for a control that is already
- *  interactive, such as a menu item with role="menuitemcheckbox". */
-export function SwitchIndicator({ checked }: { checked: boolean }) {
-  const state = checked ? 'checked' : 'unchecked';
-  return (
-    <span aria-hidden="true" data-state={state} className={track}>
-      <span data-state={state} className={thumb} />
-    </span>
-  );
-}

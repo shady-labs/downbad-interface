@@ -42,16 +42,13 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuSegment,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../../ui/shadcn/dropdown-menu.tsx';
 import { CheckIcon } from '../../ui/shadcn/icons.tsx';
-import { SwitchIndicator } from '../../ui/shadcn/switch.tsx';
-import {
-  otherTheme,
-  themeNames,
-  themeToggleLabel,
-} from '../../shared/theme.ts';
+import type { ThemeChoice } from '../../shared/theme.ts';
 import { Button } from '../../ui/shadcn/button.tsx';
 import {
   Collapsible,
@@ -291,6 +288,14 @@ const integrationIcons: Record<IntegrationPage, string> = {
 const moonIcon = 'M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z';
 const sunIcon =
   'M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1';
+// A screen on a stand: follow the device.
+const systemIcon = 'M2 3h12v8H2zM6 14h4M8 11v3';
+// Night, System, Light: the order the segments read in.
+const themeChoices: { value: ThemeChoice; label: string; icon: string }[] = [
+  { value: 'graphite', label: 'Night', icon: moonIcon },
+  { value: 'system', label: 'System', icon: systemIcon },
+  { value: 'light', label: 'Light', icon: sunIcon },
+];
 // An open book.
 const docsIcon =
   'M8 4C6.5 3 4.5 2.5 2 2.5v10c2.5 0 4.5.5 6 1.5 1.5-1 3.5-1.5 6-1.5v-10c-2.5 0-4.5.5-6 1.5zM8 4v10';
@@ -550,7 +555,8 @@ function DashboardLayout({
     }
   }
   const theme = usePreferences((state) => state.theme);
-  const setTheme = usePreferences((state) => state.setTheme);
+  const themeChoice = usePreferences((state) => state.themeChoice);
+  const setThemeChoice = usePreferences((state) => state.setThemeChoice);
   const compact = usePreferences((state) => state.compact);
   const toggleCompact = usePreferences((state) => state.toggleCompact);
   const railWidth = usePreferences((state) => state.railWidth);
@@ -702,7 +708,7 @@ function DashboardLayout({
   // Where you work, a shadcn menu from the profile row: switch project or
   // workspace, then God Mode for administrators, the theme, Documentation and
   // sign out. Everything you manage lives in Settings, the row just above. The
-  // theme item names the theme in use and stays open, so the change is seen.
+  // theme row holds Night, System and Light; choosing one keeps the menu open.
   const profileMenu = (
     <DropdownMenuContent
       side={compact ? 'right' : 'top'}
@@ -792,23 +798,39 @@ function DashboardLayout({
           </a>
         </DropdownMenuItem>
       )}
-      <DropdownMenuItem
-        aria-label={
-          themeNames[theme] + ' theme, ' + themeToggleLabel(theme).toLowerCase()
-        }
-        onSelect={(event) => {
-          event.preventDefault();
-          setTheme(otherTheme(theme));
-        }}
-      >
+      <div className="flex items-center gap-2 px-2 py-1 text-sm">
         <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true">
           <path d={theme === 'graphite' ? moonIcon : sunIcon} />
         </svg>
-        {themeNames[theme]} theme
-        <span className="ml-auto">
-          <SwitchIndicator checked={theme === 'graphite'} />
-        </span>
-      </DropdownMenuItem>
+        <span id="theme-choice-label">Theme</span>
+        <DropdownMenuRadioGroup
+          aria-labelledby="theme-choice-label"
+          value={themeChoice}
+          onValueChange={(value) => {
+            if (value === 'graphite' || value === 'system' || value === 'light')
+              setThemeChoice(value);
+          }}
+          className="ml-auto flex gap-0.5 rounded-(--radius-control) bg-surface p-0.5"
+        >
+          {themeChoices.map((choice) => (
+            <DropdownMenuSegment
+              key={choice.value}
+              value={choice.value}
+              aria-label={choice.label}
+              title={choice.label}
+              onSelect={(event) => event.preventDefault()}
+            >
+              <svg
+                className="console-icon"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <path d={choice.icon} />
+              </svg>
+            </DropdownMenuSegment>
+          ))}
+        </DropdownMenuRadioGroup>
+      </div>
       <DropdownMenuItem asChild>
         <a href="/docs">
           <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true">

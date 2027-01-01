@@ -151,6 +151,25 @@ function DropdownMenuRadioItem({
   );
 }
 
+// A radio item drawn as one segment of an icon row, such as the theme choice.
+// It stays a menuitemradio, so arrow keys reach it and the checked one is
+// announced; give it an aria-label when it shows only an icon.
+function DropdownMenuSegment({
+  className,
+  ...props
+}: ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) {
+  return (
+    <DropdownMenuPrimitive.RadioItem
+      data-slot="dropdown-menu-segment"
+      className={cn(
+        "grid size-7 cursor-pointer place-items-center rounded-(--radius-control) text-muted outline-hidden select-none hover:text-text focus:bg-hover focus:text-text data-[state=checked]:bg-teal-surface data-[state=checked]:text-teal-ink motion:transition-colors [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 function DropdownMenuLabel({
   className,
   inset,
@@ -251,6 +270,7 @@ export {
   DropdownMenuCheckboxItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSegment,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuSub,
