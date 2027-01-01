@@ -227,15 +227,15 @@ export function Consent({
           </p>
           <p>
             Approve one installation. The agent will send CPU, memory, disk,
-            network and system details to this private workspace until you
-            remove the server in Infrastructure.
+            network and system details to this private project until you remove
+            the server in Infrastructure.
           </p>
           <p>
             New agents install signed stable updates automatically. Change this
             in Infrastructure → Agent updates.
           </p>
           <p>
-            This gives the installer no workspace read access or MCP key. Check
+            This gives the installer no project read access or MCP key. Check
             the machine name and use only the code from your own terminal.
           </p>
         </>
@@ -281,8 +281,8 @@ export function Consent({
         </>
       )}
       <p>
-        Use the workspace selector to switch before approving. Deny this request
-        if you didn’t start it. Never enter a code sent by another person or an
+        Use the project switcher before approving. Deny this request if you
+        didn’t start it. Never enter a code sent by another person or an
         assistant.
       </p>
       <form

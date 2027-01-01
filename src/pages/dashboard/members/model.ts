@@ -1,4 +1,5 @@
 import type {
+  Organization,
   OrganizationEvent,
   OrganizationMember,
   OrganizationRole,
@@ -33,11 +34,31 @@ export const roleNames: Record<OrganizationRole, string> = {
   member: 'Member',
 };
 
+// The dashboard calls an organization a workspace; each of its projects has
+// its own monitors, servers and alerts.
 export const roleScope: Record<OrganizationRole, string> = {
-  owner: 'Every project, people and roles',
-  admin: 'Every project and invitations',
-  member: 'Chosen projects',
+  owner: 'Full access, people and roles',
+  admin: 'Full access and invitations',
+  member: 'Chosen projects only',
 };
+
+/** Workspaces a person may own; joining others by invitation has no limit. */
+export const ownedWorkspaceLimit = 5;
+
+export function canCreateWorkspace(organizations: Organization[]): boolean {
+  return (
+    organizations.filter((org) => org.role === 'owner').length <
+    ownedWorkspaceLimit
+  );
+}
+
+/** Owners and admins add and rename projects; only owners rename the workspace. */
+export function workspaceActions(role: OrganizationRole) {
+  return {
+    manageProjects: role === 'owner' || role === 'admin',
+    renameWorkspace: role === 'owner',
+  };
+}
 
 function who(person: { name?: string; handle?: string } | null) {
   if (!person) return 'A removed account';
@@ -60,11 +81,15 @@ export function describeEvent(event: OrganizationEvent): string {
     case 'remove':
       return `${actor} removed ${target}`;
     case 'leave':
-      return `${actor} left the organization`;
+      return `${actor} left the workspace`;
     case 'role':
       return `${actor} changed ${target}: ${event.detail}`;
     case 'projects':
       return `${actor} set ${target}'s projects: ${event.detail}`;
+    case 'project':
+      return `${actor} ${event.detail}`;
+    case 'rename':
+      return `${actor} renamed the workspace: ${event.detail}`;
   }
 }
 

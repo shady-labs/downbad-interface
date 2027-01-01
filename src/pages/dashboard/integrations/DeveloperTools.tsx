@@ -206,7 +206,7 @@ export function MCP({
       <section className="card card-body dev-tools">
         <h2>Connect an assistant</h2>
         <p>
-          MCP lets an assistant read the workspace data you allow. Machine
+          MCP lets an assistant read the project data you allow. Machine
           monitoring works independently.
         </p>
         <label>
@@ -287,7 +287,7 @@ export function MCP({
                 </details>
                 <p>
                   Already installed? Run this command once and review the
-                  workspace and permissions in your browser.
+                  project and permissions in your browser.
                 </p>
                 <CodeSnippet code="downbad login --mcp" />
                 <p>
@@ -337,8 +337,8 @@ export function MCP({
                 </p>
               )}
               <small>
-                Latest 1,000 workspace events within 30 days. A shared key
-                cannot identify an individual app.
+                Latest 1,000 project events within 30 days. A shared key cannot
+                identify an individual app.
               </small>
             </>
           )}
@@ -356,7 +356,7 @@ const guides = () =>
     Skills: [
       [
         'Agent skills',
-        'Skills are optional instructions. Installing one does not grant workspace access. Review the instructions before installation.',
+        'Skills are optional instructions. Installing one does not grant project access. Review the instructions before installation.',
         'npx skills add shady-labs/downbad-skills',
         'skills',
       ],
@@ -382,7 +382,7 @@ const guides = () =>
       ],
       [
         'Preview changes',
-        'Confirm the workspace and review target replacements before running downbad apply --yes. Grant monitors:read to plan and monitors:write to apply changes.',
+        'Confirm the project and review target replacements before running downbad apply --yes. Grant monitors:read to plan and monitors:write to apply changes.',
         'downbad validate\ndownbad plan\ndownbad apply --dry-run',
         'config',
       ],

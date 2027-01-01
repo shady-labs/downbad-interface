@@ -82,7 +82,7 @@ function AddService({
     <p className="post-audience">
       {data.page.enabled
         ? 'Anyone with the link can see saved changes immediately.'
-        : 'Only this workspace can see the draft until it’s published.'}
+        : 'Only this project can see the draft until it’s published.'}
     </p>
   );
   const existing = all(data);

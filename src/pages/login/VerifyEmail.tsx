@@ -63,8 +63,8 @@ export default function VerifyEmail({
             <h1>{stop ? 'Alerts stopped.' : 'Email verified.'}</h1>
             <p role="status">
               {stop
-                ? 'This workspace will no longer send alerts to this address. Other workspaces are unchanged.'
-                : 'You’re done. The workspace owner can now save the alert rule. You can close this tab.'}
+                ? 'This project will no longer send alerts to this address. Other projects are unchanged.'
+                : 'You’re done. The project owner can now save the alert rule. You can close this tab.'}
             </p>
           </>
         ) : state === 'expired' ? (
@@ -73,7 +73,7 @@ export default function VerifyEmail({
             <p role="alert">
               {stop
                 ? 'This subscription is no longer available. Use the latest alert email if you still receive alerts.'
-                : 'This link has expired, was used or is invalid. Ask the workspace owner for a new invitation.'}
+                : 'This link has expired, was used or is invalid. Ask the project owner for a new invitation.'}
             </p>
           </>
         ) : (
@@ -89,7 +89,7 @@ export default function VerifyEmail({
                 </p>
                 <p>
                   {stop
-                    ? 'Stop all alerts from this workspace for this address. Other subscriptions stay active.'
+                    ? 'Stop all alerts from this project for this address. Other subscriptions stay active.'
                     : 'Verify only if you expected this invitation. This grants no dashboard access.'}
                 </p>
               </>

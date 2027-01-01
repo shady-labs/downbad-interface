@@ -29,7 +29,7 @@ function Limits({ api }: { api: Request }) {
   if (error)
     return (
       <p>
-        Workspace limits unavailable.{' '}
+        Project limits unavailable.{' '}
         <button className="button secondary compact" onClick={refresh}>
           Retry
         </button>
@@ -37,8 +37,8 @@ function Limits({ api }: { api: Request }) {
     );
   return data && typeof data.monitorLimit === 'number' ? (
     <p className="hint">
-      Workspace limits · {data.monitorLimit} monitors · {data.serverLimit}{' '}
-      servers · {data.hookLimit} webhooks
+      Project limits · {data.monitorLimit} monitors · {data.serverLimit} servers
+      · {data.hookLimit} webhooks
     </p>
   ) : null;
 }

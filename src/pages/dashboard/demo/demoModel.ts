@@ -48,7 +48,7 @@ function required(value: unknown): string {
 
 // Per-page data only. Never use credentials, external endpoints or persistent storage.
 export function createDemo(initialOutage = false) {
-  const workspace = { name: 'Orbit Labs', slug: 'demo', pilot: true };
+  const workspace = { name: 'Production', slug: 'demo', pilot: true };
   const page: Page = {
     title: 'Orbit Labs',
     description: 'Current service health and incident history.',
@@ -62,7 +62,10 @@ export function createDemo(initialOutage = false) {
     slug: 'demo',
     name: 'Orbit Labs',
     role: 'owner',
-    projects: [{ slug: 'demo', name: 'Orbit Labs' }],
+    projects: [
+      { slug: 'demo', name: 'Production' },
+      { slug: 'demo-staging', name: 'Staging' },
+    ],
     members: [
       {
         name: 'Orbit Labs',
@@ -100,6 +103,14 @@ export function createDemo(initialOutage = false) {
       },
     ],
     audit: [
+      {
+        id: 'a3',
+        action: 'project',
+        detail: 'created Staging',
+        created: Date.now() - 2 * day,
+        actor: { name: 'Priya Rao', handle: 'priya' },
+        target: null,
+      },
       {
         id: 'a2',
         action: 'invite',
@@ -438,17 +449,24 @@ export function createDemo(initialOutage = false) {
   function request(path: string, method: Method = 'GET', payload: object = {}) {
     if (path === '/app/auth/session')
       return {
-        user: { name: workspace.name, handle: 'orbit-owner' },
+        user: { name: team.name, handle: 'orbit-owner' },
         workspace: { ...workspace, organization: team.slug },
-        workspaces: [{ ...workspace, organization: team.slug }],
+        // A second, shared workspace shows how projects group in the switcher.
+        workspaces: [
+          ...team.projects.map((p) => ({ ...p, organization: team.slug })),
+          { slug: 'nimbus-checkout', name: 'Checkout', organization: 'nimbus' },
+        ],
         organization: { slug: team.slug, name: team.name, role: team.role },
-        organizations: [{ slug: team.slug, name: team.name, role: team.role }],
+        organizations: [
+          { slug: team.slug, name: team.name, role: team.role },
+          { slug: 'nimbus', name: 'Nimbus Co', role: 'member' as const },
+        ],
       };
     if (!path.startsWith('/app/api/'))
       throw new Error('This action requires a real workspace.');
     const route = path.slice(9).split('?')[0] ?? '';
     if (route === 'organization' && method === 'GET') return team;
-    if (route.startsWith('organization/'))
+    if (route.startsWith('organization/') || route === 'organizations')
       throw new Error('The demo team is a sample. Nothing is sent or changed.');
     advance();
     const body: Record<string, unknown> = { ...payload };

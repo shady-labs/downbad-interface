@@ -63,7 +63,9 @@ export type OrganizationAction =
   | 'remove'
   | 'leave'
   | 'role'
-  | 'projects';
+  | 'projects'
+  | 'project'
+  | 'rename';
 export interface OrganizationEvent {
   id: string;
   action: OrganizationAction;

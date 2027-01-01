@@ -232,7 +232,7 @@ export function Review({
       <b>{plan.target}</b>
       <p>
         GET every {plan.interval} seconds · {region(plan.region)} · HTTP 2xx ·
-        Workspace only
+        Project only
       </p>
       <small>
         {plan.alerts} matching alert {plan.alerts === 1 ? 'rule' : 'rules'} ·

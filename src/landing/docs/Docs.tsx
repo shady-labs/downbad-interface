@@ -93,62 +93,70 @@ export function Documentation() {
           {' or '}
           <kbd>{'Ctrl K'}</kbd>
           {
-            ' to find an action. On mobile, open Menu → Quick actions. Use Workspace & account to switch between Light and Graphite.'
+            ' to find an action. On mobile, open Menu → Quick actions. Use Account to switch between Light and Graphite.'
           }
         </p>
       </section>
       <section id="teams">
         <h2>Work as a team</h2>
         <p>
-          An organization holds people. Each workspace is a project in one
-          organization, with its own monitors, servers, alerts, status pages,
-          keys and assistant grants. Every account starts with a personal
-          organization for each workspace it already had; slugs, links and
-          agents stay the same.
+          A workspace holds people and projects. Each project has its own
+          monitors, servers, alerts, status page, keys and assistant grants.
+          Every account starts with its own workspace. You can belong to other
+          workspaces by invitation and own up to 5; a workspace holds up to 10
+          projects. Use the switcher at the top of the sidebar to move between
+          workspaces and projects.
         </p>
         <ul>
           <li>
-            <strong>Owner</strong> · every project, invitations, roles and
-            removals. An organization always keeps at least one owner.
+            <strong>Owner</strong> · full access: every project, people, roles
+            and the workspace name. A workspace always keeps at least one owner.
           </li>
           <li>
-            <strong>Admin</strong> · every project, invitations, and choosing or
-            removing members.
+            <strong>Admin</strong> · full access: every project, new projects,
+            invitations, and choosing or removing members.
           </li>
           <li>
-            <strong>Member</strong> · only the projects they were given.
+            <strong>Member</strong> · only the projects chosen for them.
           </li>
         </ul>
+        <h3 id="team-projects">Add a project or workspace</h3>
+        <p>
+          Owners and admins choose New project in the switcher or under People
+          &amp; projects. Every owner and admin opens it right away; members get
+          it once someone adds it to their projects. Choose New workspace in the
+          switcher for a separate team or client: you become its owner and it
+          starts with one project.
+        </p>
         <h3 id="team-invite">Invite someone</h3>
         <p>
-          Open Members &amp; invitations in the sidebar, or Workspace &amp;
-          account → Members, then Invite. Enter their email, choose Admin or
-          Member and, for a member, the projects to share. pninefive shows the
-          link once and also emails it when email is available. Each link works
-          once and expires in 7 days. Nothing is shared until they open it, sign
-          in or create an account with a passkey, review the organization,
-          inviter and role, and choose <strong>Accept and join</strong>. Anyone
-          holding a live link can accept it, so send it only to that person.
-          Resend replaces the link; Revoke stops it.
+          Open People &amp; projects in the sidebar, then Invite. Enter their
+          email and choose Admin for full access or Member for chosen projects.
+          pninefive shows the link once and also emails it when email is
+          available. Each link works once and expires in 7 days. Nothing is
+          shared until they open it, sign in or create an account, review the
+          workspace, inviter and role, and choose{' '}
+          <strong>Accept and join</strong>. Anyone holding a live link can
+          accept it, so send it only to that person. Resend replaces the link;
+          Revoke stops it.
         </p>
         <h3 id="team-members">Change roles and projects</h3>
         <p>
           Owners change roles. Owners and admins choose which projects a member
           opens; taking a project away ends that person’s sessions and revokes
-          their keys and assistant grants there. Use the organization switcher
-          under the workspace name to move between organizations and projects.
-          Switching reloads the dashboard, so nothing from the previous project
-          stays on screen.
+          their keys and assistant grants there. Switching projects reloads the
+          dashboard, so nothing from the previous project stays on screen.
         </p>
         <h3 id="team-remove">Remove someone or leave</h3>
         <p>
           Owners remove anyone; admins remove members; anyone can leave. Their
-          sessions and keys for that organization’s projects stop working.
+          sessions and keys for that workspace’s projects stop working.
           Monitors, servers, alerts and history stay. Membership never
           subscribes anyone to alert emails: recipients are managed separately
           under Alerts. Only the person who granted an assistant can approve its
-          proposals. History in the Members screen lists the last 90 days of
-          invitations, removals, role and project changes for owners and admins.
+          proposals. History under People &amp; projects lists the last 90 days
+          of invitations, removals, role, project and name changes for owners
+          and admins.
         </p>
       </section>
       <section id="github">

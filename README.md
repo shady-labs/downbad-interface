@@ -45,7 +45,7 @@ Open [the demo](http://localhost:3000/demo) for synthetic data without a
 backend. [Docs](http://localhost:3000/docs),
 [changelog](http://localhost:3000/changelog) and
 [Delhi](http://localhost:3000/delhi) also render locally. The demo also shows a
-sample team under Members & invitations in the sidebar. Homepage radar and
+sample team under People & projects in the sidebar. Homepage radar and
 authenticated features require the API, defaulting to `http://127.0.0.1:4388`
 through `OVERLINE_API_ORIGIN`.
 

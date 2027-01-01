@@ -69,7 +69,7 @@ export default function Invitation({
     <main className="min-h-dvh grid place-items-center p-4">
       <div className="grid gap-3 w-full max-w-[34rem] p-6 border border-solid border-line rounded-(--radius-panel) bg-surface">
         <Brand href="/app" />
-        <h2 className="m-0">Organization invitation</h2>
+        <h2 className="m-0">Workspace invitation</h2>
         {!data && !error && <Loading inline label="Checking invitation…" />}
         {error && (
           <>
