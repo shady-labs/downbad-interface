@@ -1,10 +1,11 @@
+import { StatusBadge } from '../../../components/StatusBadge.tsx';
 import { summary } from '../../../shared/statusSummary.ts';
 import { useResource } from '../../../shared/useResource.ts';
 import { sourceName } from '../alerts/alertIdentity.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActionForm } from '../../../components/forms.tsx';
 import { Heading } from '../../../components/layout.tsx';
-import { Pill } from '../../../ui/feedback.tsx';
+
 import { stateNames } from '../../../shared/statusSummary.ts';
 import { time } from '../../../shared/time.ts';
 import type {
@@ -19,6 +20,22 @@ import { DiagnosticCopy } from '../../../components/DiagnosticCopy.tsx';
 import { incidentReport } from '../../../shared/diagnostics.ts';
 import { Button } from '../../../ui/shadcn/button.tsx';
 import { Input, NativeSelect, Textarea } from '../../../ui/shadcn/input.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '../../../ui/shadcn/card.tsx';
+
+// Each update's state reads in its signal: purple while open, yellow resolved.
+const updateInk: Record<string, string> = {
+  investigating: 'text-attention',
+  identified: 'text-attention',
+  monitoring: 'text-attention',
+  resolved: 'text-healthy-ink',
+};
 
 export type StatusData = {
   page: Page;
@@ -132,7 +149,7 @@ export function PostStatus({
   );
   const [page, setPage] = useState(saved?.page ?? data.page);
   const completed = useRef(false);
-  const preview = useRef<HTMLElement>(null);
+  const preview = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
@@ -246,15 +263,19 @@ export function PostStatus({
   const readOnly = update && !!item?.automatic;
   return (
     <div className="detail-view">
-      <a className="link-inline" href="#status">
-        ← Back to timeline
-      </a>
+      <Button asChild variant="ghost" size="sm" className="justify-self-start">
+        <a href="#status">← Back to timeline</a>
+      </Button>
       <Heading
         title={update ? 'Update incident' : 'New incident'}
         description={data.page.title + ' · ' + data.page.path}
       />
       {restored && (
-        <p role="status">Draft restored from this project session.</p>
+        <Alert role="status">
+          <AlertDescription>
+            Draft restored from this project session.
+          </AlertDescription>
+        </Alert>
       )}
       <div className="composer-columns">
         <ActionForm
@@ -322,265 +343,278 @@ export function PostStatus({
             if (!controller.signal.aborted) done(savedId ?? '', warning);
           }}
         >
-          <div className="card card-body compose-fields">
-            <nav aria-label="Post type">
-              <a
-                aria-current={!update ? 'page' : undefined}
-                href="#status?post=new"
-              >
-                New incident
-              </a>
-              <a
-                aria-current={update ? 'page' : undefined}
-                href="#status?post=update"
-              >
-                Update incident
-              </a>
-            </nav>
-            {error && (
-              <p role="alert">
-                {error}{' '}
-                <button type="button" onClick={refresh}>
-                  Retry
-                </button>
-              </p>
-            )}
-            {update ? (
-              !readOnly && (
-                <label>
-                  Incident
-                  <NativeSelect
-                    value={current?.id ?? ''}
-                    onChange={(e) =>
-                      (location.hash =
-                        'status?post=update&incident=' +
-                        encodeURIComponent(e.target.value))
-                    }
-                  >
-                    <option value="" disabled>
-                      {id ? 'Incident unavailable' : 'Choose incident'}
-                    </option>
-                    {data.incidents
-                      .filter((i) => !i.automatic)
-                      .map((i) => (
-                        <option key={i.id} value={i.id}>
-                          {i.title}
-                        </option>
-                      ))}
-                  </NativeSelect>
-                </label>
-              )
-            ) : (
-              <>
-                <label>
-                  Title
-                  <Input
-                    name="title"
-                    required
-                    maxLength={100}
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                  />
-                </label>
-                <label>
-                  Affected service
-                  <NativeSelect
-                    required
-
-                    name="affected"
-                    value={scope.value}
-                    onChange={(e) => {
-                      const next = options.find(
-                        (o) => o.value === e.target.value,
-                      );
-                      if (next) {
-                        setScope(next);
-                        setManual('');
-                      }
-                    }}
-                  >
-                    <option disabled value="">
-                      Choose scope
-                    </option>
-                    {scope.value && !selected && (
-                      <option value={scope.value} disabled>
-                        {scope.name} · unavailable
-                      </option>
-                    )}
-                    {options.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {scopeLabel(o)}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </label>
-                {scope.value === 'page' && (
-                  <small>
-                    Page-wide incidents appear above services. Individual checks
-                    can still pass.
-                  </small>
-                )}
-              </>
-            )}
-            {component && canWrite && (
-              <label>
-                Manual service status after this post
-                <NativeSelect
-                  name="manual"
-                  value={manual}
-                  onChange={(e) => setManual(e.target.value)}
+          <Card>
+            <CardContent className="compose-fields">
+              <nav aria-label="Post type">
+                <a
+                  aria-current={!update ? 'page' : undefined}
+                  href="#status?post=new"
                 >
-                  <option value="">
-                    Keep · {stateNames[component.state] ?? component.state}
-                  </option>
-                  {['operational', 'degraded', 'down', 'maintenance']
-                    .filter((v) => v !== component.state)
-                    .map((v) => (
-                      <option key={v} value={v}>
-                        {stateNames[v]}
+                  New incident
+                </a>
+                <a
+                  aria-current={update ? 'page' : undefined}
+                  href="#status?post=update"
+                >
+                  Update incident
+                </a>
+              </nav>
+              {error && (
+                <Alert variant="destructive" role="alert">
+                  <AlertDescription>
+                    <p>{error}</p>
+                    <Button type="button" size="sm" onClick={refresh}>
+                      Retry
+                    </Button>
+                  </AlertDescription>
+                </Alert>
+              )}
+              {update ? (
+                !readOnly && (
+                  <label>
+                    Incident
+                    <NativeSelect
+                      value={current?.id ?? ''}
+                      onChange={(e) =>
+                        (location.hash =
+                          'status?post=update&incident=' +
+                          encodeURIComponent(e.target.value))
+                      }
+                    >
+                      <option value="" disabled>
+                        {id ? 'Incident unavailable' : 'Choose incident'}
                       </option>
-                    ))}
-                </NativeSelect>
-              </label>
-            )}
-            {item && (
-              <p>
-                {name} · {severity} impact
-              </p>
-            )}
-            {stale && (!update || id) && (
-              <p role="alert">
-                The selection or audience changed. Review before publishing.
-                {(update ? current : selected) && (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    type="button"
-                    onClick={() => {
-                      setPage(data.page);
-                      setItem(current);
-                      setState(current?.state ?? state);
-                      if (selected) setScope(selected);
-                      setOriginal(
-                        options.find(
-                          (o) => current && o.value === affected(current),
-                        ),
-                      );
-                    }}
-                  >
-                    Review latest
-                  </Button>
-                )}
-              </p>
-            )}
-            {readOnly && (
-              <p>
-                Monitoring updates this incident automatically. A passing check
-                resolves it.
-              </p>
-            )}
-            {update && !id && !data.incidents.some((i) => !i.automatic) && (
-              <p>
-                No editable incidents. Open an automatic incident on the
-                timeline to see its updates.
-              </p>
-            )}
-            {canWrite && (
-              <>
-                <div className={update ? '' : 'two-fields'}>
-                  {!update && (
-                    <label>
-                      Impact on customers
-                      <NativeSelect
-                        name="impact"
-                        required
-                        value={impact}
-                        onChange={(e) => setImpact(e.target.value)}
-                      >
-                        <option value="" disabled>
-                          Choose impact
-                        </option>
-                        {impacts.map((i) => (
-                          <option key={i} value={i}>
-                            {i.charAt(0).toUpperCase() + i.slice(1)}
+                      {data.incidents
+                        .filter((i) => !i.automatic)
+                        .map((i) => (
+                          <option key={i.id} value={i.id}>
+                            {i.title}
                           </option>
                         ))}
-                      </NativeSelect>
-                    </label>
-                  )}
+                    </NativeSelect>
+                  </label>
+                )
+              ) : (
+                <>
                   <label>
-                    Investigation progress
+                    Title
+                    <Input
+                      name="title"
+                      required
+                      maxLength={100}
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    Affected service
                     <NativeSelect
-                      name="state"
-                      value={state}
-                      onChange={(e) => setState(e.target.value)}
+                      required
+
+                      name="affected"
+                      value={scope.value}
+                      onChange={(e) => {
+                        const next = options.find(
+                          (o) => o.value === e.target.value,
+                        );
+                        if (next) {
+                          setScope(next);
+                          setManual('');
+                        }
+                      }}
                     >
-                      {states.map((s) => (
-                        <option key={s} value={s}>
-                          {stateNames[s]}
+                      <option disabled value="">
+                        Choose scope
+                      </option>
+                      {scope.value && !selected && (
+                        <option value={scope.value} disabled>
+                          {scope.name} · unavailable
+                        </option>
+                      )}
+                      {options.map((o) => (
+                        <option key={o.value} value={o.value}>
+                          {scopeLabel(o)}
                         </option>
                       ))}
                     </NativeSelect>
                   </label>
-                </div>
+                  {scope.value === 'page' && (
+                    <small>
+                      Page-wide incidents appear above services. Individual
+                      checks can still pass.
+                    </small>
+                  )}
+                </>
+              )}
+              {component && canWrite && (
                 <label>
-                  <span className="history-heading">
-                    Message <small>{message.length} / 1500</small>
-                  </span>
-                  <Textarea
-                    ref={field}
-                    name="message"
-                    rows={5}
-                    required
-                    maxLength={1500}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                  />
+                  Manual service status after this post
+                  <NativeSelect
+                    name="manual"
+                    value={manual}
+                    onChange={(e) => setManual(e.target.value)}
+                  >
+                    <option value="">
+                      Keep · {stateNames[component.state] ?? component.state}
+                    </option>
+                    {['operational', 'degraded', 'down', 'maintenance']
+                      .filter((v) => v !== component.state)
+                      .map((v) => (
+                        <option key={v} value={v}>
+                          {stateNames[v]}
+                        </option>
+                      ))}
+                  </NativeSelect>
                 </label>
-                <small className="post-audience">{audience}</small>
-                {dirty && (
-                  <div className="actions">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        completed.current = true;
-                        drafts.delete(key);
-                        timeline();
-                      }}
-                    >
-                      Discard draft
-                    </Button>
+              )}
+              {item && (
+                <p>
+                  {name} · {severity} impact
+                </p>
+              )}
+              {stale && (!update || id) && (
+                <Alert variant="destructive" role="alert">
+                  <AlertDescription>
+                    <p>
+                      The selection or audience changed. Review before
+                      publishing.
+                    </p>
+                    {(update ? current : selected) && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        type="button"
+                        onClick={() => {
+                          setPage(data.page);
+                          setItem(current);
+                          setState(current?.state ?? state);
+                          if (selected) setScope(selected);
+                          setOriginal(
+                            options.find(
+                              (o) => current && o.value === affected(current),
+                            ),
+                          );
+                        }}
+                      >
+                        Review latest
+                      </Button>
+                    )}
+                  </AlertDescription>
+                </Alert>
+              )}
+              {readOnly && (
+                <p>
+                  Monitoring updates this incident automatically. A passing
+                  check resolves it.
+                </p>
+              )}
+              {update && !id && !data.incidents.some((i) => !i.automatic) && (
+                <p>
+                  No editable incidents. Open an automatic incident on the
+                  timeline to see its updates.
+                </p>
+              )}
+              {canWrite && (
+                <>
+                  <div className={update ? '' : 'two-fields'}>
+                    {!update && (
+                      <label>
+                        Impact on customers
+                        <NativeSelect
+                          name="impact"
+                          required
+                          value={impact}
+                          onChange={(e) => setImpact(e.target.value)}
+                        >
+                          <option value="" disabled>
+                            Choose impact
+                          </option>
+                          {impacts.map((i) => (
+                            <option key={i} value={i}>
+                              {i.charAt(0).toUpperCase() + i.slice(1)}
+                            </option>
+                          ))}
+                        </NativeSelect>
+                      </label>
+                    )}
+                    <label>
+                      Investigation progress
+                      <NativeSelect
+                        name="state"
+                        value={state}
+                        onChange={(e) => setState(e.target.value)}
+                      >
+                        {states.map((s) => (
+                          <option key={s} value={s}>
+                            {stateNames[s]}
+                          </option>
+                        ))}
+                      </NativeSelect>
+                    </label>
                   </div>
-                )}
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="hidden below-1050px:inline-flex"
-                  onClick={() => {
-                    preview.current?.focus();
-                    preview.current?.scrollIntoView();
-                  }}
-                >
-                  Preview
-                </Button>
-              </>
-            )}
-          </div>
+                  <label>
+                    <span className="history-heading">
+                      Message <small>{message.length} / 1500</small>
+                    </span>
+                    <Textarea
+                      ref={field}
+                      name="message"
+                      rows={5}
+                      required
+                      maxLength={1500}
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                    />
+                  </label>
+                  <Alert>
+                    <AlertDescription>{audience}</AlertDescription>
+                  </Alert>
+                  {dirty && (
+                    <div className="actions">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          completed.current = true;
+                          drafts.delete(key);
+                          timeline();
+                        }}
+                      >
+                        Discard draft
+                      </Button>
+                    </div>
+                  )}
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="hidden below-1050px:inline-flex"
+                    onClick={() => {
+                      preview.current?.focus();
+                      preview.current?.scrollIntoView();
+                    }}
+                  >
+                    Preview
+                  </Button>
+                </>
+              )}
+            </CardContent>
+          </Card>
         </ActionForm>
         <div className="monitor-side">
           {canWrite && (
-            <section
-              className="card [&_p]:whitespace-pre-wrap"
+            <Card
+              className="[&_p]:whitespace-pre-wrap"
               tabIndex={-1}
               ref={preview}
             >
-              <div className="table-header">
-                <h2 className="card-title">Preview</h2>
-                <small>{data.page.enabled ? 'Status page' : 'Draft'}</small>
-              </div>
-              <div className="card-body [&>:is(small,strong)]:block [&>:is(small,strong)]:[overflow-wrap:anywhere] [&>small+strong]:mt-2">
+              <CardHeader>
+                <CardTitle>Preview</CardTitle>
+                <CardAction>
+                  <small>{data.page.enabled ? 'Status page' : 'Draft'}</small>
+                </CardAction>
+              </CardHeader>
+              <CardContent className="[&>:is(small,strong)]:block [&>:is(small,strong)]:[overflow-wrap:anywhere] [&>small+strong]:mt-2">
                 <small>{data.page.title}</small>
                 {severity && source && <strong>{headline}</strong>}
                 {service && (
@@ -592,13 +626,13 @@ export function PostStatus({
                       : 'An incident does not change the check result.'}
                   </p>
                 )}
-                <article className="grid gap-[.9rem] mt-3.5 p-4 bg-background border border-line border-l-3 border-l-(--console-purple)">
+                <article className="grid gap-[.9rem] mt-3.5 p-4 bg-background">
                   <div className="actions">
-                    <Pill state={state} />
+                    <StatusBadge state={state} />
                     {severity && (
-                      <Pill state={severity}>
+                      <StatusBadge state={severity}>
                         {severity.charAt(0).toUpperCase() + severity.slice(1)}
-                      </Pill>
+                      </StatusBadge>
                     )}
                   </div>
                   <h3>{item?.title || title || 'Incident title'}</h3>
@@ -613,25 +647,31 @@ export function PostStatus({
                 >
                   Back to message
                 </Button>
-              </div>
-            </section>
+              </CardContent>
+            </Card>
           )}
           {item && (
-            <section className="card card-body">
-              <div className="history-heading">
-                <h2 className="card-title">Previous updates</h2>
-                <DiagnosticCopy report={incidentReport(item)} />
-              </div>
-              <ol className="grid gap-2.5 list-none p-0 m-[0_0_1rem] [&_li]:border-b [&_li]:border-b-line [&_li]:pb-2.5 [&_p]:mt-1 [&_p]:whitespace-pre-wrap [&_p]:[overflow-wrap:anywhere]">
-                {item.updates.map((u, i) => (
-                  <li key={i}>
-                    <strong>{stateNames[u.state] ?? u.state}</strong>{' '}
-                    <small>{time(u.time)}</small>
-                    <p>{u.message}</p>
-                  </li>
-                ))}
-              </ol>
-            </section>
+            <Card>
+              <CardHeader>
+                <CardTitle>Previous updates</CardTitle>
+                <CardAction>
+                  <DiagnosticCopy report={incidentReport(item)} />
+                </CardAction>
+              </CardHeader>
+              <CardContent>
+                <ol className="grid gap-2.5 list-none p-0 m-0 [&_li]:border-b [&_li]:border-b-line [&_li]:pb-2.5 [&_li:last-child]:border-b-0 [&_li:last-child]:pb-0 [&_p]:mt-1 [&_p]:whitespace-pre-wrap [&_p]:[overflow-wrap:anywhere]">
+                  {item.updates.map((u, i) => (
+                    <li key={i}>
+                      <strong className={updateInk[u.state]}>
+                        {stateNames[u.state] ?? u.state}
+                      </strong>{' '}
+                      <small>{time(u.time)}</small>
+                      <p>{u.message}</p>
+                    </li>
+                  ))}
+                </ol>
+              </CardContent>
+            </Card>
           )}
         </div>
       </div>

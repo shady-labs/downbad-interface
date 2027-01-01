@@ -13,6 +13,9 @@ import {
 import { SuggestPasskey } from './SuggestPasskey.tsx';
 import { Button } from '../../ui/shadcn/button.tsx';
 import { Input } from '../../ui/shadcn/input.tsx';
+import { Label } from '../../ui/shadcn/label.tsx';
+import { Alert } from '../../ui/shadcn/alert.tsx';
+import { Card } from '../../ui/shadcn/card.tsx';
 
 type View =
   | { step: 'working' }
@@ -63,7 +66,7 @@ export default function GitHubReturn({
         <Brand />
         <ThemeButton />
       </div>
-      <section className="card card-body" aria-live="polite">
+      <Card aria-live="polite">
         <small>GITHUB SIGN-IN</small>
         {view.step === 'working' ? (
           <p role="status">Confirming with GitHub…</p>
@@ -80,11 +83,14 @@ export default function GitHubReturn({
                 ? 'GitHub sign-in cancelled.'
                 : 'Couldn’t sign in with GitHub.'}
             </h1>
-            <p role="alert">
+            <Alert
+              variant={view.step === 'cancelled' ? 'default' : 'destructive'}
+              role="alert"
+            >
               {view.step === 'cancelled'
                 ? 'Nothing changed. Choose another way to sign in, or try GitHub again.'
                 : view.message}
-            </p>
+            </Alert>
             <Button asChild variant="primary">
               <a href="/app?login">Back to sign-in</a>
             </Button>
@@ -121,7 +127,7 @@ export default function GitHubReturn({
                 settle({ ...result, purpose: 'sign-in' });
               }}
             >
-              <label>
+              <Label className="grid items-stretch">
                 Workspace name
                 <Input
                   name="name"
@@ -129,8 +135,8 @@ export default function GitHubReturn({
                   placeholder="My team"
                   required
                 />
-              </label>
-              <label>
+              </Label>
+              <Label className="grid items-stretch">
                 Username
                 <Input
                   name="handle"
@@ -142,11 +148,11 @@ export default function GitHubReturn({
                   placeholder="your-name"
                   required
                 />
-              </label>
+              </Label>
             </ActionForm>
           </>
         )}
-      </section>
+      </Card>
     </main>
   );
 }

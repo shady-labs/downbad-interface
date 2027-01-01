@@ -64,8 +64,6 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 1rem;
   font-size: 0.86rem;
 }
 .demo-tools div {

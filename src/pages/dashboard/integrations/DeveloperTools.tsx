@@ -6,21 +6,27 @@ import { LastTool } from './Connections.tsx';
 import { machinePrompt } from '../../../shared/machine.ts';
 import { useEffect, useRef, useState } from 'react';
 import { ActionForm, field } from '../../../components/forms.tsx';
-import { Dropdown, Option } from '../../../ui/controls.tsx';
 import {
   explorerPaths,
   inspectDeveloperApi,
   type Request,
 } from '../../../shared/http.ts';
 import { Button } from '../../../ui/shadcn/button.tsx';
-import { Input } from '../../../ui/shadcn/input.tsx';
-
-// Segmented tab buttons shared by the Integrations groups and the MCP connection method.
-export const tabGroup = `flex flex-wrap gap-[.3rem] my-4 [&_button]:[background:var(--panel)] [&_button]:border-line [&_button]:text-muted
-  [&_button:hover]:text-text [&_button:hover]:border-line-strong [&_button[aria-pressed=true]]:text-text
-  [&_button[aria-pressed=true]]:border-(--console-purple) [&_button[aria-pressed=true]]:[box-shadow:inset_0_-2px_var(--action-fill)]
-  [&_button[aria-pressed=true]]:[background:color-mix(in_srgb,var(--console-purple)_12%,var(--panel))]
-  below-34rem:[&_[data-slot=button]]:text-[.75rem] below-34rem:[&_[data-slot=button]]:p-[.35rem]`;
+import { Input, NativeSelect } from '../../../ui/shadcn/input.tsx';
+import { Label } from '../../../ui/shadcn/label.tsx';
+import { Card, CardTitle } from '../../../ui/shadcn/card.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '../../../ui/shadcn/tabs.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  DisclosureTrigger,
+} from '../../../ui/shadcn/collapsible.tsx';
 
 function ReadTest({
   api,
@@ -66,7 +72,7 @@ function ReadTest({
         {demo ? (
           <p className="hint">Simulated response · no credentials required</p>
         ) : (
-          <label>
+          <Label className="grid">
             Developer key for this request
             <Input
               ref={input}
@@ -77,17 +83,19 @@ function ReadTest({
               autoComplete="off"
               spellCheck={false}
             />
-          </label>
+          </Label>
         )}
       </ActionForm>
       {result && (
-        <div>
-          <p role="status">
-            {demo ? 'Demo' : 'Key accepted'} ·{' '}
-            {mcp ? 'Available tools' : 'Response'}
-          </p>
+        <div className="grid gap-2">
+          <Alert role="status">
+            <AlertDescription className="text-text">
+              {demo ? 'Demo' : 'Key accepted'} ·{' '}
+              {mcp ? 'Available tools' : 'Response'}
+            </AlertDescription>
+          </Alert>
           <pre
-            className="p-[.8rem] m-0 bg-background border border-line [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] whitespace-pre-wrap max-h-[24rem] overflow-auto"
+            className="p-[.8rem] m-0 bg-background [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] whitespace-pre-wrap max-h-[24rem] overflow-auto"
             tabIndex={0}
           >
             {result}
@@ -102,22 +110,22 @@ export function Explorer({ api, demo }: { api: Request; demo: boolean }) {
   const [path, setPath] = useState<string>(explorerPaths[0]);
   const resource = path.split('/')[2] ?? '';
   return (
-    <section className="card card-body dev-tools">
-      <h2>API explorer</h2>
+    <Card className="dev-tools px-5">
+      <CardTitle>API explorer</CardTitle>
       <p>
         Try a read using your key’s permissions.{' '}
         <a href="/openapi.json">OpenAPI ↗</a>
       </p>
-      <label>
+      <Label className="grid">
         Endpoint
-        <Dropdown value={path} onValueChange={setPath}>
+        <NativeSelect value={path} onChange={(e) => setPath(e.target.value)}>
           {explorerPaths.map((value) => (
-            <Option key={value} value={value}>
+            <option key={value} value={value}>
               GET {value}
-            </Option>
+            </option>
           ))}
-        </Dropdown>
-      </label>
+        </NativeSelect>
+      </Label>
       <p className="hint">
         {path === '/v1/workspace'
           ? 'Any developer key'
@@ -138,7 +146,7 @@ export function Explorer({ api, demo }: { api: Request; demo: boolean }) {
         }
       />
       <ReadTest key={path} api={api} demo={demo} path={path} />
-    </section>
+    </Card>
   );
 }
 
@@ -205,59 +213,45 @@ export function MCP({
           : 'max-w-[46rem]'
       }
     >
-      <section className="card card-body dev-tools">
-        <h2>Connect an assistant</h2>
+      <Card className="dev-tools px-5">
+        <CardTitle>Connect an assistant</CardTitle>
         <p>
           MCP lets an assistant read the project data you allow. Machine
           monitoring works independently.
         </p>
-        <label>
+        <Label className="grid">
           Which client do you use?
-          <Dropdown value={client} onValueChange={setClient}>
+          <NativeSelect
+            value={client}
+            onChange={(e) => setClient(e.target.value)}
+          >
             {['Codex', 'Claude Code', 'Cursor'].map((value) => (
-              <Option key={value} value={value}>
+              <option key={value} value={value}>
                 {value}
-              </Option>
+              </option>
             ))}
-          </Dropdown>
-        </label>
+          </NativeSelect>
+        </Label>
         {!expanded ? (
           <div className="actions">
             <Button variant="primary" onClick={() => setExpanded(true)}>
               Show {client} setup
             </Button>
-            <Button asChild variant="ghost">
+            <Button asChild variant="tertiary">
               <a href="#infrastructure">View servers</a>
             </Button>
           </div>
         ) : (
           <>
-            <div
-              className={tabGroup}
-              role="group"
-              aria-label="Connection method"
+            <Tabs
+              value={hosted ? 'hosted' : 'local'}
+              onValueChange={(value) => setHosted(value === 'hosted')}
             >
-              <Button
-                type="button"
-                variant="plain"
-                size="sm"
-                aria-pressed={!hosted}
-                onClick={() => setHosted(false)}
-              >
-                Local CLI
-              </Button>
-              <Button
-                type="button"
-                variant="plain"
-                size="sm"
-                aria-pressed={hosted}
-                onClick={() => setHosted(true)}
-              >
-                Hosted HTTP
-              </Button>
-            </div>
-            {hosted ? (
-              <div className="dev-tools" key={client}>
+              <TabsList aria-label="Connection method">
+                <TabsTrigger value="local">Local CLI</TabsTrigger>
+                <TabsTrigger value="hosted">Hosted HTTP</TabsTrigger>
+              </TabsList>
+              <TabsContent value="hosted" className="dev-tools" key={client}>
                 <p>
                   Set <code>DOWNBAD_TOKEN</code> to a{' '}
                   <a href="#developers?api">read-only key</a> for {client}. Keep
@@ -271,21 +265,26 @@ export function MCP({
                       : '.mcp.json'}
                 </strong>
                 <CodeSnippet code={code} />
-                <details>
-                  <summary>Check key permissions</summary>
-                  <p>
-                    Lists available tools at <code>{url}</code>. Only a call
-                    from your assistant verifies tool use.
-                  </p>
-                  <ReadTest api={api} demo={demo} path="/mcp" />
-                </details>
-              </div>
-            ) : (
-              <>
-                <details>
-                  <summary>Install the CLI for {client}</summary>
-                  <CLI demo={demo} assistant={client} />
-                </details>
+                <Collapsible>
+                  <DisclosureTrigger>Check key permissions</DisclosureTrigger>
+                  <CollapsibleContent className="grid gap-3">
+                    <p>
+                      Lists available tools at <code>{url}</code>. Only a call
+                      from your assistant verifies tool use.
+                    </p>
+                    <ReadTest api={api} demo={demo} path="/mcp" />
+                  </CollapsibleContent>
+                </Collapsible>
+              </TabsContent>
+              <TabsContent value="local" className="dev-tools">
+                <Collapsible>
+                  <DisclosureTrigger>
+                    Install the CLI for {client}
+                  </DisclosureTrigger>
+                  <CollapsibleContent>
+                    <CLI demo={demo} assistant={client} />
+                  </CollapsibleContent>
+                </Collapsible>
                 <p>
                   Already installed? Run this command once and review the
                   project and permissions in your browser.
@@ -296,15 +295,15 @@ export function MCP({
                   <code>downbad</code> with <code>mcp</code> as its only
                   argument.
                 </p>
-              </>
-            )}
+              </TabsContent>
+            </Tabs>
             <a href="/docs#mcp">MCP setup guide ↗</a>
           </>
         )}
-      </section>
+      </Card>
       {expanded && (
-        <section className="card card-body dev-tools">
-          <h2>Verify in {client}</h2>
+        <Card className="dev-tools px-5">
+          <CardTitle>Verify in {client}</CardTitle>
           <p>
             Ask your assistant to run this check. Match its time and tool name
             to your credential below.
@@ -321,6 +320,7 @@ export function MCP({
                 type="button"
                 variant="secondary"
                 size="sm"
+                className="self-start"
                 onClick={refresh}
               >
                 Refresh tool use
@@ -344,10 +344,12 @@ export function MCP({
               </small>
             </>
           )}
-          <a href={hosted ? '#developers?api' : '#developers?connections'}>
-            {hosted ? 'Review keys' : 'Review connections'}
-          </a>
-        </section>
+          <Button asChild variant="tertiary" className="self-start">
+            <a href={hosted ? '#developers?api' : '#developers?connections'}>
+              {hosted ? 'Review keys' : 'Review connections'}
+            </a>
+          </Button>
+        </Card>
       )}
     </div>
   );
@@ -398,12 +400,12 @@ export function Guide({
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,23rem),1fr))] gap-4 below-34rem:gap-0">
       {guides()[section].map(([title, text, code, anchor]) => (
-        <section className="card card-body dev-tools" key={title}>
-          <h2>{title}</h2>
+        <Card className="dev-tools px-5" key={title}>
+          <CardTitle>{title}</CardTitle>
           <p>{text}</p>
           <CodeSnippet code={code} />
           <a href={'/docs#' + anchor}>Read the guide ↗</a>
-        </section>
+        </Card>
       ))}
     </div>
   );

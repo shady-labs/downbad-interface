@@ -1,3 +1,4 @@
+import { StatusBadge } from '../../../components/StatusBadge.tsx';
 import { sourceName } from '../alerts/alertIdentity.ts';
 import { ReviewHistory } from './ReviewHistory.tsx';
 import { useCallback, useState } from 'react';
@@ -6,12 +7,11 @@ import type {
   Monitor,
   Service,
   Page,
-  Theme,
 } from '../../../shared/contracts.ts';
 import type { Request } from '../../../shared/http.ts';
 import { ActionForm } from '../../../components/forms.tsx';
 import { Heading } from '../../../components/layout.tsx';
-import { Loading, Pill } from '../../../ui/feedback.tsx';
+import { Loading } from '../../../ui/feedback.tsx';
 import { stateNames } from '../../../shared/statusSummary.ts';
 import { time } from '../../../shared/time.ts';
 import {
@@ -19,11 +19,18 @@ import {
   serviceIncident,
   summary,
 } from '../../../shared/statusSummary.ts';
-import { Dropdown, Option } from '../../../ui/controls.tsx';
 import { useResource } from '../../../shared/useResource.ts';
 import type { StatusData } from './PostStatus.tsx';
 import { Button } from '../../../ui/shadcn/button.tsx';
-import { Input, Textarea } from '../../../ui/shadcn/input.tsx';
+import { Input, NativeSelect, Textarea } from '../../../ui/shadcn/input.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import { Card, CardContent, CardTitle } from '../../../ui/shadcn/card.tsx';
+import { Checkbox } from '../../../ui/shadcn/checkbox.tsx';
+import { Label } from '../../../ui/shadcn/label.tsx';
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from '../../../ui/shadcn/toggle-group.tsx';
 
 export type StatusAction =
   | { kind: 'component'; item?: Service }
@@ -81,11 +88,13 @@ function AddService({
   const manual =
     !!current || (manualChoice ?? (!error && checks?.items.length === 0));
   const audience = (
-    <p className="post-audience">
-      {data.page.enabled
-        ? 'Anyone with the link can see saved changes immediately.'
-        : 'Only this project can see the draft until it’s published.'}
-    </p>
+    <Alert>
+      <AlertDescription>
+        {data.page.enabled
+          ? 'Anyone with the link can see saved changes immediately.'
+          : 'Only this project can see the draft until it’s published.'}
+      </AlertDescription>
+    </Alert>
   );
   const existing = all(data);
   const similar = [...data.services.items, ...(checks?.items ?? [])].find(
@@ -94,160 +103,195 @@ function AddService({
       normalized(s.name) === normalized(manual ? name : (choice?.name ?? '')),
   );
   const duplicate = similar && (
-    <label
-      key={similar.id + name + choice?.id}
-      className="checkbox post-audience"
-    >
-      <Input type="checkbox" required />A service or monitor named{' '}
-      {similar.name} already exists. I want a separate listing.
-    </label>
+    <Alert variant="attention" key={similar.id + name + choice?.id}>
+      <AlertDescription>
+        <Label className="font-normal text-text">
+          <Checkbox required />
+          <span>
+            A service or monitor named {similar.name} already exists. I want a
+            separate listing.
+          </span>
+        </Label>
+      </AlertDescription>
+    </Alert>
   );
   return (
     <div className="composer-columns">
-      <div className="card card-body compose-fields">
-        {!current && (
-          <div className="actions">
-            <Button
-              variant="secondary"
-              aria-pressed={!manual}
-              onClick={() => setManual(false)}
+      <Card>
+        <CardContent className="compose-fields">
+          {!current && (
+            <ToggleGroup
+              type="single"
+              aria-label="Service source"
+              value={manual ? 'manual' : 'monitor'}
+              onValueChange={(next) => {
+                if (next) setManual(next === 'manual');
+              }}
             >
-              Use an existing monitor
-            </Button>
-            <Button
-              variant="secondary"
-              aria-pressed={manual}
-              onClick={() => setManual(true)}
-            >
-              Set status manually
-            </Button>
-          </div>
-        )}
-        {error && (
-          <p role="alert">
-            Couldn’t check for matching monitors.{' '}
-            <button onClick={refresh}>Retry</button>
-          </p>
-        )}
-        {!checks && !error && <Loading inline label="Checking monitors…" />}
-        {manual ? (
-          <ActionForm
-            label={current ? 'Save service' : 'Add manual service'}
-            disabled={!checks || !!error}
-            close={close}
-            submit={async (form) => {
-              await verify();
-              await api(
-                '/status-page/components' + (current ? '/' + current.id : ''),
-                current ? 'PATCH' : 'POST',
-                Object.fromEntries(form),
-              );
-              done();
-            }}
-          >
-            <label>
-              Name
-              <Input
-                name="name"
-                required
-                maxLength={80}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </label>
-            {duplicate}
-            <label>
-              Status
-              <Dropdown
-                name="state"
-                defaultValue={current?.state ?? 'operational'}
-              >
-                {['operational', 'degraded', 'down', 'maintenance'].map((v) => (
-                  <Option key={v} value={v}>
-                    {stateNames[v]}
-                  </Option>
-                ))}
-              </Dropdown>
-            </label>
-            {audience}
-          </ActionForm>
-        ) : (
-          <>
-            {checks?.items.map((m) =>
-              existing.some((s) => m.id === s.id) ? (
-                <a
-                  className="link-inline"
-                  key={m.id}
-                  href={'#monitors?monitor=' + encodeURIComponent(m.id)}
-                >
-                  {sourceName(m, checks.items)} · Already listed
-                </a>
-              ) : (
-                <Button
-                  key={m.id}
-                  variant="secondary"
-                  aria-pressed={choice?.id === m.id}
-                  onClick={() => choose(m)}
-                >
-                  {sourceName(m, checks.items)} · {m.type}
+              <ToggleGroupItem value="monitor" className="min-h-11">
+                Use an existing monitor
+              </ToggleGroupItem>
+              <ToggleGroupItem value="manual" className="min-h-11">
+                Set status manually
+              </ToggleGroupItem>
+            </ToggleGroup>
+          )}
+          {error && (
+            <Alert variant="destructive" role="alert">
+              <AlertDescription>
+                <p>Couldn’t check for matching monitors.</p>
+                <Button size="sm" onClick={refresh}>
+                  Retry
                 </Button>
-              ),
-            )}
-            {!error && checks?.items.length === 0 && (
-              <p>
-                No monitors available. Create a monitor or choose manual status.
-              </p>
-            )}
-            {choice && (
-              <ActionForm
-                key={choice.id}
-                label="Add to status page"
-                close={close}
-                submit={async () => {
-                  await verify();
-                  const latest = (
-                    await get(new AbortController().signal)
-                  ).items.find((m) => m.id === choice.id);
-                  if (
-                    !latest ||
-                    latest.name !== choice.name ||
-                    latest.target !== choice.target ||
-                    latest.region !== choice.region ||
-                    latest.type !== choice.type ||
-                    latest.published !== choice.published
-                  )
-                    throw new Error(
-                      'The monitor changed. Go back and review the service again.',
-                    );
-                  await api('/monitors/' + choice.id, 'PATCH', {
-                    published: true,
-                  });
-                  done();
-                }}
-              >
-                <strong>{sourceName(choice, checks?.items ?? [])}</strong>
-                {duplicate}
-                {audience}
-                <label className="checkbox">
-                  <Input required type="checkbox" />
-                  Share this monitor’s name, status, uptime and incident history
-                  on {data.page.title}.
-                </label>
-              </ActionForm>
-            )}
-          </>
-        )}
-      </div>
-      <section className="card card-body compose-fields">
-        <h2 className="card-title">
-          {manual ? 'Manual status' : 'Monitored service'}
-        </h2>
-        <p>
-          {manual
-            ? 'You choose and update the status.'
-            : 'Check results update the status automatically. Public radar visibility is unchanged.'}
-        </p>
-      </section>
+              </AlertDescription>
+            </Alert>
+          )}
+          {!checks && !error && <Loading inline label="Checking monitors…" />}
+          {manual ? (
+            <ActionForm
+              label={current ? 'Save service' : 'Add manual service'}
+              disabled={!checks || !!error}
+              close={close}
+              submit={async (form) => {
+                await verify();
+                await api(
+                  '/status-page/components' + (current ? '/' + current.id : ''),
+                  current ? 'PATCH' : 'POST',
+                  Object.fromEntries(form),
+                );
+                done();
+              }}
+            >
+              <label>
+                Name
+                <Input
+                  name="name"
+                  required
+                  maxLength={80}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </label>
+              {duplicate}
+              <label>
+                Status
+                <NativeSelect
+                  name="state"
+                  defaultValue={current?.state ?? 'operational'}
+                >
+                  {['operational', 'degraded', 'down', 'maintenance'].map(
+                    (v) => (
+                      <option key={v} value={v}>
+                        {stateNames[v]}
+                      </option>
+                    ),
+                  )}
+                </NativeSelect>
+              </label>
+              {audience}
+            </ActionForm>
+          ) : (
+            <>
+              {checks && (
+                <ToggleGroup
+                  type="single"
+                  aria-label="Monitor"
+                  className="w-full flex-col items-stretch"
+                  value={choice?.id ?? ''}
+                  onValueChange={(id) => {
+                    const next = checks.items.find((m) => m.id === id);
+                    if (next) choose(next);
+                  }}
+                >
+                  {checks.items
+                    .filter((m) => !existing.some((s) => m.id === s.id))
+                    .map((m) => (
+                      <ToggleGroupItem
+                        key={m.id}
+                        value={m.id}
+                        className="min-h-11 justify-start whitespace-normal text-left"
+                      >
+                        {sourceName(m, checks.items)} · {m.type}
+                      </ToggleGroupItem>
+                    ))}
+                </ToggleGroup>
+              )}
+              {checks?.items
+                .filter((m) => existing.some((s) => m.id === s.id))
+                .map((m) => (
+                  <Button
+                    key={m.id}
+                    asChild
+                    variant="ghost"
+                    size="sm"
+                    className="justify-start whitespace-normal"
+                  >
+                    <a href={'#monitors?monitor=' + encodeURIComponent(m.id)}>
+                      {sourceName(m, checks.items)} · Already listed
+                    </a>
+                  </Button>
+                ))}
+              {!error && checks?.items.length === 0 && (
+                <p>
+                  No monitors available. Create a monitor or choose manual
+                  status.
+                </p>
+              )}
+              {choice && (
+                <ActionForm
+                  key={choice.id}
+                  label="Add to status page"
+                  close={close}
+                  submit={async () => {
+                    await verify();
+                    const latest = (
+                      await get(new AbortController().signal)
+                    ).items.find((m) => m.id === choice.id);
+                    if (
+                      !latest ||
+                      latest.name !== choice.name ||
+                      latest.target !== choice.target ||
+                      latest.region !== choice.region ||
+                      latest.type !== choice.type ||
+                      latest.published !== choice.published
+                    )
+                      throw new Error(
+                        'The monitor changed. Go back and review the service again.',
+                      );
+                    await api('/monitors/' + choice.id, 'PATCH', {
+                      published: true,
+                    });
+                    done();
+                  }}
+                >
+                  <strong>{sourceName(choice, checks?.items ?? [])}</strong>
+                  {duplicate}
+                  {audience}
+                  <Label className="font-normal">
+                    <Checkbox required />
+                    <span>
+                      Share this monitor’s name, status, uptime and incident
+                      history on {data.page.title}.
+                    </span>
+                  </Label>
+                </ActionForm>
+              )}
+            </>
+          )}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent className="compose-fields">
+          <CardTitle>
+            {manual ? 'Manual status' : 'Monitored service'}
+          </CardTitle>
+          <p>
+            {manual
+              ? 'You choose and update the status.'
+              : 'Check results update the status automatically. Public radar visibility is unchanged.'}
+          </p>
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -330,209 +374,238 @@ export function StatusReview(props: Props) {
   return (
     <div className="detail-view">
       {draftPreview ? (
-        <button className="link-inline" onClick={() => preview(false)}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="justify-self-start"
+          onClick={() => preview(false)}
+        >
           ← Back to settings
-        </button>
+        </Button>
       ) : (
-        <button className="link-inline" onClick={close}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="justify-self-start"
+          onClick={close}
+        >
           ← Back to Status pages
-        </button>
+        </Button>
       )}
       <Heading title={title} description={page.path} />
       {stale && (
-        <section className="card card-body" role="alert">
-          <p>The page changed. Review the latest version before continuing.</p>
-          {visibleReview && !draftPreview ? (
-            <ActionForm
-              label="Review latest"
-              submit={async () => {
-                const latest = await load(new AbortController().signal);
-                setInitial(content(latest));
-                setChanged(false);
-                refresh();
-                window.scrollTo(0, 0);
-              }}
-            >
-              <small>Check the audience and history again.</small>
-            </ActionForm>
-          ) : (
-            <Button variant="secondary" onClick={close}>
-              Return to Status pages
-            </Button>
-          )}
-        </section>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>
+            <p>
+              The page changed. Review the latest version before continuing.
+            </p>
+            {visibleReview && !draftPreview ? (
+              <ActionForm
+                label="Review latest"
+                submit={async () => {
+                  const latest = await load(new AbortController().signal);
+                  setInitial(content(latest));
+                  setChanged(false);
+                  refresh();
+                  window.scrollTo(0, 0);
+                }}
+              >
+                <small>Check the audience and history again.</small>
+              </ActionForm>
+            ) : (
+              <Button variant="secondary" onClick={close}>
+                Return to Status pages
+              </Button>
+            )}
+          </AlertDescription>
+        </Alert>
       )}
       {mode.kind === 'component' ? (
         <AddService {...props} verify={verify} />
       ) : settings ? (
-        <section className="card card-body compose-fields">
-          <ActionForm
-            label="Save settings"
-            disabled={stale}
-            close={close}
-            submit={() => save()}
-          >
-            <label>
-              Page title
-              <Input
-                name="title"
-                required
-                maxLength={80}
-                value={draft.title}
-                onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-              />
-            </label>
-            <label>
-              Description
-              <Textarea
-                name="description"
-                rows={3}
-                maxLength={240}
-                value={draft.description}
-                onChange={(e) =>
-                  setDraft({ ...draft, description: e.target.value })
-                }
-              />
-            </label>
-            <label>
-              Public page theme
-              <Dropdown
-                name="theme"
-                value={draft.theme}
-                onValueChange={(theme) =>
-                  setDraft({ ...draft, theme: theme as Theme })
-                }
-              >
-                <Option value="light">Light</Option>
-                <Option value="graphite">Night</Option>
-              </Dropdown>
-            </label>
-            <p>
-              {page.enabled
-                ? 'Saved design changes are public immediately.'
-                : 'Saving keeps this page private.'}
-            </p>
-          </ActionForm>
-          <div className="actions">
-            <Button
-              variant="secondary"
-              onClick={() => (dirty ? preview(true) : review())}
+        <Card>
+          <CardContent className="compose-fields">
+            <ActionForm
+              label="Save settings"
+              disabled={stale}
+              close={close}
+              submit={() => save()}
             >
-              {dirty
-                ? 'Preview changes'
-                : page.enabled
-                  ? 'Preview saved page'
-                  : 'Review publication'}
-            </Button>
-            {page.enabled && !demo && !dirty && (
-              <Button variant="ghost" onClick={unpublish}>
-                Unpublish
+              <label>
+                Page title
+                <Input
+                  name="title"
+                  required
+                  maxLength={80}
+                  value={draft.title}
+                  onChange={(e) =>
+                    setDraft({ ...draft, title: e.target.value })
+                  }
+                />
+              </label>
+              <label>
+                Description
+                <Textarea
+                  name="description"
+                  rows={3}
+                  maxLength={240}
+                  value={draft.description}
+                  onChange={(e) =>
+                    setDraft({ ...draft, description: e.target.value })
+                  }
+                />
+              </label>
+              <label>
+                Public page theme
+                <NativeSelect
+                  name="theme"
+                  value={draft.theme}
+                  onChange={(e) => {
+                    const theme = e.target.value;
+                    if (theme === 'light' || theme === 'graphite')
+                      setDraft({ ...draft, theme });
+                  }}
+                >
+                  <option value="light">Light</option>
+                  <option value="graphite">Night</option>
+                </NativeSelect>
+              </label>
+              <p>
+                {page.enabled
+                  ? 'Saved design changes are public immediately.'
+                  : 'Saving keeps this page private.'}
+              </p>
+            </ActionForm>
+            <div className="actions">
+              <Button
+                variant="secondary"
+                onClick={() => (dirty ? preview(true) : review())}
+              >
+                {dirty
+                  ? 'Preview changes'
+                  : page.enabled
+                    ? 'Preview saved page'
+                    : 'Review publication'}
               </Button>
-            )}
-          </div>
-        </section>
+              {page.enabled && !demo && !dirty && (
+                <Button variant="ghost" onClick={unpublish}>
+                  Unpublish
+                </Button>
+              )}
+            </div>
+          </CardContent>
+        </Card>
       ) : (
         <>
           {draftPreview && (
-            <p role="status">Unsaved preview · Only visible here.</p>
+            <Alert variant="info" role="status">
+              <AlertDescription>
+                Unsaved preview · Only visible here.
+              </AlertDescription>
+            </Alert>
           )}
-          <section
-            className="card card-body compose-fields status-review"
-            data-theme={page.theme}
-          >
-            <h2>{page.title}</h2>
-            <p>{page.description}</p>
-            <h3>{summary({ components, incidents })[1]}</h3>
-            {components.map((item) => (
-              <div key={item.id} className="history-heading">
-                <strong>{item.name}</strong>
-                {serviceIncident(item, incidents) && (
-                  <span>
-                    Reported · {serviceIncident(item, incidents)?.title}
-                  </span>
-                )}
-                <Pill state={item.state} />
-              </div>
-            ))}
-            {!!data.services.monitors.length && !unpublishing && (
-              <ReviewHistory
-                api={api}
-                monitors={data.services.monitors}
-                demo={demo}
-              />
-            )}
-            <h3>Incident history</h3>
-            {incidents.length === 0 && <p>No incidents yet.</p>}
-            {incidents.map((item) => (
-              <article key={item.id}>
-                <div className="history-heading">
-                  <strong>{item.title}</strong>
-                  <Pill state={item.state} />
+          <Card className="status-review" data-theme={page.theme}>
+            <CardContent className="compose-fields">
+              <h2>{page.title}</h2>
+              <p>{page.description}</p>
+              <h3>{summary({ components, incidents })[1]}</h3>
+              {components.map((item) => (
+                <div key={item.id} className="history-heading">
+                  <strong>{item.name}</strong>
+                  {serviceIncident(item, incidents) && (
+                    <span>
+                      Reported · {serviceIncident(item, incidents)?.title}
+                    </span>
+                  )}
+                  <StatusBadge state={item.state} />
                 </div>
-                <small>
-                  {components.find((s) => s.id === affectedService(item))
-                    ?.name ?? 'Page-wide'}
-                </small>
-                <ol className="grid gap-2.5 list-none p-0 m-[0_0_1rem] [&_li]:border-b [&_li]:border-b-line [&_li]:pb-2.5 [&_p]:mt-1 [&_p]:whitespace-pre-wrap [&_p]:[overflow-wrap:anywhere]">
-                  {[...item.updates]
-                    .sort((a, b) => b.time - a.time)
-                    .map((u, i) => (
-                      <li key={i}>
-                        <small>
-                          {time(u.time)} · {stateNames[u.state]}
-                        </small>
-                        <p>{u.message}</p>
-                      </li>
-                    ))}
-                </ol>
-              </article>
-            ))}
-          </section>
+              ))}
+              {!!data.services.monitors.length && !unpublishing && (
+                <ReviewHistory
+                  api={api}
+                  monitors={data.services.monitors}
+                  demo={demo}
+                />
+              )}
+              <h3>Incident history</h3>
+              {incidents.length === 0 && <p>No incidents yet.</p>}
+              {incidents.map((item) => (
+                <article key={item.id}>
+                  <div className="history-heading">
+                    <strong>{item.title}</strong>
+                    <StatusBadge state={item.state} />
+                  </div>
+                  <small>
+                    {components.find((s) => s.id === affectedService(item))
+                      ?.name ?? 'Page-wide'}
+                  </small>
+                  <ol className="grid gap-2.5 list-none p-0 m-[0_0_1rem] [&_li]:border-b [&_li]:border-b-line [&_li]:pb-2.5 [&_p]:mt-1 [&_p]:whitespace-pre-wrap [&_p]:[overflow-wrap:anywhere]">
+                    {[...item.updates]
+                      .sort((a, b) => b.time - a.time)
+                      .map((u, i) => (
+                        <li key={i}>
+                          <small>
+                            {time(u.time)} · {stateNames[u.state]}
+                          </small>
+                          <p>{u.message}</p>
+                        </li>
+                      ))}
+                  </ol>
+                </article>
+              ))}
+            </CardContent>
+          </Card>
           {draftPreview && !page.enabled && !stale && (
-            <section className="card card-body">
-              <ActionForm
-                label="Save and review"
-                submit={() => save(true)}
-                close={() => preview(false)}
-              >
-                <p>
-                  This saves a private draft. Publishing requires another
-                  confirmation.
-                </p>
-              </ActionForm>
-            </section>
+            <Card>
+              <CardContent>
+                <ActionForm
+                  label="Save and review"
+                  submit={() => save(true)}
+                  close={() => preview(false)}
+                >
+                  <p>
+                    This saves a private draft. Publishing requires another
+                    confirmation.
+                  </p>
+                </ActionForm>
+              </CardContent>
+            </Card>
           )}
           {!draftPreview &&
             !stale &&
             !demo &&
             (!page.enabled || unpublishing) && (
-              <section className="card card-body">
-                <ActionForm
-                  label={unpublishing ? 'Unpublish page' : 'Publish page'}
-                  close={close}
-                  submit={async () => {
-                    await verify();
-                    await api('/status-page', 'PATCH', {
-                      enabled: !unpublishing,
-                    });
-                    done();
-                  }}
-                >
-                  {unpublishing ? (
-                    <p>
-                      The public page will become unavailable. Monitoring and
-                      radar continue.
-                    </p>
-                  ) : (
-                    <label className="checkbox">
-                      <Input type="checkbox" required />
-                      Anyone with the link can see these services, their uptime
-                      and all included incident updates. I reviewed the audience
-                      and history.
-                    </label>
-                  )}
-                </ActionForm>
-              </section>
+              <Card>
+                <CardContent>
+                  <ActionForm
+                    label={unpublishing ? 'Unpublish page' : 'Publish page'}
+                    close={close}
+                    submit={async () => {
+                      await verify();
+                      await api('/status-page', 'PATCH', {
+                        enabled: !unpublishing,
+                      });
+                      done();
+                    }}
+                  >
+                    {unpublishing ? (
+                      <p>
+                        The public page will become unavailable. Monitoring and
+                        radar continue.
+                      </p>
+                    ) : (
+                      <Label className="font-normal">
+                        <Checkbox required />
+                        <span>
+                          Anyone with the link can see these services, their
+                          uptime and all included incident updates. I reviewed
+                          the audience and history.
+                        </span>
+                      </Label>
+                    )}
+                  </ActionForm>
+                </CardContent>
+              </Card>
             )}
         </>
       )}

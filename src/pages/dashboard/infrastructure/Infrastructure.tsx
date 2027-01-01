@@ -1,5 +1,6 @@
+import { ProblemBadge } from '../../../components/StatusBadge.tsx';
 import { shareOrigin } from '../../../shared/brand.ts';
-import { AgentReport } from './AgentReport.tsx';
+import { AgentLine, AgentReport } from './AgentReport.tsx';
 import {
   query,
   describeMonitor,
@@ -25,7 +26,7 @@ import {
 } from 'react';
 import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
 import { Heading } from '../../../components/layout.tsx';
-import { Loading, ProblemPill } from '../../../ui/feedback.tsx';
+import { Loading } from '../../../ui/feedback.tsx';
 import type { List, Server, Monitor } from '../../../shared/contracts.ts';
 import { ServerMetrics, latestUsage } from './ServerMetrics.tsx';
 import { usageTone } from '../../../ui/BlockGraph.tsx';
@@ -42,9 +43,27 @@ import type { FeatureProps } from '../contracts.ts';
 import { Button } from '../../../ui/shadcn/button.tsx';
 import { Dialog } from '../../../ui/shadcn/dialog.tsx';
 import { Input, Textarea } from '../../../ui/shadcn/input.tsx';
+import { Card, CardTitle } from '../../../ui/shadcn/card.tsx';
+import { Checkbox } from '../../../ui/shadcn/checkbox.tsx';
+import { Label } from '../../../ui/shadcn/label.tsx';
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from '../../../ui/shadcn/toggle-group.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  DisclosureTrigger,
+} from '../../../ui/shadcn/collapsible.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
 
 type Dialog = 'add' | { name: string; command: string; system: System };
 // The embed builder is off the first screen, so it loads when opened.
+
+// A setup destination, with an arrow at the end.
+const destination =
+  "w-full justify-between px-4 py-3 text-left font-semibold whitespace-normal after:content-['→']";
+
 const Embed = lazy(() => import('./Embed.tsx'));
 
 export default function Infrastructure({
@@ -193,10 +212,10 @@ export default function Infrastructure({
       ),
     [data],
   );
-  const selected = choosing
-    ? undefined
-    : selection === null
-      ? servers[0]
+  // The list is a page of its own; a server opens only from its route.
+  const selected =
+    choosing || selection === null
+      ? undefined
       : servers.find((server) => server.id === selection);
   const matching = servers.filter((s) =>
     s.name.toLowerCase().includes(search.toLowerCase()),
@@ -212,17 +231,6 @@ export default function Infrastructure({
   useEffect(() => {
     if (remove && !valid) confirm(undefined);
   }, [remove, valid]);
-  useEffect(() => {
-    if (
-      selected &&
-      selection === null &&
-      !dialog &&
-      location.hash === '#infrastructure'
-    ) {
-      history.replaceState(history.state, '', serverRoute(selected.id));
-      setSelection(selected.id);
-    }
-  }, [selected, selection, dialog]);
   const match =
     updates &&
     !dialog &&
@@ -263,34 +271,84 @@ export default function Infrastructure({
           : '');
   return (
     <>
-      <Heading
-        title="Servers"
-        description={
-          servers.length
-            ? servers.length +
-              (servers.length === 1 ? ' machine · ' : ' machines · ') +
-              (error
-                ? 'Status unavailable'
-                : servers.filter((s) =>
-                    ['online', 'warning', 'attention'].includes(s.state),
-                  ).length + ' reporting')
-            : 'Connect a Windows, macOS or Linux machine.'
-        }
-      >
-        <Button variant="primary" onClick={() => setupServer()}>
-          Add server
-        </Button>
-      </Heading>
+      {selected ? (
+        <Heading
+          title={selected.name}
+          trail={selected.name}
+          description={
+            sample ? (
+              <AgentLine server={selected} sample={sample} />
+            ) : (
+              'Waiting for the first agent report.'
+            )
+          }
+        >
+          {agentAttention && (
+            <Button
+              variant="secondary"
+              disabled={!!error}
+              onClick={() =>
+                manage({ workspace, id: selected.id, name: selected.name })
+              }
+            >
+              {agentLabel}
+            </Button>
+          )}
+          {sample && (
+            <Button asChild variant="secondary">
+              <a href={'#alerts?server=' + encodeURIComponent(selected.id)}>
+                Review alerts
+              </a>
+            </Button>
+          )}
+        </Heading>
+      ) : (
+        <Heading
+          title="Servers"
+          description={
+            servers.length ? (
+              <>
+                {servers.length +
+                  (servers.length === 1 ? ' machine · ' : ' machines · ')}
+                {error ? (
+                  'Status unavailable'
+                ) : (
+                  <span className="text-healthy-ink">
+                    {servers.filter((s) =>
+                      ['online', 'warning', 'attention'].includes(s.state),
+                    ).length + ' reporting'}
+                  </span>
+                )}
+              </>
+            ) : (
+              'Connect a Windows, macOS or Linux machine.'
+            )
+          }
+        >
+          <Button variant="primary" onClick={() => setupServer()}>
+            Add server
+          </Button>
+        </Heading>
+      )}
       {error && (
-        <p role="alert">
-          {error} <button onClick={refresh}>Retry</button>
-        </p>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription className="flex flex-wrap items-center gap-2">
+            {error}
+            <Button variant="secondary" size="sm" onClick={refresh}>
+              Retry
+            </Button>
+          </AlertDescription>
+        </Alert>
       )}
       {!data && !error && <Loading inline label="Loading infrastructure…" />}
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <Alert role="status">
+          <AlertDescription className="text-text">{notice}</AlertDescription>
+        </Alert>
+      )}
       {data && choosing && (
-        <section className="card card-body">
-          <h2>Which server needs an uptime check?</h2>
+        <Card className="px-5">
+          <CardTitle>Which server needs an uptime check?</CardTitle>
           {servers.length === 0 && (
             <p>
               Connect a server or{' '}
@@ -312,25 +370,44 @@ export default function Infrastructure({
               </Button>
             ))}
           </div>
-        </section>
+        </Card>
       )}
       {data && !selected && !choosing && selection !== null && (
-        <p role="alert">
-          That server is unavailable in this project. Check your project before
-          installing again.
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              location.hash = 'infrastructure';
-            }}
-          >
-            View current servers
-          </Button>
-        </p>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>
+            That server is unavailable in this project. Check your project
+            before installing again.
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                location.hash = 'infrastructure';
+              }}
+            >
+              View current servers
+            </Button>
+          </AlertDescription>
+        </Alert>
       )}
-      {data && !selected && !choosing && selection === null && (
+      {data && !choosing && selection === null && servers.length > 0 && (
+        <ServerCards
+          servers={matching}
+          stale={!!error}
+          search={
+            servers.length > 4 ? (
+              <Input
+                aria-label="Find server"
+                placeholder="Find server"
+                value={search}
+                onChange={(e) => find(e.target.value)}
+                className="max-w-[24rem]"
+              />
+            ) : null
+          }
+        />
+      )}
+      {data && !choosing && selection === null && servers.length === 0 && (
         <p className="hint">
           Install the pninefive agent to track CPU, memory, disk and network
           traffic.
@@ -338,102 +415,62 @@ export default function Infrastructure({
       )}
       {selected && (
         <section className="server-console" aria-label="Server telemetry">
-          {servers.length > 1 && (
-            <ServerOverview
-              servers={matching}
-              selected={selected.id}
-              stale={!!error}
-              select={selectServer}
-              search={
-                servers.length > 4 ? (
-                  <Input
-                    aria-label="Find server"
-                    placeholder="Find server"
-                    value={search}
-                    onChange={(e) => find(e.target.value)}
-                  />
-                ) : null
-              }
-            />
-          )}
           <div id="server-telemetry">
-            <div className="server-heading flex items-center flex-wrap gap-[.5rem_1rem] [&_h2]:text-[1.65rem] [&_h2]:tracking-[-.04em] [&_h2]:[overflow-wrap:anywhere] [&_[data-slot=button]]:ml-auto">
-              <div className="min-w-0 [overflow-wrap:anywhere]">
-                <h2 className="selected-server">{selected.name}</h2>
-                {sample && (
-                  <AgentReport
-                    server={selected}
-                    sample={sample}
-                    refreshFailed={!!error}
-                  />
-                )}
-              </div>
-            </div>
+            {sample && (
+              <AgentReport
+                server={selected}
+                sample={sample}
+                refreshFailed={!!error}
+              />
+            )}
             <div className="actions items-start">
-              {sample && (
-                <Button asChild variant="secondary" size="sm">
-                  <a href={'#alerts?server=' + encodeURIComponent(selected.id)}>
-                    Review alerts
-                  </a>
-                </Button>
-              )}
-              {agentAttention && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={!!error}
-                  onClick={() =>
-                    manage({ workspace, id: selected.id, name: selected.name })
-                  }
-                >
-                  {agentLabel}
-                </Button>
-              )}
-              <details className="min-w-0">
-                <summary>Manage server</summary>
-                <div className="actions">
-                  {sample && (
+              <Collapsible className="min-w-0">
+                <DisclosureTrigger>Manage server</DisclosureTrigger>
+                <CollapsibleContent className="grid gap-3">
+                  <div className="actions">
+                    {sample && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={!!error}
+                        onClick={() => embed(selected.id)}
+                      >
+                        Embed
+                      </Button>
+                    )}
+                    {(sample || selected.agent) && !agentAttention && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={!!error}
+                        onClick={() =>
+                          manage({
+                            workspace,
+                            id: selected.id,
+                            name: selected.name,
+                          })
+                        }
+                      >
+                        {agentLabel}
+                      </Button>
+                    )}
                     <Button
-                      variant="secondary"
+                      variant="ghost"
                       size="sm"
-                      disabled={!!error}
-                      onClick={() => embed(selected.id)}
-                    >
-                      Embed
-                    </Button>
-                  )}
-                  {(sample || selected.agent) && !agentAttention && (
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      disabled={!!error}
                       onClick={() =>
-                        manage({
+                        confirm({
                           workspace,
                           id: selected.id,
                           name: selected.name,
                         })
                       }
                     >
-                      {agentLabel}
+                      Remove server
                     </Button>
-                  )}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() =>
-                      confirm({
-                        workspace,
-                        id: selected.id,
-                        name: selected.name,
-                      })
-                    }
-                  >
-                    Remove server
-                  </Button>
-                </div>
-                <DiagnosticCopy report={serverReport(selected)} />
-              </details>
+                  </div>
+                  <DiagnosticCopy report={serverReport(selected)} />
+                </CollapsibleContent>
+              </Collapsible>
             </div>
             {!sample && (
               <ServerProgress
@@ -469,21 +506,31 @@ export default function Infrastructure({
           close={close}
         >
           {setup.pick && (
-            <div className="target-list">
+            <div className="grid gap-2">
               <h3>Where will the agent run?</h3>
-              <button
+              <Button
+                variant="secondary"
+                className={destination}
                 onClick={() =>
                   setupServer(false, false, undefined, false, true)
                 }
               >
                 This computer
-              </button>
-              <button onClick={() => setupServer(false, true, 'Remote server')}>
+              </Button>
+              <Button
+                variant="secondary"
+                className={destination}
+                onClick={() => setupServer(false, true, 'Remote server')}
+              >
                 Remote server or VPS
-              </button>
-              <button onClick={() => setSetup({ inventory: true })}>
+              </Button>
+              <Button
+                variant="secondary"
+                className={destination}
+                onClick={() => setSetup({ inventory: true })}
+              >
                 Cloud VM
-              </button>
+              </Button>
             </div>
           )}
           {setup.inventory && (
@@ -518,11 +565,18 @@ export default function Infrastructure({
           )}
           {origin &&
             (!pairing || monitors.error ? (
-              <p role="alert">
-                {monitors.data || monitors.error
-                  ? 'This monitor is unavailable. Return to the original project.'
-                  : 'Checking monitor…'}
-              </p>
+              <Alert
+                variant={
+                  monitors.data || monitors.error ? 'destructive' : 'default'
+                }
+                role="alert"
+              >
+                <AlertDescription>
+                  {monitors.data || monitors.error
+                    ? 'This monitor is unavailable. Return to the original project.'
+                    : 'Checking monitor…'}
+                </AlertDescription>
+              </Alert>
             ) : (
               <div className="link-review">
                 <strong>Link to {pairing.name}</strong>
@@ -628,32 +682,48 @@ export default function Infrastructure({
                   }}
                 >
                   {!demo && (
-                    <fieldset className="agent-os">
-                      <legend>Operating system</legend>
-                      <div>
+                    <div className="grid gap-2">
+                      <span
+                        id="setup-os-label"
+                        className="text-sm font-semibold"
+                      >
+                        Operating system
+                      </span>
+                      <ToggleGroup
+                        type="single"
+                        aria-labelledby="setup-os-label"
+                        value={confirmedOS ? system : ''}
+                        onValueChange={(value) => {
+                          const next = (Object.keys(systems) as System[]).find(
+                            (key) => key === value,
+                          );
+                          if (!next) return;
+                          setSystem(next);
+                          confirmOS(true);
+                        }}
+                        className="grid w-full grid-cols-3 below-430px:grid-cols-1"
+                      >
                         {(Object.keys(systems) as System[]).map((key) => (
-                          <button
-                            type="button"
+                          <ToggleGroupItem
                             key={key}
-                            aria-pressed={confirmedOS && system === key}
-                            onClick={() => {
-                              setSystem(key);
-                              confirmOS(true);
-                            }}
+                            value={key}
+                            className="grid h-auto min-w-0 justify-items-start gap-1 px-2.5 py-2.5 text-left whitespace-normal below-430px:flex below-430px:flex-wrap below-430px:justify-between"
                           >
                             <strong>{systems[key].label}</strong>
-                            <small>{systems[key].shell}</small>
-                          </button>
+                            <small className="text-xs font-normal text-muted">
+                              {systems[key].shell}
+                            </small>
+                          </ToggleGroupItem>
                         ))}
-                      </div>
+                      </ToggleGroup>
                       <p className="hint">
                         {confirmedOS
                           ? systems[system].hint
                           : 'Select the target operating system.'}
                       </p>
-                    </fieldset>
+                    </div>
                   )}
-                  <label>
+                  <Label className="grid">
                     Server name
                     <Input
                       name="name"
@@ -661,34 +731,39 @@ export default function Infrastructure({
                       maxLength={64}
                       placeholder="production-01"
                     />
-                  </label>
+                  </Label>
                   {!demo && (
-                    <details open={setup.docker}>
-                      <summary>Optional monitoring</summary>
-                      {confirmedOS && system !== 'windows' && (
-                        <label className="checkbox">
-                          <Input
-                            name="docker"
-                            type="checkbox"
-                            defaultChecked={setup.docker}
+                    <Collapsible defaultOpen={setup.docker}>
+                      <DisclosureTrigger>Optional monitoring</DisclosureTrigger>
+                      {/* Mounted while closed so Docker and checks still submit. */}
+                      <CollapsibleContent
+                        forceMount
+                        className="grid gap-3 data-[state=closed]:hidden"
+                      >
+                        {confirmedOS && system !== 'windows' && (
+                          <Label>
+                            <Checkbox
+                              name="docker"
+                              defaultChecked={setup.docker}
+                            />
+                            Monitor Docker containers
+                          </Label>
+                        )}
+                        <Label className="grid">
+                          Private checks
+                          <Textarea
+                            name="checks"
+                            rows={3}
+                            spellCheck={false}
+                            placeholder="api http://127.0.0.1:8080/health"
                           />
-                          Monitor Docker containers
-                        </label>
-                      )}
-                      <label>
-                        Private checks
-                        <Textarea
-                          name="checks"
-                          rows={3}
-                          spellCheck={false}
-                          placeholder="api http://127.0.0.1:8080/health"
-                        />
-                      </label>
-                      <p className="hint">
-                        Use up to eight checks, one name and private IP or
-                        localhost URL per line.
-                      </p>
-                    </details>
+                        </Label>
+                        <p className="hint">
+                          Use up to eight checks, one name and private IP or
+                          localhost URL per line.
+                        </p>
+                      </CollapsibleContent>
+                    </Collapsible>
                   )}
                 </ActionForm>
               </MachineSetup>
@@ -736,6 +811,7 @@ export default function Infrastructure({
         <Dialog title={'Remove ' + remove.name + '?'} close={close}>
           <ActionForm
             label="Remove server"
+            danger
             close={close}
             submit={async () => {
               if (!valid) return;
@@ -784,77 +860,105 @@ const usageText: Record<string, string> = {
   down: 'text-(--signal-down) font-[600]',
 };
 
-// Every machine at a glance; choosing a row opens its telemetry below.
-function ServerOverview({
+const osNames: Record<string, string> = {
+  linux: 'Linux',
+  darwin: 'macOS',
+  windows: 'Windows',
+};
+const usageBar: Record<string, string> = {
+  degraded: 'bg-(--console-purple)',
+  down: 'bg-(--signal-down)',
+};
+
+// Every machine at a glance, worst first; a card opens that server's page.
+function ServerCards({
   servers,
-  selected,
   stale,
-  select,
   search,
 }: {
   servers: Server[];
-  selected: string;
   stale: boolean;
-  select(id: string): void;
   search: ReactNode;
 }) {
-  const columns =
-    'grid grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(3.5rem,.5fr))_minmax(0,.8fr)] @max-[34rem]:grid-cols-[minmax(0,1fr)_repeat(3,minmax(2.5rem,auto))] @max-[34rem]:gap-2 items-center gap-3';
   return (
-    <section
-      className="card card-body grid gap-1 mb-4 [container-type:inline-size]"
-      aria-label="All servers"
-    >
+    <section aria-label="All servers" className="grid gap-4">
       {search}
-      <div
-        className={columns + ' px-3 py-1 text-[.72rem] text-muted'}
-        aria-hidden="true"
-      >
-        <span>Server</span>
-        <span className="text-right">CPU</span>
-        <span className="text-right">Memory</span>
-        <span className="text-right">Disk</span>
-        <span className="text-right @max-[34rem]:hidden">Last report</span>
-      </div>
-      {servers.map((server) => {
-        const sample = server.history.at(-1);
-        const usage = sample ? latestUsage(sample) : [];
-        return (
-          <button
-            key={server.id}
-            type="button"
-            className={
-              columns +
-              ' w-full min-h-11 px-3 @max-[34rem]:px-2 py-2 text-left border border-transparent border-t-line bg-transparent text-text cursor-pointer hover:bg-surface aria-current:bg-(--console-purple-panel) aria-current:border-(--console-purple) focus-visible:[outline:2px_solid_var(--focus)]'
-            }
-            aria-current={server.id === selected ? 'true' : undefined}
-            onClick={() => select(server.id)}
-          >
-            <span className="flex flex-wrap items-center gap-2 min-w-0 font-[600] [overflow-wrap:anywhere]">
-              {server.name}
-              <ProblemPill state={stale ? 'stale' : server.state} />
-            </span>
-            {[0, 1, 2].map((k) => {
-              const n = usage[k] ?? NaN;
-              return (
-                <span
-                  key={k}
-                  className={
-                    'text-right tabular-nums ' +
-                    (Number.isFinite(n) ? (usageText[usageTone(n)] ?? '') : '')
-                  }
-                >
-                  {Number.isFinite(n) ? Math.round(n) + '%' : ''}
+      <ul className="m-0 grid list-none gap-4 p-0 grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))]">
+        {servers.map((server) => {
+          const sample = server.history.at(-1);
+          const usage = sample ? latestUsage(sample) : [];
+          return (
+            <li key={server.id} className="min-w-0">
+              <a
+                data-slot="server-card"
+                href={serverRoute(server.id)}
+                className="grid h-full gap-4 rounded-[2px] bg-panel p-4 text-text no-underline shadow-pixel transition-colors pixel-press hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <span className="flex min-w-0 flex-wrap items-center gap-2">
+                  <strong className="min-w-0 text-base [overflow-wrap:anywhere]">
+                    {server.name}
+                  </strong>
+                  <ProblemBadge state={stale ? 'stale' : server.state} />
                 </span>
-              );
-            })}
-            <small className="text-right text-muted @max-[34rem]:hidden">
-              {sample ? <ObservedAt at={sample.time} /> : 'No report yet'}
-            </small>
-          </button>
-        );
-      })}
-      {!servers.length && <small>No matching servers</small>}
+                {sample ? (
+                  <dl className="m-0 grid grid-cols-3 gap-3">
+                    {['CPU', 'Memory', 'Disk'].map((label, k) => {
+                      const n = usage[k] ?? NaN;
+                      const tone = Number.isFinite(n) ? usageTone(n) : '';
+                      return (
+                        <div key={label} className="grid min-w-0 gap-1">
+                          <dt className="text-[.75rem] text-muted">{label}</dt>
+                          <dd
+                            className={
+                              'm-0 text-lg font-semibold tabular-nums ' +
+                              (usageText[tone] ?? '')
+                            }
+                          >
+                            {Number.isFinite(n) ? Math.round(n) + '%' : ''}
+                          </dd>
+                          <span
+                            aria-hidden="true"
+                            className="block h-1 bg-surface"
+                          >
+                            <span
+                              className={
+                                'block h-full ' +
+                                (usageBar[tone] ?? 'bg-primary')
+                              }
+                              style={{
+                                width: Number.isFinite(n)
+                                  ? Math.min(100, Math.max(0, n)) + '%'
+                                  : 0,
+                              }}
+                            />
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                ) : (
+                  <span className="text-sm text-muted">
+                    Waiting for the first agent report.
+                  </span>
+                )}
+                <small className="flex flex-wrap gap-x-3 text-muted">
+                  {sample && (
+                    <span>
+                      {[osNames[sample.os ?? ''], sample.arch]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                  )}
+                  <span>
+                    {sample ? <ObservedAt at={sample.time} /> : 'No report yet'}
+                  </span>
+                </small>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+      {!servers.length && <p className="hint">No matching servers.</p>}
     </section>
   );
 }

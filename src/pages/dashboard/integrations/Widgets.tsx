@@ -1,11 +1,12 @@
+import { DataTable } from '../../../components/DataTable.tsx';
 import { Suspense, lazy, useCallback, useMemo, useState } from 'react';
 import type { List, Server, ServerWidget } from '../../../shared/contracts.ts';
 import type { Request } from '../../../shared/http.ts';
 import { useResource } from '../../../shared/useResource.ts';
 import { widgetMetricNames } from '../../../shared/widget.ts';
-import { Table } from '../../../components/layout.tsx';
 import { Loading } from '../../../ui/feedback.tsx';
 import { Button } from '../../../ui/shadcn/button.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
 
 // The same builder Servers opens, loaded only when a row asks for it.
 const Embed = lazy(() => import('../infrastructure/Embed.tsx'));
@@ -47,24 +48,31 @@ export function Widgets({
 
   if (error)
     return (
-      <p role="alert">
-        {error}{' '}
-        <Button variant="plain" size="sm" onClick={refresh}>
-          Retry
-        </Button>
-      </p>
+      <Alert variant="destructive" role="alert">
+        <AlertDescription className="flex flex-wrap items-center gap-2">
+          {error}
+          <Button variant="secondary" size="sm" onClick={refresh}>
+            Retry
+          </Button>
+        </AlertDescription>
+      </Alert>
     );
   if (!data) return <Loading inline label="Loading widgets…" />;
   return (
     <>
-      <p className="hint">
-        A widget never carries an API key, host name or address.{' '}
-        {data.widgets.length} of 20 used.
-      </p>
       {data.servers.length ? (
-        <Table
+        <DataTable
           title="Servers"
-          columns={['Server', 'Widgets', '']}
+          description={
+            <p>
+              A widget never carries an API key, host name or address.{' '}
+              <span className="text-text tabular-nums">
+                {data.widgets.length} of 20
+              </span>{' '}
+              used.
+            </p>
+          }
+          columns={['Server', 'Widgets', 'Actions']}
           rows={data.servers.map((server) => {
             const widgets = byServer.get(server.id) ?? [];
             return {
@@ -86,10 +94,10 @@ export function Widgets({
                     ))}
                   </>
                 ) : (
-                  <span className="text-muted">None</span>
+                  <span className="text-muted">No widget yet</span>
                 ),
                 <Button
-                  variant={widgets.length ? 'ghost' : 'secondary'}
+                  variant="secondary"
                   size="sm"
                   onClick={() => setOpen(server)}
                 >
@@ -102,7 +110,9 @@ export function Widgets({
       ) : (
         <p>
           Add a server first: widgets show its readings.{' '}
-          <a href="#infrastructure">Go to Servers</a>
+          <a className="link-inline" href="#infrastructure">
+            Go to Servers
+          </a>
         </p>
       )}
       {open && (

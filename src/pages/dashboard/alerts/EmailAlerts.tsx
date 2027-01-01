@@ -1,7 +1,8 @@
+import { StatusBadge, ProblemBadge } from '../../../components/StatusBadge.tsx';
+import { DataTable } from '../../../components/DataTable.tsx';
 import { useCallback, useState } from 'react';
 import { ActionForm } from '../../../components/forms.tsx';
-import { Pill, ProblemPill } from '../../../ui/feedback.tsx';
-import { Table } from '../../../components/layout.tsx';
+
 import { time } from '../../../shared/time.ts';
 import type {
   EmailAlerts,
@@ -18,6 +19,19 @@ import type { Source, SavedRule } from './emailRule.ts';
 import { emailAlertsPath, emailSummary } from './emailRule.ts';
 import { Button } from '../../../ui/shadcn/button.tsx';
 import { Dialog } from '../../../ui/shadcn/dialog.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import { Card, CardContent } from '../../../ui/shadcn/card.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  DisclosureTrigger,
+} from '../../../ui/shadcn/collapsible.tsx';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '../../../ui/shadcn/dropdown-menu.tsx';
 
 const events: Record<string, string> = {
   verify: 'Verification',
@@ -164,15 +178,25 @@ export function EmailPanel({
   }
   return (
     <>
-      {notice && <p role="status">{notice}</p>}
-      {failure && <p role="alert">{failure}</p>}
+      {notice && (
+        <Alert role="status">
+          <AlertDescription>{notice}</AlertDescription>
+        </Alert>
+      )}
+      {failure && (
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>{failure}</AlertDescription>
+        </Alert>
+      )}
       {error && (
-        <p role="alert">
-          Email alerts unavailable.{' '}
-          <Button variant="ghost" size="sm" onClick={refresh}>
-            Retry
-          </Button>
-        </p>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>
+            <p>Email alerts unavailable.</p>
+            <Button size="sm" onClick={refresh}>
+              Retry
+            </Button>
+          </AlertDescription>
+        </Alert>
       )}
       {data && (
         <>
@@ -183,7 +207,7 @@ export function EmailPanel({
             </p>
           )}
           {!!rules.length && (
-            <Table
+            <DataTable
               title="Email alerts"
               columns={['Rule', 'Source', 'State', 'Actions']}
               rows={rules.map((rule) => {
@@ -223,37 +247,42 @@ export function EmailPanel({
                           Opted out · {stopped.map((r) => r?.email).join(', ')}
                         </small>
                       )}
-                      <details>
-                        <summary>Recipients · {count} active</summary>
-                        {recipients
-                          .filter((r) => r?.verified && !r.stoppedAt)
-                          .map((r) => r?.email ?? 'Unavailable')
-                          .join(', ') || 'No active recipients'}
-                      </details>
-                      <details>
-                        <summary>Conditions</summary>
-                        {emailSummary(rule)}
-                      </details>
+                      <Collapsible>
+                        <DisclosureTrigger>
+                          Recipients · {count} active
+                        </DisclosureTrigger>
+                        <CollapsibleContent>
+                          {recipients
+                            .filter((r) => r?.verified && !r.stoppedAt)
+                            .map((r) => r?.email ?? 'Unavailable')
+                            .join(', ') || 'No active recipients'}
+                        </CollapsibleContent>
+                      </Collapsible>
+                      <Collapsible>
+                        <DisclosureTrigger>Conditions</DisclosureTrigger>
+                        <CollapsibleContent>
+                          {emailSummary(rule)}
+                        </CollapsibleContent>
+                      </Collapsible>
                     </>,
                     source,
                     count ? (
-                      <ProblemPill
+                      <ProblemBadge
                         state={rule.enabled ? 'operational' : 'paused'}
                       >
                         {rule.enabled ? 'Enabled' : 'Paused'}
-                      </ProblemPill>
+                      </ProblemBadge>
                     ) : (
                       <>
-                        <Pill state="degraded">No active recipients</Pill>
+                        <StatusBadge state="degraded">
+                          No active recipients
+                        </StatusBadge>
                         <small>
                           Rule {rule.enabled ? 'enabled' : 'paused'}
                         </small>
                       </>
                     ),
-                    <div
-                      className={`flex flex-wrap items-start gap-2 [&_details]:text-left [&_summary]:min-h-11 [&_summary]:p-2.5 [&_summary]:cursor-pointer
-            [&_[data-size=sm]]:min-h-11 [&_[data-size=sm]]:whitespace-normal [&_details_button]:block`}
-                    >
+                    <div className="flex flex-wrap items-start gap-2 [&_[data-size=sm]]:min-h-11 [&_[data-size=sm]]:whitespace-normal">
                       {count ? (
                         <Button
                           variant="secondary"
@@ -274,44 +303,45 @@ export function EmailPanel({
                           Choose recipients
                         </Button>
                       )}
-                      <details>
-                        <summary>More</summary>
-                        {!!count && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            disabled={pending || !ready}
-                            onClick={() => replace(rule)}
-                          >
-                            Edit
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="sm">
+                            More
                           </Button>
-                        )}
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          disabled={
-                            pending || !!error || (!ready && !rule.enabled)
-                          }
-                          onClick={() =>
-                            void act(
-                              '/rules/' + rule.id,
-                              'PATCH',
-                              'Email rule updated.',
-                              { enabled: !rule.enabled },
-                            )
-                          }
-                        >
-                          {rule.enabled ? 'Pause' : 'Resume'}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          disabled={pending || !!error}
-                          onClick={() => open({ kind: 'rule', item: rule })}
-                        >
-                          Delete
-                        </Button>
-                      </details>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {!!count && (
+                            <DropdownMenuItem
+                              disabled={pending || !ready}
+                              onSelect={() => replace(rule)}
+                            >
+                              Edit
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem
+                            disabled={
+                              pending || !!error || (!ready && !rule.enabled)
+                            }
+                            onSelect={() =>
+                              void act(
+                                '/rules/' + rule.id,
+                                'PATCH',
+                                'Email rule updated.',
+                                { enabled: !rule.enabled },
+                              )
+                            }
+                          >
+                            {rule.enabled ? 'Pause' : 'Resume'}
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            variant="destructive"
+                            disabled={pending || !!error}
+                            onSelect={() => open({ kind: 'rule', item: rule })}
+                          >
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </div>,
                   ],
                 };
@@ -319,74 +349,83 @@ export function EmailPanel({
             />
           )}
           {(ready || data.recipients.length > 0) && (
-            <details className="card card-body min-w-0 [overflow-wrap:anywhere] [&_.actions]:mt-[.8rem] [&_form]:mt-[.8rem] [&_form]:max-w-[30rem] [&_form]:grid-cols-[minmax(0,1fr)]">
-              <summary>
-                Recipients ·{' '}
-                {
-                  data.recipients.filter((r) => r.verified && !r.stoppedAt)
-                    .length
-                }{' '}
-                active of {data.recipients.length}
-              </summary>
-              {data.recipients.map((r) => (
-                <div key={r.id} className="actions">
-                  <strong>{r.email}</strong>
-                  <Pill
-                    state={
-                      r.stoppedAt
-                        ? 'paused'
-                        : r.verified
-                          ? 'operational'
-                          : 'pending'
-                    }
+            <Card>
+              <Collapsible asChild>
+                <CardContent className="min-w-0 [overflow-wrap:anywhere] [&_.actions]:mt-[.8rem] [&_form]:mt-[.8rem] [&_form]:max-w-[30rem] [&_form]:grid-cols-[minmax(0,1fr)]">
+                  <DisclosureTrigger className="w-full justify-start">
+                    Recipients ·{' '}
+                    {
+                      data.recipients.filter((r) => r.verified && !r.stoppedAt)
+                        .length
+                    }{' '}
+                    active of {data.recipients.length}
+                  </DisclosureTrigger>
+                  <CollapsibleContent
+                    forceMount
+                    className="data-[state=closed]:hidden"
                   >
-                    {r.stoppedAt
-                      ? 'Opted out'
-                      : r.verified
-                        ? 'Verified'
-                        : 'Pending'}
-                  </Pill>
-                  {!r.verified && !r.stoppedAt && (
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      disabled={pending || !ready}
-                      onClick={() =>
-                        void act(
-                          '/recipients',
-                          'POST',
-                          'Verification queued.',
-                          { email: r.email },
-                        )
-                      }
-                    >
-                      Resend
-                    </Button>
-                  )}
-                  {data.rules.some((rule) =>
-                    rule.recipientIds.includes(r.id),
-                  ) ? (
-                    <small>In use</small>
-                  ) : (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      disabled={pending || !!error}
-                      onClick={() => open({ kind: 'recipient', item: r })}
-                    >
-                      Remove
-                    </Button>
-                  )}
-                </div>
-              ))}
-              {ready && data.recipients.length < 10 && (
-                <RecipientForm demo={demo} api={api} refresh={refresh} />
-              )}
-            </details>
+                    {data.recipients.map((r) => (
+                      <div key={r.id} className="actions">
+                        <strong>{r.email}</strong>
+                        <StatusBadge
+                          state={
+                            r.stoppedAt
+                              ? 'paused'
+                              : r.verified
+                                ? 'operational'
+                                : 'pending'
+                          }
+                        >
+                          {r.stoppedAt
+                            ? 'Opted out'
+                            : r.verified
+                              ? 'Verified'
+                              : 'Pending'}
+                        </StatusBadge>
+                        {!r.verified && !r.stoppedAt && (
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            disabled={pending || !ready}
+                            onClick={() =>
+                              void act(
+                                '/recipients',
+                                'POST',
+                                'Verification queued.',
+                                { email: r.email },
+                              )
+                            }
+                          >
+                            Resend
+                          </Button>
+                        )}
+                        {data.rules.some((rule) =>
+                          rule.recipientIds.includes(r.id),
+                        ) ? (
+                          <small>In use</small>
+                        ) : (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            disabled={pending || !!error}
+                            onClick={() => open({ kind: 'recipient', item: r })}
+                          >
+                            Remove
+                          </Button>
+                        )}
+                      </div>
+                    ))}
+                    {ready && data.recipients.length < 10 && (
+                      <RecipientForm demo={demo} api={api} refresh={refresh} />
+                    )}
+                  </CollapsibleContent>
+                </CardContent>
+              </Collapsible>
+            </Card>
           )}
           {!!deliveries.length && (
             <>
-              <Table
+              <DataTable
                 title="Email deliveries"
                 columns={['Rule', 'Event', 'Result', 'Attempts', 'Time']}
                 rows={deliveries.slice(0, showAll ? undefined : 3).map((d) => ({
@@ -442,6 +481,7 @@ export function EmailPanel({
                 label={
                   edit.kind === 'rule' ? 'Delete alert' : 'Remove recipient'
                 }
+                danger
                 close={close}
                 submit={async () => {
                   await api(

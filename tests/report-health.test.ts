@@ -27,7 +27,7 @@ const services: NonNullable<ServerSample['services']> = {
 };
 
 test('agent version, report delay and offline advice follow the selected host and refresh state', async () => {
-  const { AgentReport } = await importBundle<
+  const { AgentLine, AgentReport } = await importBundle<
     typeof import('../src/pages/dashboard/infrastructure/AgentReport.tsx')
   >("export * from './src/pages/dashboard/infrastructure/AgentReport.tsx';", {
     external: true,
@@ -45,14 +45,14 @@ test('agent version, report delay and offline advice follow the selected host an
         refreshFailed,
       }),
     );
-  assert.match(
-    render({}),
-    /Agent v1.5.0.*Last agent report.*90 seconds.*agent container.*outbound HTTPS/,
-  );
-  assert.match(
-    render({ state: 'online', agent: undefined }),
-    /version unknown.*Report delayed/,
-  );
+  const line = (props: Partial<Server>) =>
+    renderToStaticMarkup(
+      createElement(AgentLine, { server: { ...server, ...props }, sample }),
+    );
+  assert.match(line({}), /Agent v1.5.0.*Last agent report/);
+  assert.match(render({}), /90 seconds.*agent container.*outbound HTTPS/);
+  assert.match(line({ agent: undefined }), /version unknown/);
+  assert.match(render({ state: 'online', agent: undefined }), /Report delayed/);
   const stale = render({}, true);
   assert.match(stale, /saved readings/);
   assert.doesNotMatch(stale, /Report delayed|90 seconds|agent container/);

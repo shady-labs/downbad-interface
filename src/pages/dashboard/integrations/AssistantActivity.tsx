@@ -1,3 +1,4 @@
+import { DataTable } from '../../../components/DataTable.tsx';
 import { announceChange } from '../../../shared/access.ts';
 import {
   approvalsHash,
@@ -7,7 +8,6 @@ import {
 } from './ActivityFeed.tsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loading } from '../../../ui/feedback.tsx';
-import { Table } from '../../../components/layout.tsx';
 import { time } from '../../../shared/time.ts';
 import type {
   AssistantActivity as History,
@@ -23,6 +23,13 @@ import { validID } from '../../../shared/connection.ts';
 import { describeChange } from './proposal.ts';
 import { Button } from '../../../ui/shadcn/button.tsx';
 import { Dialog } from '../../../ui/shadcn/dialog.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  DisclosureTrigger,
+} from '../../../ui/shadcn/collapsible.tsx';
+
 type Props = {
   api: Request;
   workspace: string;
@@ -152,9 +159,14 @@ function ActivityPage({
   }
   if (error)
     return (
-      <p role="alert">
-        Activity unavailable. <button onClick={refresh}>Retry</button>
-      </p>
+      <Alert variant="destructive" role="alert">
+        <AlertDescription className="flex flex-wrap items-center gap-2">
+          Activity unavailable.
+          <Button variant="secondary" size="sm" onClick={refresh}>
+            Retry
+          </Button>
+        </AlertDescription>
+      </Alert>
     );
   if (!data) return <Loading inline label="Loading assistant activity…" />;
   const plans = data.plans ?? [];
@@ -180,37 +192,38 @@ function ActivityPage({
       {item.state === 'pending' ? 'Review' : 'View'} plan
     </Button>
   );
+  // The first list on the page carries the summary, policy, workspace and
+  // Refresh, so nothing floats above the lists.
+  const summary = (
+    <p>
+      {!cursor && !proposals.length && 'No approvals waiting. '}
+      <span className="text-text">
+        {data.writesEnabled
+          ? 'Only you can apply your proposals'
+          : 'Changes are disabled'}
+      </span>{' '}
+      in <bdi className="text-text">{workspaceName}</bdi> ·{' '}
+      <bdi>{workspace}</bdi>
+    </p>
+  );
+  const refreshButton = (
+    <Button variant="secondary" size="sm" onClick={refresh}>
+      Refresh
+    </Button>
+  );
   return (
     <>
-      <div className="actions">
-        {!cursor && (
-          <h2>
-            {proposals.length
-              ? proposals.length +
-                ' approval' +
-                (proposals.length === 1 ? '' : 's') +
-                ' waiting'
-              : 'No approvals waiting'}
-          </h2>
-        )}
-        <span className="hint">
-          Policy ·{' '}
-          {data.writesEnabled
-            ? 'Only you can apply your proposals'
-            : 'Changes disabled'}
-        </span>
-        <span className="hint">
-          Workspace · <bdi>{workspaceName}</bdi> · <bdi>{workspace}</bdi>
-        </span>
-        <Button variant="secondary" size="sm" onClick={refresh}>
-          Refresh
-        </Button>
-      </div>
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <Alert role="status">
+          <AlertDescription className="text-text">{notice}</AlertDescription>
+        </Alert>
+      )}
       {proposals.length > 0 && (
         <div id="pending-approvals" ref={list} tabIndex={-1}>
-          <Table
+          <DataTable
             title="Pending proposals"
+            description={summary}
+            action={refreshButton}
             columns={['Action', 'Resource', 'Expires', 'Decision']}
             rows={proposals.map((p) => ({
               id: p.id,
@@ -227,16 +240,12 @@ function ActivityPage({
           />
         </div>
       )}
-      <details
-        className="my-4 [&>summary]:p-[.75rem_0]"
-        key={proposals.length ? 'pending' : 'settled'}
-        open={!proposals.length}
-      >
-        <summary>
-          Activity history · {data.events?.length ?? 0} events on this page
-        </summary>
-        <Table
+      <div className="my-4">
+        <DataTable
           title="Assistant activity"
+          empty="No assistant has used this project yet."
+          description={proposals.length ? null : summary}
+          action={proposals.length ? null : refreshButton}
           columns={['Result', 'Time', 'Client', 'Tool', 'Details']}
           rows={(data.events ?? []).map((item) => {
             const linked = plans.find((p) => p.id === item.planId);
@@ -251,7 +260,7 @@ function ActivityPage({
                 ) : item.planId ? (
                   'Plan unavailable'
                 ) : (
-                  item.outcome
+                  <ToolOutcome outcome={item.outcome} />
                 ),
                 time(item.created),
                 <>
@@ -259,21 +268,25 @@ function ActivityPage({
                   <small>{item.actor}</small>
                 </>,
                 item.tool,
-                <details>
-                  <summary>Tool details</summary>
-                  <small>
-                    Tool decision · {item.decision}
-                    <br />
-                    Tool result · {item.outcome}
-                    <br />
-                    ID · {item.id}
-                  </small>
-                </details>,
+                <Collapsible>
+                  <DisclosureTrigger className="justify-start text-left">
+                    Tool details
+                  </DisclosureTrigger>
+                  <CollapsibleContent>
+                    <small>
+                      Tool decision · {item.decision}
+                      <br />
+                      Tool result · {item.outcome}
+                      <br />
+                      ID · {item.id}
+                    </small>
+                  </CollapsibleContent>
+                </Collapsible>,
               ],
             };
           })}
         />
-      </details>
+      </div>
       <div className="actions">
         {cursor && (
           <Button variant="plain" size="sm" onClick={() => move('')}>
@@ -302,20 +315,24 @@ function ActivityPage({
             <strong>
               <bdi>{change.name || 'Resource unavailable'}</bdi>
             </strong>
-            <details>
-              <summary>Resource ID · #{plan.target.slice(0, 8)}</summary>
-              <bdi>{plan.target}</bdi>
-            </details>
+            <Collapsible>
+              <DisclosureTrigger>
+                Resource ID · #{plan.target.slice(0, 8)}
+              </DisclosureTrigger>
+              <CollapsibleContent>
+                <bdi>{plan.target}</bdi>
+              </CollapsibleContent>
+            </Collapsible>
             <div className="two-fields">
               <div>
                 {plan.state === 'pending' ? 'Current' : 'Before'}
-                <pre className="p-[.8rem] m-0 bg-background border border-line [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] whitespace-pre-wrap max-h-[24rem] overflow-auto">
+                <pre className="p-[.8rem] m-0 bg-background [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] whitespace-pre-wrap max-h-[24rem] overflow-auto">
                   {change.before}
                 </pre>
               </div>
               <div>
                 Proposed
-                <pre className="p-[.8rem] m-0 bg-background border border-line [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] whitespace-pre-wrap max-h-[24rem] overflow-auto">
+                <pre className="p-[.8rem] m-0 bg-background [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] whitespace-pre-wrap max-h-[24rem] overflow-auto">
                   {change.after}
                 </pre>
               </div>
@@ -324,21 +341,25 @@ function ActivityPage({
               {change.effect} <bdi>{plan.visibility}</bdi>
             </p>
             {plan.state === 'pending' && (!current || !change.name) && (
-              <p role="alert">
-                Couldn’t confirm this resource. Close this review and refresh
-                before trying again.
-              </p>
+              <Alert variant="destructive" role="alert">
+                <AlertDescription>
+                  Couldn’t confirm this resource. Close this review and refresh
+                  before trying again.
+                </AlertDescription>
+              </Alert>
             )}
             <p>
               {outcome(plan)}
               {current && ' · Expires ' + time(plan.expires)}
             </p>
             {current && (
-              <p role="status">
-                {data.writesEnabled
-                  ? 'Only you can approve this proposal. Approval applies the change immediately.'
-                  : 'Changes disabled by policy. You can still reject this proposal.'}
-              </p>
+              <Alert variant="attention" role="status">
+                <AlertDescription className="text-text">
+                  {data.writesEnabled
+                    ? 'Only you can approve this proposal. Approval applies the change immediately.'
+                    : 'Changes disabled by policy. You can still reject this proposal.'}
+                </AlertDescription>
+              </Alert>
             )}
             {current &&
               plan.expires > Date.now() &&
@@ -381,5 +402,16 @@ export function AssistantActivity(props: Props) {
     <OlderPage key={cursor} {...props} cursor={cursor} move={move} />
   ) : (
     <ActivityPage {...props} cursor="" move={move} feed={latest} />
+  );
+}
+
+// The API owns the outcome words; only a success is known well enough to
+// colour, and any other word is shown as sent, capitalised.
+function ToolOutcome({ outcome }: { outcome: string }) {
+  const word = outcome.charAt(0).toUpperCase() + outcome.slice(1);
+  return (
+    <strong className={outcome === 'success' ? 'text-healthy-ink' : undefined}>
+      {outcome === 'success' ? 'Succeeded' : word}
+    </strong>
   );
 }

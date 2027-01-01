@@ -32,19 +32,32 @@ footer {
   font: 600 0.84rem var(--mono);
   letter-spacing: -0.035em;
   padding: 0.75rem 1.15rem;
-  box-shadow: none;
 }
+/* The dashboard's pixel buttons: yellow tints its own shadow, secondary sits
+   on the plain shadow with no outline, and both sink into it when pressed. */
 .button.primary {
   background: var(--accent);
   color: var(--action-ink);
+  border-color: transparent;
+  box-shadow: 3px 3px 0
+    color-mix(in srgb, var(--action-fill) 30%, var(--shadow-base));
 }
 .button.primary:hover {
   background: #ffca00;
 }
 .button.secondary {
-  background: var(--panel);
-  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  border-color: transparent;
   color: var(--text);
+  box-shadow: 3px 3px 0 var(--shadow-base);
+}
+.button.secondary:hover {
+  background: var(--hover);
+  border-color: transparent;
+}
+.button:is(.primary, .secondary):active:not(:disabled) {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--shadow-base);
 }
 .access a:not(.button):hover,
 footer a:hover {
@@ -247,9 +260,14 @@ footer .brand {
   padding: 0.9rem 0;
   border-bottom: 1px solid var(--line);
 }
-.radar-row i {
+:is(.radar-row, .radar-state) i {
   background: var(--action-fill);
   box-shadow: 0 0 0 1px var(--line-strong);
+}
+.radar-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 .radar p,
 .radar small,
@@ -263,13 +281,18 @@ footer .brand {
   gap: 0.5rem;
   margin-top: 0.2rem;
 }
-.radar-row small[data-state='down'] i {
-  background: #ff6565;
+/* Theme tokens, so the dots keep their contrast on paper as well as plum. */
+:is(.radar-row small, .radar-state)[data-state='down'] i {
+  background: var(--red);
 }
-.radar-row small[data-state='degraded'] i {
-  background: #b9a1ff;
+:is(.radar-row small, .radar-state)[data-state='degraded'] i {
+  background: var(--attention);
 }
-.radar-row small:is([data-state='stale'], [data-state='pending']) i {
+:is(.radar-row small, .radar-state):is(
+    [data-state='stale'],
+    [data-state='pending']
+  )
+  i {
   background: var(--muted);
 }
 
@@ -380,19 +403,20 @@ footer .brand {
   }
 }
 .time-picker button {
-  background: var(--panel);
-  border: 1px solid var(--line);
+  background: var(--surface);
+  border: 0;
   color: var(--muted);
 }
+/* Selection is teal everywhere; yellow stays the one primary action. */
 .time-picker button[aria-pressed='true'] {
-  color: var(--action-ink);
-  background: var(--action-fill);
+  color: var(--teal-ink);
+  background: var(--teal-surface);
   font-weight: 700;
 }
+/* Cards carry the pixel shadow alone, like the dashboard and status pages. */
 .radar-list,
 .radar-detail,
 .radar-stats {
-  border: 1px solid var(--line-strong);
   background: var(--panel);
   box-shadow: var(--glass-shadow);
 }
@@ -421,7 +445,6 @@ footer .brand {
 .radar-service:hover,
 .radar-service:focus-visible {
   background: var(--surface);
-  box-shadow: inset 3px 0 var(--action-fill);
 }
 .radar a:focus-visible,
 .radar button:focus-visible {
@@ -447,7 +470,9 @@ footer .brand {
 }
 .radar-stats > div {
   padding: 1.25rem;
-  border: 1px solid var(--line);
+}
+.radar-detail .radar-bar {
+  border-bottom: 0;
 }
 .radar-stats strong {
   display: block;
@@ -585,12 +610,12 @@ footer .brand {
 .stage .time-picker button {
   flex: 1;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 0;
   color: var(--text);
 }
 .stage .time-picker button[aria-pressed='true'] {
-  background: var(--action-fill);
-  color: var(--action-ink);
+  background: var(--teal-surface);
+  color: var(--teal-ink);
 }
 .radar-detail .time-picker {
   margin-top: 1rem;

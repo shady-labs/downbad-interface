@@ -56,15 +56,37 @@
   --color-destructive: var(--red);
   --color-destructive-surface: var(--red-surface);
   --color-card: var(--panel);
-  --color-popover: var(--panel);
+  --color-muted-foreground: var(--muted);
+  --color-healthy: var(--healthy);
+  --color-healthy-surface: var(--healthy-surface);
+  --color-healthy-ink: var(--healthy-ink);
+  --color-attention: var(--attention);
+  --color-teal: var(--teal);
+  --color-teal-ink: var(--teal-ink);
+  --color-teal-surface: var(--teal-surface);
+  /* Menus sit on the surface step, never a lighter sheet than the page. */
+  --color-popover: var(--surface);
   --color-popover-foreground: var(--text);
   --color-border: var(--line);
   --color-input: var(--secondary-edge);
   --color-ring: var(--focus);
+  /* shadcn's radius steps all keep the cartridge's square corners. */
+  --radius-sm: var(--radius-control);
   --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-panel);
+  --radius-xl: var(--radius-panel);
   --text-xs: 0.72rem;
   --text-sm: 0.8125rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --font-weight-normal: 400;
   --font-weight-medium: 600;
+  --font-weight-semibold: 670;
+  --font-weight-bold: 750;
+  --leading-none: 1;
+  --leading-snug: 1.35;
+  --leading-relaxed: 1.6;
 }
 
 /*
@@ -77,6 +99,53 @@
   original CSS. Add new breakpoints in order rather than using arbitrary media variants,
   which Tailwind sorts alphabetically.
 */
+/*
+  Pixel shadows: a hard offset in the shade of --shadow-base, tinted by the
+  element's own colour through pixel-tint-* (for example pixel-tint-primary on
+  the yellow button), so both themes get the right shade automatically.
+  pixel-press sinks the element into its shadow while it is pressed.
+*/
+@utility shadow-pixel-sm {
+  box-shadow: 2px 2px 0
+    color-mix(
+      in srgb,
+      var(--pixel-tint, var(--shadow-base)) 30%,
+      var(--shadow-base)
+    );
+}
+@utility shadow-pixel {
+  box-shadow: 3px 3px 0
+    color-mix(
+      in srgb,
+      var(--pixel-tint, var(--shadow-base)) 30%,
+      var(--shadow-base)
+    );
+}
+@utility shadow-pixel-lg {
+  box-shadow: 4px 4px 0
+    color-mix(
+      in srgb,
+      var(--pixel-tint, var(--shadow-base)) 30%,
+      var(--shadow-base)
+    );
+}
+@utility pixel-tint-* {
+  --pixel-tint: --value(--color-*);
+}
+@utility pixel-press {
+  &:active:not(:disabled) {
+    box-shadow: 1px 1px 0
+      color-mix(
+        in srgb,
+        var(--pixel-tint, var(--shadow-base)) 30%,
+        var(--shadow-base)
+      );
+    @media (prefers-reduced-motion: no-preference) {
+      translate: 2px 2px;
+    }
+  }
+}
+
 @custom-variant hover (&:hover);
 @custom-variant light (&:is([data-theme="light"] *));
 @custom-variant motion (@media (prefers-reduced-motion: no-preference));

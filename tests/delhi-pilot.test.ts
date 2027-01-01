@@ -533,11 +533,11 @@ test('local Windows verification rejects changed and oversized files', async () 
 
 test('Delhi downloads and terminal commands point to the matching signed platform', () => {
   for (const [id, tag, file] of [
-    ['windows', 'probe-v0.4.0', 'pninefive-probe-windows-amd64.exe'],
-    ['linux-amd64', 'probe-linux-v0.2.0', 'pninefive-probe-linux-amd64'],
-    ['linux-arm64', 'probe-linux-v0.2.0', 'pninefive-probe-linux-arm64'],
-    ['darwin-amd64', 'probe-macos-v0.1.0', 'pninefive-probe-darwin-amd64'],
-    ['darwin-arm64', 'probe-macos-v0.1.0', 'pninefive-probe-darwin-arm64'],
+    ['windows', 'probe-v0.5.0', 'pninefive-probe-windows-amd64.exe'],
+    ['linux-amd64', 'probe-linux-v0.3.0', 'pninefive-probe-linux-amd64'],
+    ['linux-arm64', 'probe-linux-v0.3.0', 'pninefive-probe-linux-arm64'],
+    ['darwin-amd64', 'probe-macos-v0.2.0', 'pninefive-probe-darwin-amd64'],
+    ['darwin-arm64', 'probe-macos-v0.2.0', 'pninefive-probe-darwin-arm64'],
   ] as const) {
     const release = probeRelease(id);
     assert.equal(

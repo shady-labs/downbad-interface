@@ -1,12 +1,20 @@
+import { StatusBadge } from '../../components/StatusBadge.tsx';
+import { DataTable } from '../../components/DataTable.tsx';
 import { migrationSummary, passkeyLabel } from './passkeyMigration.ts';
 import CommunityProbes from './CommunityProbes.tsx';
 import Reports from './Reports.tsx';
 import type { AdminOverview } from '../../shared/contracts.ts';
-import { useCallback, useEffect, useState, type ComponentProps } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 import { ActionForm, field } from '../../components/forms.tsx';
 import { Brand } from '../../components/Brand.tsx';
-import { Heading, Table } from '../../components/layout.tsx';
-import { Loading, Pill } from '../../ui/feedback.tsx';
+import { Heading } from '../../components/layout.tsx';
+import { Loading } from '../../ui/feedback.tsx';
 import { time } from '../../shared/time.ts';
 import { errorMessage } from '../../shared/http.ts';
 import { useAccess } from '../../shared/access.ts';
@@ -16,6 +24,21 @@ import { Button } from '../../ui/shadcn/button.tsx';
 import { Dialog } from '../../ui/shadcn/dialog.tsx';
 import { AccessState } from '../../components/AccessState.tsx';
 import { Input } from '../../ui/shadcn/input.tsx';
+import { Label } from '../../ui/shadcn/label.tsx';
+import { Checkbox } from '../../ui/shadcn/checkbox.tsx';
+import { Alert } from '../../ui/shadcn/alert.tsx';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '../../ui/shadcn/card.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  DisclosureTrigger,
+} from '../../ui/shadcn/collapsible.tsx';
+import { ToggleGroup, ToggleGroupItem } from '../../ui/shadcn/toggle-group.tsx';
 
 const tabs = {
   overview: 'Overview',
@@ -97,13 +120,35 @@ const returnFilter = 'downbad.admin.return-filter';
 function AdminTable({
   filtered,
   ...props
-}: ComponentProps<typeof Table> & { filtered: boolean }) {
-  if (!filtered || props.rows.length) return <Table {...props} />;
+}: ComponentProps<typeof DataTable> & { filtered: boolean }) {
+  if (!filtered || props.rows.length) return <DataTable {...props} />;
   return (
-    <section className="card card-body">
-      <h2 className="card-title">{props.title}</h2>
-      <p role="status">No matching records. Change the filter or clear it.</p>
-    </section>
+    <Card>
+      <CardHeader>
+        <CardTitle>{props.title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p role="status">No matching records. Change the filter or clear it.</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+// A closed-by-default detail, such as cycle timing or a row's access controls.
+function Disclosure({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <Collapsible className={className}>
+      <DisclosureTrigger>{label}</DisclosureTrigger>
+      <CollapsibleContent className="pt-2">{children}</CollapsibleContent>
+    </Collapsible>
   );
 }
 
@@ -150,7 +195,9 @@ export function Attention({
             : 'All clear · ' + time(data.now)}
       </h2>
       {failed && (
-        <p role="status">Refresh failed. Showing the last snapshot.</p>
+        <Alert variant="attention" role="status">
+          Refresh failed. Showing the last snapshot.
+        </Alert>
       )}
       {!data.settings.completed && <p>Waiting for a completed worker cycle.</p>}
       {unknown.map(([id, label]) => (
@@ -173,37 +220,43 @@ function PasskeyMigration({ data }: { data: AdminOverview }) {
   const stats = migrationSummary(data.users);
   if (!since)
     return (
-      <p role="status">Passkey tracking unavailable. Refresh to check again.</p>
+      <Alert role="status">
+        Passkey tracking unavailable. Refresh to check again.
+      </Alert>
     );
   return (
-    <section className="card card-body" aria-labelledby="migration-heading">
+    <Card
+      role="region"
+      aria-labelledby="migration-heading"
+      className="gap-0 p-4"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="migration-heading" className="card-title">
-          Passkey migration
-        </h2>
+        <CardTitle id="migration-heading">Passkey migration</CardTitle>
         <strong>
           {stats.total ? stats.percent + '% migrated' : 'No accounts'}
         </strong>
       </div>
       <div className="my-3 flex flex-wrap gap-2">
-        <Pill state="operational">{stats.migrated} migrated</Pill>
-        <Pill state="pending">{stats.pending} pending</Pill>
+        <StatusBadge state="operational">{stats.migrated} migrated</StatusBadge>
+        <StatusBadge state="pending">{stats.pending} pending</StatusBadge>
         <span className="metric">{stats.unknown} unknown</span>
       </div>
       <p className="metric">
         Last old passkey sign-in ·{' '}
         {stats.latest ? time(stats.latest) : 'None recorded'}
       </p>
-      <details className="mt-3 text-[.8rem] text-muted">
-        <summary>How we count accounts</summary>
-        <p className="mt-2">
+      <Disclosure
+        label="How we count accounts"
+        className="mt-3 text-[.8rem] text-muted"
+      >
+        <p>
           Tracking started {time(since)}. All {stats.total} accounts count, even
           when filtered. A successful sign-in with a pninefive.xyz passkey
           counts as migrated. Saving a key alone stays pending. Unknown means we
           haven’t identified a key yet. Old passkeys still work.
         </p>
-      </details>
-    </section>
+      </Disclosure>
+    </Card>
   );
 }
 
@@ -222,7 +275,7 @@ function Limits({ space }: { space: AdminOverview['workspaces'][number] }) {
   return (
     <>
       {fields.map(([key, label, max]) => (
-        <label key={key}>
+        <Label key={key} className="grid items-stretch">
           {label} · {space[key]} in use
           <Input
             type="number"
@@ -236,7 +289,7 @@ function Limits({ space }: { space: AdminOverview['workspaces'][number] }) {
               setLimits({ ...limits, [key]: event.target.valueAsNumber })
             }
           />
-        </label>
+        </Label>
       ))}
       <p role="status">
         {over.length > 0 && (
@@ -543,19 +596,19 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
             </Button>
           </Heading>
         )}
-        {receipt && <p role="status">{receipt}</p>}
+        {receipt && <Alert role="status">{receipt}</Alert>}
         {(error || failure) && (
-          <p role="alert">
+          <Alert variant="destructive" role="alert">
             {failure || error}
             {error &&
               data &&
               ' · Refresh failed. Showing the previous snapshot.'}
-          </p>
+          </Alert>
         )}
         {!data && !error && <Loading inline label="Loading admin dashboard…" />}
         {tab !== 'overview' && !customPanel && (
           <div className="actions">
-            <label>
+            <Label className="grid items-stretch">
               Filter results
               <Input
                 id="search"
@@ -564,7 +617,7 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
                 maxLength={120}
                 onChange={(event) => setQuery(event.target.value)}
               />
-            </label>
+            </Label>
             {query && (
               <Button
                 variant="plain"
@@ -594,10 +647,9 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
             )}
             {tab === 'overview' && (
               <>
-                <section className="card card-body">
+                <Card className="gap-3 p-4">
                   <Attention data={data} failed={!!error} />
-                  <details>
-                    <summary>Cycle details</summary>
+                  <Disclosure label="Cycle details">
                     <p>
                       Last completed cycle · {time(data.settings.completed)} ·
                       Oldest due notification ·{' '}
@@ -605,14 +657,14 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
                         ? time(data.settings.oldest_due)
                         : 'None'}
                     </p>
-                  </details>
+                  </Disclosure>
                   {!!data.settings.last_failure && (
-                    <p role="status">
+                    <Alert variant="attention" role="status">
                       Recent processing failure ·{' '}
                       {time(data.settings.last_failure)}
-                    </p>
+                    </Alert>
                   )}
-                </section>
+                </Card>
                 <div
                   className={`grid grid-cols-[repeat(5,1fr)] gap-3 [&>div]:p-[1.2rem] [&>div]:rounded-[1rem] [&>div]:bg-surface [&>div]:text-[.875rem] [&>div]:text-muted
             [&_strong]:block [&_strong]:text-[2.25rem] [&_strong]:tracking-[-.05em] [&_strong]:text-text
@@ -649,34 +701,35 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
                     </div>
                   ))}
                 </div>
-                <section className="card flex flex-wrap items-center gap-[.8rem] p-4 [&_button]:ml-auto">
+                <Card className="flex-row flex-wrap items-center gap-[.8rem] p-4">
                   {error ? (
                     ['API', 'Database', 'Worker'].map((label) => (
-                      <Pill key={label} state="pending">
+                      <StatusBadge key={label} state="pending">
                         {label} unknown
-                      </Pill>
+                      </StatusBadge>
                     ))
                   ) : (
                     <>
-                      <Pill state="operational">API online</Pill>
-                      <Pill state="operational">Database online</Pill>
-                      <Pill state={data.worker ? 'operational' : 'down'}>
+                      <StatusBadge state="operational">API online</StatusBadge>
+                      <StatusBadge state="operational">
+                        Database online
+                      </StatusBadge>
+                      <StatusBadge state={data.worker ? 'operational' : 'down'}>
                         {data.worker ? 'Worker online' : 'Worker overdue'}
-                      </Pill>
+                      </StatusBadge>
                     </>
                   )}
                   <span className="metric">
                     Worker heartbeat · {time(data.settings.heartbeat)}
                   </span>
-                  <details>
-                    <summary>Capacity settings</summary>
+                  <Disclosure label="Capacity settings" className="ms-auto">
                     {control(
                       'capacity',
                       '',
                       'Account cap · ' + data.settings.capacity,
                     )}
-                  </details>
-                </section>
+                  </Disclosure>
+                </Card>
               </>
             )}
             {filter && tab !== 'fleet' && (
@@ -766,9 +819,11 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
                           <small>Old key · {time(row.legacy_login)}</small>
                         )}
                       </>,
-                      <Pill state={row.suspended ? 'down' : 'operational'}>
+                      <StatusBadge
+                        state={row.suspended ? 'down' : 'operational'}
+                      >
                         {userState(row)}
-                      </Pill>,
+                      </StatusBadge>,
                       row.owner ? (
                         'Protected'
                       ) : row.admin ? (
@@ -778,8 +833,7 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
                           'Protected'
                         )
                       ) : (
-                        <details>
-                          <summary>Manage access</summary>
+                        <Disclosure label="Manage access">
                           <div className="actions">
                             {data.canManageAdmins &&
                               !row.suspended &&
@@ -790,36 +844,27 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
                               row.id,
                             )}
                           </div>
-                        </details>
+                        </Disclosure>
                       ),
                     ],
                   }))}
               />
             )}
             {tab === 'fleet' && (
-              <div
-                className={`actions [&_[aria-pressed=true]]:text-text [&_[aria-pressed=true]]:[background:color-mix(in_srgb,var(--console-purple)_12%,var(--panel))]
-          [&_[aria-pressed=true]]:border-(--console-purple) [&_[aria-pressed=true]]:[box-shadow:inset_0_-2px_var(--action-fill)]`}
-                role="group"
+              <ToggleGroup
+                type="single"
                 aria-label="Server filter"
+                value={filter === 'missing' ? 'missing' : filter ? '' : 'all'}
+                onValueChange={(value) => {
+                  if (value === 'missing') location.hash = 'fleet?missing';
+                  else if (value === 'all') location.hash = 'fleet';
+                }}
               >
-                <Button
-                  variant="plain"
-                  size="sm"
-                  aria-pressed={filter === 'missing'}
-                  onClick={() => (location.hash = 'fleet?missing')}
-                >
+                <ToggleGroupItem value="missing">
                   Needs attention
-                </Button>
-                <Button
-                  variant="plain"
-                  size="sm"
-                  aria-pressed={!filter}
-                  onClick={() => (location.hash = 'fleet')}
-                >
-                  All servers
-                </Button>
-              </div>
+                </ToggleGroupItem>
+                <ToggleGroupItem value="all">All servers</ToggleGroupItem>
+              </ToggleGroup>
             )}
             {tab === 'fleet' && (
               <AdminTable
@@ -842,7 +887,7 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
                     cells: [
                       row.name,
                       workspaceName(row.workspace),
-                      <Pill state={serverState(row.seen)} />,
+                      <StatusBadge state={serverState(row.seen)} />,
                       row.cpu == null ? '—' : row.cpu + '%',
                       percent(row.used, row.memory),
                       percent(row.disk_used, row.disk),
@@ -874,7 +919,9 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
                           <small>{row.kind}</small>
                         </>,
                         workspaceName(row.workspace),
-                        <Pill state={row.paused ? 'paused' : row.state} />,
+                        <StatusBadge
+                          state={row.paused ? 'paused' : row.state}
+                        />,
                         row.failures,
                         time(row.checked),
                         visit(row.workspace, 'monitor', row),
@@ -903,7 +950,7 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
                       cells: [
                         workspaceName(row.workspace),
                         row.event,
-                        <Pill state={row.state} />,
+                        <StatusBadge state={row.state} />,
                         row.attempts,
                         time(row.created),
                         row.state === 'failed' ? (
@@ -955,10 +1002,9 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
                       row.handle ?? 'Former admin',
                       row.action,
                       row.target,
-                      <details>
-                        <summary>Event details</summary>
+                      <Disclosure label="Event details">
                         {row.id} · {row.detail}
-                      </details>,
+                      </Disclosure>,
                     ],
                   }))}
               />
@@ -985,9 +1031,9 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
               )
             )}
             {!chosen && (
-              <p role="alert">
+              <Alert variant="destructive" role="alert">
                 Selection unavailable or changed. Refresh and select again.
-              </p>
+              </Alert>
             )}
             <Button
               variant="primary"
@@ -1052,26 +1098,24 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
             {action.kind === 'policy' && selected && (
               <>
                 <Limits space={selected} />
-                <label className="checkbox">
-                  <Input
-                    type="checkbox"
+                <Label>
+                  <Checkbox
                     name="agentSignup"
                     defaultChecked={selected.agent_signup}
                   />
                   Allow new agents
-                </label>
-                <label className="checkbox">
-                  <Input
-                    type="checkbox"
+                </Label>
+                <Label>
+                  <Checkbox
                     name="webhookSignup"
                     defaultChecked={selected.webhook_signup}
                   />
                   Allow new webhooks
-                </label>
+                </Label>
               </>
             )}
             {action.kind === 'capacity' && (
-              <label>
+              <Label className="grid items-stretch">
                 Maximum accounts
                 <Input
                   type="number"
@@ -1081,7 +1125,7 @@ function GuardModeView({ request, retire }: ReturnType<typeof useAccess>) {
                   required
                   defaultValue={data.settings.capacity}
                 />
-              </label>
+              </Label>
             )}
             {subject && (
               <p>

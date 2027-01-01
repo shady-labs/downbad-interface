@@ -20,6 +20,17 @@ import {
 } from './model.ts';
 import { Button } from '../../../ui/shadcn/button.tsx';
 import { Input, NativeSelect } from '../../../ui/shadcn/input.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import { Card } from '../../../ui/shadcn/card.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  DisclosureTrigger,
+} from '../../../ui/shadcn/collapsible.tsx';
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from '../../../ui/shadcn/toggle-group.tsx';
 
 const sources = {
   homepage: 'GitHub homepage',
@@ -77,137 +88,139 @@ export function Target({
       ? 'Use the site address or ' + route + '.'
       : 'Use a public HTTPS URL without credentials, queries or fragments.';
   return (
-    <form
-      className="card card-body grid grid-cols-[minmax(0,1fr)] gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (!invalid && target.trim()) review();
-      }}
-    >
-      <h3>
-        {service.root === '.' ? 'Root service' : service.root} ·{' '}
-        {service.framework}
-      </h3>
-      {service.kind === 'existing' && (
-        <p>Found {service.route} in the repository. Check that it’s live.</p>
-      )}
-      {service.kind === 'manual' && (
-        <p>Check that this URL serves a live endpoint.</p>
-      )}
-      {service.kind === 'pr' && !proposal && (
-        <p>
-          Read-only access. Use a live endpoint or ask a maintainer to add one.
-        </p>
-      )}
-      {(proposal || service.kind === 'existing') && (
-        <div className="actions">
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
+    <Card>
+      <form
+        className="grid grid-cols-[minmax(0,1fr)] gap-4 px-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!invalid && target.trim()) review();
+        }}
+      >
+        <h3>
+          {service.root === '.' ? 'Root service' : service.root} ·{' '}
+          {service.framework}
+        </h3>
+        {service.kind === 'existing' && (
+          <p>Found {service.route} in the repository. Check that it’s live.</p>
+        )}
+        {service.kind === 'manual' && (
+          <p>Check that this URL serves a live endpoint.</p>
+        )}
+        {service.kind === 'pr' && !proposal && (
+          <p>
+            Read-only access. Use a live endpoint or ask a maintainer to add
+            one.
+          </p>
+        )}
+        {(proposal || service.kind === 'existing') && (
+          <ToggleGroup
+            type="single"
+            aria-label="Endpoint"
             disabled={busy}
-            aria-pressed={!manual}
-            onClick={() => setManual(false)}
-          >
-            {proposal ? 'Propose' : 'Use'} {service.route}
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={busy}
-            aria-pressed={manual}
-            onClick={() => setManual(true)}
-          >
-            Use another endpoint
-          </Button>
-        </div>
-      )}
-      {custom ? (
-        <label>
-          Public production URL
-          <Input
-            type="url"
-            required
-            maxLength={400}
-            autoComplete="off"
-            spellCheck={false}
-            autoFocus={editing}
-            placeholder={
-              route ? 'https://example.com' : 'https://example.com/health'
-            }
-            value={target}
-            onChange={(event) => enter(event.target.value)}
-            disabled={busy}
-          />
-        </label>
-      ) : choices.length > 1 ? (
-        <label>
-          Production domain
-          <NativeSelect
-            required
-
-            value={target}
-            disabled={busy}
-            onChange={(event) => {
-              if (event.target.value === 'custom') {
-                edit(true);
-                return;
-              }
-              enter(event.target.value);
+            value={manual ? 'manual' : 'route'}
+            onValueChange={(next) => {
+              if (next) setManual(next === 'manual');
             }}
           >
-            <option value="">Choose a domain</option>
-            {choices.map((choice) => (
-              <option key={choice.origin} value={choice.origin}>
-                {choice.origin} · {sources[choice.source]}
-              </option>
-            ))}
-            <option value="custom">Enter another URL</option>
-          </NativeSelect>
-        </label>
-      ) : (
-        selected && (
-          <div className="grid gap-1">
-            <small>Suggested from {sources[selected.source]}</small>
-            <div className="actions">
-              <strong>
-                {selected.origin}
-                <wbr />
-                {route}
-              </strong>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                disabled={busy}
-                onClick={() => edit(true)}
-              >
-                Edit
-              </Button>
+            <ToggleGroupItem value="route">
+              {proposal ? 'Propose' : 'Use'} {service.route}
+            </ToggleGroupItem>
+            <ToggleGroupItem value="manual">
+              Use another endpoint
+            </ToggleGroupItem>
+          </ToggleGroup>
+        )}
+        {custom ? (
+          <label>
+            Public production URL
+            <Input
+              type="url"
+              required
+              maxLength={400}
+              autoComplete="off"
+              spellCheck={false}
+              autoFocus={editing}
+              placeholder={
+                route ? 'https://example.com' : 'https://example.com/health'
+              }
+              value={target}
+              onChange={(event) => enter(event.target.value)}
+              disabled={busy}
+            />
+          </label>
+        ) : choices.length > 1 ? (
+          <label>
+            Production domain
+            <NativeSelect
+              required
+
+              value={target}
+              disabled={busy}
+              onChange={(event) => {
+                if (event.target.value === 'custom') {
+                  edit(true);
+                  return;
+                }
+                enter(event.target.value);
+              }}
+            >
+              <option value="">Choose a domain</option>
+              {choices.map((choice) => (
+                <option key={choice.origin} value={choice.origin}>
+                  {choice.origin} · {sources[choice.source]}
+                </option>
+              ))}
+              <option value="custom">Enter another URL</option>
+            </NativeSelect>
+          </label>
+        ) : (
+          selected && (
+            <div className="grid gap-1">
+              <small>Suggested from {sources[selected.source]}</small>
+              <div className="actions">
+                <strong>
+                  {selected.origin}
+                  <wbr />
+                  {route}
+                </strong>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => edit(true)}
+                >
+                  Edit
+                </Button>
+              </div>
             </div>
-          </div>
-        )
-      )}
-      {invalid ? (
-        <p role="alert">{message}</p>
-      ) : (
-        (custom || (choices.length > 1 && resolved)) && (
-          <small className="[overflow-wrap:anywhere]">
-            {resolved && route
-              ? resolved
-              : route
-                ? 'Enter your live site URL. We’ll add ' + route + '.'
-                : 'Use a live endpoint you control.'}
-          </small>
-        )
-      )}
-      <div>
-        <Button variant="primary" disabled={busy || invalid || !target.trim()}>
-          Review setup
-        </Button>
-      </div>
-    </form>
+          )
+        )}
+        {invalid ? (
+          <Alert variant="destructive" role="alert">
+            <AlertDescription>{message}</AlertDescription>
+          </Alert>
+        ) : (
+          (custom || (choices.length > 1 && resolved)) && (
+            <small className="[overflow-wrap:anywhere]">
+              {resolved && route
+                ? resolved
+                : route
+                  ? 'Enter your live site URL. We’ll add ' + route + '.'
+                  : 'Use a live endpoint you control.'}
+            </small>
+          )
+        )}
+        <div>
+          <Button
+            variant="primary"
+            disabled={busy || invalid || !target.trim()}
+          >
+            Review setup
+          </Button>
+        </div>
+      </form>
+    </Card>
   );
 }
 
@@ -225,7 +238,7 @@ export function Review({
   const pr = plan.kind === 'pr',
     reuse = plan.kind === 'reuse';
   return (
-    <section className="card card-body grid gap-4 grid-cols-[minmax(0,1fr)]">
+    <Card className="grid gap-4 grid-cols-[minmax(0,1fr)] px-5">
       <h3>
         {service.root === '.' ? 'Root service' : service.root} ·{' '}
         {service.framework}
@@ -265,12 +278,12 @@ export function Review({
           {pr ? 'Open setup PR' : reuse ? 'Use existing' : 'Start monitoring'}
         </Button>
         {plan.monitor && (
-          <a href={monitorHref(plan.monitor)} className="link-inline">
-            View monitor
-          </a>
+          <Button asChild variant="ghost">
+            <a href={monitorHref(plan.monitor)}>View monitor</a>
+          </Button>
         )}
       </div>
-    </section>
+    </Card>
   );
 }
 
@@ -352,8 +365,8 @@ export function Progress({
   const pending = active(job);
   const path = job.target.indexOf('/', 'https://'.length);
   return (
-    <section
-      className="card card-body grid gap-3 grid-cols-[minmax(0,1fr)]"
+    <Card
+      className="grid gap-3 grid-cols-[minmax(0,1fr)] px-5"
       aria-live="polite"
     >
       <MilestoneBar job={job} paused={paused} />
@@ -456,30 +469,31 @@ export function Progress({
           </Button>
         )}
         {job.monitor && result && (
-          <a
-            href={'#alerts?monitor=' + encodeURIComponent(job.monitor)}
-            className="link-inline"
-          >
-            Set up alerts
-          </a>
+          <Button asChild variant="ghost">
+            <a href={'#alerts?monitor=' + encodeURIComponent(job.monitor)}>
+              Set up alerts
+            </a>
+          </Button>
         )}
       </div>
       {(pending || job.state === 'failed') && !job.monitor && (
-        <details key={job.state}>
-          <summary>Cancel setup</summary>
-          <p>
-            Stop pending setup. Existing GitHub changes and monitors remain.
-          </p>
-          <Button
-            variant="danger"
-            size="sm"
-            disabled={busy}
-            onClick={() => update('cancel')}
-          >
-            Confirm cancellation
-          </Button>
-        </details>
+        <Collapsible key={job.state} className="grid gap-2">
+          <DisclosureTrigger>Cancel setup</DisclosureTrigger>
+          <CollapsibleContent className="grid gap-2">
+            <p>
+              Stop pending setup. Existing GitHub changes and monitors remain.
+            </p>
+            <Button
+              variant="danger"
+              size="sm"
+              disabled={busy}
+              onClick={() => update('cancel')}
+            >
+              Confirm cancellation
+            </Button>
+          </CollapsibleContent>
+        </Collapsible>
       )}
-    </section>
+    </Card>
   );
 }

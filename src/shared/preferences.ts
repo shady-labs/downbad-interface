@@ -1,6 +1,13 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
-import { saveTheme, savedTheme } from './theme.ts';
+import {
+  resolveTheme,
+  saveTheme,
+  savedThemeChoice,
+  systemTheme,
+  systemThemeQuery,
+} from './theme.ts';
+import type { ThemeChoice } from './theme.ts';
 
 import type { Theme } from './contracts.ts';
 
@@ -30,7 +37,9 @@ export const clampRailWidth = (rem: number) =>
   Math.min(railWidths.max, Math.max(railWidths.min, Math.round(rem * 4) / 4));
 
 interface Preferences {
+  /** The painted theme, with System resolved. */
   theme: Theme;
+  themeChoice: ThemeChoice;
   times: TimeZoneChoice;
   setTimes(times: TimeZoneChoice): void;
   compact: boolean;
@@ -40,11 +49,13 @@ interface Preferences {
   graphStyle: 'blocks' | 'line';
   setGraphStyle(value: 'blocks' | 'line'): void;
   setTheme(theme: Theme): void;
+  setThemeChoice(choice: ThemeChoice): void;
   toggleCompact(): void;
 }
 
 export const usePreferences = create<Preferences>((set, get) => ({
   theme: 'graphite',
+  themeChoice: 'graphite',
   times: 'utc',
   setTimes(times) {
     persist('downbad.times', times);
@@ -64,11 +75,16 @@ export const usePreferences = create<Preferences>((set, get) => ({
     set({ railWidth });
   },
   setTheme(theme) {
-    saveTheme(theme);
+    get().setThemeChoice(theme);
+  },
+  setThemeChoice(themeChoice) {
+    saveTheme(themeChoice);
+    const theme = resolveTheme(themeChoice);
+    if (theme === get().theme) return set({ themeChoice });
     // Cross-fade the whole page instead of repainting every color at once.
     const apply = () => {
       document.documentElement.dataset.theme = theme;
-      set({ theme });
+      set({ theme, themeChoice });
     };
     if (
       typeof document.startViewTransition === 'function' &&
@@ -96,8 +112,17 @@ export function useSavedRailWidth() {
 export function useDocumentTheme() {
   const theme = usePreferences((state) => state.theme);
   // Hydrate with the server default, then adopt the pre-paint preference.
+  // System keeps following the device while the page is open.
   useEffect(() => {
-    if (savedTheme() === 'light') usePreferences.setState({ theme: 'light' });
+    const themeChoice = savedThemeChoice();
+    usePreferences.setState({ themeChoice, theme: resolveTheme(themeChoice) });
+    const query = matchMedia(systemThemeQuery);
+    const follow = () => {
+      if (usePreferences.getState().themeChoice === 'system')
+        usePreferences.setState({ theme: systemTheme() });
+    };
+    query.addEventListener('change', follow);
+    return () => query.removeEventListener('change', follow);
   }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

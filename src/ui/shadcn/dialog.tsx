@@ -6,6 +6,16 @@ import { Button } from './button.tsx';
 // focus containment and Escape without Radix Dialog's extra weight. Escape and
 // the close button both call `close`, so the owner decides what closing means.
 // An element marked data-initial-focus receives focus on open.
+// Focus goes back to what opened the dialog. A dialog opened from a menu item
+// returns to the menu's trigger, because the item is gone once the menu closes.
+function returnTarget(active: Element | null): HTMLElement | null {
+  const menu = active?.closest('[role="menu"]');
+  const trigger =
+    menu?.id && document.querySelector('[aria-controls="' + menu.id + '"]');
+  const target = trigger || active;
+  return target instanceof HTMLElement ? target : null;
+}
+
 export function Dialog({
   title,
   close,
@@ -19,10 +29,12 @@ export function Dialog({
   const id = useId();
   useLayoutEffect(() => {
     const element = ref.current;
+    const opener = returnTarget(document.activeElement);
     element?.showModal();
     element?.querySelector<HTMLElement>('[data-initial-focus]')?.focus();
     return () => {
       if (element?.open) element.close();
+      if (opener?.isConnected) opener.focus();
     };
   }, []);
   return (

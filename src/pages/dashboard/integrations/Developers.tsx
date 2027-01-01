@@ -1,8 +1,11 @@
+import { Switch } from '../../../ui/shadcn/switch.tsx';
+import { StatusBadge } from '../../../components/StatusBadge.tsx';
+import { DataTable } from '../../../components/DataTable.tsx';
 import { announceChange, useAccessChanges } from '../../../shared/access.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
-import { Heading, Table } from '../../../components/layout.tsx';
-import { Loading, Pill } from '../../../ui/feedback.tsx';
+import { Heading } from '../../../components/layout.tsx';
+import { Loading } from '../../../ui/feedback.tsx';
 import { time } from '../../../shared/time.ts';
 import type {
   DeveloperKey,
@@ -15,7 +18,6 @@ import { Widgets } from './Widgets.tsx';
 import { integrationPages, type IntegrationPage } from './pages.ts';
 import { CodeSnippet } from '../../../components/forms.tsx';
 import type { FeatureProps } from '../contracts.ts';
-
 import { AssistantActivity } from './AssistantActivity.tsx';
 import { Connections, Consent, LastTool, scopeList } from './Connections.tsx';
 import { requestID } from '../../../shared/connection.ts';
@@ -24,6 +26,13 @@ import { CLI } from './CLI.tsx';
 import { Button } from '../../../ui/shadcn/button.tsx';
 import { Dialog } from '../../../ui/shadcn/dialog.tsx';
 import { Input } from '../../../ui/shadcn/input.tsx';
+import { Checkbox } from '../../../ui/shadcn/checkbox.tsx';
+import { Label } from '../../../ui/shadcn/label.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from '../../../ui/shadcn/toggle-group.tsx';
 
 const sections = [
   'Automation',
@@ -103,8 +112,10 @@ const resources = [
   'deployments',
 ];
 
-const permissions = `grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-[.8rem] min-w-0 m-0 p-[.8rem] border border-line
-  [&_legend]:font-[600] [&_legend]:text-[.85rem] [&_label]:flex [&_label]:items-center`;
+// A quiet panel instead of the fieldset's box; the floated legend becomes an
+// ordinary first row inside it.
+const permissions = `grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-[.8rem] min-w-0 m-0 p-[.8rem] border-0 rounded-md bg-background
+  [&_legend]:float-left [&_legend]:col-span-full [&_legend]:p-0 [&_legend]:font-[600] [&_legend]:text-[.85rem]`;
 
 function Permissions() {
   const [writes, setWrites] = useState(false);
@@ -141,67 +152,63 @@ function Permissions() {
       <fieldset className={permissions}>
         <legend>Read access</legend>
         {resources.map((value) => (
-          <label key={value}>
-            <Input
-              type="checkbox"
+          <Label key={value}>
+            <Checkbox
               name="scopes"
               value={value + ':read'}
               checked={reads.includes(value)}
-              onChange={(event) =>
+              onCheckedChange={(checked) =>
                 setReads(
-                  event.target.checked
+                  checked === true
                     ? [...reads, value]
                     : reads.filter((read) => read !== value),
                 )
               }
             />
             {value}:read
-          </label>
+          </Label>
         ))}
       </fieldset>
-      <label className="flex items-center">
-        <Input
-          type="checkbox"
+      <Label>
+        <Checkbox
           checked={writes}
-          onChange={(event) => {
-            setWrites(event.target.checked);
+          onCheckedChange={(checked) => {
+            setWrites(checked === true);
             setEdits([]);
           }}
         />
         Grant additional REST write permissions
-      </label>
+      </Label>
       {writes && (
         <fieldset className={permissions}>
           <legend>Allow creation and updates</legend>
           {resources
             .filter((value) => value !== 'servers')
             .map((value) => (
-              <label key={value}>
-                <Input
-                  type="checkbox"
+              <Label key={value}>
+                <Checkbox
                   name="scopes"
                   value={value + ':write'}
                   checked={edits.includes(value)}
-                  onChange={(event) =>
+                  onCheckedChange={(checked) =>
                     setEdits(
-                      event.target.checked
+                      checked === true
                         ? [...edits, value]
                         : edits.filter((edit) => edit !== value),
                     )
                   }
                 />
                 {value}:write
-              </label>
+              </Label>
             ))}
         </fieldset>
       )}
-      <div
-        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] items-center gap-4 p-4 border border-line bg-panel text-[.875rem] [overflow-wrap:anywhere]"
-        role="status"
-      >
-        <span>Read · {['project identity', ...reads].join(', ')}</span>
-        <span>Write · {edits.length ? edits.join(', ') : 'none'}</span>
-      </div>
+      <Alert role="status" className="[overflow-wrap:anywhere]">
+        <AlertDescription className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] items-center gap-4 text-text">
+          <span>Read · {['project identity', ...reads].join(', ')}</span>
+          <span>Write · {edits.length ? edits.join(', ') : 'none'}</span>
+        </AlertDescription>
+      </Alert>
     </>
   );
 }
@@ -209,9 +216,11 @@ function Permissions() {
 function Keys({
   data,
   revoke,
+  create,
 }: {
   data: DeveloperOverview;
   revoke(key: DeveloperKey): void;
+  create(): void;
 }) {
   const now = Date.now();
   const [history, showHistory] = useState(false);
@@ -219,25 +228,41 @@ function Keys({
   const active = (key: DeveloperKey) => !key.revoked && key.expires > now;
   return (
     <>
-      <h2>API keys</h2>
-      <p className="hint">
-        Active credentials · {data.keys.filter(active).length} / 25, shared by
-        scripts, <a href="#developers?mcp">assistants</a> and{' '}
-        <a href="#developers?cli">CLIs</a>.
-      </p>
-      {scripts.some((k) => !active(k)) && (
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-pressed={history}
-          onClick={() => showHistory(!history)}
-        >
-          {history ? 'Active only' : 'Show inactive keys'}
-        </Button>
-      )}
-      <Table
+      <DataTable
         title="Script keys"
-        columns={['Key', 'Permissions', 'Last used', 'Expires', 'Access']}
+        empty="No script keys yet. Create one for each integration."
+        description={
+          <p>
+            One key per integration, limited to 120 requests per minute. Active
+            credentials{' '}
+            <span className="text-text tabular-nums">
+              {data.keys.filter(active).length} / 25
+            </span>
+            , shared by scripts,{' '}
+            <a className="link-inline" href="#developers?mcp">
+              assistants
+            </a>{' '}
+            and{' '}
+            <a className="link-inline" href="#developers?cli">
+              CLIs
+            </a>
+            .
+          </p>
+        }
+        action={
+          <div className="flex flex-wrap items-center gap-3">
+            {scripts.some((k) => !active(k)) && (
+              <Label className="w-fit cursor-pointer font-normal text-muted">
+                <Switch checked={history} onCheckedChange={showHistory} />
+                Show inactive
+              </Label>
+            )}
+            <Button variant="primary" size="sm" onClick={create}>
+              Create API key
+            </Button>
+          </div>
+        }
+        columns={['Key', 'Permissions', 'Last used', 'Expires', 'Actions']}
         rows={scripts
           .filter((k) => history || active(k))
           .map((key) => ({
@@ -260,9 +285,9 @@ function Keys({
               </>,
               time(key.expires),
               key.revoked ? (
-                <Pill state="paused">Revoked</Pill>
+                <StatusBadge state="paused">Revoked</StatusBadge>
               ) : key.expires <= now ? (
-                <Pill state="paused">Expired</Pill>
+                <StatusBadge state="paused">Expired</StatusBadge>
               ) : (
                 <Button variant="danger" size="sm" onClick={() => revoke(key)}>
                   Revoke
@@ -271,10 +296,6 @@ function Keys({
             ],
           }))}
       />
-      <p className="hint">
-        Use a separate key per integration. Each key is limited to 120 requests
-        per minute.
-      </p>
     </>
   );
 }
@@ -378,24 +399,22 @@ export default function Developers({
     <>
       <Heading title={pageLabel} description={pageCopy[page]} />
       {page === 'activity' && (
-        <div
-          className={`actions mb-4 [&_button[aria-pressed=true]]:[background:var(--console-purple-panel)] [&_button[aria-pressed=true]]:text-text
-      [&_button[aria-pressed=true]]:border-(--console-purple)`}
-          role="group"
+        <ToggleGroup
+          type="single"
           aria-label="Activity"
+          className="mb-4"
+          value={section}
+          onValueChange={(value) => {
+            const next = activityViews.find(([item]) => item === value);
+            if (next) chooseSection(next[0]);
+          }}
         >
           {activityViews.map(([item, label]) => (
-            <Button
-              variant="ghost"
-              size="sm"
-              key={item}
-              aria-pressed={section === item}
-              onClick={() => chooseSection(item)}
-            >
+            <ToggleGroupItem key={item} value={item}>
               {label}
-            </Button>
+            </ToggleGroupItem>
           ))}
-        </div>
+        </ToggleGroup>
       )}
       {section === 'Automation' && (
         <>
@@ -452,44 +471,42 @@ export default function Developers({
           ← AI agents
         </Button>
       )}
-      {section === 'API keys' && (
-        <div className="actions">
-          <Button
-            variant="primary"
-            onClick={() => setDialog({ kind: 'issue' })}
-          >
-            Create API key
-          </Button>
-          <p className="hint">
-            Create and revoke credentials for scripts and automation.
-          </p>
-        </div>
+      {notice && (
+        <Alert role="status">
+          <AlertDescription className="text-text">{notice}</AlertDescription>
+        </Alert>
       )}
-      {notice && <p role="status">{notice}</p>}
       {!notice &&
         changed &&
         ['API keys', 'Connections', 'API explorer', 'MCP', 'CLI'].includes(
           section,
         ) && (
-          <p role="status">
-            Developer access changed. Check active keys before retrying.{' '}
-            <Button
-              type="button"
-              variant="plain"
-              size="sm"
-              onClick={() => {
-                showChange(false);
-                refresh();
-              }}
-            >
-              Refresh keys
-            </Button>
-          </p>
+          <Alert variant="attention" role="status">
+            <AlertDescription className="flex flex-wrap items-center gap-2 text-text">
+              Developer access changed. Check active keys before retrying.
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  showChange(false);
+                  refresh();
+                }}
+              >
+                Refresh keys
+              </Button>
+            </AlertDescription>
+          </Alert>
         )}
       {error && (
-        <p role="alert">
-          {error} <button onClick={refresh}>Retry</button>
-        </p>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription className="flex flex-wrap items-center gap-2">
+            {error}
+            <Button variant="secondary" size="sm" onClick={refresh}>
+              Retry
+            </Button>
+          </AlertDescription>
+        </Alert>
       )}
       {!data &&
         !error &&
@@ -508,18 +525,22 @@ export default function Developers({
         <Keys
           data={data}
           revoke={(key) => setDialog({ kind: 'revoke', key })}
+          create={() => setDialog({ kind: 'issue' })}
         />
       )}
       {data && section === 'Audit log' && (
         <>
-          <div className="actions">
-            <span className="hint">Most recent 100 events</span>
-            <Button variant="secondary" size="sm" onClick={refresh}>
-              Refresh
-            </Button>
-          </div>
-          <Table
+          <DataTable
             title="API activity"
+            empty="No API calls yet."
+            description={
+              <p>The most recent 100 calls made with script keys.</p>
+            }
+            action={
+              <Button variant="secondary" size="sm" onClick={refresh}>
+                Refresh
+              </Button>
+            }
             columns={['Time', 'Key', 'Action']}
             rows={data.audit.map((entry, index) => ({
               id: entry.keyId + ':' + index,
@@ -537,17 +558,30 @@ export default function Developers({
       )}
       {data && section === 'Deployments' && (
         <>
-          <div className="actions">
-            <Button
-              variant="secondary"
-              onClick={() => setDialog({ kind: 'deployment' })}
-            >
-              Record deployment
-            </Button>
-            <a href="/docs#deployments">CLI guide ↗</a>
-          </div>
-          <Table
+          <DataTable
             title="Project deployments"
+            empty="No deployments recorded yet."
+            description={
+              <>
+                <p>
+                  Monitor history marks deployments across the project and keeps
+                  the latest 500. Record one from CI with the CLI.{' '}
+                  <a className="link-inline" href="/docs#deployments">
+                    CLI guide ↗
+                  </a>
+                </p>
+                <CodeSnippet code="downbad deployments record --environment production --commit $(git rev-parse HEAD)" />
+              </>
+            }
+            action={
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setDialog({ kind: 'deployment' })}
+              >
+                Record deployment
+              </Button>
+            }
             columns={['Time', 'Environment', 'Commit']}
             rows={data.deployments.map((event) => ({
               id: event.id,
@@ -558,11 +592,6 @@ export default function Developers({
               ],
             }))}
           />
-          <p className="hint">
-            Monitor history marks deployments across the project. The latest 500
-            events are retained.
-          </p>
-          <CodeSnippet code="downbad deployments record --environment production --commit $(git rev-parse HEAD)" />
         </>
       )}
       {(section === 'MCP' || section === 'Connections') && (
@@ -578,20 +607,17 @@ export default function Developers({
             api={api}
             demo={demo}
           />
-          <details className="m-[1.25rem_0] [&_summary]:cursor-pointer [&_summary]:font-[600] [&_p]:m-[.75rem_0]">
-            <summary>Optional skills</summary>
-            <p>
-              Skills give your assistant instructions without granting project
-              access.
-            </p>
+          <p className="hint my-5 flex flex-wrap items-center gap-x-2 gap-y-1">
+            Skills give your assistant instructions without granting project
+            access.
             <Button
-              variant="secondary"
+              variant="tertiary"
               size="sm"
               onClick={() => chooseSection('Skills')}
             >
               Browse skills
             </Button>
-          </details>
+          </p>
           {data && (
             <Connections
               keys={data.keys}
@@ -641,7 +667,7 @@ export default function Developers({
             }}
           >
             <div className="two-fields">
-              <label>
+              <Label className="grid">
                 Key name
                 <Input
                   name="name"
@@ -649,8 +675,8 @@ export default function Developers({
                   required
                   placeholder="Weekly report"
                 />
-              </label>
-              <label>
+              </Label>
+              <Label className="grid">
                 Expires in days
                 <Input
                   name="expires"
@@ -660,7 +686,7 @@ export default function Developers({
                   defaultValue={30}
                   required
                 />
-              </label>
+              </Label>
             </div>
             <Permissions />
           </ActionForm>
@@ -740,7 +766,7 @@ export default function Developers({
               refresh();
             }}
           >
-            <label>
+            <Label className="grid">
               Environment
               <Input
                 name="environment"
@@ -748,8 +774,8 @@ export default function Developers({
                 required
                 maxLength={64}
               />
-            </label>
-            <label>
+            </Label>
+            <Label className="grid">
               Commit hash
               <Input
                 name="commit"
@@ -757,7 +783,7 @@ export default function Developers({
                 pattern="[0-9a-fA-F]{6,64}"
                 placeholder="e.g. 8fe9061"
               />
-            </label>
+            </Label>
             <p className="hint">
               This adds a timestamp to project graphs. It won’t deploy any code.
             </p>

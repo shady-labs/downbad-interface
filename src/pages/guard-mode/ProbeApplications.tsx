@@ -4,6 +4,8 @@ import { useResource } from '../../shared/useResource.ts';
 import { Loading } from '../../ui/feedback.tsx';
 import { Button } from '../../ui/shadcn/button.tsx';
 import { Dialog } from '../../ui/shadcn/dialog.tsx';
+import { Alert, AlertDescription } from '../../ui/shadcn/alert.tsx';
+import { Card, CardTitle } from '../../ui/shadcn/card.tsx';
 
 import { applications, type Application as Probe } from './trials.ts';
 type Action = 'approve' | 'decline' | 'revoke' | 'promote' | 'retest';
@@ -75,21 +77,22 @@ export function ProbeApplications({ request }: { request: Request }) {
   }
 
   return (
-    <section
-      className="card card-body grid gap-3"
+    <Card
+      role="region"
+      className="grid gap-3 p-4"
       aria-labelledby="probe-applications"
     >
-      <h2 className="card-title" id="probe-applications">
-        Contributor applications
-      </h2>
-      {notice && <p role="status">{notice}</p>}
+      <CardTitle id="probe-applications">Contributor applications</CardTitle>
+      {notice && <Alert role="status">{notice}</Alert>}
       {error ? (
-        <p role="alert">
-          Applications unavailable.{' '}
-          <button className="link-inline" onClick={refresh}>
-            Retry
-          </button>
-        </p>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription className="flex flex-wrap items-center gap-2">
+            Applications unavailable.
+            <Button variant="secondary" size="sm" onClick={refresh}>
+              Retry
+            </Button>
+          </AlertDescription>
+        </Alert>
       ) : !data ? (
         <Loading inline label="Checking applications…" />
       ) : !data.probes.length ? (
@@ -210,7 +213,7 @@ export function ProbeApplications({ request }: { request: Request }) {
           </div>
         </Dialog>
       )}
-    </section>
+    </Card>
   );
 }
 

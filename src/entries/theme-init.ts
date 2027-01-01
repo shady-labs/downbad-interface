@@ -2,10 +2,18 @@ import {
   otherTheme,
   saveTheme,
   savedTheme,
+  savedThemeChoice,
+  systemThemeQuery,
   themeToggleLabel,
 } from '../shared/theme.ts';
 
 document.documentElement.dataset.theme = savedTheme();
+// System follows the device while the page is open.
+globalThis.matchMedia?.(systemThemeQuery).addEventListener('change', () => {
+  if (savedThemeChoice() !== 'system') return;
+  document.documentElement.dataset.theme = savedTheme();
+  label();
+});
 
 // Docs, changelog and error pages render the header's theme button without
 // React. Hydrated pages own their button through the preferences store.

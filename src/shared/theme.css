@@ -10,8 +10,9 @@
   --panel: #13101b;
   --surface: #191522;
   --hover: #211b2d;
-  --line: #29233d;
-  --line-strong: #473d63;
+  --line: #241f35;
+  /* Control edges sit one quiet step above --line: visible, never a highlight. */
+  --line-strong: #332b48;
   --text: #f3eddb;
   --muted: #b4aac8;
   --focus: #ffd447;
@@ -23,9 +24,21 @@
   --glass: var(--panel);
   --glass-tint: var(--panel);
   --glass-edge: var(--line);
-  --glass-shadow: 4px 4px 0 #050408;
+  /* The pixel shade every raised thing casts: cards, menus, dialogs and the
+     filled controls. Elements tint it with --pixel-tint (see tailwind.css).
+     On Night it is a lit plum edge, lighter than any surface, so it shows;
+     on paper it is a darker step of the page. */
+  --shadow-base: #2c2442;
+  --glass-shadow: 4px 4px 0 var(--shadow-base);
   --healthy: var(--action-fill);
+  /* Healthy as text: the signal itself on Night, darkened on paper for 4.5:1. */
+  --healthy-ink: var(--healthy);
   --healthy-surface: #231d0b;
+  /* Sea-glass teal: neutral information, links and comparison series. It is
+     never a health signal, so it sits beside yellow, purple and coral. */
+  --teal: #5fb8a8;
+  --teal-ink: #8fd6c8;
+  --teal-surface: #14302b;
   --attention: var(--console-purple);
   --attention-surface: var(--console-purple-panel);
   --red: #ffaaa0;
@@ -56,8 +69,9 @@
   --panel: #fcf8ec;
   --surface: #efe8d3;
   --hover: #e7dfc6;
-  --line: #ddd3b4;
-  --line-strong: #b3a687;
+  --line: #e4dbbf;
+  /* Control edges sit one quiet step above --line: visible, never a highlight. */
+  --line-strong: #d3c8a6;
   --text: #2a2139;
   --muted: #675c78;
   --focus: #5a3ea6;
@@ -68,9 +82,11 @@
   --glass: var(--panel);
   --glass-tint: var(--panel);
   --glass-edge: var(--line);
-  --glass-shadow: 4px 4px 0 #e2d8ba;
+  --shadow-base: #d9cda9;
+  --glass-shadow: 4px 4px 0 var(--shadow-base);
   --grid-pixel: #ece5cf;
   --healthy: var(--graph);
+  --healthy-ink: color-mix(in srgb, var(--graph) 62%, var(--text));
   --healthy-surface: #f6e8b0;
   --attention: var(--console-purple);
   --attention-surface: var(--console-purple-panel);
@@ -82,8 +98,12 @@
   --signal-up: #688b3d;
   --signal-degraded: #a36924;
   --signal-down: #bb5144;
-  /* The one gold for text and lines on paper: 5.3:1 against the page. */
-  --graph: #7a5e00;
+  /* Marigold for bars, marks and the logo on paper: warm gold rather than
+     olive, 3.1:1 on cards so shapes stay legible. */
+  --graph: #b88400;
+  --teal: #2f7f73;
+  --teal-ink: #246b60;
+  --teal-surface: #dcefea;
 }
 :root[data-theme='light'],
 .status-review[data-theme='light'] {
@@ -101,16 +121,15 @@
 
 [data-theme='light'] .page-heading,
 [data-theme='light'] .auth-copy h1 {
-  color: black;
   font-weight: 780;
 }
-[data-theme='light'] .page-heading::after {
+/* Every page title ends in one yellow pixel, the wordmark's two-tone signal. */
+.page-heading::after {
   content: '';
   display: inline-block;
-  width: 0.21em;
-  height: 0.21em;
-  margin-left: 0.06em;
-  border-radius: 50%;
+  width: 0.2em;
+  height: 0.2em;
+  margin-left: 0.08em;
   background: var(--action-fill);
 }
 .card-title {
@@ -153,6 +172,10 @@
 .pill:is(.degraded, .pending, .queued, .investigating, .identified) {
   background: var(--attention-surface);
   color: var(--attention);
+}
+.pill:is(.maintenance, .monitoring) {
+  background: var(--teal-surface);
+  color: var(--teal-ink);
 }
 
 :focus-visible {
@@ -200,8 +223,23 @@
   --plot: var(--signal-idle);
   --plot-ink: var(--muted);
 }
+/* Traffic readings have no capacity, so no health: they read as information
+   in teal rather than an idle grey that passes for purple attention. */
+:is(.metric-tile, .metric-key) [data-tone='neutral'] {
+  --plot: var(--teal);
+  --plot-ink: var(--teal-ink);
+}
+/* A comparison series, such as an additional check location, draws its
+   healthy readings in teal so it never reads as the primary. */
+.plot-compare [data-tone='healthy'] {
+  --plot: var(--teal);
+  --plot-ink: var(--teal);
+}
 [data-theme='light'] [data-tone='healthy'] {
   --plot-ink: var(--graph);
+}
+[data-theme='light'] .plot-compare [data-tone='healthy'] {
+  --plot-ink: var(--teal);
 }
 [data-theme='light'] [data-tone='degraded'] {
   --plot-ink: #6439a0;
@@ -312,17 +350,18 @@
   gap: 0.25rem;
 }
 .time-picker button {
-  background: var(--panel);
+  background: var(--surface);
   color: var(--muted);
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
   padding: 0.45rem 0.6rem;
   font: inherit;
   font-size: 0.75rem;
   cursor: pointer;
 }
+/* Selection is teal everywhere; yellow stays the one primary action. */
 .time-picker button[aria-pressed='true'] {
-  color: var(--action-ink);
-  background: var(--action-fill);
+  color: var(--teal-ink);
+  background: var(--teal-surface);
   font-weight: 700;
 }
 
@@ -385,9 +424,6 @@ body[data-surface='status'] .page-heading::after {
 [data-theme='light'] .page-heading,
 [data-theme='light'] .auth-copy h1 {
   color: var(--text);
-}
-[data-theme='light'] .page-heading::after {
-  display: none;
 }
 
 .signature {

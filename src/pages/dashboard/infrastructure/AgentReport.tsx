@@ -1,6 +1,22 @@
 import type { Server, ServerSample } from '../../../shared/contracts.ts';
 import { ObservedAt } from '../../../components/ObservedAt.tsx';
 
+/** The server page's subtitle: which agent reported, and when. */
+export function AgentLine({
+  server,
+  sample,
+}: {
+  server: Server;
+  sample: ServerSample;
+}) {
+  return (
+    <>
+      Agent {server.agent?.version || 'version unknown'} · Last agent report{' '}
+      <ObservedAt at={sample.time} label="Last agent report" />
+    </>
+  );
+}
+
 export function AgentReport({
   server,
   sample,
@@ -21,14 +37,6 @@ export function AgentReport({
           : 'the agent service';
   return (
     <>
-      {/* Two items rather than a dot, so a wrap never leaves a dangling separator. */}
-      <p className="hint flex flex-wrap gap-x-4">
-        <span>Agent {server.agent?.version || 'version unknown'}</span>
-        <span className="whitespace-nowrap">
-          Last agent report{' '}
-          <ObservedAt at={sample.time} label="Last agent report" />
-        </span>
-      </p>
       {refreshFailed ? (
         <p className="hint">
           Showing saved readings. Retry to check the connection.

@@ -70,7 +70,7 @@ export function AgentSetup() {
           Start monitoring
         </h2>
         <div
-          className="flex p-[3px] bg-panel border border-line-strong rounded-[3px] below-48rem:w-full"
+          className="flex gap-1 p-[3px] bg-surface rounded-[3px] below-48rem:w-full"
           role="group"
           aria-label="Setup method"
         >
@@ -80,7 +80,7 @@ export function AgentSetup() {
               key={label}
               disabled={!ready}
               aria-pressed={mode === label}
-              className="border-0 below-48rem:flex-1 min-w-0 cursor-pointer px-3.5 py-2 text-[.8125rem] font-[650] bg-transparent text-muted hover:text-text aria-pressed:bg-action aria-pressed:text-action-ink! below-48rem:px-1 below-48rem:min-h-[40px]"
+              className="border-0 below-48rem:flex-1 min-w-0 cursor-pointer px-3.5 py-2 text-[.8125rem] font-[650] bg-transparent text-muted hover:text-text aria-pressed:bg-teal-surface aria-pressed:text-teal-ink! below-48rem:px-1 below-48rem:min-h-[40px]"
               onClick={() => {
                 setMode(label);
                 setNotice('');

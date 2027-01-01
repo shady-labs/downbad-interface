@@ -14,6 +14,23 @@ import { updatePolicy } from './updatePolicy.ts';
 import { Button } from '../../../ui/shadcn/button.tsx';
 import { Dialog } from '../../../ui/shadcn/dialog.tsx';
 import { Input } from '../../../ui/shadcn/input.tsx';
+import { Checkbox } from '../../../ui/shadcn/checkbox.tsx';
+import { Switch } from '../../../ui/shadcn/switch.tsx';
+import { Label } from '../../../ui/shadcn/label.tsx';
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from '../../../ui/shadcn/toggle-group.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  DisclosureTrigger,
+} from '../../../ui/shadcn/collapsible.tsx';
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from '../../../ui/shadcn/alert.tsx';
 
 const status: Record<NonNullable<AgentUpdate['state']>, string> = {
   idle: 'Waiting for a check',
@@ -47,30 +64,41 @@ function HostCommand({ server, enable }: { server: Server; enable: boolean }) {
           : 'apply the saved target now, even outside the maintenance window.'}{' '}
         Keep your existing server and history.
       </p>
-      <fieldset className="agent-os">
-        <legend>Target operating system</legend>
-        <div>
+      <div className="grid gap-2">
+        <span id="agent-os-label" className="text-sm font-semibold">
+          Target operating system
+        </span>
+        <ToggleGroup
+          type="single"
+          aria-labelledby="agent-os-label"
+          value={os ?? ''}
+          onValueChange={(value) => {
+            const next = (Object.keys(systems) as System[]).find(
+              (key) => key === value,
+            );
+            if (next) choose(next);
+          }}
+          className="grid w-full grid-cols-3 below-430px:grid-cols-1"
+        >
           {(Object.keys(systems) as System[]).map((key) => (
-            <button
+            <ToggleGroupItem
               key={key}
-              type="button"
-              aria-pressed={os === key}
-              onClick={() => choose(key)}
+              value={key}
+              className="min-w-0 whitespace-normal"
             >
               {systems[key].label}
-            </button>
+            </ToggleGroupItem>
           ))}
-        </div>
-      </fieldset>
+        </ToggleGroup>
+      </div>
       {os === 'linux' && (
-        <label className="checkbox">
-          <Input
-            type="checkbox"
+        <Label>
+          <Checkbox
             checked={native}
-            onChange={(e) => setNative(e.target.checked)}
+            onCheckedChange={(checked) => setNative(checked === true)}
           />
           Native systemd installation
-        </label>
+        </Label>
       )}
       {os && (
         <>
@@ -137,23 +165,25 @@ function Settings({
         Request a version check on the next report. Your saved update schedule
         still applies.
       </p>
-      <div className="grid gap-[.4rem] p-[.9rem] [border:1px_solid_var(--line)] bg-surface [&_small]:text-muted">
-        <strong>{agent.version ?? 'Version unknown'} · Stable</strong>
-        <span role="status">
-          {pending && agent.state !== 'checking'
-            ? 'Check requested'
-            : status[agent.state ?? 'idle']}
-        </span>
-        {pending &&
-          (agent.state === 'failed' || agent.state === 'rolled_back') && (
-            <small>Last outcome · {status[agent.state]}</small>
+      <Alert className="gap-y-1.5 bg-surface [&_small]:text-muted">
+        <AlertTitle>{agent.version ?? 'Version unknown'} · Stable</AlertTitle>
+        <AlertDescription className="text-text">
+          <span role="status">
+            {pending && agent.state !== 'checking'
+              ? 'Check requested'
+              : status[agent.state ?? 'idle']}
+          </span>
+          {pending &&
+            (agent.state === 'failed' || agent.state === 'rolled_back') && (
+              <small>Last outcome · {status[agent.state]}</small>
+            )}
+          {agent.latest && agent.latest !== agent.version && (
+            <span>Target release · {agent.latest}</span>
           )}
-        {agent.latest && agent.latest !== agent.version && (
-          <span>Target release · {agent.latest}</span>
-        )}
-        <small>Last checked · {time(agent.checkedAt)}</small>
-        <small>Last updated · {time(agent.updatedAt)}</small>
-      </div>
+          <small>Last checked · {time(agent.checkedAt)}</small>
+          <small>Last updated · {time(agent.updatedAt)}</small>
+        </AlertDescription>
+      </Alert>
       {server.state === 'offline' && (
         <p className="hint">
           Offline · Changes wait for the machine to reconnect.
@@ -187,7 +217,11 @@ function Settings({
           Changelog ↗
         </a>
       </div>
-      {failure && <p role="alert">{failure}</p>}
+      {failure && (
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>{failure}</AlertDescription>
+        </Alert>
+      )}
       <h3>Update schedule</h3>
       <ActionForm
         label="Save settings"
@@ -198,56 +232,62 @@ function Settings({
           close();
         }}
       >
-        <label className="checkbox">
-          <Input
-            name="automatic"
-            type="checkbox"
-            defaultChecked={policy.automatic}
-          />
+        <Label>
+          <Switch name="automatic" defaultChecked={policy.automatic} />
           Automatic updates
-        </label>
+        </Label>
         <p className="hint">
           Install signed stable releases in stages. Turn off to check only and
           apply updates yourself.
         </p>
-        <details open={!!(policy.pin || policy.windowUTC)}>
-          <summary>Version pin and maintenance window</summary>
-          <label>
-            Version pin
-            <Input
-              name="pin"
-              placeholder="Latest stable"
-              defaultValue={policy.pin}
-              autoComplete="off"
-              spellCheck={false}
-            />
-          </label>
-          <p className="hint">
-            Pin to an exact version, such as{' '}
-            {agent.version || agentRelease.version}. Clear to follow stable
-            releases.
-          </p>
-          <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 below-430px:grid-cols-[1fr] [&_:is(label,input)]:min-w-0 [&_:is(label,input)]:max-w-full">
-            <label>
-              Start · UTC
-              <Input type="time" name="from" defaultValue={from} />
-            </label>
-            <label>
-              End · UTC
-              <Input type="time" name="until" defaultValue={until} />
-            </label>
-          </div>
-          <p className="hint">
-            Daily, at least five minutes. Overnight windows are supported. Leave
-            both blank for any time.
-          </p>
-        </details>
+        <Collapsible defaultOpen={!!(policy.pin || policy.windowUTC)}>
+          <DisclosureTrigger>
+            Version pin and maintenance window
+          </DisclosureTrigger>
+          {/* Mounted while closed so the saved pin and window still submit. */}
+          <CollapsibleContent
+            forceMount
+            className="grid gap-3 data-[state=closed]:hidden"
+          >
+            <Label className="grid">
+              Version pin
+              <Input
+                name="pin"
+                placeholder="Latest stable"
+                defaultValue={policy.pin}
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </Label>
+            <p className="hint">
+              Pin to an exact version, such as{' '}
+              {agent.version || agentRelease.version}. Clear to follow stable
+              releases.
+            </p>
+            <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 below-430px:grid-cols-[1fr] [&_:is(label,input)]:min-w-0 [&_:is(label,input)]:max-w-full">
+              <Label className="grid">
+                Start · UTC
+                <Input type="time" name="from" defaultValue={from} />
+              </Label>
+              <Label className="grid">
+                End · UTC
+                <Input type="time" name="until" defaultValue={until} />
+              </Label>
+            </div>
+            <p className="hint">
+              Daily, at least five minutes. Overnight windows are supported.
+              Leave both blank for any time.
+            </p>
+          </CollapsibleContent>
+        </Collapsible>
       </ActionForm>
       {!demo && !policy.automatic && (
-        <details>
-          <summary>Update manually</summary>
-          <HostCommand server={server} enable={false} />
-        </details>
+        <Collapsible>
+          <DisclosureTrigger>Update manually</DisclosureTrigger>
+          <CollapsibleContent className="grid gap-3">
+            <HostCommand server={server} enable={false} />
+          </CollapsibleContent>
+        </Collapsible>
       )}
     </>
   );
@@ -271,9 +311,11 @@ export function AgentUpdates(props: Props) {
       ) : demo ? (
         <p>Updates unavailable in this simulation.</p>
       ) : server.agent?.managed ? (
-        <p role="alert">
-          Settings unavailable. Refresh this machine before trying again.
-        </p>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>
+            Settings unavailable. Refresh this machine before trying again.
+          </AlertDescription>
+        </Alert>
       ) : (
         <HostCommand server={server} enable />
       )}

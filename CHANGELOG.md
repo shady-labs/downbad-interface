@@ -11,6 +11,10 @@
 
 - Keep existing Delhi review links and signed recovery commands. New offers
   always use the linked account instead of a typed email address.
+
+- Servers opens on a card for each machine with its CPU, memory, disk and last
+  report; a card opens that server's own page. Dashboard pages show a breadcrumb
+  above the title, and tables no longer print an Actions header.
 - Use a temporary, checksum-verified review binary on Windows, Linux and macOS
   so older probe launchers can stay in service.
 
@@ -32,11 +36,125 @@
 - Integrations is its own sidebar group: AI agents, API & CLI, Widgets (every
   widget in one place) and Activity (assistant changes and API calls). Settings
   has its own page for Account (sign-in methods, times, claiming a legacy
-  project) and Organization. The profile menu only switches projects and
-  workspaces, with Documentation and a sign-out icon, and a small icon beside it
-  switches theme. God Mode sits at the top right of every page for
-  administrators. The sidebar has a fine paper grain, yellow in Light, and cards
-  carry a fainter one.
+  project) and Organization. The profile menu switches projects and workspaces
+  and holds God Mode, a Night, System or Light theme choice, Documentation and
+  sign out, so pages start with their title. The sidebar has a fine paper grain,
+  yellow in Light, and cards carry a fainter one.
+- One pixel shade runs through the app: cards, menus, dialogs, tooltips,
+  notices, filled buttons and the selected choice cast a hard offset shadow
+  tinted by their own colour, and buttons sink into it when pressed. Page
+  descriptions colour their counts by signal, and every title ends in a yellow
+  pixel.
+- Demo: the banner drops its outline, and its sign-up link is a tertiary Create
+  account, matching the Options dialog and the sign-in page. The outage notice
+  with View alerts and View incident sits in a teal notice with space above the
+  page title instead of touching it.
+- Delhi guide: loads the shared theme, so Night is plum and Light is paper
+  instead of neutral grey. Eyebrows drop uppercase, the two hero links have room
+  between them, and the hero names macOS alongside Windows and Linux.
+- Community probes: Contribute a probe and the probe download show as the yellow
+  button again (the page loads the Delhi styles, which had no rule for a link
+  styled as a button), and the theme button shows its icon. Panels drop their
+  outline, primary buttons get the pixel shadow, and the probe facts read as a
+  bulleted list.
+- Members: the selected radio shows a round dot again (a global button padding
+  squeezed it into a bar, also in the widget builder). Choice group titles such
+  as Access and Projects match field labels instead of the browser's larger
+  default. The invite form no longer says a passkey is needed to accept.
+- Changelog page: entries for email sign-in (1 Jan) and this branch's clearer
+  pages and controls; team invitations no longer say a passkey is needed.
+- Docs: Set up your workspace now follows the current sign-in order: Email me a
+  link first, Continue with GitHub when offered, then a passkey. It names
+  Settings → Account → Sign-in methods where the email address lives.
+- Radar pass: the monitor list, detail chart and period comparison drop their
+  outlines and keep the pixel shadow, and the detail chart loses its inner
+  rules. A service's state in the detail header carries the same colour dot as
+  the list. Down and degraded dots use the theme's coral and purple, so they
+  keep their contrast on paper.
+- Landing page pass: buttons, the live check card and the demo tiles use the
+  dashboard's pixel shadows instead of outlines, and the demo tiles become
+  separate cards with a gap. Selected ranges and the Dashboard / AI assistant
+  switch are teal instead of yellow, so yellow stays the one primary action. The
+  header's sign in link matches the secondary buttons.
+- Status history colours: an interval turns coral only when more than a tenth of
+  its checks failed. A few failed checks colour it purple, with the count in its
+  tooltip, so a service at 99.7% no longer shows as a solid coral block. This
+  matches how older daily history was already coloured.
+- Public status page pass: cards drop their outlines and shaded title bands for
+  the dashboard's pixel shadow, and the overall status banner takes a shadow in
+  its own colour. The range switch sits inside the card's padding, the header
+  label reads "Service status" in sentence case, and service histories say "1
+  interval" instead of "1 intervals".
+- Sign-in pass: the Sign in and Create account tabs mark the open one with a
+  teal underline and bold text, without the stray pixel shadow beside it. "Just
+  looking? Try the demo" is a tertiary teal link instead of a boxed purple
+  badge.
+- Scheduled jobs pass: a job opened from Scheduled jobs links back to Scheduled
+  jobs and keeps that sidebar entry marked. A missed heartbeat reads "Overdue
+  since" in coral instead of a next due time in the past, and intervals read
+  "every hour" instead of "3600s".
+- Settings pass: page headers with two actions, such as Organization's Rename
+  workspace and Invite, no longer stack one button on top of the other. The
+  settings sub-navigation marks the open page by text and icon colour only, like
+  the sidebar. Account groups email, GitHub and passkeys under Sign-in methods
+  with small section labels, warns in the attention colour when one method is
+  the only way in, and keeps Save a passkey at its own width. Project names read
+  bold like people's names, and the last person has no trailing divider.
+- Activity pass: the approvals heading, policy line, workspace line and Refresh
+  move into the first list's header, the collapsed Activity history wrapper is
+  gone, successful tool calls read Succeeded in the healthy colour, and an empty
+  history says no assistant has used the project yet.
+- Widgets pass: New widget opens straight into the form when a server has no
+  widget, and Cancel closes it, instead of a dialog holding a second New widget
+  button. New widget and Manage sit beside each server's name, the privacy note
+  and the 20-widget count sit under the list title, form groups lose their
+  boxes, and a widget with no allowed site says so in the attention colour.
+- API & CLI pass: Create API key, Record deployment and the audit Refresh sit on
+  their list's title row with the notes that explain them, instead of loose rows
+  above and below. Revoke sits beside each key's name, the deployment command
+  sits inside its card, the key dialog's read permissions are a quiet panel
+  instead of a box, and each empty list says what is missing.
+- AI agents pass: View servers, Browse skills and Review connections are
+  tertiary, and Refresh tool use keeps its own width. The optional skills
+  disclosure is one line with its action. Connected assistants and Signed-in
+  CLIs explain how to connect under their title and say plainly when nothing is
+  connected. Inactive tabs no longer show the browser's grey button face, and
+  button links inside setup cards lose the stray underline.
+- Status pages pass: one primary per view (Preview steps back while an incident
+  is open), Add service sits on the Services title row, the page row casts its
+  shade, and list rows put their name and actions on one line with names in
+  bold. Navigation actions such as View monitor and View timeline are tertiary.
+  The incident page uses the teal segmented switch, detail views keep their card
+  shade, an automatic incident shows no empty Cancel, and update states read in
+  their signal colour.
+- The pixel shade is a lit plum edge on Night, lighter than any surface, and a
+  deeper paper step on Light. The sidebar is low profile: no filled rows, hover
+  and the open page only brighten the text and light the icon yellow, search is
+  a plain row with ⌘ and K keycaps, Settings has room above the account, and the
+  account is a raised secondary button. Menus use the surface tone instead of a
+  lighter sheet.
+- Alerts pass: with email delivery off, a new alert opens the webhook form
+  instead of an Email/Webhook choice with nothing chosen and no form. The email
+  notice is a quiet line, a saved rule's receipt reads in the healthy colour and
+  rule names read as titles. Every delete or remove confirmation in the app uses
+  the coral danger button, dialogs lose the gap under their buttons, and a
+  dialog opened from a menu returns focus to the menu's button when it closes.
+- Monitors and Servers pass: the problem callout takes its signal colour, filter
+  counts and the latest reading are coloured by state, network traffic reads in
+  teal instead of a purple that meant attention, a server's Review alerts sits
+  on its name's row, and the last outlined panels lose their borders for the
+  pixel shade.
+- Page actions sit on the same row as the title, on the right. Buttons come in
+  three roles: yellow primary, filled secondary and transparent teal tertiary.
+  Selected filters, tabs, time ranges and rows are teal, and cards and controls
+  lose their outlines. The sidebar is denser with 32px rows.
+- Every control on signed-in screens is now a shadcn component: checkboxes,
+  radios, switches, segmented choices, tabs, expandable sections, menus,
+  tooltips, cards, notices, badges and tables. The profile menu opens beside the
+  collapsed sidebar, and "Show inactive" is a switch.
+- Light uses a warmer marigold gold for bars, the logo and marks instead of
+  olive. A new sea-glass teal marks links in text, maintenance and monitoring
+  states, and additional check locations beside the primary.
 - Link Community Probes from radar. Show how to sign in for an invited trial,
   when trial capacity is full, and how to see a decision or withdraw. Reviewers
   can decline a pending application separately from revoking a probe.
