@@ -165,7 +165,7 @@ function ProblemCallout({
   ].filter((fact, i, all) => fact !== null && all.indexOf(fact) === i);
   return (
     <section
-      className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4 border border-line bg-panel [overflow-wrap:anywhere]"
+      className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4 bg-panel [overflow-wrap:anywhere]"
       data-tone={problemTones[state]}
       aria-label="Needs attention"
     >
@@ -815,7 +815,7 @@ function MonitorForm({
           </CollapsibleContent>
         </Collapsible>
         <aside
-          className="monitor-review grid grid-cols-[minmax(0,1fr)] gap-[.6rem] min-w-0 p-4 border border-line bg-background text-[.875rem] leading-[1.5] [overflow-wrap:anywhere]"
+          className="monitor-review grid grid-cols-[minmax(0,1fr)] gap-[.6rem] min-w-0 p-4 bg-background text-[.875rem] leading-[1.5] [overflow-wrap:anywhere]"
           aria-label="Review settings"
         >
           <strong>

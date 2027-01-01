@@ -102,7 +102,7 @@ export function CopyValue({ label, value }: { label: string; value: string }) {
 export function CodeSnippet({ code }: { code: string }) {
   const [notice, setNotice] = useState('');
   return (
-    <div className="p-[.8rem] m-0 rounded-md bg-background border border-line [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] [&_pre]:whitespace-pre-wrap [&_pre]:m-[0_0_.7rem] [&_code]:[font:inherit] [&_small]:ml-2">
+    <div className="p-[.8rem] m-0 rounded-md bg-background [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] [&_pre]:whitespace-pre-wrap [&_pre]:m-[0_0_.7rem] [&_code]:[font:inherit] [&_small]:ml-2">
       <pre>
         <code>{code}</code>
       </pre>

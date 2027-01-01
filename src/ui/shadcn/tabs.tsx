@@ -24,7 +24,7 @@ export function TabsList({
     <Primitive.List
       data-slot="tabs-list"
       className={cn(
-        'inline-flex w-fit max-w-full flex-wrap items-center gap-1 rounded-lg border border-border bg-surface p-[3px] text-muted',
+        'inline-flex w-fit max-w-full flex-wrap items-center gap-1 rounded-lg bg-surface p-[3px] text-muted',
         className,
       )}
       {...props}
@@ -40,7 +40,7 @@ export function TabsTrigger({
     <Primitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        'inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent px-2.5 text-sm font-medium whitespace-nowrap outline-none hover:text-text focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:border-border data-[state=active]:bg-panel data-[state=active]:text-text motion:transition-colors [&_svg]:size-4 [&_svg]:shrink-0',
+        'inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent px-2.5 text-sm font-medium whitespace-nowrap outline-none hover:text-text focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-teal-surface data-[state=active]:text-teal-ink motion:transition-colors [&_svg]:size-4 [&_svg]:shrink-0',
         className,
       )}
       {...props}

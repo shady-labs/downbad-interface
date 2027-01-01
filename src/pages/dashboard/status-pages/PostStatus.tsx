@@ -618,7 +618,7 @@ export function PostStatus({
                       : 'An incident does not change the check result.'}
                   </p>
                 )}
-                <article className="grid gap-[.9rem] mt-3.5 p-4 bg-background border border-line">
+                <article className="grid gap-[.9rem] mt-3.5 p-4 bg-background">
                   <div className="actions">
                     <StatusBadge state={state} />
                     {severity && (

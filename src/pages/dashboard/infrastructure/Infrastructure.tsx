@@ -897,7 +897,7 @@ function ServerOverview({
             variant="plain"
             className={
               columns +
-              ' h-auto w-full rounded-none border-t-line px-3 py-2 text-left font-normal whitespace-normal @max-[34rem]:px-2 aria-current:border-(--console-purple) aria-current:bg-(--console-purple-panel)'
+              ' h-auto w-full rounded-none border-t-line px-3 py-2 text-left font-normal whitespace-normal @max-[34rem]:px-2 aria-current:bg-teal-surface'
             }
             aria-current={server.id === selected ? 'true' : undefined}
             onClick={() => select(server.id)}

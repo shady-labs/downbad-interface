@@ -1176,7 +1176,7 @@ function DashboardLayout({
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="nav-group-toggle min-h-7 w-full justify-between px-2.5 text-start text-xs text-text whitespace-normal"
+                      className="nav-group-toggle min-h-7 w-full justify-between px-2 text-start text-xs font-medium text-muted whitespace-normal hover:text-text"
                     >
                       {group.name}
                       <svg

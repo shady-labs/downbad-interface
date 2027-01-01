@@ -311,20 +311,25 @@ from it: Button, Input, Textarea, NativeSelect, Checkbox, RadioGroup, Label,
 Switch, ToggleGroup, Tabs, Collapsible (with its `DisclosureTrigger`),
 Accordion, Dialog, DropdownMenu, Tooltip, Card, Alert, Badge, Table and Spinner.
 Statuses render through `StatusBadge`; titled record lists through `DataTable`.
-There are no hand-built controls left there; do not add one. Pick a select by
-need: NativeSelect, because Radix Select injects a `<style>` tag the CSP
-refuses. DropdownMenu is non-modal for the same reason. Native dialogs sit in
-the top layer, so a Tooltip inside one passes `container`. Tailwind has no
-default theme here, so a shadcn class whose token is missing from `tailwind.css`
-silently renders nothing: add the token (text, weight, leading and radius steps
-are there). CSS that places a button targets `[data-slot='button']`. Public
-pages, the framed widget and the Delhi guide keep their own markup: the home
-page is at 93 KB of its 100 KB budget and `cn` (tailwind-merge) alone would
-break it, so shared modules they import (Loading, Chart's range picker,
-ThemeToggle, layout.tsx, ErrorBoundary) never import shadcn. Fetch a component
-with the shadcn CLI in a scratch folder, then adapt it: relative `.ts` imports,
-inline icons from `icons.tsx` in place of lucide, cartridge tokens, no `dark:`
-or animate-in utilities. First-load JS: dashboard 182 KB (was 137 KB before the
+There are no hand-built controls left there; do not add one. Buttons have three
+roles and no outline: primary (yellow fill, one per view), secondary (surface
+fill) and tertiary (transparent, teal text). Teal marks selection (filters,
+tabs, segmented choices, the selected row, time ranges), information and
+tertiary actions; purple keeps meaning attention. A page's actions sit on the
+title's row, on the right, through `.page-title`. Pick a select by need:
+NativeSelect, because Radix Select injects a `<style>` tag the CSP refuses.
+DropdownMenu is non-modal for the same reason. Native dialogs sit in the top
+layer, so a Tooltip inside one passes `container`. Tailwind has no default theme
+here, so a shadcn class whose token is missing from `tailwind.css` silently
+renders nothing: add the token (text, weight, leading and radius steps are
+there). CSS that places a button targets `[data-slot='button']`. Public pages,
+the framed widget and the Delhi guide keep their own markup: the home page is at
+93 KB of its 100 KB budget and `cn` (tailwind-merge) alone would break it, so
+shared modules they import (Loading, Chart's range picker, ThemeToggle,
+layout.tsx, ErrorBoundary) never import shadcn. Fetch a component with the
+shadcn CLI in a scratch folder, then adapt it: relative `.ts` imports, inline
+icons from `icons.tsx` in place of lucide, cartridge tokens, no `dark:` or
+animate-in utilities. First-load JS: dashboard 182 KB (was 137 KB before the
 full migration), God Mode 164 KB, home 93 KB.
 
 Notifications, toasts, command palette icons and a fuller organization page are

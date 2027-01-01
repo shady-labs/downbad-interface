@@ -15,7 +15,7 @@ const alertVariants = cva(
         attention: 'border-transparent bg-accent text-text',
         destructive:
           'border-destructive bg-destructive-surface text-destructive *:data-[slot=alert-description]:text-destructive',
-        info: 'border-teal bg-teal-surface text-text',
+        info: 'border-transparent bg-teal-surface text-text',
       },
     },
     defaultVariants: { variant: 'default' },

@@ -223,7 +223,7 @@ export default function StatusPages({
         </section>
       )}
       <section
-        className={`flex items-center justify-between gap-[.75rem_1rem] my-3 py-3.5 px-4 border border-line rounded-(--radius-panel)
+        className={`flex items-center justify-between gap-[.75rem_1rem] my-3 py-3.5 px-4 rounded-(--radius-panel)
       [background:color-mix(in_srgb,var(--console-purple-panel)_45%,var(--panel))] below-28rem:items-start below-28rem:flex-col`}
         aria-label="Public status page"
       >

@@ -333,13 +333,13 @@ function ActivityPage({
             <div className="two-fields">
               <div>
                 {plan.state === 'pending' ? 'Current' : 'Before'}
-                <pre className="p-[.8rem] m-0 bg-background border border-line [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] whitespace-pre-wrap max-h-[24rem] overflow-auto">
+                <pre className="p-[.8rem] m-0 bg-background [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] whitespace-pre-wrap max-h-[24rem] overflow-auto">
                   {change.before}
                 </pre>
               </div>
               <div>
                 Proposed
-                <pre className="p-[.8rem] m-0 bg-background border border-line [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] whitespace-pre-wrap max-h-[24rem] overflow-auto">
+                <pre className="p-[.8rem] m-0 bg-background [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] whitespace-pre-wrap max-h-[24rem] overflow-auto">
                   {change.after}
                 </pre>
               </div>

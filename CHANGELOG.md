@@ -24,6 +24,10 @@
   workspaces, with Documentation and a sign-out icon. The top right of every
   page has God Mode for administrators and a Night theme switch. The sidebar has
   a fine paper grain, yellow in Light, and cards carry a fainter one.
+- Page actions sit on the same row as the title, on the right. Buttons come in
+  three roles: yellow primary, filled secondary and transparent teal tertiary.
+  Selected filters, tabs, time ranges and rows are teal, and cards and controls
+  lose their outlines. The sidebar is denser with 32px rows.
 - Every control on signed-in screens is now a shadcn component: checkboxes,
   radios, switches, segmented choices, tabs, expandable sections, menus,
   tooltips, cards, notices, badges and tables. The profile menu opens beside the

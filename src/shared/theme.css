@@ -336,17 +336,18 @@
   gap: 0.25rem;
 }
 .time-picker button {
-  background: var(--panel);
+  background: var(--surface);
   color: var(--muted);
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
   padding: 0.45rem 0.6rem;
   font: inherit;
   font-size: 0.75rem;
   cursor: pointer;
 }
+/* Selection is teal everywhere; yellow stays the one primary action. */
 .time-picker button[aria-pressed='true'] {
-  color: var(--action-ink);
-  background: var(--action-fill);
+  color: var(--teal-ink);
+  background: var(--teal-surface);
   font-weight: 700;
 }
 

@@ -52,20 +52,11 @@ details[open] > summary {
   margin: 0;
 }
 @media (max-width: 700px) {
-  .react-dashboard .page-title {
-    flex-flow: row wrap;
-    align-items: center;
-    gap: 0.75rem;
-  }
   .react-dashboard .page-title .page-heading {
     font-size: clamp(1.2rem, 6vw, 1.7rem);
   }
   .react-dashboard .page-title p {
     font-size: 0.78rem;
-  }
-  .react-dashboard .page-title :is(.button, [data-slot='button']) {
-    font-size: 0.78rem;
-    padding: 0.5rem 0.65rem;
   }
   .react-dashboard .telemetry-window .time-picker {
     gap: 0.2rem;
@@ -88,11 +79,6 @@ details[open] > summary {
 .monitor-reading > .monitor-state {
   display: block;
   margin-bottom: 0.35rem;
-}
-@media (max-width: 62.5rem) {
-  .react-dashboard .page-title {
-    flex-wrap: wrap;
-  }
 }
 /* Text size and the open rail can leave a wide viewport with a narrow list. */
 @container (max-width:34rem) {

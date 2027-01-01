@@ -130,20 +130,37 @@ form {
   overflow-wrap: anywhere;
 }
 
+/* The title and its actions share one row: the heading on the left, actions
+   on the right, centred on the heading's line. The description runs beneath
+   both. Anything after the text block is an action. */
 .page-title {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
   margin-bottom: 1.75rem;
 }
-
+.page-title > :first-child {
+  display: contents;
+}
 .page-title h1 {
-  margin-bottom: 0.5rem;
+  grid-column: 1;
+  grid-row: 1;
 }
 .page-title p {
+  grid-column: 1 / -1;
+  grid-row: 2;
   color: var(--muted);
   font-size: 0.9375rem;
+}
+.page-title > :not(:first-child) {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 0.5rem;
 }
 
 /* Data and publishing */
@@ -491,22 +508,14 @@ body:has(dialog[open])
 /* Phones keep the title and its action on one row when they fit, the
    description below; at large text the action drops under the title. */
 @media (max-width: 28rem) {
-  .page-title {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 0.75rem;
-  }
-  .page-title > div {
-    display: contents;
-  }
-  .page-title > div > p {
-    order: 1;
-    flex-basis: 100%;
-  }
   .page-title h1 {
     overflow-wrap: normal;
+  }
+  /* On phones and at large text the actions drop under the description. */
+  .page-title > :not(:first-child) {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: start;
   }
   .two-fields {
     grid-template-columns: 1fr;

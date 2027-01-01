@@ -95,7 +95,7 @@ function ReadTest({
             </AlertDescription>
           </Alert>
           <pre
-            className="p-[.8rem] m-0 bg-background border border-line [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] whitespace-pre-wrap max-h-[24rem] overflow-auto"
+            className="p-[.8rem] m-0 bg-background [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] whitespace-pre-wrap max-h-[24rem] overflow-auto"
             tabIndex={0}
           >
             {result}

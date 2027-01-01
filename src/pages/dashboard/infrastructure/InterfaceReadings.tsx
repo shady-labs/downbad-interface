@@ -160,7 +160,7 @@ export function ServicePanel({
   children: ReactNode;
 }) {
   return (
-    <Collapsible className="mt-2 border border-line bg-panel [overflow-wrap:anywhere]">
+    <Collapsible className="mt-2 bg-panel [overflow-wrap:anywhere]">
       <DisclosureTrigger className="w-full justify-between px-3">
         {summary}
       </DisclosureTrigger>
