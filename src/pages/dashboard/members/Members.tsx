@@ -718,7 +718,7 @@ function Invite({
         />
       )}
       <p className="hint m-0">
-        Nothing is shared until they accept with a passkey. Alert emails stay
+        Nothing is shared until they sign in and accept. Alert emails stay
         separate from membership.
       </p>
     </ActionForm>

@@ -33,6 +33,10 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- Members: the selected radio shows a round dot again (a global button padding
+  squeezed it into a bar, also in the widget builder). Choice group titles such
+  as Access and Projects match field labels instead of the browser's larger
+  default. The invite form no longer says a passkey is needed to accept.
 - Changelog page: entries for email sign-in (1 Jan) and this branch's clearer
   pages and controls; team invitations no longer say a passkey is needed.
 - Docs: Set up your workspace now follows the current sign-in order: Email me a
