@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use the themed pixel scrollbar on public pages and throughout the app.
+
 - Add separate Delhi beta controls for administrators, paired hosts and admitted
   workspace owners. A customer can explicitly add Delhi as a comparison. The
   managed primary still controls alerts.

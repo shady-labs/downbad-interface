@@ -1,0 +1,64 @@
+/* Native scrollbar controls share the pixel track across pages and panels. */
+@media (forced-colors: none) {
+  *::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  *::-webkit-scrollbar-track:vertical {
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--panel) 0 7px,
+      var(--line) 7px 8px
+    );
+    border-inline-start: 1px solid var(--line);
+  }
+
+  *::-webkit-scrollbar-track:horizontal {
+    background: repeating-linear-gradient(
+      to right,
+      var(--panel) 0 7px,
+      var(--line) 7px 8px
+    );
+    border-block-start: 1px solid var(--line);
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: var(--console-purple);
+    border: 2px solid var(--panel);
+    border-radius: 0;
+  }
+
+  *::-webkit-scrollbar-thumb:vertical {
+    min-height: 40px;
+    background:
+      linear-gradient(var(--action-ink), var(--action-ink)) 1px 3px / 2px 2px
+        no-repeat,
+      linear-gradient(var(--action-ink), var(--action-ink)) 5px 3px / 2px 2px
+        no-repeat,
+      linear-gradient(
+        to bottom,
+        var(--action-fill) 0 10px,
+        var(--console-purple) 10px
+      );
+  }
+
+  *::-webkit-scrollbar-thumb:horizontal {
+    min-width: 40px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--action-fill);
+  }
+
+  *::-webkit-scrollbar-corner {
+    background: var(--panel);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--console-purple) var(--panel);
+    }
+  }
+}

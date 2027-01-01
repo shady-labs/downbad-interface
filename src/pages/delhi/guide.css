@@ -1,3 +1,5 @@
+@import '../../shared/scrollbar.css';
+
 :root,
 .status-review[data-theme='graphite'] {
   color-scheme: dark;
