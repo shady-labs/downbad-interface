@@ -1,3 +1,4 @@
+import { DataTable } from '../../../components/DataTable.tsx';
 import { announceChange } from '../../../shared/access.ts';
 import {
   approvalsHash,
@@ -7,7 +8,6 @@ import {
 } from './ActivityFeed.tsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loading } from '../../../ui/feedback.tsx';
-import { Table } from '../../../components/layout.tsx';
 import { time } from '../../../shared/time.ts';
 import type {
   AssistantActivity as History,
@@ -23,6 +23,13 @@ import { validID } from '../../../shared/connection.ts';
 import { describeChange } from './proposal.ts';
 import { Button } from '../../../ui/shadcn/button.tsx';
 import { Dialog } from '../../../ui/shadcn/dialog.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  DisclosureTrigger,
+} from '../../../ui/shadcn/collapsible.tsx';
+
 type Props = {
   api: Request;
   workspace: string;
@@ -152,9 +159,14 @@ function ActivityPage({
   }
   if (error)
     return (
-      <p role="alert">
-        Activity unavailable. <button onClick={refresh}>Retry</button>
-      </p>
+      <Alert variant="destructive" role="alert">
+        <AlertDescription className="flex flex-wrap items-center gap-2">
+          Activity unavailable.
+          <Button variant="secondary" size="sm" onClick={refresh}>
+            Retry
+          </Button>
+        </AlertDescription>
+      </Alert>
     );
   if (!data) return <Loading inline label="Loading assistant activity…" />;
   const plans = data.plans ?? [];
@@ -206,10 +218,14 @@ function ActivityPage({
           Refresh
         </Button>
       </div>
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <Alert role="status">
+          <AlertDescription className="text-text">{notice}</AlertDescription>
+        </Alert>
+      )}
       {proposals.length > 0 && (
         <div id="pending-approvals" ref={list} tabIndex={-1}>
-          <Table
+          <DataTable
             title="Pending proposals"
             columns={['Action', 'Resource', 'Expires', 'Decision']}
             rows={proposals.map((p) => ({
@@ -227,53 +243,57 @@ function ActivityPage({
           />
         </div>
       )}
-      <details
-        className="my-4 [&>summary]:p-[.75rem_0]"
+      <Collapsible
+        className="my-4"
         key={proposals.length ? 'pending' : 'settled'}
-        open={!proposals.length}
+        defaultOpen={!proposals.length}
       >
-        <summary>
+        <DisclosureTrigger>
           Activity history · {data.events?.length ?? 0} events on this page
-        </summary>
-        <Table
-          title="Assistant activity"
-          columns={['Result', 'Time', 'Client', 'Tool', 'Details']}
-          rows={(data.events ?? []).map((item) => {
-            const linked = plans.find((p) => p.id === item.planId);
-            return {
-              id: item.id,
-              cells: [
-                linked ? (
+        </DisclosureTrigger>
+        <CollapsibleContent>
+          <DataTable
+            title="Assistant activity"
+            columns={['Result', 'Time', 'Client', 'Tool', 'Details']}
+            rows={(data.events ?? []).map((item) => {
+              const linked = plans.find((p) => p.id === item.planId);
+              return {
+                id: item.id,
+                cells: [
+                  linked ? (
+                    <>
+                      <strong>{outcome(linked)}</strong>
+                      {linked.state !== 'pending' && review(linked)}
+                    </>
+                  ) : item.planId ? (
+                    'Plan unavailable'
+                  ) : (
+                    item.outcome
+                  ),
+                  time(item.created),
                   <>
-                    <strong>{outcome(linked)}</strong>
-                    {linked.state !== 'pending' && review(linked)}
-                  </>
-                ) : item.planId ? (
-                  'Plan unavailable'
-                ) : (
-                  item.outcome
-                ),
-                time(item.created),
-                <>
-                  {item.client}
-                  <small>{item.actor}</small>
-                </>,
-                item.tool,
-                <details>
-                  <summary>Tool details</summary>
-                  <small>
-                    Tool decision · {item.decision}
-                    <br />
-                    Tool result · {item.outcome}
-                    <br />
-                    ID · {item.id}
-                  </small>
-                </details>,
-              ],
-            };
-          })}
-        />
-      </details>
+                    {item.client}
+                    <small>{item.actor}</small>
+                  </>,
+                  item.tool,
+                  <Collapsible>
+                    <DisclosureTrigger>Tool details</DisclosureTrigger>
+                    <CollapsibleContent>
+                      <small>
+                        Tool decision · {item.decision}
+                        <br />
+                        Tool result · {item.outcome}
+                        <br />
+                        ID · {item.id}
+                      </small>
+                    </CollapsibleContent>
+                  </Collapsible>,
+                ],
+              };
+            })}
+          />
+        </CollapsibleContent>
+      </Collapsible>
       <div className="actions">
         {cursor && (
           <Button variant="plain" size="sm" onClick={() => move('')}>
@@ -302,10 +322,14 @@ function ActivityPage({
             <strong>
               <bdi>{change.name || 'Resource unavailable'}</bdi>
             </strong>
-            <details>
-              <summary>Resource ID · #{plan.target.slice(0, 8)}</summary>
-              <bdi>{plan.target}</bdi>
-            </details>
+            <Collapsible>
+              <DisclosureTrigger>
+                Resource ID · #{plan.target.slice(0, 8)}
+              </DisclosureTrigger>
+              <CollapsibleContent>
+                <bdi>{plan.target}</bdi>
+              </CollapsibleContent>
+            </Collapsible>
             <div className="two-fields">
               <div>
                 {plan.state === 'pending' ? 'Current' : 'Before'}
@@ -324,21 +348,25 @@ function ActivityPage({
               {change.effect} <bdi>{plan.visibility}</bdi>
             </p>
             {plan.state === 'pending' && (!current || !change.name) && (
-              <p role="alert">
-                Couldn’t confirm this resource. Close this review and refresh
-                before trying again.
-              </p>
+              <Alert variant="destructive" role="alert">
+                <AlertDescription>
+                  Couldn’t confirm this resource. Close this review and refresh
+                  before trying again.
+                </AlertDescription>
+              </Alert>
             )}
             <p>
               {outcome(plan)}
               {current && ' · Expires ' + time(plan.expires)}
             </p>
             {current && (
-              <p role="status">
-                {data.writesEnabled
-                  ? 'Only you can approve this proposal. Approval applies the change immediately.'
-                  : 'Changes disabled by policy. You can still reject this proposal.'}
-              </p>
+              <Alert variant="attention" role="status">
+                <AlertDescription className="text-text">
+                  {data.writesEnabled
+                    ? 'Only you can approve this proposal. Approval applies the change immediately.'
+                    : 'Changes disabled by policy. You can still reject this proposal.'}
+                </AlertDescription>
+              </Alert>
             )}
             {current &&
               plan.expires > Date.now() &&

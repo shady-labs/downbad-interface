@@ -36,31 +36,9 @@
   align-self: center;
   flex: none;
 }
-.auth-card .switcher {
-  display: flex;
-  gap: 1.75rem;
+/* Margin stays here so the max-height query below can shorten it. */
+.auth-access {
   margin: 0 0 2rem;
-  padding: 0;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  background: none;
-}
-.auth-card .switcher button {
-  min-height: 2.75rem;
-  padding: 0.65rem 0;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  border-radius: 0;
-  background: none;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-.auth-card .switcher .active {
-  color: var(--text);
-  border-color: var(--console-purple);
-  box-shadow: none;
 }
 .auth-card h2 {
   font-size: 1.8rem;
@@ -107,7 +85,7 @@
   .auth-scroll {
     padding-block: 1rem 1.5rem;
   }
-  .auth-card .switcher {
+  .auth-access {
     margin-bottom: 1.25rem;
   }
   .auth-card .auth-demo {

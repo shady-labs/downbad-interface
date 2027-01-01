@@ -1,9 +1,11 @@
+import { StatusBadge, ProblemBadge } from '../../../components/StatusBadge.tsx';
+import { DataTable } from '../../../components/DataTable.tsx';
 import { PostStatus, type StatusData } from './PostStatus.tsx';
 import { StatusReview, type StatusAction } from './StatusReview.tsx';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm } from '../../../components/forms.tsx';
-import { Heading, Table } from '../../../components/layout.tsx';
-import { Loading, Pill, ProblemPill } from '../../../ui/feedback.tsx';
+import { Heading } from '../../../components/layout.tsx';
+import { Loading } from '../../../ui/feedback.tsx';
 import { time } from '../../../shared/time.ts';
 import type {
   Incident,
@@ -16,6 +18,14 @@ import { useResource } from '../../../shared/useResource.ts';
 import type { FeatureProps } from '../contracts.ts';
 import { Button } from '../../../ui/shadcn/button.tsx';
 import { Dialog } from '../../../ui/shadcn/dialog.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '../../../ui/shadcn/card.tsx';
 
 type Mode = StatusAction | { kind: 'remove'; item: Service };
 
@@ -86,9 +96,14 @@ export default function StatusPages({
   };
   if (!data)
     return error ? (
-      <p role="alert">
-        {error} <button onClick={refresh}>Retry</button>
-      </p>
+      <Alert variant="destructive" role="alert">
+        <AlertDescription>
+          <p>{error}</p>
+          <Button size="sm" onClick={refresh}>
+            Retry
+          </Button>
+        </AlertDescription>
+      </Alert>
     ) : (
       <Loading inline label="Loading status page…" />
     );
@@ -161,24 +176,33 @@ export default function StatusPages({
           </Button>
         )}
       </Heading>
-      {notice && <p role="alert">{notice}</p>}
+      {notice && (
+        <Alert variant="attention" role="alert">
+          <AlertDescription>{notice}</AlertDescription>
+        </Alert>
+      )}
       {error && (
-        <p role="alert">
-          {error} <button onClick={refresh}>Retry</button>
-        </p>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>
+            <p>{error}</p>
+            <Button size="sm" onClick={refresh}>
+              Retry
+            </Button>
+          </AlertDescription>
+        </Alert>
       )}
       {!!active.length && (
         <section aria-label="Active incidents" className="grid gap-2 my-3">
           {active.map((item, index) => (
-            <article
+            <Card
               key={item.id}
-              className="card card-body flex flex-wrap items-center justify-between gap-3"
+              className="flex-row flex-wrap items-center justify-between gap-3 px-5"
               id={'timeline-' + item.id}
               tabIndex={-1}
             >
               <div className="grid min-w-0 gap-1 justify-items-start [overflow-wrap:anywhere]">
-                <Pill state={item.state} />
-                <h2 className="card-title">{item.title}</h2>
+                <StatusBadge state={item.state} />
+                <CardTitle>{item.title}</CardTitle>
                 <small>
                   {item.automatic ? 'Automatic' : 'Manual'} ·{' '}
                   {time(item.opened)}
@@ -194,7 +218,7 @@ export default function StatusPages({
               >
                 {item.automatic ? 'View timeline' : 'Update incident'}
               </Button>
-            </article>
+            </Card>
           ))}
         </section>
       )}
@@ -249,15 +273,18 @@ export default function StatusPages({
       )}
       <div className="grid [align-items:start] gap-4 my-3 *:min-w-0 [&_.card]:mx-0 below-60rem:grid-cols-[minmax(0,1fr)] above-74rem:grid-cols-[minmax(0,1.9fr)_minmax(18rem,1fr)]">
         {empty ? (
-          <section className="card card-body">
-            <h2 className="card-title">No services yet</h2>
-            <p className="hint">
-              Each service is a line on your status page. Add a monitor and its
-              state updates by itself, or add a service you update by hand.
-            </p>
-          </section>
+          <Card>
+            <CardHeader>
+              <CardTitle>No services yet</CardTitle>
+              <CardDescription>
+                Each service is a line on your status page. Add a monitor and
+                its state updates by itself, or add a service you update by
+                hand.
+              </CardDescription>
+            </CardHeader>
+          </Card>
         ) : (
-          <Table
+          <DataTable
             title="Services"
             columns={['Service', 'Status', 'Source', 'Actions']}
             rows={[
@@ -265,7 +292,7 @@ export default function StatusPages({
                 id: item.id,
                 cells: [
                   item.name,
-                  <ProblemPill
+                  <ProblemBadge
                     state={
                       item.freshness === 'stale' && item.state !== 'down'
                         ? 'stale'
@@ -295,7 +322,7 @@ export default function StatusPages({
                 id: item.id,
                 cells: [
                   item.name,
-                  <ProblemPill
+                  <ProblemBadge
                     state={
                       item.freshness === 'stale' && item.state !== 'down'
                         ? 'stale'
@@ -303,55 +330,63 @@ export default function StatusPages({
                     }
                   />,
                   'Monitor',
-                  <a href={'#monitors?monitor=' + encodeURIComponent(item.id)}>
-                    View monitor
-                  </a>,
+                  <Button asChild variant="ghost" size="sm">
+                    <a
+                      href={'#monitors?monitor=' + encodeURIComponent(item.id)}
+                    >
+                      View monitor
+                    </a>
+                  </Button>,
                 ],
               })),
             ]}
           />
         )}
-        <section className="card">
-          <div className="table-header">
-            <h2 className="card-title">Resolved incidents</h2>
-          </div>
-          {past.length ? (
-            <ul className="m-0 p-0 list-none">
-              {past.map((item) => (
-                <li
-                  className={`py-3.5 px-4 [&+&]:border-t [&+&]:border-t-line
+        <Card>
+          <CardHeader>
+            <CardTitle>Resolved incidents</CardTitle>
+          </CardHeader>
+          <CardContent className="px-0">
+            {past.length ? (
+              <ul className="m-0 p-0 list-none">
+                {past.map((item) => (
+                  <li
+                    className={`py-3.5 px-4 [&+&]:border-t [&+&]:border-t-line
           focus:[outline:2px_solid_var(--console-purple)] focus:[outline-offset:-2px]`}
-                  id={'timeline-' + item.id}
-                  tabIndex={-1}
-                  key={item.id}
-                >
-                  <div className="grid justify-items-start gap-2 [&_h3]:text-[.9375rem] [&_h3]:font-[600] [&_h3]:[overflow-wrap:anywhere]">
-                    <Pill state={item.state} />
-                    <h3>{item.title}</h3>
-                  </div>
-                  <div className="flex items-baseline justify-between flex-wrap gap-1.5 [&_[data-slot=button]]:px-2 below-48rem:[&_[data-size=sm]]:min-h-11">
-                    <small className="min-w-0 [overflow-wrap:anywhere]">
-                      {time(item.opened)}
-                    </small>{' '}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() =>
-                        (location.hash =
-                          'status?post=update&incident=' +
-                          encodeURIComponent(item.id))
-                      }
-                    >
-                      {item.automatic ? 'View timeline' : 'Post update'}
-                    </Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="card-body hint">No resolved incidents yet.</p>
-          )}
-        </section>
+                    id={'timeline-' + item.id}
+                    tabIndex={-1}
+                    key={item.id}
+                  >
+                    <div className="grid justify-items-start gap-2 [&_h3]:text-[.9375rem] [&_h3]:font-[600] [&_h3]:[overflow-wrap:anywhere]">
+                      <StatusBadge state={item.state} />
+                      <h3>{item.title}</h3>
+                    </div>
+                    <div className="flex items-baseline justify-between flex-wrap gap-1.5 [&_[data-slot=button]]:px-2 below-48rem:[&_[data-size=sm]]:min-h-11">
+                      <small className="min-w-0 [overflow-wrap:anywhere]">
+                        {time(item.opened)}
+                      </small>{' '}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() =>
+                          (location.hash =
+                            'status?post=update&incident=' +
+                            encodeURIComponent(item.id))
+                        }
+                      >
+                        {item.automatic ? 'View timeline' : 'Post update'}
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <CardDescription className="px-5">
+                No resolved incidents yet.
+              </CardDescription>
+            )}
+          </CardContent>
+        </Card>
       </div>
       {mode?.kind === 'remove' && mode.item && (
         <Dialog title="Remove service?" close={close}>

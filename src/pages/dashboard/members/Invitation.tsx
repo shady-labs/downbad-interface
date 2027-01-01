@@ -11,6 +11,13 @@ import { Brand } from '../../../components/Brand.tsx';
 import { Loading } from '../../../ui/feedback.tsx';
 import { roleNames, roleScope } from './model.ts';
 import { Button } from '../../../ui/shadcn/button.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '../../../ui/shadcn/card.tsx';
 
 /**
  * Review an invitation before anything is shared. The token lives only in
@@ -68,85 +75,91 @@ export default function Invitation({
 
   return (
     <main className="min-h-dvh grid place-items-center p-4">
-      <div className="grid gap-3 w-full max-w-[34rem] p-6 border border-solid border-line rounded-(--radius-panel) bg-surface">
-        <Brand href="/app" />
-        <h2 className="m-0">Workspace invitation</h2>
-        {!data && !error && <Loading inline label="Checking invitation…" />}
-        {error && (
-          <>
-            <p role="alert" className="m-0">
-              {error} Ask the person who invited you for a new link.
-            </p>
-            <Button type="button" variant="secondary" onClick={dismiss}>
-              Continue to pninefive
-            </Button>
-          </>
-        )}
-        {data && (
-          <>
-            <p className="m-0">
-              <strong>{data.inviter}</strong> invited you to join{' '}
-              <strong>{data.organization}</strong> as{' '}
-              {data.role === 'admin' ? 'an admin' : 'a member'}.
-            </p>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 m-0">
-              <dt className="text-muted">Role</dt>
-              <dd className="m-0">
-                {roleNames[data.role]} · {roleScope[data.role]}
-              </dd>
-              {data.projects && (
-                <>
-                  <dt className="text-muted">Projects</dt>
-                  <dd className="m-0">{data.projects.join(', ')}</dd>
-                </>
-              )}
-              <dt className="text-muted">Expires</dt>
-              <dd className="m-0">{dayLabel(data.expires)}</dd>
-            </dl>
-            <p className="hint m-0">
-              Joining shares these projects’ monitors, servers and alerts with
-              you. It does not subscribe you to alert emails.
-            </p>
-            {failure && (
-              <p className="error-message" role="alert">
-                {failure}
+      <Card className="w-full max-w-[34rem] bg-surface">
+        <CardHeader>
+          <Brand href="/app" />
+          <CardTitle className="m-0">Workspace invitation</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-3">
+          {!data && !error && <Loading inline label="Checking invitation…" />}
+          {error && (
+            <>
+              <Alert variant="destructive" role="alert">
+                <AlertDescription>
+                  {error} Ask the person who invited you for a new link.
+                </AlertDescription>
+              </Alert>
+              <Button type="button" variant="secondary" onClick={dismiss}>
+                Continue to pninefive
+              </Button>
+            </>
+          )}
+          {data && (
+            <>
+              <p className="m-0">
+                <strong>{data.inviter}</strong> invited you to join{' '}
+                <strong>{data.organization}</strong> as{' '}
+                {data.role === 'admin' ? 'an admin' : 'a member'}.
               </p>
-            )}
-            <div className="actions">
-              {signedIn ? (
-                <Button
-                  type="button"
-                  variant="primary"
-                  disabled={working}
-                  onClick={() => void accept()}
-                >
-                  {working ? 'Joining…' : 'Accept and join'}
-                </Button>
-              ) : (
-                <>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 m-0">
+                <dt className="text-muted">Role</dt>
+                <dd className="m-0">
+                  {roleNames[data.role]} · {roleScope[data.role]}
+                </dd>
+                {data.projects && (
+                  <>
+                    <dt className="text-muted">Projects</dt>
+                    <dd className="m-0">{data.projects.join(', ')}</dd>
+                  </>
+                )}
+                <dt className="text-muted">Expires</dt>
+                <dd className="m-0">{dayLabel(data.expires)}</dd>
+              </dl>
+              <p className="hint m-0">
+                Joining shares these projects’ monitors, servers and alerts with
+                you. It does not subscribe you to alert emails.
+              </p>
+              {failure && (
+                <Alert variant="destructive" role="alert">
+                  <AlertDescription>{failure}</AlertDescription>
+                </Alert>
+              )}
+              <div className="actions">
+                {signedIn ? (
                   <Button
                     type="button"
                     variant="primary"
-                    onClick={() => signIn(false)}
+                    disabled={working}
+                    onClick={() => void accept()}
                   >
-                    Sign in to accept
+                    {working ? 'Joining…' : 'Accept and join'}
                   </Button>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={() => signIn(true)}
-                  >
-                    Create account
-                  </Button>
-                </>
-              )}
-              <Button type="button" variant="ghost" onClick={dismiss}>
-                Not now
-              </Button>
-            </div>
-          </>
-        )}
-      </div>
+                ) : (
+                  <>
+                    <Button
+                      type="button"
+                      variant="primary"
+                      onClick={() => signIn(false)}
+                    >
+                      Sign in to accept
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => signIn(true)}
+                    >
+                      Create account
+                    </Button>
+                  </>
+                )}
+                <Button type="button" variant="ghost" onClick={dismiss}>
+                  Not now
+                </Button>
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
     </main>
   );
 }

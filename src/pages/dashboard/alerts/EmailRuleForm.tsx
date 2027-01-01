@@ -11,6 +11,15 @@ import {
 } from './emailRule.ts';
 import { Button } from '../../../ui/shadcn/button.tsx';
 import { Input } from '../../../ui/shadcn/input.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import { Checkbox } from '../../../ui/shadcn/checkbox.tsx';
+import { Label } from '../../../ui/shadcn/label.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  DisclosureTrigger,
+} from '../../../ui/shadcn/collapsible.tsx';
+
 export function RecipientForm({
   api,
   demo,
@@ -54,11 +63,13 @@ export function RecipientForm({
         </p>
       </ActionForm>
       {sent && (
-        <p role="status">
-          {demo
-            ? 'Simulated recipient verified.'
-            : 'Verification queued. Ask the recipient to open the link and select Verify email. Return here to finish.'}
-        </p>
+        <Alert role="status">
+          <AlertDescription>
+            {demo
+              ? 'Simulated recipient verified.'
+              : 'Verification queued. Ask the recipient to open the link and select Verify email. Return here to finish.'}
+          </AlertDescription>
+        </Alert>
       )}
     </>
   );
@@ -107,10 +118,15 @@ export function EmailRuleForm({
       {!verified.length && <h3>Who should get alerts?</h3>}
       {recipients.length < 10 &&
         (verified.length || pending.length ? (
-          <details>
-            <summary>Add recipient</summary>
-            <RecipientForm api={api} demo={demo} refresh={refresh} />
-          </details>
+          <Collapsible>
+            <DisclosureTrigger>Add recipient</DisclosureTrigger>
+            <CollapsibleContent
+              forceMount
+              className="data-[state=closed]:hidden"
+            >
+              <RecipientForm api={api} demo={demo} refresh={refresh} />
+            </CollapsibleContent>
+          </Collapsible>
         ) : (
           <RecipientForm api={api} demo={demo} refresh={refresh} />
         ))}
@@ -120,13 +136,18 @@ export function EmailRuleForm({
         </p>
       )}
       {!!pending.length && (
-        <p className="hint" role="status">
-          Waiting for verification · {pending.map((r) => r.email).join(', ')} ·
-          Ask them to open the email and select Verify email.
-          <Button type="button" variant="ghost" size="sm" onClick={refresh}>
-            Refresh
-          </Button>
-        </p>
+        <Alert variant="attention" role="status">
+          <AlertDescription>
+            <p>
+              Waiting for verification ·{' '}
+              {pending.map((r) => r.email).join(', ')} · Ask them to open the
+              email and select Verify email.
+            </p>
+            <Button type="button" size="sm" onClick={refresh}>
+              Refresh
+            </Button>
+          </AlertDescription>
+        </Alert>
       )}
       {!!verified.length && choice && (
         <ActionForm
@@ -160,20 +181,21 @@ export function EmailRuleForm({
           <fieldset className="grid gap-2 min-w-0 p-3 border border-line [overflow-wrap:anywhere]">
             <legend>Recipients</legend>
             {reviewRecipients && (
-              <p role="status" className="hint">
-                Source changed. Review who should receive these alerts.
-              </p>
+              <Alert variant="attention" role="status">
+                <AlertDescription>
+                  Source changed. Review who should receive these alerts.
+                </AlertDescription>
+              </Alert>
             )}
             {verified.map((r) => (
-              <label key={r.id} className="checkbox">
-                <Input
+              <Label key={r.id} className="font-normal">
+                <Checkbox
                   name="recipient"
-                  type="checkbox"
                   value={r.id}
                   defaultChecked={previous?.recipientIds.includes(r.id)}
                 />
                 {r.email}
-              </label>
+              </Label>
             ))}
           </fieldset>
           <label>
@@ -191,90 +213,93 @@ export function EmailRuleForm({
               ? 'Default conditions include offline, high usage, private check and container problems.'
               : 'Get a notification when a monitor goes down.'}
           </p>
-          <label className="checkbox">
-            <Input
-              type="checkbox"
+          <Label className="font-normal">
+            <Checkbox
               name="recovery"
               defaultChecked={values?.recovery ?? true}
             />
             Notify me on recovery
-          </label>
-          <details className="min-w-0 [overflow-wrap:anywhere] [&[open]>:not(summary)]:mt-[.8rem]">
-            <summary>{servers ? 'Thresholds and timing' : 'Timing'}</summary>
-            <fieldset
-              disabled={!servers}
-              hidden={!servers}
-              className={servers ? 'contents' : undefined}
+          </Label>
+          <Collapsible className="min-w-0 [overflow-wrap:anywhere]">
+            <DisclosureTrigger>
+              {servers ? 'Thresholds and timing' : 'Timing'}
+            </DisclosureTrigger>
+            <CollapsibleContent
+              forceMount
+              className="mt-[.8rem] grid gap-4 data-[state=closed]:hidden"
             >
-              <label className="checkbox">
-                <Input
-                  type="checkbox"
-                  name="offline"
-                  defaultChecked={thresholds?.offline ?? true}
-                />
-                Server offline
-              </label>
-              <label className="checkbox">
-                <Input
-                  type="checkbox"
-                  name="checks"
-                  defaultChecked={thresholds?.checks ?? true}
-                />
-                Private check problems
-              </label>
-              <label className="checkbox">
-                <Input
-                  type="checkbox"
-                  name="containers"
-                  defaultChecked={thresholds?.containers ?? true}
-                />
-                Container problems
-              </label>
-              <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-[.65rem] [&_input]:min-w-0 [&_label]:min-w-0 below-460px:grid-cols-[minmax(0,1fr)]">
-                {['CPU', 'Memory', 'Disk'].map((key) => (
-                  <label key={key}>
-                    {key} %
-                    <Input
-                      type="number"
-                      required
-                      name={key.toLowerCase()}
-                      defaultValue={
-                        thresholds?.[
-                          key.toLowerCase() as 'memory' | 'cpu' | 'disk'
-                        ] ?? 90
-                      }
-                      min={0}
-                      max={100}
-                    />
-                  </label>
-                ))}
-              </div>
-              <p className="hint">Use 0 to ignore a resource.</p>
+              <fieldset
+                disabled={!servers}
+                hidden={!servers}
+                className={servers ? 'contents' : undefined}
+              >
+                <Label className="font-normal">
+                  <Checkbox
+                    name="offline"
+                    defaultChecked={thresholds?.offline ?? true}
+                  />
+                  Server offline
+                </Label>
+                <Label className="font-normal">
+                  <Checkbox
+                    name="checks"
+                    defaultChecked={thresholds?.checks ?? true}
+                  />
+                  Private check problems
+                </Label>
+                <Label className="font-normal">
+                  <Checkbox
+                    name="containers"
+                    defaultChecked={thresholds?.containers ?? true}
+                  />
+                  Container problems
+                </Label>
+                <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-[.65rem] [&_input]:min-w-0 [&_label]:min-w-0 below-460px:grid-cols-[minmax(0,1fr)]">
+                  {['CPU', 'Memory', 'Disk'].map((key) => (
+                    <label key={key}>
+                      {key} %
+                      <Input
+                        type="number"
+                        required
+                        name={key.toLowerCase()}
+                        defaultValue={
+                          thresholds?.[
+                            key.toLowerCase() as 'memory' | 'cpu' | 'disk'
+                          ] ?? 90
+                        }
+                        min={0}
+                        max={100}
+                      />
+                    </label>
+                  ))}
+                </div>
+                <p className="hint">Use 0 to ignore a resource.</p>
+                <label>
+                  Minutes above threshold
+                  <Input
+                    name="sustain"
+                    type="number"
+                    required
+                    min={0}
+                    max={60}
+                    defaultValue={thresholds?.sustain ?? 0}
+                  />
+                </label>
+                <p className="hint">0 alerts on the first high reading.</p>
+              </fieldset>
               <label>
-                Minutes above threshold
+                Cooldown in minutes
                 <Input
-                  name="sustain"
+                  name="cooldown"
                   type="number"
                   required
                   min={0}
-                  max={60}
-                  defaultValue={thresholds?.sustain ?? 0}
+                  max={1440}
+                  defaultValue={values?.cooldown ?? 5}
                 />
               </label>
-              <p className="hint">0 alerts on the first high reading.</p>
-            </fieldset>
-            <label>
-              Cooldown in minutes
-              <Input
-                name="cooldown"
-                type="number"
-                required
-                min={0}
-                max={1440}
-                defaultValue={values?.cooldown ?? 5}
-              />
-            </label>
-          </details>
+            </CollapsibleContent>
+          </Collapsible>
           {consequence}
         </ActionForm>
       )}

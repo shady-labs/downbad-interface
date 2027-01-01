@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Request } from '../../shared/http.ts';
 import { saveFirstPasskey, type SaveState } from './passkeySave.ts';
 import { Button } from '../../ui/shadcn/button.tsx';
+import { Alert } from '../../ui/shadcn/alert.tsx';
 
 const notes: Partial<Record<SaveState, string>> = {
   retry: 'No passkey received. Try again or continue without one.',
@@ -52,7 +53,11 @@ export function SuggestPasskey({
         Save a passkey to sign in {reason}. It stays on your device or password
         manager and can’t be phished.
       </p>
-      {outcome && !saving && <p role="alert">{notes[outcome]}</p>}
+      {outcome && !saving && (
+        <Alert variant="destructive" role="alert">
+          {notes[outcome]}
+        </Alert>
+      )}
       <div className="grid gap-3">
         {outcome !== 'signedOut' && outcome !== 'conflict' && (
           <Button

@@ -29,8 +29,21 @@ import {
   steps,
 } from './model.ts';
 import { Progress, Review, Target } from './Setup.tsx';
-import { Button, buttonVariants } from '../../../ui/shadcn/button.tsx';
+import { Button } from '../../../ui/shadcn/button.tsx';
 import { Input, NativeSelect } from '../../../ui/shadcn/input.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+} from '../../../ui/shadcn/card.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  DisclosureTrigger,
+} from '../../../ui/shadcn/collapsible.tsx';
+import { Spinner } from '../../../ui/shadcn/spinner.tsx';
 
 type PickerData = {
   status: GitHubStatus;
@@ -52,9 +65,9 @@ type Screen =
   | { step: 'progress'; job: GitHubJob };
 
 const manual = (
-  <a className="link-inline" href="#monitors?new=1">
-    Leave GitHub setup
-  </a>
+  <Button asChild variant="ghost" size="sm">
+    <a href="#monitors?new=1">Leave GitHub setup</a>
+  </Button>
 );
 
 export default function GitHubImport({
@@ -339,9 +352,9 @@ export default function GitHubImport({
     >
       <div className="actions">
         {picker ? (
-          <a href="#monitors" className="link-inline">
-            ← Monitors
-          </a>
+          <Button asChild variant="ghost" size="sm">
+            <a href="#monitors">← Monitors</a>
+          </Button>
         ) : (
           <Button
             variant="ghost"
@@ -368,34 +381,48 @@ export default function GitHubImport({
         </p>
       )}
       {lists?.cancelled && (
-        <p role="status">
-          GitHub connection didn’t finish. Connect again to retry.
+        <Alert variant="attention" role="status">
+          <AlertDescription>
+            GitHub connection didn’t finish. Connect again to retry.
+          </AlertDescription>
+        </Alert>
+      )}
+      {!!busy && (
+        <p role="status" className="flex items-center gap-2">
+          <Spinner role="presentation" aria-hidden="true" />
+          {busy}
         </p>
       )}
-      {!!busy && <p role="status">{busy}</p>}
       {error && (
-        <div role="alert" className="grid gap-2">
-          <p>{error.message}</p>
-          <div className="actions">
-            {['expired', 'access'].includes(error.kind) && (
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={!!busy}
-                onClick={connect}
-              >
-                Reconnect GitHub
-              </Button>
-            )}
-            {picker && lists?.issue && (
-              <Button variant="secondary" size="sm" onClick={back}>
-                Refresh
-              </Button>
-            )}
-          </div>
-        </div>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>
+            <p>{error.message}</p>
+            <div className="actions">
+              {['expired', 'access'].includes(error.kind) && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={!!busy}
+                  onClick={connect}
+                >
+                  Reconnect GitHub
+                </Button>
+              )}
+              {picker && lists?.issue && (
+                <Button variant="secondary" size="sm" onClick={back}>
+                  Refresh
+                </Button>
+              )}
+            </div>
+          </AlertDescription>
+        </Alert>
       )}
-      {picker && !lists && <p role="status">Checking access…</p>}
+      {picker && !lists && (
+        <p role="status" className="flex items-center gap-2">
+          <Spinner role="presentation" aria-hidden="true" />
+          Checking access…
+        </p>
+      )}
       {picker &&
         status &&
         !lists?.issue &&
@@ -405,22 +432,28 @@ export default function GitHubImport({
             a public URL.
           </p>
         ) : !status.connected ? (
-          <div className="card card-body grid gap-4">
-            <h3>Connect your GitHub account</h3>
-            <p>
-              Grant access only to selected repositories. We list their names
-              and read project files when you choose one.
-            </p>
-            <p>
-              We only write a branch and pull request when you approve the diff.
-              You control merging and deployment.
-            </p>
-            <div>
-              <Button variant="primary" onClick={connect} disabled={!!busy}>
-                Connect GitHub
-              </Button>
-            </div>
-          </div>
+          <Card>
+            <CardHeader>
+              <h3 className="text-base leading-snug font-semibold">
+                Connect your GitHub account
+              </h3>
+            </CardHeader>
+            <CardContent className="grid gap-4">
+              <CardDescription>
+                Grant access only to selected repositories. We list their names
+                and read project files when you choose one.
+              </CardDescription>
+              <CardDescription>
+                We only write a branch and pull request when you approve the
+                diff. You control merging and deployment.
+              </CardDescription>
+              <div>
+                <Button variant="primary" onClick={connect} disabled={!!busy}>
+                  Connect GitHub
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         ) : (
           <>
             {!!lists?.accounts?.length ? (
@@ -463,20 +496,26 @@ export default function GitHubImport({
                   </label>
                 </div>
                 {!lists.installation ? (
-                  <p role="status">
-                    The last account is unavailable. Choose another account.
-                  </p>
+                  <Alert role="status">
+                    <AlertDescription>
+                      The last account is unavailable. Choose another account.
+                    </AlertDescription>
+                  </Alert>
                 ) : !lists.repos?.length ? (
-                  <p role="status">
-                    No repositories granted. Select repositories in GitHub, then
-                    refresh.
-                  </p>
+                  <Alert role="status">
+                    <AlertDescription>
+                      No repositories granted. Select repositories in GitHub,
+                      then refresh.
+                    </AlertDescription>
+                  </Alert>
                 ) : !repos.length ? (
-                  <p role="status">
-                    No matching repositories. Try a different name.
-                  </p>
+                  <Alert role="status">
+                    <AlertDescription>
+                      No matching repositories. Try a different name.
+                    </AlertDescription>
+                  </Alert>
                 ) : (
-                  <div className="card px-4 divide-y divide-line [border-style:solid]">
+                  <Card className="px-4 py-0 gap-0 divide-y divide-line">
                     {repos.map((repo) => {
                       const pending =
                         repo.jobs?.find(active) ??
@@ -517,15 +556,14 @@ export default function GitHubImport({
                                 job.state === 'ready' &&
                                 job.monitor && (
                                   <div key={job.id} className="grid gap-1">
-                                    <a
-                                      className="link-inline"
-                                      href={monitorHref(job.monitor)}
-                                    >
-                                      View monitor ·{' '}
-                                      {job.root === '.'
-                                        ? 'Root service'
-                                        : job.root}
-                                    </a>
+                                    <Button asChild variant="ghost" size="sm">
+                                      <a href={monitorHref(job.monitor)}>
+                                        View monitor ·{' '}
+                                        {job.root === '.'
+                                          ? 'Root service'
+                                          : job.root}
+                                      </a>
+                                    </Button>
                                     {job.result && (
                                       <Button
                                         variant="secondary"
@@ -558,7 +596,7 @@ export default function GitHubImport({
                         </article>
                       );
                     })}
-                  </div>
+                  </Card>
                 )}
               </>
             ) : (
@@ -569,20 +607,16 @@ export default function GitHubImport({
             )}
             <div className="actions">
               {manage && (
-                <a
-                  className={
-                    lists?.accounts?.length
-                      ? 'link-inline'
-                      : buttonVariants({ variant: 'primary' })
-                  }
-                  href={manage}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Button
+                  asChild
+                  variant={lists?.accounts?.length ? 'ghost' : 'primary'}
                 >
-                  {lists?.accounts?.length
-                    ? 'Manage GitHub access ↗'
-                    : 'Install GitHub App ↗'}
-                </a>
+                  <a href={manage} target="_blank" rel="noopener noreferrer">
+                    {lists?.accounts?.length
+                      ? 'Manage GitHub access ↗'
+                      : 'Install GitHub App ↗'}
+                  </a>
+                </Button>
               )}
               <Button
                 variant="secondary"
@@ -596,28 +630,31 @@ export default function GitHubImport({
           </>
         ))}
       {picker && status?.connected && (
-        <details>
-          <summary>Disconnect GitHub</summary>
-          <p>
-            Stop pending setup in this project. To revoke access or close a PR,
-            use GitHub. Existing checks keep running until paused in Monitors.
-          </p>
-          <Button
-            variant="danger"
-            size="sm"
-            disabled={!!busy}
-            onClick={() =>
-              void run('Disconnecting…', { action: 'disconnect' }, () => {
-                remembered.current = undefined;
-                select(undefined);
-                search('');
-                back();
-              })
-            }
-          >
-            Confirm disconnect
-          </Button>
-        </details>
+        <Collapsible className="grid gap-2">
+          <DisclosureTrigger>Disconnect GitHub</DisclosureTrigger>
+          <CollapsibleContent className="grid gap-2">
+            <p>
+              Stop pending setup in this project. To revoke access or close a
+              PR, use GitHub. Existing checks keep running until paused in
+              Monitors.
+            </p>
+            <Button
+              variant="danger"
+              size="sm"
+              disabled={!!busy}
+              onClick={() =>
+                void run('Disconnecting…', { action: 'disconnect' }, () => {
+                  remembered.current = undefined;
+                  select(undefined);
+                  search('');
+                  back();
+                })
+              }
+            >
+              Confirm disconnect
+            </Button>
+          </CollapsibleContent>
+        </Collapsible>
       )}
       {screen.step === 'services' && (
         <div className="grid gap-3">
@@ -634,7 +671,7 @@ export default function GitHubImport({
                 (active(j) || j.state === 'ready' || j.state === 'failed'),
             );
             return (
-              <article className="card card-body grid gap-2" key={service.root}>
+              <Card className="grid gap-2 px-5" key={service.root}>
                 <b>
                   {service.root === '.' ? 'Root service' : service.root} ·{' '}
                   {service.framework}
@@ -671,7 +708,7 @@ export default function GitHubImport({
                     </Button>
                   )}
                 </div>
-              </article>
+              </Card>
             );
           })}
         </div>
@@ -759,20 +796,17 @@ export default function GitHubImport({
         <div className="actions">
           {screen.step === 'picker' ||
           (screen.step === 'services' && !screen.project.services.length) ? (
-            <a className="link-inline" href="#monitors?new=1">
-              Enter a URL instead
-            </a>
+            <Button asChild variant="ghost" size="sm">
+              <a href="#monitors?new=1">Enter a URL instead</a>
+            </Button>
           ) : (
             manual
           )}
-          <a
-            className="link-inline"
-            href="/docs#private"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Private service? ↗
-          </a>
+          <Button asChild variant="ghost" size="sm">
+            <a href="/docs#private" target="_blank" rel="noreferrer">
+              Private service? ↗
+            </a>
+          </Button>
         </div>
       )}
     </section>

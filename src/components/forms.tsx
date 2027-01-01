@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { errorMessage } from '../shared/http.ts';
+import { Alert, AlertDescription } from '../ui/shadcn/alert.tsx';
+import { Label } from '../ui/shadcn/label.tsx';
 import { Button } from '../ui/shadcn/button.tsx';
 import { Textarea } from '../ui/shadcn/input.tsx';
 export function ActionForm({
@@ -44,9 +46,9 @@ export function ActionForm({
     <form onSubmit={onSubmit}>
       {children}
       {error && (
-        <p className="error-message" role="alert">
-          {error}
-        </p>
+        <Alert variant="destructive" role="alert" className="my-3">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       )}
       <div className="actions end">
         {close && (
@@ -74,10 +76,10 @@ export function CopyValue({ label, value }: { label: string; value: string }) {
   const [notice, setNotice] = useState('');
   return (
     <>
-      <label>
+      <Label className="grid gap-1.5">
         {label}
         <Textarea ref={ref} readOnly value={value} rows={3} />
-      </label>
+      </Label>
       <Button
         variant="secondary"
         onClick={async () => {
@@ -100,7 +102,7 @@ export function CopyValue({ label, value }: { label: string; value: string }) {
 export function CodeSnippet({ code }: { code: string }) {
   const [notice, setNotice] = useState('');
   return (
-    <div className="p-[.8rem] m-0 bg-background border border-line [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] [&_pre]:whitespace-pre-wrap [&_pre]:m-[0_0_.7rem] [&_code]:[font:inherit] [&_small]:ml-2">
+    <div className="p-[.8rem] m-0 rounded-md bg-background border border-line [overflow-wrap:anywhere] [font:500_.8rem/1.6_var(--mono)] [&_pre]:whitespace-pre-wrap [&_pre]:m-[0_0_.7rem] [&_code]:[font:inherit] [&_small]:ml-2">
       <pre>
         <code>{code}</code>
       </pre>

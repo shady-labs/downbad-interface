@@ -1,3 +1,5 @@
+import { StatusBadge } from '../../../components/StatusBadge.tsx';
+import { DataTable } from '../../../components/DataTable.tsx';
 import { coverageLabel, reportHealth, reportHelp } from './reportHealth.ts';
 import { usageTone } from '../../../ui/BlockGraph.tsx';
 import { Chart, Ranges } from '../../../components/Chart.tsx';
@@ -5,15 +7,24 @@ import type { ChartPoint as Point } from '../../../shared/contracts.ts';
 import { chartTime } from '../../../shared/time.ts';
 import { usePreferences } from '../../../shared/preferences.ts';
 import { useResource } from '../../../shared/useResource.ts';
-import { InterfaceReadings } from './InterfaceReadings.tsx';
+import { InterfaceReadings, ServicePanel } from './InterfaceReadings.tsx';
 import { systems } from './installation.ts';
 import { useCallback, useState } from 'react';
 import type { ServerSample, MetricHistory } from '../../../shared/contracts.ts';
 import type { Request } from '../../../shared/http.ts';
-import { Loading, Pill } from '../../../ui/feedback.tsx';
-import { Table } from '../../../components/layout.tsx';
+import { Loading } from '../../../ui/feedback.tsx';
 import { time } from '../../../shared/time.ts';
-import { Button } from '../../../ui/shadcn/button.tsx';
+import { Card } from '../../../ui/shadcn/card.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from '../../../ui/shadcn/toggle-group.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  DisclosureTrigger,
+} from '../../../ui/shadcn/collapsible.tsx';
 
 const ratio = (used: number, total: number) =>
   total > 0 && Number.isFinite(used) ? (100 * used) / total : NaN;
@@ -175,29 +186,17 @@ export function ServerMetrics({
             {sample.arch} · Up {uptime}h {Math.floor(sample.uptime / 60) % 60}m
           </p>
         </div>
-        <div
-          className={`flex gap-[.3rem] [&_button]:[border:1px_solid_var(--line)] [&_button]:bg-panel [&_button]:text-muted
-        [&_button[aria-pressed="true"]]:border-(--console-purple) [&_button[aria-pressed="true"]]:bg-(--console-purple-panel) [&_button[aria-pressed="true"]]:text-text`}
-          role="group"
+        <ToggleGroup
+          type="single"
           aria-label="Graph style"
+          value={mode}
+          onValueChange={(value) => {
+            if (value === 'blocks' || value === 'line') setMode(value);
+          }}
         >
-          <Button
-            variant="plain"
-            size="sm"
-            aria-pressed={mode === 'blocks'}
-            onClick={() => setMode('blocks')}
-          >
-            Blocks
-          </Button>
-          <Button
-            variant="plain"
-            size="sm"
-            aria-pressed={mode === 'line'}
-            onClick={() => setMode('line')}
-          >
-            Line
-          </Button>
-        </div>
+          <ToggleGroupItem value="blocks">Blocks</ToggleGroupItem>
+          <ToggleGroupItem value="line">Line</ToggleGroupItem>
+        </ToggleGroup>
       </div>
       <div className="telemetry-window flex items-center flex-wrap gap-[.5rem_.85rem] mt-3 mb-4">
         <Ranges options={options} value={span} onChange={setSpan} />
@@ -209,7 +208,11 @@ export function ServerMetrics({
         </small>
       </div>
       {error && (
-        <p role="alert">History refresh failed. Retrying in 30 seconds.</p>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>
+            History refresh failed. Retrying in 30 seconds.
+          </AlertDescription>
+        </Alert>
       )}
       {waiting ? (
         !error && <Loading inline label="Loading history…" />
@@ -266,7 +269,7 @@ export function ServerMetrics({
               const average =
                 readings.reduce((n, row) => n + metric(row.sums), 0) / count;
               return (
-                <section className="card metric-tile" key={title}>
+                <Card className="metric-tile block" key={title}>
                   <header>
                     <h3>{title}</h3>
                     <strong
@@ -303,140 +306,154 @@ export function ServerMetrics({
                         : 'No reports'}
                     </span>
                   </footer>
-                </section>
+                </Card>
               );
             },
           )}
         </div>
       )}
-      <details>
-        <summary>Color key</summary>
-        <p>
-          These visual thresholds are independent of the alert rules you
-          configure.
-        </p>
-        <div className="metric-key" aria-label="Graph colors">
-          <span data-tone="healthy">Normal &lt;70%</span>
-          <span data-tone="degraded">Warning 70–89.9%</span>
-          <span data-tone="down">Critical ≥90%</span>
-          <span data-tone="neutral">Traffic only · capacity unknown</span>
-        </div>
-      </details>
+      <Collapsible>
+        <DisclosureTrigger className="w-full justify-start">
+          Color key
+        </DisclosureTrigger>
+        <CollapsibleContent>
+          <p>
+            These visual thresholds are independent of the alert rules you
+            configure.
+          </p>
+          <div className="metric-key" aria-label="Graph colors">
+            <span data-tone="healthy">Normal &lt;70%</span>
+            <span data-tone="degraded">Warning 70–89.9%</span>
+            <span data-tone="down">Critical ≥90%</span>
+            <span data-tone="neutral">Traffic only · capacity unknown</span>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
       <InterfaceReadings
         key={'interfaces-' + server}
         sample={sample}
         live={live}
       />
       {services && (showDocker || showChecks) ? (
-        <div className="service-stack" key={server}>
+        <div key={server}>
           {showDocker && (
-            <details>
-              <summary>
-                <strong>Docker</strong>
-                <span>
-                  {coverageLabel(
-                    docker,
-                    services.containers.length,
-                    'container',
-                  )}
-                </span>
-              </summary>
-              {docker !== 'complete' && (
+            <ServicePanel
+              summary={
+                <>
+                  <strong>Docker</strong>
+                  <span>
+                    {coverageLabel(
+                      docker,
+                      services.containers.length,
+                      'container',
+                    )}
+                  </span>
+                </>
+              }
+            >
+              <div className="grid gap-3 p-3">
+                {docker !== 'complete' && (
+                  <p>
+                    {reportHelp(docker, 'docker', sample, live)} Missing
+                    container results don’t confirm recovery.{' '}
+                    <a className="link-inline" href="/docs#private">
+                      Docker setup
+                    </a>
+                  </p>
+                )}
+                {!!services.dockerLimit && (
+                  <p>Container limit · {services.dockerLimit}</p>
+                )}
                 <p>
-                  {reportHelp(docker, 'docker', sample, live)} Missing container
-                  results don’t confirm recovery.{' '}
-                  <a className="link-inline" href="/docs#private">
-                    Docker setup
-                  </a>
+                  {services.dockerObservedAt
+                    ? 'Observed ' + time(services.dockerObservedAt)
+                    : 'Observation time unknown'}
                 </p>
-              )}
-              {!!services.dockerLimit && (
-                <p>Container limit · {services.dockerLimit}</p>
-              )}
-              <p>
-                {services.dockerObservedAt
-                  ? 'Observed ' + time(services.dockerObservedAt)
-                  : 'Observation time unknown'}
-              </p>
-              {services.containers.length === 0 && docker === 'complete' ? (
-                <p>No containers found.</p>
-              ) : (
-                <Table
-                  title={
-                    docker === 'complete'
-                      ? 'Docker containers'
-                      : 'Last reported containers'
-                  }
-                  columns={['Container', 'State', 'Health']}
-                  rows={services.containers.map((item) => ({
-                    id: item.name,
-                    cells: [item.name, item.state, item.health],
-                  }))}
-                />
-              )}
-            </details>
+                {services.containers.length === 0 && docker === 'complete' ? (
+                  <p>No containers found.</p>
+                ) : (
+                  <DataTable
+                    title={
+                      docker === 'complete'
+                        ? 'Docker containers'
+                        : 'Last reported containers'
+                    }
+                    columns={['Container', 'State', 'Health']}
+                    rows={services.containers.map((item) => ({
+                      id: item.name,
+                      cells: [item.name, item.state, item.health],
+                    }))}
+                  />
+                )}
+              </div>
+            </ServicePanel>
           )}
           {showChecks && (
-            <details>
-              <summary>
-                <strong>Private checks</strong>
-                <span>
-                  {coverageLabel(checks, services.checks.length, 'check')}
-                </span>
-                {failed.length > 0 && (
-                  <span className="p-4 bg-(--console-purple-panel) [overflow-wrap:anywhere]">
-                    {checks === 'complete'
-                      ? 'Failing'
-                      : 'Last reported failures'}{' '}
-                    · {failed.map((c) => c.name).join(', ')}
+            <ServicePanel
+              summary={
+                <>
+                  <strong>Private checks</strong>
+                  <span>
+                    {coverageLabel(checks, services.checks.length, 'check')}
                   </span>
+                  {failed.length > 0 && (
+                    <span className="p-4 bg-(--console-purple-panel) [overflow-wrap:anywhere]">
+                      {checks === 'complete'
+                        ? 'Failing'
+                        : 'Last reported failures'}{' '}
+                      · {failed.map((c) => c.name).join(', ')}
+                    </span>
+                  )}
+                </>
+              }
+            >
+              <div className="grid gap-3 p-3">
+                {(checks !== 'complete' || failed.length > 0) && (
+                  <p>
+                    {reportHelp(checks, 'checks', sample, live)}
+                    {checks !== 'complete' &&
+                      ' Missing check results don’t confirm recovery.'}
+                  </p>
                 )}
-              </summary>
-              {(checks !== 'complete' || failed.length > 0) && (
                 <p>
-                  {reportHelp(checks, 'checks', sample, live)}
-                  {checks !== 'complete' &&
-                    ' Missing check results don’t confirm recovery.'}
+                  The agent tests these endpoints from its own network. A
+                  passing local check does not confirm public uptime.{' '}
+                  <a className="link-inline" href="/docs#private">
+                    Setup help
+                  </a>
                 </p>
-              )}
-              <p>
-                The agent tests these endpoints from its own network. A passing
-                local check does not confirm public uptime.{' '}
-                <a className="link-inline" href="/docs#private">
-                  Setup help
-                </a>
-              </p>
-              <p>
-                {services.checksObservedAt
-                  ? 'Observed ' + time(services.checksObservedAt)
-                  : 'Observation time unknown'}
-              </p>
-              <Table
-                title={
-                  checks === 'complete'
-                    ? 'Private checks'
-                    : 'Last reported checks'
-                }
-                columns={['Check', 'Protocol', 'Result', 'Latency']}
-                rows={services.checks.map((item) => ({
-                  id: item.name,
-                  cells: [
-                    item.name,
-                    item.type.toUpperCase(),
-                    <Pill
-                      state={
-                        checks === 'complete'
-                          ? item.up
-                            ? 'operational'
-                            : 'down'
-                          : 'stale'
-                      }
-                    />,
-                    item.latency + ' ms',
-                  ],
-                }))}
-              />
-            </details>
+                <p>
+                  {services.checksObservedAt
+                    ? 'Observed ' + time(services.checksObservedAt)
+                    : 'Observation time unknown'}
+                </p>
+                <DataTable
+                  title={
+                    checks === 'complete'
+                      ? 'Private checks'
+                      : 'Last reported checks'
+                  }
+                  columns={['Check', 'Protocol', 'Result', 'Latency']}
+                  rows={services.checks.map((item) => ({
+                    id: item.name,
+                    cells: [
+                      item.name,
+                      item.type.toUpperCase(),
+                      <StatusBadge
+                        state={
+                          checks === 'complete'
+                            ? item.up
+                              ? 'operational'
+                              : 'down'
+                            : 'stale'
+                        }
+                      />,
+                      item.latency + ' ms',
+                    ],
+                  }))}
+                />
+              </div>
+            </ServicePanel>
           )}
         </div>
       ) : (

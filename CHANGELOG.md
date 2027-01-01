@@ -24,6 +24,10 @@
   workspaces, with Documentation and a sign-out icon. The top right of every
   page has God Mode for administrators and a Night theme switch. The sidebar has
   a fine paper grain, yellow in Light, and cards carry a fainter one.
+- Every control on signed-in screens is now a shadcn component: checkboxes,
+  radios, switches, segmented choices, tabs, expandable sections, menus,
+  tooltips, cards, notices, badges and tables. The profile menu opens beside the
+  collapsed sidebar, and "Show inactive" is a switch.
 - Light uses a warmer marigold gold for bars, the logo and marks instead of
   olive. A new sea-glass teal marks links in text, maintenance and monitoring
   states, and additional check locations beside the primary.

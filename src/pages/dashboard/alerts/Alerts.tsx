@@ -1,3 +1,5 @@
+import { StatusBadge, ProblemBadge } from '../../../components/StatusBadge.tsx';
+import { DataTable } from '../../../components/DataTable.tsx';
 import type { Editor, SavedRule } from './emailRule.ts';
 import { EmailPanel, useEmailAlerts } from './EmailAlerts.tsx';
 import { AlertEditor, alertOrigin } from './AlertEditor.tsx';
@@ -5,8 +7,8 @@ import { sourceName, serverName } from './alertIdentity.ts';
 import { RuleReceipt } from './EmailRuleForm.tsx';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm } from '../../../components/forms.tsx';
-import { Heading, Table } from '../../../components/layout.tsx';
-import { Loading, Pill, ProblemPill } from '../../../ui/feedback.tsx';
+import { Heading } from '../../../components/layout.tsx';
+import { Loading } from '../../../ui/feedback.tsx';
 import { time } from '../../../shared/time.ts';
 import type {
   Delivery,
@@ -20,6 +22,20 @@ import { useResource } from '../../../shared/useResource.ts';
 import type { FeatureProps } from '../contracts.ts';
 import { Button } from '../../../ui/shadcn/button.tsx';
 import { Dialog } from '../../../ui/shadcn/dialog.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '../../../ui/shadcn/card.tsx';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '../../../ui/shadcn/dropdown-menu.tsx';
 
 const events: Record<string, string> = {
   both: 'Outage and recovery',
@@ -235,41 +251,54 @@ export default function Alerts({
         </Button>
       </Heading>
       {origin && (
-        <section className="card card-body history-heading">
-          {unavailable ? (
-            <p role="alert">That server or monitor is unavailable.</p>
-          ) : (
-            <strong>
-              {selected && data
-                ? 'type' in selected
-                  ? sourceName(selected, data.monitors)
-                  : serverName(selected, data.servers)
-                : ''}{' '}
-              · Includes project-wide rules
-            </strong>
-          )}
-          <a className="link-inline" href="#alerts">
-            All alert rules
-          </a>
-        </section>
+        <Card>
+          <CardContent className="history-heading">
+            {unavailable ? (
+              <Alert variant="destructive" role="alert">
+                <AlertDescription>
+                  That server or monitor is unavailable.
+                </AlertDescription>
+              </Alert>
+            ) : (
+              <strong>
+                {selected && data
+                  ? 'type' in selected
+                    ? sourceName(selected, data.monitors)
+                    : serverName(selected, data.servers)
+                  : ''}{' '}
+                · Includes project-wide rules
+              </strong>
+            )}
+            <Button asChild variant="ghost" size="sm">
+              <a href="#alerts">All alert rules</a>
+            </Button>
+          </CardContent>
+        </Card>
       )}
-      {savedRule && !savedRule.id && <p role="status">{savedRule.text}</p>}
-      {notice && !testId && <p role="status">{notice}</p>}
+      {savedRule && !savedRule.id && (
+        <Alert role="status">
+          <AlertDescription>{savedRule.text}</AlertDescription>
+        </Alert>
+      )}
+      {notice && !testId && (
+        <Alert role="status">
+          <AlertDescription>{notice}</AlertDescription>
+        </Alert>
+      )}
       {empty && !unavailable && (
-        <section className="card card-body">
-          <h2 className="card-title">
-            {origin ? 'No matching alerts' : 'No alerts yet'}
-          </h2>
-          {origin ? (
-            <p className="hint">
-              Choose Create alert to send notifications by email or webhook.
-            </p>
-          ) : (
-            <>
-              <p className="hint">
-                Nothing notifies anyone yet. Start with one rule for every
-                monitor, then choose where it goes.
-              </p>
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              {origin ? 'No matching alerts' : 'No alerts yet'}
+            </CardTitle>
+            <CardDescription>
+              {origin
+                ? 'Choose Create alert to send notifications by email or webhook.'
+                : 'Nothing notifies anyone yet. Start with one rule for every monitor, then choose where it goes.'}
+            </CardDescription>
+          </CardHeader>
+          {!origin && (
+            <CardContent>
               <div className="actions">
                 <Button asChild variant="secondary" size="sm">
                   <a href="#alerts?all=monitors&new=1">
@@ -277,9 +306,9 @@ export default function Alerts({
                   </a>
                 </Button>
               </div>
-            </>
+            </CardContent>
           )}
-        </section>
+        </Card>
       )}
       {!unavailable && (
         <EmailPanel
@@ -299,17 +328,26 @@ export default function Alerts({
           }
         />
       )}
-      {failure && <p role="alert">{failure}</p>}
+      {failure && (
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>{failure}</AlertDescription>
+        </Alert>
+      )}
       {error && (
-        <p role="alert">
-          {error} <button onClick={refresh}>Retry</button>
-        </p>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>
+            <p>{error}</p>
+            <Button size="sm" onClick={refresh}>
+              Retry
+            </Button>
+          </AlertDescription>
+        </Alert>
       )}
       {!data && !error && <Loading inline label="Loading alerts…" />}
       {data && !unavailable && (
         <>
           {!!rules.length && (
-            <Table
+            <DataTable
               title="Webhook alerts"
               columns={['Rule', 'Source', 'Events', 'State', 'Actions']}
               rows={rules.map((rule) => ({
@@ -346,13 +384,10 @@ export default function Alerts({
                   </>,
                   webhookSource(rule),
                   events[rule.event] ?? rule.event,
-                  <ProblemPill state={rule.enabled ? 'operational' : 'paused'}>
+                  <ProblemBadge state={rule.enabled ? 'operational' : 'paused'}>
                     {rule.enabled ? 'Enabled' : 'Paused'}
-                  </ProblemPill>,
-                  <div
-                    className={`flex flex-wrap items-start gap-2 [&_details]:text-left [&_summary]:min-h-11 [&_summary]:p-2.5 [&_summary]:cursor-pointer
-            [&_[data-size=sm]]:min-h-11 [&_[data-size=sm]]:whitespace-normal [&_details_button]:block`}
-                  >
+                  </ProblemBadge>,
+                  <div className="flex flex-wrap items-start gap-2 [&_[data-size=sm]]:min-h-11 [&_[data-size=sm]]:whitespace-normal">
                     <Button
                       variant="secondary"
                       size="sm"
@@ -361,50 +396,51 @@ export default function Alerts({
                     >
                       Send test
                     </Button>
-                    <details>
-                      <summary>More</summary>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        disabled={Boolean(pending)}
-                        onClick={() => void update(rule, false)}
-                      >
-                        {rule.enabled ? 'Pause' : 'Resume'}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() =>
-                          edit({
-                            initial: {
-                              source:
-                                rule.event === 'infrastructure'
-                                  ? 'servers'
-                                  : 'monitors',
-                              id: rule.monitor || '',
-                            },
-                            channel: 'webhook',
-                            previous: rule,
-                          })
-                        }
-                      >
-                        Edit
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setDialog(rule)}
-                      >
-                        Delete
-                      </Button>
-                    </details>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm">
+                          More
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          disabled={Boolean(pending)}
+                          onSelect={() => void update(rule, false)}
+                        >
+                          {rule.enabled ? 'Pause' : 'Resume'}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onSelect={() =>
+                            edit({
+                              initial: {
+                                source:
+                                  rule.event === 'infrastructure'
+                                    ? 'servers'
+                                    : 'monitors',
+                                id: rule.monitor || '',
+                              },
+                              channel: 'webhook',
+                              previous: rule,
+                            })
+                          }
+                        >
+                          Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onSelect={() => setDialog(rule)}
+                        >
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>,
                 ],
               }))}
             />
           )}
           {!!deliveries.length && (
-            <Table
+            <DataTable
               title={
                 demo ? 'Webhook deliveries · Simulated' : 'Webhook deliveries'
               }
@@ -415,7 +451,7 @@ export default function Alerts({
                   data.rules.find((rule) => rule.id === item.subscription)
                     ?.name ?? 'Webhook',
                   events[item.event] ?? item.event,
-                  <Pill state={item.state} />,
+                  <StatusBadge state={item.state} />,
                   item.detail ?? 'Waiting',
                   time(item.created),
                 ],

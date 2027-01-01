@@ -26,6 +26,12 @@ import { Loading } from '../../../ui/feedback.tsx';
 import { Button } from '../../../ui/shadcn/button.tsx';
 import { Dialog } from '../../../ui/shadcn/dialog.tsx';
 import { Input, Textarea } from '../../../ui/shadcn/input.tsx';
+import { Checkbox } from '../../../ui/shadcn/checkbox.tsx';
+import { Switch } from '../../../ui/shadcn/switch.tsx';
+import { Label } from '../../../ui/shadcn/label.tsx';
+import { Badge } from '../../../ui/shadcn/badge.tsx';
+import { RadioGroup, RadioGroupItem } from '../../../ui/shadcn/radio-group.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
 
 type Editing =
   | { kind: 'list' }
@@ -174,10 +180,16 @@ export default function Embed({
         page can see the readings you choose, but never the host name, IP
         address or any other server.
       </p>
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <Alert role="status">
+          <AlertDescription className="text-text">{notice}</AlertDescription>
+        </Alert>
+      )}
       {!data ? (
         error ? (
-          <p role="alert">{error}</p>
+          <Alert variant="destructive" role="alert">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         ) : (
           <Loading inline label="Loading widgets…" />
         )
@@ -190,9 +202,9 @@ export default function Embed({
                   key={widget.id}
                   className="grid gap-[.4rem] p-3 border border-line min-w-0 [overflow-wrap:anywhere]"
                 >
-                  <strong>
+                  <strong className="flex flex-wrap items-center gap-2">
                     {widget.name}
-                    {!widget.enabled && ' · Off'}
+                    {!widget.enabled && <Badge variant="outline">Off</Badge>}
                   </strong>
                   <small className="text-muted">
                     {widget.metrics.map((m) => widgetMetricNames[m]).join(', ')}
@@ -265,30 +277,38 @@ function EmbedCode({
   return (
     <>
       {demo && (
-        <p className="hint" role="status">
-          Demo widget: this code shows how embedding works. Nothing was
-          published.
-        </p>
+        <Alert variant="info" role="status">
+          <AlertDescription className="text-text">
+            Demo widget: this code shows how embedding works. Nothing was
+            published.
+          </AlertDescription>
+        </Alert>
       )}
       {!widget.enabled && (
-        <p role="status">
-          This widget is off. Sites show “Widget unavailable” until you turn it
-          on.
-        </p>
+        <Alert variant="attention" role="status">
+          <AlertDescription className="text-text">
+            This widget is off. Sites show “Widget unavailable” until you turn
+            it on.
+          </AlertDescription>
+        </Alert>
       )}
-      <fieldset className="flex flex-wrap gap-3 border-0 p-0 m-[0_0_.6rem]">
+      <fieldset className="m-[0_0_.6rem] border-0 p-0">
         <legend className="mb-[.4rem]">Theme</legend>
-        {(['graphite', 'light'] as const).map((value) => (
-          <label key={value} className="flex gap-2 items-center">
-            <input
-              type="radio"
-              name="embed-theme"
-              checked={theme === value}
-              onChange={() => setTheme(value)}
-            />
-            {value === 'graphite' ? 'Night' : 'Light'}
-          </label>
-        ))}
+        <RadioGroup
+          name="embed-theme"
+          value={theme}
+          onValueChange={(value) =>
+            setTheme(value === 'light' ? 'light' : 'graphite')
+          }
+          className="flex flex-wrap gap-3"
+        >
+          {(['graphite', 'light'] as const).map((value) => (
+            <Label key={value}>
+              <RadioGroupItem value={value} />
+              {value === 'graphite' ? 'Night' : 'Light'}
+            </Label>
+          ))}
+        </RadioGroup>
       </fieldset>
       <p>Paste this where the widget should appear on your site:</p>
       <CodeSnippet code={embedCode(origin, widget.id, widget, theme)} />
@@ -374,7 +394,7 @@ function WidgetForm({
         await submit({ ...next, name: next.name.trim() });
       }}
     >
-      <label>
+      <Label className="grid">
         Name shown on the widget
         <Input
           required
@@ -383,64 +403,68 @@ function WidgetForm({
           data-initial-focus
           onChange={(e) => update((s) => ({ ...s, name: e.target.value }))}
         />
-      </label>
+      </Label>
       <fieldset className="grid gap-2 min-w-0 p-3 border border-line">
         <legend>Readings</legend>
         {widgetMetrics.map((metric) => (
-          <label key={metric} className="checkbox">
-            <Input
-              type="checkbox"
+          <Label key={metric}>
+            <Checkbox
               checked={settings.metrics.includes(metric)}
-              onChange={() => toggle(metric)}
+              onCheckedChange={() => toggle(metric)}
             />
             {widgetMetricNames[metric]}
-          </label>
+          </Label>
         ))}
-        <label className="checkbox">
-          <Input
-            type="checkbox"
+        <Label>
+          <Checkbox
             checked={settings.specs}
-            onChange={(e) => update((s) => ({ ...s, specs: e.target.checked }))}
+            onCheckedChange={(checked) =>
+              update((s) => ({ ...s, specs: checked === true }))
+            }
           />
           Machine specs · OS, CPU type, cores, total memory and disk
-        </label>
+        </Label>
       </fieldset>
-      <fieldset className="flex flex-wrap gap-3 min-w-0 p-3 border border-line">
+      <fieldset className="min-w-0 border border-line p-3">
         <legend>Time range</legend>
-        {widgetRanges.map((range: WidgetRange) => (
-          <label key={range} className="flex gap-2 items-center">
-            <input
-              type="radio"
-              name="range"
-              checked={settings.range === range}
-              onChange={() => update((s) => ({ ...s, range }))}
-            />
-            {range === '7d' ? '7 days' : range}
-          </label>
-        ))}
+        <RadioGroup
+          name="range"
+          value={settings.range}
+          onValueChange={(value) => {
+            const range = widgetRanges.find((r: WidgetRange) => r === value);
+            if (range) update((s) => ({ ...s, range }));
+          }}
+          className="flex flex-wrap gap-3"
+        >
+          {widgetRanges.map((range: WidgetRange) => (
+            <Label key={range}>
+              <RadioGroupItem value={range} />
+              {range === '7d' ? '7 days' : range}
+            </Label>
+          ))}
+        </RadioGroup>
       </fieldset>
-      <fieldset className="grid gap-2 min-w-0 p-3 border border-line">
+      <fieldset className="grid min-w-0 gap-2 border border-line p-3">
         <legend>Where it can appear</legend>
-        <label className="flex gap-2 items-center">
-          <input
-            type="radio"
-            name="where"
-            checked={!settings.anySite}
-            onChange={() => update((s) => ({ ...s, anySite: false }))}
-          />
-          Only my sites
-        </label>
-        <label className="flex gap-2 items-center">
-          <input
-            type="radio"
-            name="where"
-            checked={settings.anySite}
-            onChange={() => update((s) => ({ ...s, anySite: true }))}
-          />
-          Any site · anyone could copy your embed code
-        </label>
+        <RadioGroup
+          name="where"
+          value={settings.anySite ? 'any' : 'mine'}
+          onValueChange={(value) =>
+            update((s) => ({ ...s, anySite: value === 'any' }))
+          }
+          className="gap-2"
+        >
+          <Label>
+            <RadioGroupItem value="mine" />
+            Only my sites
+          </Label>
+          <Label>
+            <RadioGroupItem value="any" />
+            Any site · anyone could copy your embed code
+          </Label>
+        </RadioGroup>
         {!settings.anySite && (
-          <label>
+          <Label className="grid">
             Sites, one per line
             <Textarea
               rows={3}
@@ -448,20 +472,19 @@ function WidgetForm({
               placeholder="https://example.com"
               onChange={(e) => setSites(e.target.value)}
             />
-          </label>
+          </Label>
         )}
       </fieldset>
       {existing && (
-        <label className="checkbox">
-          <Input
-            type="checkbox"
+        <Label>
+          <Switch
             checked={settings.enabled}
-            onChange={(e) =>
-              update((s) => ({ ...s, enabled: e.target.checked }))
+            onCheckedChange={(checked) =>
+              update((s) => ({ ...s, enabled: checked }))
             }
           />
           On · turn off to show “Widget unavailable” everywhere
-        </label>
+        </Label>
       )}
       <p className="mb-[.4rem]">Preview from the latest reports</p>
       <div className="max-w-[420px] mb-3">

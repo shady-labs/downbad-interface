@@ -56,15 +56,34 @@
   --color-destructive: var(--red);
   --color-destructive-surface: var(--red-surface);
   --color-card: var(--panel);
+  --color-muted-foreground: var(--muted);
+  --color-healthy: var(--healthy);
+  --color-healthy-surface: var(--healthy-surface);
+  --color-teal: var(--teal);
+  --color-teal-ink: var(--teal-ink);
+  --color-teal-surface: var(--teal-surface);
   --color-popover: var(--panel);
   --color-popover-foreground: var(--text);
   --color-border: var(--line);
   --color-input: var(--secondary-edge);
   --color-ring: var(--focus);
+  /* shadcn's radius steps all keep the cartridge's square corners. */
+  --radius-sm: var(--radius-control);
   --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-panel);
+  --radius-xl: var(--radius-panel);
   --text-xs: 0.72rem;
   --text-sm: 0.8125rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --font-weight-normal: 400;
   --font-weight-medium: 600;
+  --font-weight-semibold: 670;
+  --font-weight-bold: 750;
+  --leading-none: 1;
+  --leading-snug: 1.35;
+  --leading-relaxed: 1.6;
 }
 
 /*

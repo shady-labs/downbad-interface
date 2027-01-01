@@ -1,9 +1,14 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useState } from 'react';
 import { exactTime } from '../shared/time.ts';
 import { ageLabel } from '../shared/monitoring.ts';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '../ui/shadcn/tooltip.tsx';
 
-// Keep the age in flow while the precision view floats above the card.
+// The age stays in flow; a shadcn Tooltip shows the exact time on hover,
+// focus or tap. Inside a dialog it renders into that dialog's top layer.
 export function ObservedAt({
   at,
   label = 'Checked',
@@ -11,66 +16,21 @@ export function ObservedAt({
   at: number;
   label?: string;
 }) {
-  const [open, show] = useState(false);
-  const button = useRef<HTMLButtonElement>(null);
-  const popup = useRef<HTMLDivElement>(null);
+  const [dialog, setDialog] = useState<HTMLElement | null>(null);
   const exact = exactTime(at);
-  useLayoutEffect(() => {
-    const anchor = button.current,
-      tip = popup.current;
-    if (!open || !anchor || !tip) return;
-    const position = () => {
-      const rect = anchor.getBoundingClientRect();
-      const above = rect.top - tip.offsetHeight - 6;
-      tip.style.left =
-        Math.max(8, Math.min(rect.left, innerWidth - tip.offsetWidth - 8)) +
-        'px';
-      tip.style.top =
-        Math.max(
-          8,
-          Math.min(
-            above > 8 ? above : rect.bottom + 6,
-            innerHeight - tip.offsetHeight - 8,
-          ),
-        ) + 'px';
-    };
-    if (tip.showPopover && !tip.matches(':popover-open')) tip.showPopover();
-    position();
-    window.addEventListener('resize', position);
-    window.addEventListener('scroll', position, true);
-    return () => {
-      window.removeEventListener('resize', position);
-      window.removeEventListener('scroll', position, true);
-    };
-  }, [open, exact]);
   return (
-    <>
-      <button
-        ref={button}
-        type="button"
-        className="max-w-full min-w-[min(100%,7ch)] tabular-nums p-0 [border:0] [background:none] [font:inherit] [color:inherit] [text-align:inherit] [overflow-wrap:anywhere] cursor-pointer hover:underline focus-visible:underline"
-        aria-label={label + ' ' + exact}
-        onFocus={() => show(true)}
-        onClick={() => show(true)}
-        onBlur={() => show(false)}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') show(false);
-        }}
-      >
-        <time dateTime={new Date(at).toISOString()}>{ageLabel(at)}</time>
-      </button>
-      {open &&
-        createPortal(
-          <div
-            className="reading-tip"
-            ref={popup}
-            popover="manual"
-            aria-hidden="true"
-          >
-            {exact}
-          </div>,
-          button.current?.closest('dialog') ?? document.body,
-        )}
-    </>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          ref={(node) => setDialog(node?.closest('dialog') ?? null)}
+          type="button"
+          className="max-w-full min-w-[min(100%,7ch)] cursor-pointer border-0 bg-transparent p-0 text-inherit tabular-nums [font:inherit] [overflow-wrap:anywhere] [text-align:inherit] hover:underline focus-visible:underline"
+          aria-label={label + ' ' + exact}
+        >
+          <time dateTime={new Date(at).toISOString()}>{ageLabel(at)}</time>
+        </button>
+      </TooltipTrigger>
+      <TooltipContent container={dialog}>{exact}</TooltipContent>
+    </Tooltip>
   );
 }

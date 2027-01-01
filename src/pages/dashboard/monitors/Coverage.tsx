@@ -13,6 +13,11 @@ import { useResource } from '../../../shared/useResource.ts';
 import { advanced, matching } from '../../../shared/monitoring.ts';
 import { Button, buttonVariants } from '../../../ui/shadcn/button.tsx';
 import { Input, NativeSelect } from '../../../ui/shadcn/input.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from '../../../ui/shadcn/toggle-group.tsx';
 
 interface EndpointProps {
   value: string;
@@ -71,13 +76,21 @@ export function CoverageResult({
 }) {
   if (coverage.state === 'failed')
     return (
-      <p role="alert">
-        Uptime setup needs attention. {coverage.error} Review the server’s
-        linked monitors before retrying.
-      </p>
+      <Alert variant="destructive" role="alert">
+        <AlertDescription>
+          Uptime setup needs attention. {coverage.error} Review the server’s
+          linked monitors before retrying.
+        </AlertDescription>
+      </Alert>
     );
   if (coverage.state === 'waiting')
-    return <p role="status">Waiting for the server and uptime link…</p>;
+    return (
+      <Alert role="status">
+        <AlertDescription>
+          Waiting for the server and uptime link…
+        </AlertDescription>
+      </Alert>
+    );
   return (
     <div role="status" className="coverage-plan">
       <strong>
@@ -137,30 +150,22 @@ export function AddCoverage(props: CoverageProps) {
   const [mode, select] = useState<'website' | 'port'>();
   return (
     <>
-      <div
+      <ToggleGroup
+        type="single"
         className="actions coverage-options"
-        role="group"
         aria-label="External uptime check"
+        disabled={props.locked || props.busy}
+        value={mode ?? ''}
+        onValueChange={(kind) => {
+          if (kind === 'website' || kind === 'port') {
+            props.reset();
+            select(kind);
+          }
+        }}
       >
-        {(['website', 'port'] as const).map((kind) => (
-          <Button
-            key={kind}
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={props.locked || props.busy}
-            aria-pressed={mode === kind}
-            onClick={() => {
-              if (mode !== kind) {
-                props.reset();
-                select(kind);
-              }
-            }}
-          >
-            {kind === 'website' ? 'Website uptime' : 'Port uptime'}
-          </Button>
-        ))}
-      </div>
+        <ToggleGroupItem value="website">Website uptime</ToggleGroupItem>
+        <ToggleGroupItem value="port">Port uptime</ToggleGroupItem>
+      </ToggleGroup>
       {mode && (
         <ExternalCheck
           key={mode}
@@ -403,9 +408,10 @@ function ExternalCheck({
             />
           </label>
           {path !== '/' && (
-            <button
+            <Button
               type="button"
-              className="link-inline"
+              variant="ghost"
+              size="sm"
               disabled={blocked}
               onClick={() => {
                 update({ ...draft, path: '/' });
@@ -414,7 +420,7 @@ function ExternalCheck({
               }}
             >
               Reset to /
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -432,15 +438,21 @@ function ExternalCheck({
             : 'Check the host, port and path. Leave out credentials and query strings.'}
         </small>
       )}
-      <button
+      <Button
         type="button"
-        className="link-inline"
+        variant="ghost"
+        size="sm"
+        className="w-fit"
         disabled={blocked || disabled || ((tcp || !!host) && !valid)}
         onClick={() => advanced(workspace, server, valid ? endpoint : '')}
       >
         {tcp ? 'Timing & visibility' : 'Location, timing & visibility'}
-      </button>
-      {error && <p role="alert">{error}</p>}
+      </Button>
+      {error && (
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
       <div className="actions">
         <Button
           variant="primary"

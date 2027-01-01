@@ -15,6 +15,10 @@ import {
 import { saveFirstPasskey, type SaveState } from './passkeySave.ts';
 import { Button } from '../../ui/shadcn/button.tsx';
 import { Input } from '../../ui/shadcn/input.tsx';
+import { Label } from '../../ui/shadcn/label.tsx';
+import { Alert, AlertDescription } from '../../ui/shadcn/alert.tsx';
+import { Card } from '../../ui/shadcn/card.tsx';
+import { Checkbox } from '../../ui/shadcn/checkbox.tsx';
 
 export function PasskeyHelp() {
   return (
@@ -164,18 +168,20 @@ export function Passkeys({
     <div className="dev-tools">
       <SignInMethods request={request} passkeys={data?.passkeys.length} />
       {error && (
-        <p role="alert">
-          Couldn’t check your passkeys.{' '}
-          <Button variant="secondary" size="sm" onClick={refresh}>
-            Retry
-          </Button>
-        </p>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription className="flex flex-wrap items-center gap-2">
+            Couldn’t check your passkeys.
+            <Button variant="secondary" size="sm" onClick={refresh}>
+              Retry
+            </Button>
+          </AlertDescription>
+        </Alert>
       )}
       {!adding && data && (
         <>
           <h3>Saved passkeys ({data.passkeys.length})</h3>
           {data.passkeys.map(({ id, label, createdAt, lastUsed }, index) => (
-            <section key={id ?? index} className="card card-body">
+            <Card key={id ?? index} className="gap-2 p-4">
               <strong>{label || 'Unnamed passkey'}</strong>
               <p>
                 Created {time(createdAt)} · Last used{' '}
@@ -217,7 +223,7 @@ export function Passkeys({
                       refresh();
                     }}
                   >
-                    <label>
+                    <Label className="grid items-stretch">
                       Passkey label (optional)
                       <Input
                         name="label"
@@ -226,11 +232,11 @@ export function Passkeys({
                         autoComplete="off"
                         placeholder="Backup security key"
                       />
-                    </label>
+                    </Label>
                   </ActionForm>
                 </div>
               )}
-            </section>
+            </Card>
           ))}
         </>
       )}
@@ -256,14 +262,13 @@ export function Passkeys({
         <div className="dev-tools" tabIndex={-1} ref={editor}>
           <h3>Add a passkey</h3>
           {!first && location.origin === publicOrigin && (
-            <label>
-              <input
-                type="checkbox"
+            <Label>
+              <Checkbox
                 checked={original}
-                onChange={(event) => setOriginal(event.target.checked)}
-              />{' '}
+                onCheckedChange={(checked) => setOriginal(checked === true)}
+              />
               Verify with my old passkey in a separate window
-            </label>
+            </Label>
           )}
           <p>
             {first
@@ -389,7 +394,11 @@ function SignInMethods({
               >
                 {connecting ? 'Opening GitHub…' : 'Connect GitHub'}
               </Button>
-              {githubFailure && <p role="alert">{githubFailure}</p>}
+              {githubFailure && (
+                <Alert variant="destructive" role="alert">
+                  {githubFailure}
+                </Alert>
+              )}
             </>
           )}
         </section>
@@ -425,7 +434,7 @@ function SignInMethods({
                 setChanging(false);
               }}
             >
-              <label>
+              <Label className="grid items-stretch">
                 {email.kind === 'set' ? 'New email' : 'Email'}
                 <Input
                   name="email"
@@ -436,7 +445,7 @@ function SignInMethods({
                   placeholder="you@example.com"
                   required
                 />
-              </label>
+              </Label>
             </ActionForm>
           ) : (
             <div className="flex flex-wrap gap-2">

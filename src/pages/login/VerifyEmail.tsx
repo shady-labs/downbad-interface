@@ -8,6 +8,8 @@ import {
   type RecipientPreview,
 } from '../../shared/http.ts';
 import { Button } from '../../ui/shadcn/button.tsx';
+import { Alert } from '../../ui/shadcn/alert.tsx';
+import { Card } from '../../ui/shadcn/card.tsx';
 
 export default function VerifyEmail({
   token,
@@ -57,7 +59,7 @@ export default function VerifyEmail({
         <Brand />
         <ThemeButton />
       </div>
-      <section className="card card-body">
+      <Card>
         <small>EMAIL ALERTS</small>
         {state === 'done' ? (
           <>
@@ -71,11 +73,11 @@ export default function VerifyEmail({
         ) : state === 'expired' ? (
           <>
             <h1>Link unavailable.</h1>
-            <p role="alert">
+            <Alert variant="destructive" role="alert">
               {stop
                 ? 'This subscription is no longer available. Use the latest alert email if you still receive alerts.'
                 : 'This link has expired, was used or is invalid. Ask the project owner for a new invitation.'}
-            </p>
+            </Alert>
           </>
         ) : (
           <>
@@ -100,9 +102,9 @@ export default function VerifyEmail({
             ) : (
               <>
                 {state === 'error' && (
-                  <p role="alert">
+                  <Alert variant="destructive" role="alert">
                     We couldn’t confirm the result. Try again with this link.
-                  </p>
+                  </Alert>
                 )}
                 <Button
                   type="button"
@@ -129,7 +131,7 @@ export default function VerifyEmail({
             )}
           </>
         )}
-      </section>
+      </Card>
     </main>
   );
 }

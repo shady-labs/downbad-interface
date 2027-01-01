@@ -10,6 +10,7 @@ import { useAccessChanges } from '../../../shared/access.ts';
 import type { AssistantActivity } from '../../../shared/contracts.ts';
 import type { Request } from '../../../shared/http.ts';
 import { useResource } from '../../../shared/useResource.ts';
+import { Badge } from '../../../ui/shadcn/badge.tsx';
 import { pendingPlans } from '../../../shared/connection.ts';
 
 export const approvalsHash = '#developers?approvals';
@@ -99,7 +100,10 @@ export function ApprovalLink() {
           <svg aria-hidden="true" className="console-icon" viewBox="0 0 16 16">
             <path d="M2 2h12v12H2zM4 8l3 3 5-6" />
           </svg>
-          <span>Approvals</span> <strong>{count > 99 ? '99+' : count}</strong>
+          <span>Approvals</span>{' '}
+          <Badge className="min-w-[1.45rem] bg-primary text-primary-foreground tabular-nums">
+            {count > 99 ? '99+' : count}
+          </Badge>
         </a>
       )}
     </>

@@ -75,8 +75,8 @@ test('only measured HTTP observations offer a collapsed timing breakdown', async
     );
   }
   const html = view(item);
-  assert.match(html, /<details[^>]*><summary>HTTP timings/);
-  assert.doesNotMatch(html, /<details[^>]* open/);
+  assert.match(html, /aria-expanded="false"[^>]*>HTTP timings/);
+  assert.doesNotMatch(html, /aria-expanded="true"/);
   assert.match(
     html,
     /DNS lookup.*Unavailable.*TCP connection.*>0 ms.*TLS handshake.*190 ms.*First byte from start.*560 ms/,

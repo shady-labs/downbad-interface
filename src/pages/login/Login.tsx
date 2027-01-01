@@ -22,8 +22,20 @@ import { errorMessage, type Request } from '../../shared/http.ts';
 import { ErrorRain } from './ErrorRain.tsx';
 import { Button } from '../../ui/shadcn/button.tsx';
 import { Input } from '../../ui/shadcn/input.tsx';
+import { Label } from '../../ui/shadcn/label.tsx';
+import { Alert } from '../../ui/shadcn/alert.tsx';
+import { ToggleGroup, ToggleGroupItem } from '../../ui/shadcn/toggle-group.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  DisclosureTrigger,
+} from '../../ui/shadcn/collapsible.tsx';
 
 const purple = 'text-(--console-purple)';
+// The sign-in and create-account choice reads as underlined tabs.
+const accessTab =
+  'min-h-11 min-w-0 rounded-none border-0 border-b-2 border-transparent bg-transparent px-0 py-[.65rem] -mb-px text-[.8rem] text-muted whitespace-normal [overflow-wrap:anywhere] hover:bg-transparent hover:text-text data-[state=on]:border-(--console-purple) data-[state=on]:bg-transparent data-[state=on]:text-text';
+// A quiet disclosure trigger for passkey help.
 export default function Login({
   request,
   announceSession,
@@ -49,7 +61,10 @@ export default function Login({
 }) {
   const [login, setLogin] = useState(initialLogin || admin);
   const [choosing, choose] = useState(Boolean(connect && !admin));
-  const help = useRef<HTMLDetailsElement>(null);
+  const help = useRef<HTMLButtonElement>(null);
+  // Which form's help is open, so switching forms starts with it closed.
+  const [helpFor, setHelpFor] = useState<'login' | 'signup' | null>(null);
+  const mode = login ? 'login' : 'signup';
   const passkeyFields = useRef<HTMLDivElement>(null);
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), [login]);
@@ -121,6 +136,7 @@ export default function Login({
       } catch (err) {
         if (method === 'login' && canRetryInWindow(err, location.origin)) {
           setFailure('No passkey selected.');
+          setHelpFor('login');
           setRevealHelp(true);
           return;
         }
@@ -162,11 +178,9 @@ export default function Login({
     }
   }
 
-  // The help only renders after a failure, so open it once it exists.
+  // The help only renders after a failure, so focus it once it exists.
   useEffect(() => {
-    if (!revealHelp || !help.current) return;
-    help.current.open = true;
-    help.current.querySelector('summary')?.focus();
+    if (revealHelp) help.current?.focus();
   }, [revealHelp]);
 
   // The reveal button disappears, so keep keyboard focus on the new fields.
@@ -186,7 +200,7 @@ export default function Login({
         }
       }}
     >
-      <label>
+      <Label className="grid items-stretch">
         Workspace name
         <Input
           name="name"
@@ -196,8 +210,8 @@ export default function Login({
           placeholder="My team"
           required
         />
-      </label>
-      <label>
+      </Label>
+      <Label className="grid items-stretch">
         Username
         <Input
           name="handle"
@@ -210,7 +224,7 @@ export default function Login({
           placeholder="your-name"
           required
         />
-      </label>
+      </Label>
     </ActionForm>
   );
 
@@ -325,33 +339,30 @@ export default function Login({
                   </Button>
                 )}
                 {!admin && !connect && (
-                  <div className="switcher" aria-label="Account access">
-                    <button
-                      type="button"
-                      className={login ? 'active' : ''}
-                      aria-pressed={login}
-                      disabled={working}
-                      onClick={() => setLogin(true)}
-                    >
+                  <ToggleGroup
+                    type="single"
+                    aria-label="Account access"
+                    className="auth-access w-full flex-nowrap items-stretch gap-7 border-b border-line"
+                    value={mode}
+                    disabled={working}
+                    onValueChange={(value) => {
+                      if (value === 'login') setLogin(true);
+                      else if (value !== 'signup') return;
+                      else if (originalPage)
+                        location.assign(publicOrigin + '/app?signup');
+                      else {
+                        setLogin(false);
+                        setFailure('');
+                      }
+                    }}
+                  >
+                    <ToggleGroupItem value="login" className={accessTab}>
                       Sign in
-                    </button>
-                    <button
-                      type="button"
-                      className={!login ? 'active' : ''}
-                      aria-pressed={!login}
-                      disabled={working}
-                      onClick={() => {
-                        if (originalPage)
-                          location.assign(publicOrigin + '/app?signup');
-                        else {
-                          setLogin(false);
-                          setFailure('');
-                        }
-                      }}
-                    >
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="signup" className={accessTab}>
                       Create account
-                    </button>
-                  </div>
+                    </ToggleGroupItem>
+                  </ToggleGroup>
                 )}
                 {/* The tabs already name the form, so the heading is for screen readers only. */}
                 <h2 className={!admin && !connect ? 'sr-only' : undefined}>
@@ -369,12 +380,13 @@ export default function Login({
                   </p>
                 )}
                 {error && (
-                  <p
-                    className="error-message m-[.8rem_0] text-[.78rem]"
+                  <Alert
+                    variant="destructive"
+                    className="my-[.8rem] text-[.78rem]"
                     role="alert"
                   >
                     {error}
-                  </p>
+                  </Alert>
                 )}
                 {originalPage && !login ? (
                   <Button asChild variant="primary">
@@ -389,9 +401,9 @@ export default function Login({
                       {login ? (
                         <>
                           {failure && (
-                            <p className="error-message" role="alert">
+                            <Alert variant="destructive" role="alert">
                               {failure}
-                            </p>
+                            </Alert>
                           )}
                           <Button
                             type="button"
@@ -418,9 +430,13 @@ export default function Login({
                 ) : login ? (
                   <>
                     {failure && (
-                      <p className="error-message mb-4" role="alert">
+                      <Alert
+                        variant="destructive"
+                        className="mb-4"
+                        role="alert"
+                      >
                         {failure}
-                      </p>
+                      </Alert>
                     )}
                     <form
                       onSubmit={(e) => {
@@ -446,64 +462,70 @@ export default function Login({
                 {/* With email available, passkey help waits until a passkey
                     attempt fails or the passkey signup form is open. */}
                 {(!emailLinks || (login ? failure !== '' : passkeySignup)) && (
-                  <details
-                    ref={help}
-                    key={login ? 'login' : 'signup'}
+                  <Collapsible
+                    open={helpFor === mode}
+                    onOpenChange={(open) => setHelpFor(open ? mode : null)}
                     className="mt-5 text-[.78rem] text-muted"
                   >
-                    <summary className="w-fit leading-[1.7] cursor-pointer">
+                    <DisclosureTrigger ref={help}>
                       {login ? 'Can’t use your passkey?' : 'About your passkey'}
-                    </summary>
-                    {login && location.origin === publicOrigin ? (
-                      <div className="grid gap-2 mt-3">
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          type="button"
-                          disabled={working}
-                          onClick={() => signIn('window')}
-                        >
-                          Use a passkey from the old site
-                        </Button>
-                        <small>
-                          Opens {new URL(passkeyOrigin).hostname} in a separate
-                          window.
-                        </small>
-                        <details>
-                          <summary>Lost your passkey?</summary>
-                          <PasskeyHelp />
-                        </details>
-                        {alternate && (
-                          <>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              disabled={working}
-                              onClick={() => signIn('original')}
-                            >
-                              Try my old passkey on this page
-                            </Button>
-                            {failure && !passkeyOnly && (
-                              <a
-                                className="justify-self-center py-1"
-                                href={
-                                  passkeyOrigin +
-                                  (connect ? '/connect' : '/app') +
-                                  location.search +
-                                  location.hash
-                                }
+                    </DisclosureTrigger>
+                    <CollapsibleContent>
+                      {login && location.origin === publicOrigin ? (
+                        <div className="grid gap-2 mt-3">
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            type="button"
+                            disabled={working}
+                            onClick={() => signIn('window')}
+                          >
+                            Use a passkey from the old site
+                          </Button>
+                          <small>
+                            Opens {new URL(passkeyOrigin).hostname} in a
+                            separate window.
+                          </small>
+                          <Collapsible>
+                            <DisclosureTrigger>
+                              Lost your passkey?
+                            </DisclosureTrigger>
+                            <CollapsibleContent>
+                              <PasskeyHelp />
+                            </CollapsibleContent>
+                          </Collapsible>
+                          {alternate && (
+                            <>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                disabled={working}
+                                onClick={() => signIn('original')}
                               >
-                                Open original sign-in page
-                              </a>
-                            )}
-                          </>
-                        )}
-                      </div>
-                    ) : (
-                      <PasskeyHelp />
-                    )}
-                  </details>
+                                Try my old passkey on this page
+                              </Button>
+                              {failure && !passkeyOnly && (
+                                <a
+                                  className="justify-self-center py-1"
+                                  href={
+                                    passkeyOrigin +
+                                    (connect ? '/connect' : '/app') +
+                                    location.search +
+                                    location.hash
+                                  }
+                                >
+                                  Open original sign-in page
+                                </a>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      ) : (
+                        <PasskeyHelp />
+                      )}
+                    </CollapsibleContent>
+                  </Collapsible>
                 )}
                 {!connect && !admin && !passkeyOnly && (
                   <a
@@ -570,7 +592,7 @@ function OtherMethods({
             setSent(email);
           }}
         >
-          <label>
+          <Label className="grid items-stretch">
             Email
             <Input
               name="email"
@@ -581,7 +603,7 @@ function OtherMethods({
               placeholder="you@example.com"
               required
             />
-          </label>
+          </Label>
         </ActionForm>
       )}
       {github && (
@@ -602,9 +624,9 @@ function OtherMethods({
             {leaving ? 'Opening GitHub…' : 'Continue with GitHub'}
           </Button>
           {failure && (
-            <p className="error-message" role="alert">
+            <Alert variant="destructive" role="alert">
               {failure}
-            </p>
+            </Alert>
           )}
         </>
       )}

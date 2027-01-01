@@ -12,6 +12,14 @@ import { useResource } from '../../shared/useResource.ts';
 import { Button } from '../../ui/shadcn/button.tsx';
 import { Dialog } from '../../ui/shadcn/dialog.tsx';
 import { Input, NativeSelect } from '../../ui/shadcn/input.tsx';
+import { Alert, AlertDescription } from '../../ui/shadcn/alert.tsx';
+import { ToggleGroup, ToggleGroupItem } from '../../ui/shadcn/toggle-group.tsx';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '../../ui/shadcn/accordion.tsx';
 
 const root = '/admin/reports';
 const identifier = /^[a-z0-9-]{1,64}$/;
@@ -23,12 +31,14 @@ const back = (
 
 function Retry({ refresh }: { refresh(): void }) {
   return (
-    <p role="alert">
-      Couldn’t load this report view.{' '}
-      <Button variant="secondary" size="sm" onClick={refresh}>
-        Retry
-      </Button>
-    </p>
+    <Alert variant="destructive" role="alert">
+      <AlertDescription className="flex flex-wrap items-center gap-2">
+        Couldn’t load this report view.
+        <Button variant="secondary" size="sm" onClick={refresh}>
+          Retry
+        </Button>
+      </AlertDescription>
+    </Alert>
   );
 }
 
@@ -109,26 +119,26 @@ function Capture({
     <Dialog title={image.label} close={close}>
       {image.detail && <p>{image.detail}</p>}
       {failed ? (
-        <p role="alert">
-          Screenshot unavailable.{' '}
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setFailed(false)}
-          >
-            Retry
-          </Button>
-        </p>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription className="flex flex-wrap items-center gap-2">
+            Screenshot unavailable.
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setFailed(false)}
+            >
+              Retry
+            </Button>
+          </AlertDescription>
+        </Alert>
       ) : (
-        <div
-          className={`capture-view overflow-auto max-h-[72svh] [&_button]:block [&_button]:m-auto [&_button]:p-0 [&_button]:max-w-full
-        [&_button]:[background:transparent] [&_button]:[border:0] [&_button]:cursor-zoom-in [&_button[aria-pressed=true]]:cursor-zoom-out
-        [&_img]:block [&_img]:max-w-full [&_img]:max-h-[68svh] [&_button[aria-pressed=true]_img]:max-w-none [&_button[aria-pressed=true]_img]:max-h-none`}
-        >
-          <button
+        <div className="capture-view overflow-auto max-h-[72svh]">
+          <Button
             type="button"
+            variant="plain"
             aria-label="Zoom screenshot"
             aria-pressed={zoom}
+            className="m-auto block h-auto max-w-full border-0 bg-transparent p-0 cursor-zoom-in hover:bg-transparent aria-pressed:cursor-zoom-out motion:active:scale-100 [&_img]:block [&_img]:max-w-full [&_img]:max-h-[68svh] aria-pressed:[&_img]:max-w-none aria-pressed:[&_img]:max-h-none"
             onClick={() => setZoom(!zoom)}
           >
             <img
@@ -136,7 +146,7 @@ function Capture({
               alt={image.label}
               onError={() => setFailed(true)}
             />
-          </button>
+          </Button>
         </div>
       )}
     </Dialog>
@@ -151,15 +161,16 @@ function Entry({
   open(image: ReportImage): void;
 }) {
   return (
-    <details
-      className={`card [&_summary]:p-4 [&_summary]:cursor-pointer [&_summary]:font-[650] [&[open]_summary]:[background:var(--console-purple-panel)]
-    [&>div]:grid [&>div]:grid-cols-[minmax(0,1fr)] [&>div]:gap-[.8rem] [&>div]:p-4 [&_h3]:text-[.92rem] [&_strong]:text-(--console-purple)
-    [&_p]:leading-[1.6] [&_p]:whitespace-pre-wrap [&_p]:text-[.92rem]`}
+    <AccordionItem
+      value={row.title}
+      className="card overflow-hidden rounded-xl border border-border bg-card last:border-b [&_strong]:text-(--console-purple)"
     >
-      <summary>
-        {row.priority && <strong>{row.priority}</strong>} {row.title}
-      </summary>
-      <div>
+      <AccordionTrigger className="rounded-none p-4 text-[.92rem] font-[650] data-[state=open]:bg-accent">
+        <span>
+          {row.priority && <strong>{row.priority}</strong>} {row.title}
+        </span>
+      </AccordionTrigger>
+      <AccordionContent className="grid grid-cols-[minmax(0,1fr)] gap-[.8rem] p-4 [&_h3]:text-[.92rem] [&_p]:leading-[1.6] [&_p]:whitespace-pre-wrap [&_p]:text-[.92rem]">
         {row.area && <small>{row.area}</small>}
         <p>{row.text}</p>
         {row.recommendation && (
@@ -209,8 +220,8 @@ function Entry({
             )}
           </div>
         )}
-      </div>
-    </details>
+      </AccordionContent>
+    </AccordionItem>
   );
 }
 
@@ -258,23 +269,23 @@ function Reader({ slug, request }: { slug: string; request: Request }) {
       {back}
       <Heading title={data.title} description={introduction} />
       {sections.length > 1 && (
-        <div className="actions" role="group" aria-label="Report sections">
+        <ToggleGroup
+          type="single"
+          aria-label="Report sections"
+          value={String(index)}
+          onValueChange={(value) => {
+            if (!value) return;
+            select(Number(value));
+            search('');
+            filter('');
+          }}
+        >
           {sections.map((s, i) => (
-            <Button
-              variant="secondary"
-              size="sm"
-              key={s.title}
-              aria-pressed={index === i}
-              onClick={() => {
-                select(i);
-                search('');
-                filter('');
-              }}
-            >
+            <ToggleGroupItem key={s.title} value={String(i)}>
               {s.title}
-            </Button>
+            </ToggleGroupItem>
           ))}
-        </div>
+        </ToggleGroup>
       )}
       {section.entries.length > 4 && (
         <div className="actions">
@@ -302,12 +313,12 @@ function Reader({ slug, request }: { slug: string; request: Request }) {
           </small>
         </div>
       )}
-      <div className="grid gap-[.55rem]" key={index}>
+      <Accordion type="multiple" className="grid gap-[.55rem]" key={index}>
         {!rows.length && <p>No matching entries.</p>}
         {rows.map((row) => (
           <Entry key={row.title} row={row} open={open} />
         ))}
-      </div>
+      </Accordion>
       {capture && (
         <Capture slug={slug} image={capture} close={() => open(undefined)} />
       )}
@@ -330,7 +341,9 @@ export default function Reports({
     return (
       <>
         {back}
-        <p role="alert">Invalid report link.</p>
+        <Alert variant="destructive" role="alert">
+          Invalid report link.
+        </Alert>
       </>
     );
   return <Reader slug={slug} request={request} />;

@@ -21,6 +21,23 @@ import {
 } from './model.ts';
 import { Button } from '../../../ui/shadcn/button.tsx';
 import { Input } from '../../../ui/shadcn/input.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '../../../ui/shadcn/card.tsx';
+import { Checkbox } from '../../../ui/shadcn/checkbox.tsx';
+import { Label } from '../../../ui/shadcn/label.tsx';
+import { RadioGroup, RadioGroupItem } from '../../../ui/shadcn/radio-group.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  DisclosureTrigger,
+} from '../../../ui/shadcn/collapsible.tsx';
 
 type Editing =
   | { kind: 'remove'; member: OrganizationMember }
@@ -108,7 +125,9 @@ export default function Members({
           description="Who can open each project in this workspace"
         />
         {error ? (
-          <p role="alert">{error}</p>
+          <Alert variant="destructive" role="alert">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         ) : (
           <Loading inline label="Loading people and projects…" />
         )}
@@ -153,258 +172,265 @@ export default function Members({
           </Button>
         )}
       </Heading>
-      <p role="status" className="m-0 empty:hidden">
-        {notice}
-      </p>
+      <div role="status" className="empty:hidden">
+        {notice && (
+          <Alert>
+            <AlertDescription>{notice}</AlertDescription>
+          </Alert>
+        )}
+      </div>
       {link && (
-        <section
-          className="card card-body grid gap-2"
-          aria-label="Invitation link"
-        >
-          <p className="m-0">
-            Send this link to {link.email} yourself. It is shown once, works
-            once and expires in 7 days.
-          </p>
-          <CopyValue label="Invitation link" value={link.url} />
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="justify-self-start"
-            onClick={() => setLink(null)}
-          >
-            Done
-          </Button>
-        </section>
+        <Card aria-label="Invitation link" role="region">
+          <CardContent className="grid gap-2">
+            <p className="m-0">
+              Send this link to {link.email} yourself. It is shown once, works
+              once and expires in 7 days.
+            </p>
+            <CopyValue label="Invitation link" value={link.url} />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="justify-self-start"
+              onClick={() => setLink(null)}
+            >
+              Done
+            </Button>
+          </CardContent>
+        </Card>
       )}
 
       {editing && (
-        <div
+        <Card
           ref={panel}
           tabIndex={-1}
-          className="card card-body grid gap-2 focus-visible:[outline:2px_solid_var(--focus)]"
+          className="focus-visible:[outline:2px_solid_var(--focus)]"
         >
-          {editing.kind === 'remove' && (
-            <RemoveMember
-              member={editing.member}
-              self={self}
-              projects={view.projects}
-              cancel={() => close()}
-              submit={async () => {
-                await write(
-                  '/organization/members/' + editing.member.handle,
-                  'DELETE',
-                  { role: editing.member.role },
-                );
-                if (editing.member.handle === self) return leave();
-                refresh();
-                close(editing.member.name + ' was removed.');
-              }}
-            />
-          )}
-          {editing.kind === 'role' && (
-            <ChangeRole
-              member={editing.member}
-              cancel={() => close()}
-              submit={async (to) => {
-                await write(
-                  '/organization/members/' + editing.member.handle,
-                  'PATCH',
-                  { role: editing.member.role, to },
-                );
-                refresh();
-                close(editing.member.name + ' is now ' + roleNames[to] + '.');
-              }}
-            />
-          )}
-          {editing.kind === 'projects' && (
-            <ChooseProjects
-              member={editing.member}
-              projects={view.projects}
-              cancel={() => close()}
-              submit={async (projects) => {
-                await write(
-                  '/organization/members/' +
-                    editing.member.handle +
-                    '/projects',
-                  'PATCH',
-                  { role: editing.member.role, projects },
-                );
-                refresh();
-                close(editing.member.name + "'s projects were saved.");
-              }}
-            />
-          )}
-          {editing.kind === 'rename-project' && (
-            <Rename
-              label="Project name"
-              value={editing.project.name}
-              cancel={() => close()}
-              submit={async (name) => {
-                await write(
-                  '/organization/projects/' + editing.project.slug,
-                  'PATCH',
-                  { name },
-                );
-                if (editing.project.slug === current) return renamed();
-                refresh();
-                close('The project is now ' + name + '.');
-              }}
-            />
-          )}
-          {editing.kind === 'rename-workspace' && (
-            <Rename
-              label="Workspace name"
-              value={view.name}
-              cancel={() => close()}
-              submit={async (name) => {
-                await write('/organization', 'PATCH', { name });
-                renamed();
-              }}
-            />
-          )}
-          {editing.kind === 'invite' && (
-            <Invite
-              projects={view.projects}
-              demo={demo}
-              cancel={() => close()}
-              submit={async (body) => {
-                const result = await write(
-                  '/organization/invitations',
-                  'POST',
-                  body,
-                );
-                refresh();
-                if (result?.link)
-                  setLink({ email: body.email, url: result.link });
-                close('Invitation created for ' + body.email + '.');
-              }}
-            />
-          )}
-        </div>
+          <CardContent className="grid gap-2">
+            {editing.kind === 'remove' && (
+              <RemoveMember
+                member={editing.member}
+                self={self}
+                projects={view.projects}
+                cancel={() => close()}
+                submit={async () => {
+                  await write(
+                    '/organization/members/' + editing.member.handle,
+                    'DELETE',
+                    { role: editing.member.role },
+                  );
+                  if (editing.member.handle === self) return leave();
+                  refresh();
+                  close(editing.member.name + ' was removed.');
+                }}
+              />
+            )}
+            {editing.kind === 'role' && (
+              <ChangeRole
+                member={editing.member}
+                cancel={() => close()}
+                submit={async (to) => {
+                  await write(
+                    '/organization/members/' + editing.member.handle,
+                    'PATCH',
+                    { role: editing.member.role, to },
+                  );
+                  refresh();
+                  close(editing.member.name + ' is now ' + roleNames[to] + '.');
+                }}
+              />
+            )}
+            {editing.kind === 'projects' && (
+              <ChooseProjects
+                member={editing.member}
+                projects={view.projects}
+                cancel={() => close()}
+                submit={async (projects) => {
+                  await write(
+                    '/organization/members/' +
+                      editing.member.handle +
+                      '/projects',
+                    'PATCH',
+                    { role: editing.member.role, projects },
+                  );
+                  refresh();
+                  close(editing.member.name + "'s projects were saved.");
+                }}
+              />
+            )}
+            {editing.kind === 'rename-project' && (
+              <Rename
+                label="Project name"
+                value={editing.project.name}
+                cancel={() => close()}
+                submit={async (name) => {
+                  await write(
+                    '/organization/projects/' + editing.project.slug,
+                    'PATCH',
+                    { name },
+                  );
+                  if (editing.project.slug === current) return renamed();
+                  refresh();
+                  close('The project is now ' + name + '.');
+                }}
+              />
+            )}
+            {editing.kind === 'rename-workspace' && (
+              <Rename
+                label="Workspace name"
+                value={view.name}
+                cancel={() => close()}
+                submit={async (name) => {
+                  await write('/organization', 'PATCH', { name });
+                  renamed();
+                }}
+              />
+            )}
+            {editing.kind === 'invite' && (
+              <Invite
+                projects={view.projects}
+                demo={demo}
+                cancel={() => close()}
+                submit={async (body) => {
+                  const result = await write(
+                    '/organization/invitations',
+                    'POST',
+                    body,
+                  );
+                  refresh();
+                  if (result?.link)
+                    setLink({ email: body.email, url: result.link });
+                  close('Invitation created for ' + body.email + '.');
+                }}
+              />
+            )}
+          </CardContent>
+        </Card>
       )}
 
-      <section
-        aria-labelledby="projects-heading"
-        className="card card-body grid gap-2"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="projects-heading" className="card-title m-0">
+      <Card role="region" aria-labelledby="projects-heading">
+        <CardHeader>
+          <CardTitle id="projects-heading" className="m-0">
             Projects
-          </h2>
+          </CardTitle>
+          <CardDescription className="m-0">
+            Each project has its own monitors, servers and alerts. Owners and
+            admins open every project; members open the ones chosen for them.
+          </CardDescription>
           {can.manageProjects && !demo && (
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={newProject}
-            >
-              New project
-            </Button>
+            <CardAction>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={newProject}
+              >
+                New project
+              </Button>
+            </CardAction>
           )}
-        </div>
-        <p className="hint m-0">
-          Each project has its own monitors, servers and alerts. Owners and
-          admins open every project; members open the ones chosen for them.
-        </p>
-        <ul className="list-none m-0 p-0 grid">
-          {view.projects.map((project) => (
-            <li
-              key={project.slug}
-              className="flex flex-wrap items-center justify-between gap-2 py-2 border-0 border-b border-solid border-line last:border-b-0"
-            >
-              <span>
-                {project.name}
-                {project.slug === current && (
-                  <small className="text-muted"> · Open now</small>
-                )}
-              </span>
-              {can.manageProjects && !demo && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  aria-label={'Rename ' + project.name}
-                  onClick={(e) =>
-                    open({ kind: 'rename-project', project }, e.currentTarget)
-                  }
-                >
-                  Rename
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section
-        aria-labelledby="people-heading"
-        className="card card-body grid gap-2"
-      >
-        <h2 id="people-heading" className="card-title m-0">
-          People
-        </h2>
-        <ul className="list-none m-0 p-0 grid gap-2">
-          {view.members.map((member) => {
-            const can = memberActions(view, member, self);
-            return (
+        </CardHeader>
+        <CardContent>
+          <ul className="list-none m-0 p-0 grid">
+            {view.projects.map((project) => (
               <li
-                key={member.handle}
-                className="grid gap-1 py-2 border-0 border-b border-solid border-line"
+                key={project.slug}
+                className="flex flex-wrap items-center justify-between gap-2 py-2 border-0 border-b border-solid border-line last:border-b-0"
               >
                 <span>
-                  <strong>{member.name}</strong>{' '}
-                  <small className="text-muted">@{member.handle}</small>
-                  {member.handle === self && <small> · You</small>}
-                </span>
-                <small className="text-muted">
-                  {roleNames[member.role]} · Joined {dayLabel(member.joined)}
-                  {member.projects &&
-                    ' · ' + member.projects.map(projectName).join(', ')}
-                </small>
-                <span className="flex flex-wrap gap-2 empty:hidden">
-                  {can.chooseProjects && (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      onClick={(e) =>
-                        open({ kind: 'projects', member }, e.currentTarget)
-                      }
-                    >
-                      Projects
-                    </Button>
-                  )}
-                  {can.changeRole && (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      onClick={(e) =>
-                        open({ kind: 'role', member }, e.currentTarget)
-                      }
-                    >
-                      Change role
-                    </Button>
-                  )}
-                  {(can.remove || can.leave) && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={(e) =>
-                        open({ kind: 'remove', member }, e.currentTarget)
-                      }
-                    >
-                      {can.leave ? 'Leave workspace' : 'Remove'}
-                    </Button>
+                  {project.name}
+                  {project.slug === current && (
+                    <small className="text-muted"> · Open now</small>
                   )}
                 </span>
+                {can.manageProjects && !demo && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    aria-label={'Rename ' + project.name}
+                    onClick={(e) =>
+                      open({ kind: 'rename-project', project }, e.currentTarget)
+                    }
+                  >
+                    Rename
+                  </Button>
+                )}
               </li>
-            );
-          })}
-        </ul>
-      </section>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
+
+      <Card role="region" aria-labelledby="people-heading">
+        <CardHeader>
+          <CardTitle id="people-heading" className="m-0">
+            People
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ul className="list-none m-0 p-0 grid gap-2">
+            {view.members.map((member) => {
+              const can = memberActions(view, member, self);
+              return (
+                <li
+                  key={member.handle}
+                  className="grid gap-1 py-2 border-0 border-b border-solid border-line"
+                >
+                  <span>
+                    <strong>{member.name}</strong>{' '}
+                    <small className="text-muted">@{member.handle}</small>
+                    {member.handle === self && <small> · You</small>}
+                  </span>
+                  <small className="text-muted">
+                    {roleNames[member.role]} · Joined {dayLabel(member.joined)}
+                    {member.projects &&
+                      ' · ' + member.projects.map(projectName).join(', ')}
+                  </small>
+                  <span className="flex flex-wrap gap-2 empty:hidden">
+                    {can.chooseProjects && (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={(e) =>
+                          open({ kind: 'projects', member }, e.currentTarget)
+                        }
+                      >
+                        Projects
+                      </Button>
+                    )}
+                    {can.changeRole && (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={(e) =>
+                          open({ kind: 'role', member }, e.currentTarget)
+                        }
+                      >
+                        Change role
+                      </Button>
+                    )}
+                    {(can.remove || can.leave) && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) =>
+                          open({ kind: 'remove', member }, e.currentTarget)
+                        }
+                      >
+                        {can.leave ? 'Leave workspace' : 'Remove'}
+                      </Button>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </CardContent>
+      </Card>
 
       {manager && view.invitations && (
         <Invitations
@@ -432,20 +458,28 @@ export default function Members({
       )}
 
       {manager && view.audit && view.audit.length > 0 && (
-        <details className="card card-body">
-          <summary>History</summary>
-          <ul className="list-none m-0 p-0 grid gap-1">
-            {view.audit.map((event) => (
-              <li key={event.id}>
-                {describeEvent(event)}{' '}
-                <small className="text-muted">
-                  · {exactTime(event.created)}
-                </small>
-              </li>
-            ))}
-          </ul>
-          <p className="hint">The last 100 changes in 90 days.</p>
-        </details>
+        <Card>
+          <Collapsible asChild>
+            <CardContent>
+              <DisclosureTrigger className="w-full justify-start">
+                History
+              </DisclosureTrigger>
+              <CollapsibleContent className="grid gap-2 pt-2">
+                <ul className="list-none m-0 p-0 grid gap-1">
+                  {view.audit.map((event) => (
+                    <li key={event.id}>
+                      {describeEvent(event)}{' '}
+                      <small className="text-muted">
+                        · {exactTime(event.created)}
+                      </small>
+                    </li>
+                  ))}
+                </ul>
+                <p className="hint">The last 100 changes in 90 days.</p>
+              </CollapsibleContent>
+            </CardContent>
+          </Collapsible>
+        </Card>
       )}
     </div>
   );
@@ -517,20 +551,17 @@ function ChangeRole({
         <legend>
           {member.name} is {roleNames[member.role].toLowerCase()}
         </legend>
-        {choices.map((role, index) => (
-          <label key={role} className="flex gap-2 items-start">
-            <input
-              type="radio"
-              name="role"
-              value={role}
-              defaultChecked={index === 0}
-            />
-            <span>
-              {roleNames[role]}
-              <small className="block text-muted">{roleScope[role]}</small>
-            </span>
-          </label>
-        ))}
+        <RadioGroup name="role" defaultValue={choices[0]} className="gap-2">
+          {choices.map((role) => (
+            <Label key={role} className="items-start font-normal">
+              <RadioGroupItem value={role} className="mt-0.5" />
+              <span>
+                {roleNames[role]}
+                <small className="block text-muted">{roleScope[role]}</small>
+              </span>
+            </Label>
+          ))}
+        </RadioGroup>
       </fieldset>
       <p className="hint m-0">
         Owners and admins open every project. A member keeps the projects they
@@ -580,15 +611,14 @@ function ProjectChoices({
     <fieldset className="grid gap-1 border-0 p-0 m-0">
       <legend>Projects</legend>
       {projects.map((project) => (
-        <label key={project.slug} className="flex gap-2 items-center">
-          <input
-            type="checkbox"
+        <Label key={project.slug} className="font-normal">
+          <Checkbox
             name="projects"
             value={project.slug}
             defaultChecked={chosen.includes(project.slug)}
           />
           {project.name}
-        </label>
+        </Label>
       ))}
     </fieldset>
   );
@@ -661,21 +691,24 @@ function Invite({
       </label>
       <fieldset className="grid gap-1 border-0 p-0 m-0">
         <legend>Access</legend>
-        {(['member', 'admin'] as const).map((choice) => (
-          <label key={choice} className="flex gap-2 items-start">
-            <input
-              type="radio"
-              name="role"
-              value={choice}
-              checked={role === choice}
-              onChange={() => setRole(choice)}
-            />
-            <span>
-              {roleNames[choice]}
-              <small className="block text-muted">{roleScope[choice]}</small>
-            </span>
-          </label>
-        ))}
+        <RadioGroup
+          name="role"
+          value={role}
+          onValueChange={(next) => {
+            if (next === 'member' || next === 'admin') setRole(next);
+          }}
+          className="gap-2"
+        >
+          {(['member', 'admin'] as const).map((choice) => (
+            <Label key={choice} className="items-start font-normal">
+              <RadioGroupItem value={choice} className="mt-0.5" />
+              <span>
+                {roleNames[choice]}
+                <small className="block text-muted">{roleScope[choice]}</small>
+              </span>
+            </Label>
+          ))}
+        </RadioGroup>
       </fieldset>
       {role === 'member' && (
         <ProjectChoices
@@ -728,59 +761,61 @@ function Invitations({
     }
   }
   return (
-    <section
-      aria-labelledby="invitations-heading"
-      className="card card-body grid gap-2"
-    >
-      <h2 id="invitations-heading" className="card-title m-0">
-        Invitations
-      </h2>
-      {failure && (
-        <p className="error-message" role="alert">
-          {failure}
-        </p>
-      )}
-      <ul className="list-none m-0 p-0 grid gap-2">
-        {open.map((invitation) => (
-          <li key={invitation.id} className="grid gap-1">
-            <span>
-              <strong>{invitation.email}</strong> · {roleNames[invitation.role]}
-            </span>
-            <small className="text-muted">
-              {invitation.state === 'expired'
-                ? 'Expired'
-                : 'Expires ' + dayLabel(invitation.expires)}{' '}
-              · {deliveryNames[invitation.delivery]}
-              {invitation.role === 'member' &&
-                ' · ' + invitation.projects.map(projectName).join(', ')}
-            </small>
-            <span className="flex gap-2">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                disabled={busy === invitation.id}
-                onClick={() =>
-                  void run(invitation.id, () => resend(invitation))
-                }
-              >
-                Resend
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={busy === invitation.id}
-                onClick={() =>
-                  void run(invitation.id, () => revoke(invitation))
-                }
-              >
-                Revoke
-              </Button>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Card role="region" aria-labelledby="invitations-heading">
+      <CardHeader>
+        <CardTitle id="invitations-heading" className="m-0">
+          Invitations
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="grid gap-2">
+        {failure && (
+          <Alert variant="destructive" role="alert">
+            <AlertDescription>{failure}</AlertDescription>
+          </Alert>
+        )}
+        <ul className="list-none m-0 p-0 grid gap-2">
+          {open.map((invitation) => (
+            <li key={invitation.id} className="grid gap-1">
+              <span>
+                <strong>{invitation.email}</strong> ·{' '}
+                {roleNames[invitation.role]}
+              </span>
+              <small className="text-muted">
+                {invitation.state === 'expired'
+                  ? 'Expired'
+                  : 'Expires ' + dayLabel(invitation.expires)}{' '}
+                · {deliveryNames[invitation.delivery]}
+                {invitation.role === 'member' &&
+                  ' · ' + invitation.projects.map(projectName).join(', ')}
+              </small>
+              <span className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={busy === invitation.id}
+                  onClick={() =>
+                    void run(invitation.id, () => resend(invitation))
+                  }
+                >
+                  Resend
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={busy === invitation.id}
+                  onClick={() =>
+                    void run(invitation.id, () => revoke(invitation))
+                  }
+                >
+                  Revoke
+                </Button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
   );
 }

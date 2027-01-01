@@ -306,17 +306,26 @@ value stays `graphite`.
 
 UI parts come from shadcn: owned source in `src/ui/shadcn/` on Radix, restyled
 through shadcn's token names in `tailwind.css`, which point at the cartridge
-tokens. Signed-in screens (dashboard, sign-in, God Mode) use Button, Dialog,
-Input, Textarea, NativeSelect and Switch; CSS that places a button targets
-`[data-slot='button']`, with `data-variant` and `data-size`. Dialog keeps the
-native `<dialog>`, and the fields stay native inputs. Public pages keep the
-`.button` classes because the home page is at 93.9 KB of its 100 KB budget, so
-shared modules they import (ThemeToggle, feedback.tsx, layout.tsx) never import
-Button. Fetch a component with the shadcn CLI in a scratch folder, then adapt
-it: relative `.ts` imports, cartridge tokens, no `dark:` or animation utilities.
-Measure before adding one: Radix Tooltip and ToggleGroup cost about 24 KB gzip
-together. First-load JS: dashboard 133 KB (was about 108 KB), God Mode 116 KB
-(was 100 KB), home unchanged.
+tokens. Signed-in screens (dashboard, sign-in, God Mode) build every control
+from it: Button, Input, Textarea, NativeSelect, Checkbox, RadioGroup, Label,
+Switch, ToggleGroup, Tabs, Collapsible (with its `DisclosureTrigger`),
+Accordion, Dialog, DropdownMenu, Tooltip, Card, Alert, Badge, Table and Spinner.
+Statuses render through `StatusBadge`; titled record lists through `DataTable`.
+There are no hand-built controls left there; do not add one. Pick a select by
+need: NativeSelect, because Radix Select injects a `<style>` tag the CSP
+refuses. DropdownMenu is non-modal for the same reason. Native dialogs sit in
+the top layer, so a Tooltip inside one passes `container`. Tailwind has no
+default theme here, so a shadcn class whose token is missing from `tailwind.css`
+silently renders nothing: add the token (text, weight, leading and radius steps
+are there). CSS that places a button targets `[data-slot='button']`. Public
+pages, the framed widget and the Delhi guide keep their own markup: the home
+page is at 93 KB of its 100 KB budget and `cn` (tailwind-merge) alone would
+break it, so shared modules they import (Loading, Chart's range picker,
+ThemeToggle, layout.tsx, ErrorBoundary) never import shadcn. Fetch a component
+with the shadcn CLI in a scratch folder, then adapt it: relative `.ts` imports,
+inline icons from `icons.tsx` in place of lucide, cartridge tokens, no `dark:`
+or animate-in utilities. First-load JS: dashboard 182 KB (was 137 KB before the
+full migration), God Mode 164 KB, home 93 KB.
 
 Notifications, toasts, command palette icons and a fuller organization page are
 the next changes. No API change. Rollback: revert the PR.
@@ -554,6 +563,22 @@ Rollback: revert this PR; GitHub sessions keep working until they expire.
 | `src/ui/shadcn/dialog.tsx`                     | Dialog: shadcn's API on the native dialog element                | Every signed-in dialog; public pages never load it                           |
 | `src/ui/shadcn/switch.tsx`                     | shadcn Switch on Radix: an on/off control                        | The Night theme switch; reused by later on/off settings                      |
 | `src/ui/shadcn/input.tsx`                      | Input, Textarea, checkbox and NativeSelect fields                | Native fields with one inset style for every signed-in form                  |
+| `src/ui/shadcn/icons.tsx`                      | Check and chevron glyphs shadcn takes from lucide                | No icon package; every shadcn part draws the same strokes                    |
+| `src/ui/shadcn/checkbox.tsx`                   | shadcn Checkbox on Radix                                         | Every signed-in checkbox; submits with forms like a native one               |
+| `src/ui/shadcn/radio-group.tsx`                | shadcn RadioGroup on Radix                                       | Role and embed choices; arrow keys and form submission                       |
+| `src/ui/shadcn/label.tsx`                      | shadcn Label                                                     | Pairs every signed-in control with its text                                  |
+| `src/ui/shadcn/toggle-group.tsx`               | shadcn ToggleGroup for segmented choices                         | Filters, ranges and pickers that were aria-pressed button rows               |
+| `src/ui/shadcn/tabs.tsx`                       | shadcn Tabs                                                      | Choices that switch which panel shows                                        |
+| `src/ui/shadcn/accordion.tsx`                  | shadcn Accordion                                                 | Runs of sibling disclosures, such as God Mode reports                        |
+| `src/ui/shadcn/dropdown-menu.tsx`              | shadcn DropdownMenu, non-modal                                   | Profile menu and row actions; CSP-safe without scroll lock                   |
+| `src/ui/shadcn/tooltip.tsx`                    | shadcn Tooltip with a dialog container                           | Exact times on ages; works inside native dialogs                             |
+| `src/ui/shadcn/card.tsx`                       | shadcn Card parts                                                | Every signed-in panel; keeps the card class for the grain                    |
+| `src/ui/shadcn/alert.tsx`                      | shadcn Alert with signal variants                                | Notices, warnings and errors on signed-in screens                            |
+| `src/ui/shadcn/badge.tsx`                      | shadcn Badge with signal variants                                | Statuses and counts; StatusBadge maps states onto it                         |
+| `src/ui/shadcn/table.tsx`                      | shadcn Table parts                                               | Record lists; the container sizes the phone row layout                       |
+| `src/ui/shadcn/spinner.tsx`                    | shadcn Spinner, drawn inline                                     | Inline busy states beside their text                                         |
+| `src/components/StatusBadge.tsx`               | Monitoring state to Badge variant                                | Shared by every section that shows a status; feedback.tsx stays public-safe  |
+| `src/components/DataTable.tsx`                 | Titled record list from Card and Table                           | Shared by every section's lists; layout.tsx stays public-safe                |
 | `src/components/AccessState.tsx`               | Signed-in access failure screen with a way back to sign-in       | Dashboard, setup and God Mode share it; feedback.tsx stays free of Button    |
 | `src/pages/dashboard/Settings.tsx`             | Account settings: sign-in, times and the legacy project claim    | Lazy section at `#settings`; no existing section owns your own account       |
 | `src/pages/dashboard/grain.png`                | 256px random paper grain tile for the sidebar and cards          | Runtime artwork; CSP blocks `data:` images, so it ships as a hashed file     |

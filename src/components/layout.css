@@ -38,8 +38,7 @@ form {
   gap: 1rem;
 }
 
-.button,
-.icon-button {
+.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -82,11 +81,6 @@ form {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%);
 }
 
-.icon-button {
-  background: var(--surface);
-  border-color: var(--line);
-  color: var(--text);
-}
 .button.quiet {
   background: transparent;
   color: var(--muted);
@@ -113,27 +107,17 @@ form {
     background-color: var(--hover);
     border-color: var(--line-strong);
   }
-  .button.quiet:hover,
-  .icon-button:hover {
+  .button.quiet:hover {
     background: var(--hover);
     color: var(--text);
   }
 }
 
-.button:active:not(:disabled),
-.icon-button:active {
+.button:active:not(:disabled) {
   border-color: currentColor;
 }
 .button.primary:active:not(:disabled) {
   background: var(--action-hover);
-}
-
-.error-message {
-  padding: 0.75rem;
-  border-radius: var(--radius-control);
-  background: var(--red-surface);
-  color: var(--red);
-  font-size: 0.8125rem;
 }
 
 /* A card may be narrower than a single action at larger text sizes. */
@@ -204,10 +188,7 @@ form {
 .card-body {
   padding: 1rem;
 }
-.table-wrap {
-  overflow-x: auto;
-  container-type: inline-size;
-}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -251,6 +232,10 @@ td small {
   justify-content: flex-end;
   align-items: center;
   gap: 0.375rem;
+}
+/* shadcn's table container is the size the row layout responds to. */
+[data-slot='table-container'] {
+  container-type: inline-size;
 }
 .cell-label {
   display: none;
@@ -308,12 +293,6 @@ td small {
   max-width: 100%;
   white-space: normal;
   text-align: center;
-}
-
-.icon-button {
-  width: 2.75rem;
-  padding: 0;
-  font-size: 1.25rem;
 }
 
 dialog {
@@ -476,7 +455,7 @@ body:has(dialog[open])
     :is(.button.compact, [data-slot='button'][data-size='sm']) {
     min-height: 2.75rem;
   }
-  .data-table .pill {
+  .data-table :is(.pill, [data-slot='badge']) {
     max-width: 100%;
     white-space: normal;
   }

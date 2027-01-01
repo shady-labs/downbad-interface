@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Button } from '../ui/shadcn/button.tsx';
 
 export function DiagnosticCopy({
   report,
@@ -10,8 +11,9 @@ export function DiagnosticCopy({
   const [notice, setNotice] = useState('');
   return (
     <>
-      <button
-        className="button secondary compact"
+      <Button
+        variant="secondary"
+        size="sm"
         type="button"
         title="Copy a diagnostic report without names, URLs or free text"
         onClick={async () => {
@@ -26,7 +28,7 @@ export function DiagnosticCopy({
         }}
       >
         {label}
-      </button>
+      </Button>
       <small role="status">{notice}</small>
     </>
   );

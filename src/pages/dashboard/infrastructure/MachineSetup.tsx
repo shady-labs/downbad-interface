@@ -3,7 +3,23 @@ import { ActionForm, CopyValue } from '../../../components/forms.tsx';
 import type { Server } from '../../../shared/contracts.ts';
 import type { Request } from '../../../shared/http.ts';
 import { machinePrompt } from '../../../shared/machine.ts';
-import { Button } from '../../../ui/shadcn/button.tsx';
+import { Card } from '../../../ui/shadcn/card.tsx';
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '../../../ui/shadcn/tabs.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  DisclosureTrigger,
+} from '../../../ui/shadcn/collapsible.tsx';
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from '../../../ui/shadcn/alert.tsx';
 
 export function MachineSetup({
   demo,
@@ -42,26 +58,17 @@ export function MachineSetup({
         Check for an existing server first. Choose how to install the agent.
         Signed updates are on by default.
       </p>
-      <div className="actions">
-        <Button
-          type="button"
-          variant="secondary"
-          aria-pressed={path === 'assistant'}
-          onClick={() => setPath('assistant')}
-        >
-          Set up with AI
-        </Button>
-        <Button
-          type="button"
-          variant="secondary"
-          aria-pressed={path === 'manual'}
-          onClick={() => setPath('manual')}
-        >
-          Install manually
-        </Button>
-      </div>
-      {path === 'assistant' && (
-        <div className="dev-tools">
+      <Tabs
+        value={path ?? ''}
+        onValueChange={(value) => {
+          if (value === 'assistant' || value === 'manual') setPath(value);
+        }}
+      >
+        <TabsList aria-label="Installation method">
+          <TabsTrigger value="assistant">Set up with AI</TabsTrigger>
+          <TabsTrigger value="manual">Install manually</TabsTrigger>
+        </TabsList>
+        <TabsContent value="assistant" className="dev-tools">
           <p>
             Windows administrator, signed-in macOS user or Linux with Docker.
             Confirm the exact target with your assistant. For remote setup use a
@@ -96,14 +103,12 @@ export function MachineSetup({
           <a href="/docs#servers" target="_blank" rel="noreferrer">
             Setup and troubleshooting ↗
           </a>
-        </div>
-      )}
-      {path === 'manual' && (
-        <>
+        </TabsContent>
+        <TabsContent value="manual" className="grid gap-3">
           {manualNote}
           {children}
-        </>
-      )}
+        </TabsContent>
+      </Tabs>
     </>
   );
 }
@@ -122,45 +127,52 @@ export function ServerProgress({
   const state = server.enrollmentState;
   if (state === 'expired')
     return (
-      <details key={server.id} className="card card-body">
-        <summary>Setup expired before registration · Review restart</summary>
-        <ActionForm
-          label="Clear expired setup"
-          submit={async () => {
-            try {
-              await api(
-                '/servers/' + encodeURIComponent(server.id) + '/recover',
-                'POST',
-                { expectedName: server.name },
-              );
-              onRecovered?.();
-            } finally {
-              refresh();
-            }
-          }}
-        >
-          <p>
-            Clear only this unused enrollment for <strong>{server.name}</strong>{' '}
-            ({server.id}). Then choose Add server and start a fresh
-            installation. Already registered agents keep their identity.
-          </p>
-        </ActionForm>
-      </details>
+      <Card key={server.id} className="px-5">
+        <Collapsible>
+          <DisclosureTrigger className="w-full justify-start">
+            Setup expired before registration · Review restart
+          </DisclosureTrigger>
+          <CollapsibleContent>
+            <ActionForm
+              label="Clear expired setup"
+              submit={async () => {
+                try {
+                  await api(
+                    '/servers/' + encodeURIComponent(server.id) + '/recover',
+                    'POST',
+                    { expectedName: server.name },
+                  );
+                  onRecovered?.();
+                } finally {
+                  refresh();
+                }
+              }}
+            >
+              <p>
+                Clear only this unused enrollment for{' '}
+                <strong>{server.name}</strong> ({server.id}). Then choose Add
+                server and start a fresh installation. Already registered agents
+                keep their identity.
+              </p>
+            </ActionForm>
+          </CollapsibleContent>
+        </Collapsible>
+      </Card>
     );
   return (
-    <div role="status">
-      <strong>
+    <Alert role="status">
+      <AlertTitle>
         {state === 'failed'
           ? 'Setup interrupted'
           : 'Waiting for the first report'}
-      </strong>
-      <p className="hint">
+      </AlertTitle>
+      <AlertDescription>
         {state === 'unclaimed'
           ? 'Finish registration on the intended host with the original installer.'
           : state === 'claimed' || state === 'active'
             ? 'Registration confirmed. Check the agent service on the intended host before retrying. Do not add another server.'
             : 'Check the installer and this server’s agent service before retrying.'}
-      </p>
-    </div>
+      </AlertDescription>
+    </Alert>
   );
 }

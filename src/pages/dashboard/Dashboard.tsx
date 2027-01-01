@@ -37,6 +37,16 @@ import {
   useSavedRailWidth,
 } from '../../shared/preferences.ts';
 import { themeToggleLabel } from '../../shared/theme.ts';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '../../ui/shadcn/dropdown-menu.tsx';
+import { CheckIcon } from '../../ui/shadcn/icons.tsx';
 import { Switch } from '../../ui/shadcn/switch.tsx';
 import { Button } from '../../ui/shadcn/button.tsx';
 import {
@@ -577,8 +587,6 @@ function DashboardLayout({
   );
   const main = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
-  // The profile panel opens in place above its row, not as a dialog.
-  const [profile, setProfile] = useState(false);
   const [closedGroups, setClosedGroups] = useState<string[]>([]);
   useEffect(() => {
     if (typeof requestIdleCallback === 'undefined') {
@@ -638,7 +646,6 @@ function DashboardLayout({
     function handleKey(event: KeyboardEvent) {
       if (event.defaultPrevented || document.querySelector('dialog[open]'))
         return;
-      if (event.key === 'Escape') setProfile(false);
       if (
         event.key === 'Escape' &&
         menuButton.current?.getAttribute('aria-expanded') === 'true'
@@ -702,67 +709,66 @@ function DashboardLayout({
     account.workspaces.some(
       (other) => other.name === item.name && other.slug !== item.slug,
     );
-  // Where you work, opened in place above the profile row: switch project or
-  // workspace, then Documentation and a sign-out icon. Everything you manage
-  // lives in Settings, the row just below; God Mode sits at the page's top.
-  const profilePanel = (
-    <section
-      id="profile-panel"
-      className="profile-panel"
+  // Where you work, a shadcn menu from the profile row: switch project or
+  // workspace, then Documentation and sign out. Everything you manage lives in
+  // Settings, the row just above; God Mode sits at the page's top.
+  const profileMenu = (
+    <DropdownMenuContent
+      side={compact ? 'right' : 'top'}
+      align={compact ? 'end' : 'start'}
+      className="w-(--radix-dropdown-menu-trigger-width) min-w-64"
       aria-label="Profile and workspaces"
     >
-      {projectGroups.map(({ org, projects }) => (
-        <div key={org?.slug ?? 'projects'} className="grid gap-1">
-          <div className="profile-group">
-            <span className="min-w-0 [overflow-wrap:anywhere]">
-              {org ? org.name : 'Projects'}
-              {org && <small> · {roleNames[org.role]}</small>}
-            </span>
-          </div>
+      {projectGroups.map(({ org, projects }, index) => (
+        <DropdownMenuGroup key={org?.slug ?? 'projects'}>
+          {index > 0 && <DropdownMenuSeparator />}
+          <DropdownMenuLabel className="text-xs text-muted">
+            {org ? org.name : 'Projects'}
+            {org && <> · {roleNames[org.role]}</>}
+          </DropdownMenuLabel>
           {projects.length === 0 && (
-            <p className="hint m-0">No projects chosen for you yet.</p>
+            <p className="m-0 px-2 py-1.5 text-sm text-muted">
+              No projects chosen for you yet.
+            </p>
           )}
           {projects.map((item) => {
             const open = item.slug === account.workspace.slug;
             return (
-              <button
+              <DropdownMenuItem
                 key={item.slug}
-                type="button"
-                className="rail-item"
                 aria-current={open ? 'true' : undefined}
-                disabled={Boolean(demo || visit || open)}
-                onClick={() =>
-                  void accountAction('/workspace/select', { slug: item.slug })
-                }
+                disabled={Boolean(demo || visit) && !open}
+                onSelect={() => {
+                  if (!open)
+                    void accountAction('/workspace/select', {
+                      slug: item.slug,
+                    });
+                }}
               >
                 <span className="rail-initial" aria-hidden="true">
                   {initial(item.name)}
                 </span>
-                <span className="rail-label">
+                <span className="grid min-w-0 [overflow-wrap:anywhere]">
                   {item.name}
-                  {nameTwin(item) && <small>{item.slug}</small>}
+                  {nameTwin(item) && (
+                    <small className="text-muted">{item.slug}</small>
+                  )}
                 </span>
                 {open && (
-                  <svg
-                    className="console-icon ml-auto shrink-0 text-(--graph)"
-                    viewBox="0 0 16 16"
+                  <CheckIcon
+                    className="ml-auto text-(--graph)"
                     aria-label="Open now"
                     role="img"
-                  >
-                    <path d="M3 8.5 6.5 12 13 4.5" />
-                  </svg>
+                    aria-hidden={undefined}
+                  />
                 )}
-              </button>
+              </DropdownMenuItem>
             );
           })}
-        </div>
+        </DropdownMenuGroup>
       ))}
       {organizations.length > 0 && !demo && !visit && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="profile-new justify-self-start"
+        <DropdownMenuItem
           disabled={!canCreateWorkspace(organizations)}
           title={
             canCreateWorkspace(organizations)
@@ -773,22 +779,20 @@ function DashboardLayout({
                 ownedWorkspaceLimit +
                 ' workspaces, the most allowed.'
           }
-          onClick={() =>
+          onSelect={() =>
             dispatch({ type: 'dialog-opened', dialog: 'new-workspace' })
           }
         >
           + New workspace
-        </Button>
+        </DropdownMenuItem>
       )}
-      <div className="profile-links">
+      <DropdownMenuSeparator />
+      <DropdownMenuItem asChild>
         <a href="/docs">Documentation</a>
-        {demo ? (
-          <a
-            href="/"
-            className="profile-exit"
-            aria-label="Exit demo"
-            title="Exit demo"
-          >
+      </DropdownMenuItem>
+      {demo ? (
+        <DropdownMenuItem asChild>
+          <a href="/">
             <svg
               className="console-icon"
               viewBox="0 0 16 16"
@@ -796,26 +800,18 @@ function DashboardLayout({
             >
               <path d={signOutIcon} />
             </svg>
+            Exit demo
           </a>
-        ) : (
-          <button
-            type="button"
-            className="profile-exit"
-            aria-label="Sign out"
-            title="Sign out"
-            onClick={() => void accountAction('/sign-out')}
-          >
-            <svg
-              className="console-icon"
-              viewBox="0 0 16 16"
-              aria-hidden="true"
-            >
-              <path d={signOutIcon} />
-            </svg>
-          </button>
-        )}
-      </div>
-    </section>
+        </DropdownMenuItem>
+      ) : (
+        <DropdownMenuItem onSelect={() => void accountAction('/sign-out')}>
+          <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path d={signOutIcon} />
+          </svg>
+          Sign out
+        </DropdownMenuItem>
+      )}
+    </DropdownMenuContent>
   );
 
   // Areas of the product, each a group of pages. Logs and errors join
@@ -1202,7 +1198,6 @@ function DashboardLayout({
             })}
           </nav>
           <div className="react-rail-actions">
-            {profile && !compact && profilePanel}
             <a
               className="rail-item rail-settings"
               href="#settings"
@@ -1219,48 +1214,45 @@ function DashboardLayout({
               </svg>
               <span className="rail-label">Settings</span>
             </a>
-            <div className="rail-profile">
-              <button
-                className="rail-item rail-account"
-                type="button"
-                aria-expanded={profile && !compact}
-                aria-controls="profile-panel"
-                aria-label={
-                  'Profile and workspaces: ' +
-                  account.user.name +
-                  ', ' +
-                  workspaceLabel
-                }
-                title={workspaceLabel}
-                onClick={() => {
-                  if (compact) {
-                    toggleRail();
-                    setProfile(true);
-                  } else setProfile(!profile);
-                }}
-              >
-                <span className="rail-initial" aria-hidden="true">
-                  {initial(account.workspace.name)}
-                </span>
-                <span className="rail-label">
-                  {account.workspace.name}
-                  <small>
-                    {organization &&
-                    organization.name !== account.workspace.name
-                      ? organization.name + ' · '
-                      : ''}
-                    {account.user.name}
-                  </small>
-                </span>
-                <svg
-                  className="console-icon rail-label"
-                  viewBox="0 0 16 16"
-                  aria-hidden="true"
-                >
-                  <path d="m4 10 4-4 4 4" />
-                </svg>
-              </button>
-            </div>
+            <DropdownMenu>
+              <div className="rail-profile">
+                <DropdownMenuTrigger asChild>
+                  <button
+                    className="rail-item rail-account"
+                    type="button"
+                    aria-label={
+                      'Profile and workspaces: ' +
+                      account.user.name +
+                      ', ' +
+                      workspaceLabel
+                    }
+                    title={workspaceLabel}
+                  >
+                    <span className="rail-initial" aria-hidden="true">
+                      {initial(account.workspace.name)}
+                    </span>
+                    <span className="rail-label">
+                      {account.workspace.name}
+                      <small>
+                        {organization &&
+                        organization.name !== account.workspace.name
+                          ? organization.name + ' · '
+                          : ''}
+                        {account.user.name}
+                      </small>
+                    </span>
+                    <svg
+                      className="console-icon rail-label"
+                      viewBox="0 0 16 16"
+                      aria-hidden="true"
+                    >
+                      <path d="m4 10 4-4 4 4" />
+                    </svg>
+                  </button>
+                </DropdownMenuTrigger>
+              </div>
+              {profileMenu}
+            </DropdownMenu>
           </div>
         </div>
       </aside>

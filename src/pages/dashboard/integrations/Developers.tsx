@@ -1,8 +1,11 @@
+import { Switch } from '../../../ui/shadcn/switch.tsx';
+import { StatusBadge } from '../../../components/StatusBadge.tsx';
+import { DataTable } from '../../../components/DataTable.tsx';
 import { announceChange, useAccessChanges } from '../../../shared/access.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
-import { Heading, Table } from '../../../components/layout.tsx';
-import { Loading, Pill } from '../../../ui/feedback.tsx';
+import { Heading } from '../../../components/layout.tsx';
+import { Loading } from '../../../ui/feedback.tsx';
 import { time } from '../../../shared/time.ts';
 import type {
   DeveloperKey,
@@ -15,7 +18,6 @@ import { Widgets } from './Widgets.tsx';
 import { integrationPages, type IntegrationPage } from './pages.ts';
 import { CodeSnippet } from '../../../components/forms.tsx';
 import type { FeatureProps } from '../contracts.ts';
-
 import { AssistantActivity } from './AssistantActivity.tsx';
 import { Connections, Consent, LastTool, scopeList } from './Connections.tsx';
 import { requestID } from '../../../shared/connection.ts';
@@ -24,6 +26,18 @@ import { CLI } from './CLI.tsx';
 import { Button } from '../../../ui/shadcn/button.tsx';
 import { Dialog } from '../../../ui/shadcn/dialog.tsx';
 import { Input } from '../../../ui/shadcn/input.tsx';
+import { Checkbox } from '../../../ui/shadcn/checkbox.tsx';
+import { Label } from '../../../ui/shadcn/label.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from '../../../ui/shadcn/toggle-group.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  DisclosureTrigger,
+} from '../../../ui/shadcn/collapsible.tsx';
 
 const sections = [
   'Automation',
@@ -104,7 +118,7 @@ const resources = [
 ];
 
 const permissions = `grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-[.8rem] min-w-0 m-0 p-[.8rem] border border-line
-  [&_legend]:font-[600] [&_legend]:text-[.85rem] [&_label]:flex [&_label]:items-center`;
+  [&_legend]:font-[600] [&_legend]:text-[.85rem]`;
 
 function Permissions() {
   const [writes, setWrites] = useState(false);
@@ -141,67 +155,63 @@ function Permissions() {
       <fieldset className={permissions}>
         <legend>Read access</legend>
         {resources.map((value) => (
-          <label key={value}>
-            <Input
-              type="checkbox"
+          <Label key={value}>
+            <Checkbox
               name="scopes"
               value={value + ':read'}
               checked={reads.includes(value)}
-              onChange={(event) =>
+              onCheckedChange={(checked) =>
                 setReads(
-                  event.target.checked
+                  checked === true
                     ? [...reads, value]
                     : reads.filter((read) => read !== value),
                 )
               }
             />
             {value}:read
-          </label>
+          </Label>
         ))}
       </fieldset>
-      <label className="flex items-center">
-        <Input
-          type="checkbox"
+      <Label>
+        <Checkbox
           checked={writes}
-          onChange={(event) => {
-            setWrites(event.target.checked);
+          onCheckedChange={(checked) => {
+            setWrites(checked === true);
             setEdits([]);
           }}
         />
         Grant additional REST write permissions
-      </label>
+      </Label>
       {writes && (
         <fieldset className={permissions}>
           <legend>Allow creation and updates</legend>
           {resources
             .filter((value) => value !== 'servers')
             .map((value) => (
-              <label key={value}>
-                <Input
-                  type="checkbox"
+              <Label key={value}>
+                <Checkbox
                   name="scopes"
                   value={value + ':write'}
                   checked={edits.includes(value)}
-                  onChange={(event) =>
+                  onCheckedChange={(checked) =>
                     setEdits(
-                      event.target.checked
+                      checked === true
                         ? [...edits, value]
                         : edits.filter((edit) => edit !== value),
                     )
                   }
                 />
                 {value}:write
-              </label>
+              </Label>
             ))}
         </fieldset>
       )}
-      <div
-        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] items-center gap-4 p-4 border border-line bg-panel text-[.875rem] [overflow-wrap:anywhere]"
-        role="status"
-      >
-        <span>Read · {['project identity', ...reads].join(', ')}</span>
-        <span>Write · {edits.length ? edits.join(', ') : 'none'}</span>
-      </div>
+      <Alert role="status" className="[overflow-wrap:anywhere]">
+        <AlertDescription className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] items-center gap-4 text-text">
+          <span>Read · {['project identity', ...reads].join(', ')}</span>
+          <span>Write · {edits.length ? edits.join(', ') : 'none'}</span>
+        </AlertDescription>
+      </Alert>
     </>
   );
 }
@@ -226,16 +236,12 @@ function Keys({
         <a href="#developers?cli">CLIs</a>.
       </p>
       {scripts.some((k) => !active(k)) && (
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-pressed={history}
-          onClick={() => showHistory(!history)}
-        >
-          {history ? 'Active only' : 'Show inactive keys'}
-        </Button>
+        <Label className="w-fit cursor-pointer font-normal text-muted">
+          <Switch checked={history} onCheckedChange={showHistory} />
+          Show inactive keys
+        </Label>
       )}
-      <Table
+      <DataTable
         title="Script keys"
         columns={['Key', 'Permissions', 'Last used', 'Expires', 'Access']}
         rows={scripts
@@ -260,9 +266,9 @@ function Keys({
               </>,
               time(key.expires),
               key.revoked ? (
-                <Pill state="paused">Revoked</Pill>
+                <StatusBadge state="paused">Revoked</StatusBadge>
               ) : key.expires <= now ? (
-                <Pill state="paused">Expired</Pill>
+                <StatusBadge state="paused">Expired</StatusBadge>
               ) : (
                 <Button variant="danger" size="sm" onClick={() => revoke(key)}>
                   Revoke
@@ -378,24 +384,22 @@ export default function Developers({
     <>
       <Heading title={pageLabel} description={pageCopy[page]} />
       {page === 'activity' && (
-        <div
-          className={`actions mb-4 [&_button[aria-pressed=true]]:[background:var(--console-purple-panel)] [&_button[aria-pressed=true]]:text-text
-      [&_button[aria-pressed=true]]:border-(--console-purple)`}
-          role="group"
+        <ToggleGroup
+          type="single"
           aria-label="Activity"
+          className="mb-4"
+          value={section}
+          onValueChange={(value) => {
+            const next = activityViews.find(([item]) => item === value);
+            if (next) chooseSection(next[0]);
+          }}
         >
           {activityViews.map(([item, label]) => (
-            <Button
-              variant="ghost"
-              size="sm"
-              key={item}
-              aria-pressed={section === item}
-              onClick={() => chooseSection(item)}
-            >
+            <ToggleGroupItem key={item} value={item}>
               {label}
-            </Button>
+            </ToggleGroupItem>
           ))}
-        </div>
+        </ToggleGroup>
       )}
       {section === 'Automation' && (
         <>
@@ -465,31 +469,42 @@ export default function Developers({
           </p>
         </div>
       )}
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <Alert role="status">
+          <AlertDescription className="text-text">{notice}</AlertDescription>
+        </Alert>
+      )}
       {!notice &&
         changed &&
         ['API keys', 'Connections', 'API explorer', 'MCP', 'CLI'].includes(
           section,
         ) && (
-          <p role="status">
-            Developer access changed. Check active keys before retrying.{' '}
-            <Button
-              type="button"
-              variant="plain"
-              size="sm"
-              onClick={() => {
-                showChange(false);
-                refresh();
-              }}
-            >
-              Refresh keys
-            </Button>
-          </p>
+          <Alert variant="attention" role="status">
+            <AlertDescription className="flex flex-wrap items-center gap-2 text-text">
+              Developer access changed. Check active keys before retrying.
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  showChange(false);
+                  refresh();
+                }}
+              >
+                Refresh keys
+              </Button>
+            </AlertDescription>
+          </Alert>
         )}
       {error && (
-        <p role="alert">
-          {error} <button onClick={refresh}>Retry</button>
-        </p>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription className="flex flex-wrap items-center gap-2">
+            {error}
+            <Button variant="secondary" size="sm" onClick={refresh}>
+              Retry
+            </Button>
+          </AlertDescription>
+        </Alert>
       )}
       {!data &&
         !error &&
@@ -518,7 +533,7 @@ export default function Developers({
               Refresh
             </Button>
           </div>
-          <Table
+          <DataTable
             title="API activity"
             columns={['Time', 'Key', 'Action']}
             rows={data.audit.map((entry, index) => ({
@@ -546,7 +561,7 @@ export default function Developers({
             </Button>
             <a href="/docs#deployments">CLI guide ↗</a>
           </div>
-          <Table
+          <DataTable
             title="Project deployments"
             columns={['Time', 'Environment', 'Commit']}
             rows={data.deployments.map((event) => ({
@@ -578,20 +593,24 @@ export default function Developers({
             api={api}
             demo={demo}
           />
-          <details className="m-[1.25rem_0] [&_summary]:cursor-pointer [&_summary]:font-[600] [&_p]:m-[.75rem_0]">
-            <summary>Optional skills</summary>
-            <p>
-              Skills give your assistant instructions without granting project
-              access.
-            </p>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => chooseSection('Skills')}
-            >
-              Browse skills
-            </Button>
-          </details>
+          <Collapsible className="my-5">
+            <DisclosureTrigger className="w-full justify-start">
+              Optional skills
+            </DisclosureTrigger>
+            <CollapsibleContent className="grid justify-items-start gap-3 pt-2">
+              <p>
+                Skills give your assistant instructions without granting project
+                access.
+              </p>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => chooseSection('Skills')}
+              >
+                Browse skills
+              </Button>
+            </CollapsibleContent>
+          </Collapsible>
           {data && (
             <Connections
               keys={data.keys}
@@ -641,7 +660,7 @@ export default function Developers({
             }}
           >
             <div className="two-fields">
-              <label>
+              <Label className="grid">
                 Key name
                 <Input
                   name="name"
@@ -649,8 +668,8 @@ export default function Developers({
                   required
                   placeholder="Weekly report"
                 />
-              </label>
-              <label>
+              </Label>
+              <Label className="grid">
                 Expires in days
                 <Input
                   name="expires"
@@ -660,7 +679,7 @@ export default function Developers({
                   defaultValue={30}
                   required
                 />
-              </label>
+              </Label>
             </div>
             <Permissions />
           </ActionForm>
@@ -740,7 +759,7 @@ export default function Developers({
               refresh();
             }}
           >
-            <label>
+            <Label className="grid">
               Environment
               <Input
                 name="environment"
@@ -748,8 +767,8 @@ export default function Developers({
                 required
                 maxLength={64}
               />
-            </label>
-            <label>
+            </Label>
+            <Label className="grid">
               Commit hash
               <Input
                 name="commit"
@@ -757,7 +776,7 @@ export default function Developers({
                 pattern="[0-9a-fA-F]{6,64}"
                 placeholder="e.g. 8fe9061"
               />
-            </label>
+            </Label>
             <p className="hint">
               This adds a timestamp to project graphs. It won’t deploy any code.
             </p>

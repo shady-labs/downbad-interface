@@ -9,6 +9,15 @@ import type {
 } from '../../../shared/contracts.ts';
 import { useResource } from '../../../shared/useResource.ts';
 import { Button } from '../../../ui/shadcn/button.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '../../../ui/shadcn/card.tsx';
 
 export const SetupContext = createContext<{
   api: Request;
@@ -29,12 +38,14 @@ function Limits({ api }: { api: Request }) {
   const { data, error, refresh } = useResource(load, 0);
   if (error)
     return (
-      <p>
-        Project limits unavailable.{' '}
-        <Button variant="secondary" size="sm" onClick={refresh}>
-          Retry
-        </Button>
-      </p>
+      <Alert variant="destructive">
+        <AlertDescription className="flex flex-wrap items-center gap-2">
+          Project limits unavailable.
+          <Button variant="secondary" size="sm" onClick={refresh}>
+            Retry
+          </Button>
+        </AlertDescription>
+      </Alert>
     );
   return data && typeof data.monitorLimit === 'number' ? (
     <p className="hint">
@@ -82,37 +93,46 @@ function StartHere({
   const { data, error, refresh } = useResource(load, 0);
   if (error)
     return (
-      <p role="alert">
-        Couldn’t check existing servers.{' '}
-        <Button variant="secondary" onClick={refresh}>
-          Retry
-        </Button>{' '}
-        <a href="#infrastructure">View Servers</a>
-      </p>
+      <Alert variant="destructive" role="alert">
+        <AlertDescription className="flex flex-wrap items-center gap-2">
+          Couldn’t check existing servers.
+          <Button variant="secondary" onClick={refresh}>
+            Retry
+          </Button>
+          <a href="#infrastructure">View Servers</a>
+        </AlertDescription>
+      </Alert>
     );
-  if (!data) return <p role="status">Checking existing servers…</p>;
+  if (!data)
+    return (
+      <Alert role="status">
+        <AlertDescription>Checking existing servers…</AlertDescription>
+      </Alert>
+    );
   if (data.items.length)
     return (
       <section className="dev-tools">
         <h1 className="page-heading">Monitors</h1>
         <p>No monitors yet. Server health and public uptime are separate.</p>
         {data.items.map((server) => (
-          <div key={server.id} className="card card-body">
-            <h3>{server.name}</h3>
-            <p>
-              {server.history.length ? (
-                <>
-                  Agent {server.state} ·{' '}
-                  <ObservedAt
-                    at={server.history.at(-1)!.time}
-                    label="Last agent report"
-                  />
-                </>
-              ) : (
-                'Waiting for first report'
-              )}
-            </p>
-            <div className="actions">
+          <Card key={server.id}>
+            <CardHeader>
+              <CardTitle>{server.name}</CardTitle>
+              <CardDescription>
+                {server.history.length ? (
+                  <>
+                    Agent {server.state} ·{' '}
+                    <ObservedAt
+                      at={server.history.at(-1)!.time}
+                      label="Last agent report"
+                    />
+                  </>
+                ) : (
+                  'Waiting for first report'
+                )}
+              </CardDescription>
+            </CardHeader>
+            <CardFooter className="actions">
               <Button asChild variant="primary">
                 <a
                   href={
@@ -135,8 +155,8 @@ function StartHere({
                   </a>
                 </Button>
               )}
-            </div>
-          </div>
+            </CardFooter>
+          </Card>
         ))}
         <Button variant="secondary" onClick={start}>
           New monitor
@@ -160,15 +180,19 @@ function StartHere({
           <small>Choose a deployed service or resume setup →</small>
         </a>
       </Button>
-      <div className="card card-body dev-tools">
-        <h3>Monitor a website</h3>
-        <p>Paste a public URL to start private uptime checks.</p>
-        <div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Monitor a website</CardTitle>
+          <CardDescription>
+            Paste a public URL to start private uptime checks.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
           <Button variant="primary" onClick={start}>
             Add website
           </Button>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
       <Button variant="secondary" className="task-choice" onClick={flow.server}>
         Connect a machine <small>CPU, memory, disk and private checks →</small>
       </Button>

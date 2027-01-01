@@ -1,12 +1,19 @@
+import { ProblemBadge } from '../../../components/StatusBadge.tsx';
 import { AddCoverage } from './Coverage.tsx';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import type {
   List,
   Monitor,
   Server,
   ServerSample,
 } from '../../../shared/contracts.ts';
-import { ProblemPill } from '../../../ui/feedback.tsx';
+
 import { errorMessage, type Request } from '../../../shared/http.ts';
 import { useResource } from '../../../shared/useResource.ts';
 import {
@@ -34,6 +41,23 @@ import {
 } from '../../../shared/monitoring.ts';
 import { Button } from '../../../ui/shadcn/button.tsx';
 import { NativeSelect } from '../../../ui/shadcn/input.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  DisclosureTrigger,
+} from '../../../ui/shadcn/collapsible.tsx';
+
+// The shadcn Collapsible trigger shared by the monitor disclosures. Linked
+// holds it because Monitors, its analytics and Infrastructure all load it.
+
+function Failure({ children }: { children: ReactNode }) {
+  return (
+    <Alert variant="destructive" role="alert">
+      <AlertDescription>{children}</AlertDescription>
+    </Alert>
+  );
+}
 
 function caption(item: Resource) {
   if ('history' in item) return item.name + ' · ' + item.id.slice(-8);
@@ -84,7 +108,7 @@ function LinkedRow({
             {server.name}
           </a>
         )}
-        <ProblemPill state={fromServer ? checkState(monitor) : server.state} />
+        <ProblemBadge state={fromServer ? checkState(monitor) : server.state} />
         <small>
           {fromServer ? (
             monitor.checkedAt ? (
@@ -114,26 +138,28 @@ function LinkedRow({
         </small>
       )}
       {!retrying && overlap && (
-        <details className="[&_summary]:w-fit [&_summary]:py-[.4rem] [&_summary]:px-0 [&_summary]:text-[.825rem] [&_summary]:cursor-pointer [&_small]:block [&_small]:leading-[1.6]">
-          <summary>
+        <Collapsible className="[&_small]:block [&_small]:leading-[1.6]">
+          <DisclosureTrigger>
             {overlap.event.label === 'Failed check'
               ? 'Last failure'
               : overlap.event.label === 'Slow check'
                 ? 'Last slow check'
                 : 'Last incident'}
-          </summary>
-          <small>
-            {overlap.event.label} · {exactTime(overlap.event.time)}
-          </small>
-          <small>
-            {overlap.sample
-              ? 'Nearby reading · ' +
-                stats(overlap.sample) +
-                ' at ' +
-                exactTime(overlap.sample.time)
-              : 'No host reading within 60s'}
-          </small>
-        </details>
+          </DisclosureTrigger>
+          <CollapsibleContent>
+            <small>
+              {overlap.event.label} · {exactTime(overlap.event.time)}
+            </small>
+            <small>
+              {overlap.sample
+                ? 'Nearby reading · ' +
+                  stats(overlap.sample) +
+                  ' at ' +
+                  exactTime(overlap.sample.time)
+                : 'No host reading within 60s'}
+            </small>
+          </CollapsibleContent>
+        </Collapsible>
       )}
       {fromServer && monitor.status === 'down' && (
         <a href={'#alerts?monitor=' + encodeURIComponent(monitor.id)}>
@@ -414,7 +440,7 @@ export function Linked({
           removes the connection.
         </p>
       )}
-      {!valid && <p role="alert">Selection changed. Choose again.</p>}
+      {!valid && <Failure>Selection changed. Choose again.</Failure>}
       <div className="actions">
         <Button
           type="button"
@@ -455,7 +481,7 @@ export function Linked({
               : 'Public uptime'}
         </h3>
         {fromServer && source.history.length > 0 && (
-          <ProblemPill
+          <ProblemBadge
             state={
               disabled
                 ? 'pending'
@@ -469,7 +495,7 @@ export function Linked({
               : source.state === 'offline'
                 ? 'Agent offline'
                 : 'Agent online'}
-          </ProblemPill>
+          </ProblemBadge>
         )}
         <Button
           type="button"
@@ -506,14 +532,20 @@ export function Linked({
         !linked.length &&
         data &&
         !error && <small>Website and port checks are optional.</small>}
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <Alert role="status">
+          <AlertDescription>{notice}</AlertDescription>
+        </Alert>
+      )}
       {error ? (
-        <p role="alert">
-          Links unavailable.{' '}
-          <Button variant="secondary" size="sm" onClick={refresh}>
-            Retry
-          </Button>
-        </p>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription className="flex flex-wrap items-center gap-2">
+            Links unavailable.
+            <Button variant="secondary" size="sm" onClick={refresh}>
+              Retry
+            </Button>
+          </AlertDescription>
+        </Alert>
       ) : !data ? (
         <p className="hint">Loading links…</p>
       ) : (
@@ -599,8 +631,10 @@ export function Linked({
             </div>
           )}
           {fromServer && candidates.length > 0 && !duplicate && (
-            <button
-              className="link-inline [justify-self:start] max-w-full min-h-[1.75rem]"
+            <Button
+              variant="ghost"
+              size="sm"
+              className="justify-self-start max-w-full"
               type="button"
               disabled={!canWrite}
               aria-expanded={existing}
@@ -612,7 +646,7 @@ export function Linked({
               }}
             >
               {existing ? '← Create a new monitor' : 'Link an existing monitor'}
-            </button>
+            </Button>
           )}
           {(!fromServer || existing) && candidates.length > 0 && (
             <label>
@@ -683,9 +717,9 @@ export function Linked({
               {choice && !choice.linked && choice.target.id === other.id ? (
                 confirm
               ) : (
-                <details>
-                  <summary>Manage link</summary>
-                  <div className="actions">
+                <Collapsible>
+                  <DisclosureTrigger>Manage link</DisclosureTrigger>
+                  <CollapsibleContent className="actions">
                     {fromServer && (
                       <a
                         className="link-inline"
@@ -709,14 +743,14 @@ export function Linked({
                     >
                       Unlink only
                     </Button>
-                  </div>
-                </details>
+                  </CollapsibleContent>
+                </Collapsible>
               )}
             </div>
           )
         );
       })}
-      {failure && <p role="alert">{failure}</p>}
+      {failure && <Failure>{failure}</Failure>}
     </section>
   );
 }

@@ -1,6 +1,5 @@
 /* pninefive console surfaces */
 .button,
-.icon-button,
 .switcher,
 .switcher button {
   border-radius: var(--radius-control);
@@ -38,33 +37,4 @@ dialog {
 body.guide > main,
 body[data-surface='status'] > main {
   overflow-wrap: anywhere;
-}
-
-/* The Dropdown trigger (controls.tsx) shares the fields' inset look in input.tsx. */
-.console-select {
-  appearance: none;
-  border: 1px solid var(--line-strong);
-  border-radius: 2px;
-  background: var(--background);
-  color: var(--text);
-  min-height: 2.75rem;
-  box-shadow: inset 2px 2px 0 var(--surface);
-}
-.console-select:focus-visible {
-  outline-color: var(--console-purple);
-}
-.console-select {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  text-align: left;
-  gap: 0.7rem;
-  width: 100%;
-  padding: 0.5rem 0.65rem;
-}
-.console-select:disabled {
-  cursor: default;
-}
-.console-select:has(+ .console-select-menu:not([hidden])) {
-  border-color: var(--console-purple);
 }

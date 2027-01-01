@@ -1,3 +1,4 @@
+import { ProblemBadge } from '../../../components/StatusBadge.tsx';
 import { shareOrigin } from '../../../shared/brand.ts';
 import { AgentReport } from './AgentReport.tsx';
 import {
@@ -25,7 +26,7 @@ import {
 } from 'react';
 import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
 import { Heading } from '../../../components/layout.tsx';
-import { Loading, ProblemPill } from '../../../ui/feedback.tsx';
+import { Loading } from '../../../ui/feedback.tsx';
 import type { List, Server, Monitor } from '../../../shared/contracts.ts';
 import { ServerMetrics, latestUsage } from './ServerMetrics.tsx';
 import { usageTone } from '../../../ui/BlockGraph.tsx';
@@ -42,9 +43,27 @@ import type { FeatureProps } from '../contracts.ts';
 import { Button } from '../../../ui/shadcn/button.tsx';
 import { Dialog } from '../../../ui/shadcn/dialog.tsx';
 import { Input, Textarea } from '../../../ui/shadcn/input.tsx';
+import { Card, CardTitle } from '../../../ui/shadcn/card.tsx';
+import { Checkbox } from '../../../ui/shadcn/checkbox.tsx';
+import { Label } from '../../../ui/shadcn/label.tsx';
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from '../../../ui/shadcn/toggle-group.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  DisclosureTrigger,
+} from '../../../ui/shadcn/collapsible.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
 
 type Dialog = 'add' | { name: string; command: string; system: System };
 // The embed builder is off the first screen, so it loads when opened.
+
+// A setup destination, with an arrow at the end.
+const destination =
+  "w-full justify-between px-4 py-3 text-left font-semibold whitespace-normal after:content-['→']";
+
 const Embed = lazy(() => import('./Embed.tsx'));
 
 export default function Infrastructure({
@@ -282,15 +301,24 @@ export default function Infrastructure({
         </Button>
       </Heading>
       {error && (
-        <p role="alert">
-          {error} <button onClick={refresh}>Retry</button>
-        </p>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription className="flex flex-wrap items-center gap-2">
+            {error}
+            <Button variant="secondary" size="sm" onClick={refresh}>
+              Retry
+            </Button>
+          </AlertDescription>
+        </Alert>
       )}
       {!data && !error && <Loading inline label="Loading infrastructure…" />}
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <Alert role="status">
+          <AlertDescription className="text-text">{notice}</AlertDescription>
+        </Alert>
+      )}
       {data && choosing && (
-        <section className="card card-body">
-          <h2>Which server needs an uptime check?</h2>
+        <Card className="px-5">
+          <CardTitle>Which server needs an uptime check?</CardTitle>
           {servers.length === 0 && (
             <p>
               Connect a server or{' '}
@@ -312,23 +340,25 @@ export default function Infrastructure({
               </Button>
             ))}
           </div>
-        </section>
+        </Card>
       )}
       {data && !selected && !choosing && selection !== null && (
-        <p role="alert">
-          That server is unavailable in this project. Check your project before
-          installing again.
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              location.hash = 'infrastructure';
-            }}
-          >
-            View current servers
-          </Button>
-        </p>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>
+            That server is unavailable in this project. Check your project
+            before installing again.
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                location.hash = 'infrastructure';
+              }}
+            >
+              View current servers
+            </Button>
+          </AlertDescription>
+        </Alert>
       )}
       {data && !selected && !choosing && selection === null && (
         <p className="hint">
@@ -389,51 +419,53 @@ export default function Infrastructure({
                   {agentLabel}
                 </Button>
               )}
-              <details className="min-w-0">
-                <summary>Manage server</summary>
-                <div className="actions">
-                  {sample && (
+              <Collapsible className="min-w-0">
+                <DisclosureTrigger>Manage server</DisclosureTrigger>
+                <CollapsibleContent className="grid gap-3">
+                  <div className="actions">
+                    {sample && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={!!error}
+                        onClick={() => embed(selected.id)}
+                      >
+                        Embed
+                      </Button>
+                    )}
+                    {(sample || selected.agent) && !agentAttention && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={!!error}
+                        onClick={() =>
+                          manage({
+                            workspace,
+                            id: selected.id,
+                            name: selected.name,
+                          })
+                        }
+                      >
+                        {agentLabel}
+                      </Button>
+                    )}
                     <Button
-                      variant="secondary"
+                      variant="ghost"
                       size="sm"
-                      disabled={!!error}
-                      onClick={() => embed(selected.id)}
-                    >
-                      Embed
-                    </Button>
-                  )}
-                  {(sample || selected.agent) && !agentAttention && (
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      disabled={!!error}
                       onClick={() =>
-                        manage({
+                        confirm({
                           workspace,
                           id: selected.id,
                           name: selected.name,
                         })
                       }
                     >
-                      {agentLabel}
+                      Remove server
                     </Button>
-                  )}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() =>
-                      confirm({
-                        workspace,
-                        id: selected.id,
-                        name: selected.name,
-                      })
-                    }
-                  >
-                    Remove server
-                  </Button>
-                </div>
-                <DiagnosticCopy report={serverReport(selected)} />
-              </details>
+                  </div>
+                  <DiagnosticCopy report={serverReport(selected)} />
+                </CollapsibleContent>
+              </Collapsible>
             </div>
             {!sample && (
               <ServerProgress
@@ -469,21 +501,31 @@ export default function Infrastructure({
           close={close}
         >
           {setup.pick && (
-            <div className="target-list">
+            <div className="grid gap-2">
               <h3>Where will the agent run?</h3>
-              <button
+              <Button
+                variant="secondary"
+                className={destination}
                 onClick={() =>
                   setupServer(false, false, undefined, false, true)
                 }
               >
                 This computer
-              </button>
-              <button onClick={() => setupServer(false, true, 'Remote server')}>
+              </Button>
+              <Button
+                variant="secondary"
+                className={destination}
+                onClick={() => setupServer(false, true, 'Remote server')}
+              >
                 Remote server or VPS
-              </button>
-              <button onClick={() => setSetup({ inventory: true })}>
+              </Button>
+              <Button
+                variant="secondary"
+                className={destination}
+                onClick={() => setSetup({ inventory: true })}
+              >
                 Cloud VM
-              </button>
+              </Button>
             </div>
           )}
           {setup.inventory && (
@@ -518,11 +560,18 @@ export default function Infrastructure({
           )}
           {origin &&
             (!pairing || monitors.error ? (
-              <p role="alert">
-                {monitors.data || monitors.error
-                  ? 'This monitor is unavailable. Return to the original project.'
-                  : 'Checking monitor…'}
-              </p>
+              <Alert
+                variant={
+                  monitors.data || monitors.error ? 'destructive' : 'default'
+                }
+                role="alert"
+              >
+                <AlertDescription>
+                  {monitors.data || monitors.error
+                    ? 'This monitor is unavailable. Return to the original project.'
+                    : 'Checking monitor…'}
+                </AlertDescription>
+              </Alert>
             ) : (
               <div className="link-review">
                 <strong>Link to {pairing.name}</strong>
@@ -628,32 +677,48 @@ export default function Infrastructure({
                   }}
                 >
                   {!demo && (
-                    <fieldset className="agent-os">
-                      <legend>Operating system</legend>
-                      <div>
+                    <div className="grid gap-2">
+                      <span
+                        id="setup-os-label"
+                        className="text-sm font-semibold"
+                      >
+                        Operating system
+                      </span>
+                      <ToggleGroup
+                        type="single"
+                        aria-labelledby="setup-os-label"
+                        value={confirmedOS ? system : ''}
+                        onValueChange={(value) => {
+                          const next = (Object.keys(systems) as System[]).find(
+                            (key) => key === value,
+                          );
+                          if (!next) return;
+                          setSystem(next);
+                          confirmOS(true);
+                        }}
+                        className="grid w-full grid-cols-3 below-430px:grid-cols-1"
+                      >
                         {(Object.keys(systems) as System[]).map((key) => (
-                          <button
-                            type="button"
+                          <ToggleGroupItem
                             key={key}
-                            aria-pressed={confirmedOS && system === key}
-                            onClick={() => {
-                              setSystem(key);
-                              confirmOS(true);
-                            }}
+                            value={key}
+                            className="grid h-auto min-w-0 justify-items-start gap-1 px-2.5 py-2.5 text-left whitespace-normal below-430px:flex below-430px:flex-wrap below-430px:justify-between"
                           >
                             <strong>{systems[key].label}</strong>
-                            <small>{systems[key].shell}</small>
-                          </button>
+                            <small className="text-xs font-normal text-muted">
+                              {systems[key].shell}
+                            </small>
+                          </ToggleGroupItem>
                         ))}
-                      </div>
+                      </ToggleGroup>
                       <p className="hint">
                         {confirmedOS
                           ? systems[system].hint
                           : 'Select the target operating system.'}
                       </p>
-                    </fieldset>
+                    </div>
                   )}
-                  <label>
+                  <Label className="grid">
                     Server name
                     <Input
                       name="name"
@@ -661,34 +726,39 @@ export default function Infrastructure({
                       maxLength={64}
                       placeholder="production-01"
                     />
-                  </label>
+                  </Label>
                   {!demo && (
-                    <details open={setup.docker}>
-                      <summary>Optional monitoring</summary>
-                      {confirmedOS && system !== 'windows' && (
-                        <label className="checkbox">
-                          <Input
-                            name="docker"
-                            type="checkbox"
-                            defaultChecked={setup.docker}
+                    <Collapsible defaultOpen={setup.docker}>
+                      <DisclosureTrigger>Optional monitoring</DisclosureTrigger>
+                      {/* Mounted while closed so Docker and checks still submit. */}
+                      <CollapsibleContent
+                        forceMount
+                        className="grid gap-3 data-[state=closed]:hidden"
+                      >
+                        {confirmedOS && system !== 'windows' && (
+                          <Label>
+                            <Checkbox
+                              name="docker"
+                              defaultChecked={setup.docker}
+                            />
+                            Monitor Docker containers
+                          </Label>
+                        )}
+                        <Label className="grid">
+                          Private checks
+                          <Textarea
+                            name="checks"
+                            rows={3}
+                            spellCheck={false}
+                            placeholder="api http://127.0.0.1:8080/health"
                           />
-                          Monitor Docker containers
-                        </label>
-                      )}
-                      <label>
-                        Private checks
-                        <Textarea
-                          name="checks"
-                          rows={3}
-                          spellCheck={false}
-                          placeholder="api http://127.0.0.1:8080/health"
-                        />
-                      </label>
-                      <p className="hint">
-                        Use up to eight checks, one name and private IP or
-                        localhost URL per line.
-                      </p>
-                    </details>
+                        </Label>
+                        <p className="hint">
+                          Use up to eight checks, one name and private IP or
+                          localhost URL per line.
+                        </p>
+                      </CollapsibleContent>
+                    </Collapsible>
                   )}
                 </ActionForm>
               </MachineSetup>
@@ -801,8 +871,9 @@ function ServerOverview({
   const columns =
     'grid grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(3.5rem,.5fr))_minmax(0,.8fr)] @max-[34rem]:grid-cols-[minmax(0,1fr)_repeat(3,minmax(2.5rem,auto))] @max-[34rem]:gap-2 items-center gap-3';
   return (
-    <section
-      className="card card-body grid gap-1 mb-4 [container-type:inline-size]"
+    <Card
+      role="region"
+      className="mb-4 grid gap-1 p-4 [container-type:inline-size]"
       aria-label="All servers"
     >
       {search}
@@ -820,19 +891,20 @@ function ServerOverview({
         const sample = server.history.at(-1);
         const usage = sample ? latestUsage(sample) : [];
         return (
-          <button
+          <Button
             key={server.id}
             type="button"
+            variant="plain"
             className={
               columns +
-              ' w-full min-h-11 px-3 @max-[34rem]:px-2 py-2 text-left border border-transparent border-t-line bg-transparent text-text cursor-pointer hover:bg-surface aria-current:bg-(--console-purple-panel) aria-current:border-(--console-purple) focus-visible:[outline:2px_solid_var(--focus)]'
+              ' h-auto w-full rounded-none border-t-line px-3 py-2 text-left font-normal whitespace-normal @max-[34rem]:px-2 aria-current:border-(--console-purple) aria-current:bg-(--console-purple-panel)'
             }
             aria-current={server.id === selected ? 'true' : undefined}
             onClick={() => select(server.id)}
           >
             <span className="flex flex-wrap items-center gap-2 min-w-0 font-[600] [overflow-wrap:anywhere]">
               {server.name}
-              <ProblemPill state={stale ? 'stale' : server.state} />
+              <ProblemBadge state={stale ? 'stale' : server.state} />
             </span>
             {[0, 1, 2].map((k) => {
               const n = usage[k] ?? NaN;
@@ -851,10 +923,10 @@ function ServerOverview({
             <small className="text-right text-muted @max-[34rem]:hidden">
               {sample ? <ObservedAt at={sample.time} /> : 'No report yet'}
             </small>
-          </button>
+          </Button>
         );
       })}
       {!servers.length && <small>No matching servers</small>}
-    </section>
+    </Card>
   );
 }

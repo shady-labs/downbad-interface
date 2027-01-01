@@ -1,11 +1,12 @@
+import { DataTable } from '../../../components/DataTable.tsx';
 import { Suspense, lazy, useCallback, useMemo, useState } from 'react';
 import type { List, Server, ServerWidget } from '../../../shared/contracts.ts';
 import type { Request } from '../../../shared/http.ts';
 import { useResource } from '../../../shared/useResource.ts';
 import { widgetMetricNames } from '../../../shared/widget.ts';
-import { Table } from '../../../components/layout.tsx';
 import { Loading } from '../../../ui/feedback.tsx';
 import { Button } from '../../../ui/shadcn/button.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
 
 // The same builder Servers opens, loaded only when a row asks for it.
 const Embed = lazy(() => import('../infrastructure/Embed.tsx'));
@@ -47,12 +48,14 @@ export function Widgets({
 
   if (error)
     return (
-      <p role="alert">
-        {error}{' '}
-        <Button variant="plain" size="sm" onClick={refresh}>
-          Retry
-        </Button>
-      </p>
+      <Alert variant="destructive" role="alert">
+        <AlertDescription className="flex flex-wrap items-center gap-2">
+          {error}
+          <Button variant="secondary" size="sm" onClick={refresh}>
+            Retry
+          </Button>
+        </AlertDescription>
+      </Alert>
     );
   if (!data) return <Loading inline label="Loading widgets…" />;
   return (
@@ -62,7 +65,7 @@ export function Widgets({
         {data.widgets.length} of 20 used.
       </p>
       {data.servers.length ? (
-        <Table
+        <DataTable
           title="Servers"
           columns={['Server', 'Widgets', '']}
           rows={data.servers.map((server) => {
