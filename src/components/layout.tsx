@@ -1,4 +1,4 @@
-import { Children, type ReactNode } from 'react';
+import { Children, createContext, useContext, type ReactNode } from 'react';
 import { Brand } from './Brand.tsx';
 import { ThemeButton } from './ThemeToggle.tsx';
 
@@ -54,18 +54,60 @@ export function PublicHeader({ current }: { current: PublicPage | null }) {
   );
 }
 
+/** One step in the breadcrumb: a sidebar group has no page of its own. */
+export type Crumb = { label: string; href: string | null };
+/** The dashboard provides where the open page sits; headings show it. */
+export const BreadcrumbTrail = createContext<readonly Crumb[]>([]);
+
 export function Heading({
   title,
   description,
   children,
+  trail = null,
 }: {
   title: string;
   description: ReactNode;
   children?: ReactNode;
+  /** The item open inside the page, such as one server, as the last step. */
+  trail?: string | null;
 }) {
+  const crumbs = useContext(BreadcrumbTrail);
+  const steps: Crumb[] = trail
+    ? [...crumbs, { label: trail, href: null }]
+    : [...crumbs];
   return (
     <header className="page-title">
       <div className="min-w-0 [overflow-wrap:anywhere]">
+        {steps.length > 1 && (
+          <nav aria-label="Breadcrumb" className="mb-2">
+            <ol className="m-0 flex list-none flex-wrap items-center gap-x-2 p-0 text-[.8125rem] text-muted">
+              {steps.map((step, i) => {
+                const last = i === steps.length - 1;
+                return (
+                  <li key={i} className="flex items-center gap-2">
+                    {i > 0 && <span aria-hidden="true">/</span>}
+                    {step.href && !last ? (
+                      <a
+                        data-slot="breadcrumb-link"
+                        className="text-muted underline-offset-[.25em] hover:text-text hover:underline"
+                        href={step.href}
+                      >
+                        {step.label}
+                      </a>
+                    ) : (
+                      <span
+                        aria-current={last ? 'page' : undefined}
+                        className={last ? 'font-semibold text-text' : ''}
+                      >
+                        {step.label}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+        )}
         <h1 className="page-heading">{title}</h1>
         <p>{description}</p>
       </div>

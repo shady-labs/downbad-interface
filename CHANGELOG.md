@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Servers opens on a card for each machine with its CPU, memory, disk and last
+  report; a card opens that server's own page. Dashboard pages show a breadcrumb
+  above the title, and tables no longer print an Actions header.
 - Email the paired Delhi host when an admin confirms an offer. Show delivery
   status and allow sending review instructions for a pending offer. Show the
   recovery command for the host's chosen platform.

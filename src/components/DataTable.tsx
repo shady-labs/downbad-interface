@@ -56,11 +56,19 @@ export function DataTable({
           <Table className="data-table" aria-label={title}>
             <TableHeader>
               <TableRow>
-                {columns.map((column) => (
-                  <TableHead key={column} scope="col">
-                    {column}
-                  </TableHead>
-                ))}
+                {/* The buttons say what they do, so the actions column keeps
+                    its name for screen readers only and sits right-aligned. */}
+                {columns.map((column) =>
+                  column === 'Actions' ? (
+                    <TableHead key={column} scope="col" className="text-right">
+                      <span className="sr-only">{column}</span>
+                    </TableHead>
+                  ) : (
+                    <TableHead key={column} scope="col">
+                      {column}
+                    </TableHead>
+                  ),
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>

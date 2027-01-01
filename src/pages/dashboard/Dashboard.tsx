@@ -49,6 +49,7 @@ import {
 } from '../../ui/shadcn/dropdown-menu.tsx';
 import { CheckIcon } from '../../ui/shadcn/icons.tsx';
 import type { ThemeChoice } from '../../shared/theme.ts';
+import { BreadcrumbTrail, type Crumb } from '../../components/layout.tsx';
 import { Alert } from '../../ui/shadcn/alert.tsx';
 import { Button } from '../../ui/shadcn/button.tsx';
 import {
@@ -944,6 +945,30 @@ function DashboardLayout({
       : []),
   ];
 
+  // Where the open page sits, for the breadcrumb above its title.
+  const place =
+    navGroups
+      .flatMap((group) =>
+        group.items.map((item) => ({ group: group.name, ...item })),
+      )
+      .find((item) => item.current) ??
+    settingsLinks
+      .map((item) => ({ group: 'Settings', ...item }))
+      .find((item) => item.current);
+  const crumbGroup = place?.group ?? null;
+  const crumbLabel = place?.label ?? null;
+  const crumbHref = place?.href ?? null;
+  const crumbs = useMemo<Crumb[]>(
+    () =>
+      crumbGroup && crumbLabel
+        ? [
+            { label: crumbGroup, href: null },
+            { label: crumbLabel, href: crumbHref },
+          ]
+        : [],
+    [crumbGroup, crumbLabel, crumbHref],
+  );
+
   const needle = search.trim().toLowerCase();
   const favorites = [
     'New monitor',
@@ -1398,10 +1423,16 @@ function DashboardLayout({
                 </a>
               ))}
             </nav>
-            <div className="min-w-0">{sectionView}</div>
+            <div className="min-w-0">
+              <BreadcrumbTrail.Provider value={crumbs}>
+                {sectionView}
+              </BreadcrumbTrail.Provider>
+            </div>
           </div>
         ) : (
-          sectionView
+          <BreadcrumbTrail.Provider value={crumbs}>
+            {sectionView}
+          </BreadcrumbTrail.Provider>
         )}
       </main>
       {dialog === 'monitoring' && (
