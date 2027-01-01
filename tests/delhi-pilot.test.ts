@@ -31,6 +31,9 @@ test('community setup is credential-free HTML and its API takes only the account
   const guide = await fetch(base + '/community-probes');
   assert.equal(guide.status, 200);
   assert.match(await guide.text(), /href="\/community-probes\/setup"/);
+  const radar = await fetch(base + '/radar');
+  assert.equal(radar.status, 200);
+  assert.match(await radar.text(), /href="\/community-probes"/);
   const shell = await fetch(base + '/community-probes/setup');
   const html = await shell.text();
   assert.match(html, /community-probes-[A-Z0-9]{8}\.js/);
@@ -61,6 +64,7 @@ test('community pairing accepts only the worker locator and anonymous responses 
   const anonymous = { state: 'none', applicationsOpen: false, signedIn: false };
   assert.deepEqual(parseProbe(anonymous), {
     applicationsOpen: false,
+    atCapacity: false,
     signedIn: false,
     probe: null,
   });
@@ -73,6 +77,30 @@ test('community pairing accepts only the worker locator and anonymous responses 
       trialEnds: 1742286400,
     }),
   );
+});
+
+test('community application capacity and decline stay separate from accepted checks', () => {
+  const signedIn = {
+    signedIn: true,
+    applicationsOpen: true,
+    state: 'none',
+  };
+  const atCapacity = parseProbe({ ...signedIn, atCapacity: true });
+  assert.equal(atCapacity.atCapacity, true);
+  assert.equal(atCapacity.probe, null);
+  assert.throws(() => parseProbe({ ...signedIn, atCapacity: 'false' }));
+
+  const declined = {
+    ...signedIn,
+    state: 'declined',
+    id: 'declined-fixture',
+    checks: 0,
+    lastCheck: 0,
+    trialEnds: 0,
+  };
+  assert.equal(parseProbe(declined).probe?.id, declined.id);
+  assert.equal(parseProbe(declined).probe?.state, 'declined');
+  assert.throws(() => parseProbe({ ...declined, signedIn: false }));
 });
 
 test('manual checks have no API access, pilot has no analytics, login or URL credentials', async (t) => {

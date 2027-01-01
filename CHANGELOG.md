@@ -25,6 +25,9 @@
   switches theme. God Mode sits at the top right of every page for
   administrators. The sidebar has a fine paper grain, yellow in Light, and cards
   carry a fainter one.
+- Link Community Probes from radar. Show how to sign in for an invited trial,
+  when the review queue is full, and how to see a decision or withdraw.
+  Reviewers can decline a pending application separately from revoking a probe.
 
 - A workspace now holds several projects. Switch between your own and shared
   workspaces from the top of the sidebar, create a project or a new workspace

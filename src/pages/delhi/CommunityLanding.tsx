@@ -2,6 +2,9 @@ import { Brand } from '../../components/Brand.tsx';
 import { ThemeButton } from '../../components/ThemeToggle.tsx';
 import { DelhiSkyline } from './DelhiSkyline.tsx';
 
+export const probeSupport =
+  'https://github.com/shady-labs/downbad-interface/blob/master/SECURITY.md';
+
 export function CommunityHeader() {
   return (
     <header>
@@ -20,13 +23,13 @@ export function CommunityLanding() {
       <main>
         <div className="hero">
           <div className="wrap intro min-h-[37vw] py-[clamp(2.25rem,5vw,5.5rem)]">
-            <div>
-              <h1 className="break-words font-[850] text-[length:clamp(2.45rem,6.5vw,7rem)]">
+            <div className="min-w-0">
+              <h1 className="[overflow-wrap:anywhere] font-[850] text-[length:clamp(2.45rem,6.5vw,7rem)]">
                 community probes<b>.</b>
               </h1>
               <p>
                 Help check pninefive from your internet connection. Start with a
-                short trial.
+                trial after a maintainer reviews your application.
               </p>
               <a
                 className="button primary mt-6 inline-flex"
@@ -39,6 +42,32 @@ export function CommunityLanding() {
           </div>
         </div>
         <div className="wrap grid gap-5 py-7">
+          <details className="panel min-w-0 max-w-[46rem] break-words p-4">
+            <summary>What the probe does</summary>
+            <ul className="mt-3 grid gap-2 pl-5 list-disc text-muted">
+              <li>
+                Checks <code>pninefive.xyz/health</code> at most once every five
+                minutes. The trial lasts up to 24 hours from pairing.
+              </li>
+              <li>
+                The worker reserves up to 128 MiB for the trial, including
+                polls. Metered network charges may apply. Providers can see your
+                public IP.
+              </li>
+              <li>
+                Readings are private and expire after 48 hours. Pause or remove
+                your pairing from your probe page. Press Ctrl+C to stop a
+                foreground worker right away.
+              </li>
+            </ul>
+            <p className="mt-3">
+              For help, appeals or abuse reports,{' '}
+              <a className="underline" href={probeSupport}>
+                contact a maintainer privately
+              </a>
+              . Keep pairing codes private.
+            </p>
+          </details>
           <details className="panel max-w-[46rem] p-4">
             <summary>Try a quick test</summary>
             <p className="mt-3">

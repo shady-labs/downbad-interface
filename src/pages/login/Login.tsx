@@ -33,6 +33,7 @@ export default function Login({
   connect,
   error,
   github = false,
+  passkeyOnly = false,
 }: {
   request: Request;
   announceSession(): void;
@@ -43,6 +44,8 @@ export default function Login({
   error?: string;
   /** The API has GitHub sign-in configured. */
   github?: boolean;
+  /** Complete sign-in on this page so the calling flow can keep state in memory. */
+  passkeyOnly?: boolean;
 }) {
   const [login, setLogin] = useState(initialLogin || admin);
   const [choosing, choose] = useState(Boolean(connect && !admin));
@@ -61,7 +64,7 @@ export default function Login({
   const originalPage =
     location.origin === passkeyOrigin && !connect && !location.hash && !admin;
   // A link opens a plain dashboard, so setup and admin flows stay on passkeys.
-  const emailLinks = !admin && !connect && !originalPage;
+  const emailLinks = !admin && !connect && !originalPage && !passkeyOnly;
   const title = admin
     ? 'Confirm admin access'
     : login
@@ -481,7 +484,7 @@ export default function Login({
                             >
                               Try my old passkey on this page
                             </Button>
-                            {failure && (
+                            {failure && !passkeyOnly && (
                               <a
                                 className="justify-self-center py-1"
                                 href={
@@ -502,7 +505,7 @@ export default function Login({
                     )}
                   </details>
                 )}
-                {!connect && !admin && (
+                {!connect && !admin && !passkeyOnly && (
                   <a
                     className="auth-demo block w-fit mt-[1.8rem] mx-auto mb-0 px-3 py-[.45rem] text-[.72rem] bg-(--console-purple-panel) text-(--console-purple) border border-solid border-[color-mix(in_srgb,var(--console-purple)_35%,transparent)] no-underline hover:underline"
                     href="/demo"

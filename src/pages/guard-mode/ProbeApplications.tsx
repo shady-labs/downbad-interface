@@ -7,13 +7,15 @@ import { Dialog } from '../../ui/shadcn/dialog.tsx';
 
 type Probe = {
   id: string;
-  state: 'connecting' | 'pending' | 'running' | 'paused' | 'expired';
+  state:
+    'connecting' | 'pending' | 'running' | 'paused' | 'expired' | 'declined';
   checks: number;
   ongoing?: boolean;
   wantsOngoing?: boolean;
 };
-type Action = 'approve' | 'revoke' | 'promote';
+type Action = 'approve' | 'decline' | 'revoke' | 'promote';
 type Applications = { probes: Probe[] };
+type Confirmation = { id: string; action: 'decline' | 'revoke' };
 
 const path = '/admin/community-applications';
 const labels: Record<Probe['state'], string> = {
@@ -22,12 +24,19 @@ const labels: Record<Probe['state'], string> = {
   running: 'Approved',
   paused: 'Paused by host',
   expired: 'Expired',
+  declined: 'Declined',
+};
+const notices: Record<Action, string> = {
+  approve: 'Trial approved.',
+  decline: 'Application declined.',
+  revoke: 'Probe access revoked.',
+  promote: 'Ongoing hosting approved.',
 };
 
 export function ProbeApplications({ request }: { request: Request }) {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
-  const [revoke, setRevoke] = useState<string>();
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const writing = useRef(false);
   const load = useCallback(
     (signal: AbortSignal) =>
@@ -53,13 +62,7 @@ export function ProbeApplications({ request }: { request: Request }) {
         { id, action },
         AbortSignal.timeout(10000),
       );
-      setNotice(
-        action === 'approve'
-          ? 'Trial approved.'
-          : action === 'promote'
-            ? 'Ongoing hosting approved.'
-            : 'Probe access revoked.',
-      );
+      setNotice(notices[action]);
     } catch {
       setNotice(
         'Couldn’t confirm the change. Check the latest status before retrying.',
@@ -67,7 +70,7 @@ export function ProbeApplications({ request }: { request: Request }) {
     } finally {
       writing.current = false;
       setBusy(false);
-      setRevoke(undefined);
+      setConfirmation(null);
       refresh();
     }
   }
@@ -106,14 +109,26 @@ export function ProbeApplications({ request }: { request: Request }) {
               </span>
               <div className="flex flex-wrap gap-2">
                 {probe.state === 'pending' && (
-                  <Button
-                    type="button"
-                    variant="primary"
-                    disabled={busy}
-                    onClick={() => void apply(probe.id, 'approve')}
-                  >
-                    Approve trial
-                  </Button>
+                  <>
+                    <Button
+                      type="button"
+                      variant="primary"
+                      disabled={busy}
+                      onClick={() => void apply(probe.id, 'approve')}
+                    >
+                      Approve trial
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      disabled={busy}
+                      onClick={() =>
+                        setConfirmation({ id: probe.id, action: 'decline' })
+                      }
+                    >
+                      Decline
+                    </Button>
+                  </>
                 )}
                 {(probe.state === 'running' || probe.state === 'paused') &&
                   probe.wantsOngoing &&
@@ -127,40 +142,54 @@ export function ProbeApplications({ request }: { request: Request }) {
                       Approve ongoing
                     </Button>
                   )}
-                <Button
-                  type="button"
-                  variant="secondary"
-                  disabled={busy}
-                  onClick={() => setRevoke(probe.id)}
-                >
-                  Revoke
-                </Button>
+                {probe.state !== 'pending' && probe.state !== 'declined' && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() =>
+                      setConfirmation({ id: probe.id, action: 'revoke' })
+                    }
+                  >
+                    Revoke
+                  </Button>
+                )}
               </div>
             </li>
           ))}
         </ul>
       )}
-      {revoke && (
+      {confirmation && (
         <Dialog
-          title="Revoke probe access?"
-          close={() => !busy && setRevoke(undefined)}
+          title={
+            confirmation.action === 'decline'
+              ? 'Decline application?'
+              : 'Revoke probe access?'
+          }
+          close={() => !busy && setConfirmation(null)}
         >
-          <p>This stops new checks and removes the probe from the cohort.</p>
+          <p>
+            {confirmation.action === 'decline'
+              ? 'The applicant sees the decision on their probe page.'
+              : 'This stops new checks and removes the probe from the cohort.'}
+          </p>
           <div className="actions end mt-3">
             <Button
               data-initial-focus
               variant="secondary"
               disabled={busy}
-              onClick={() => setRevoke(undefined)}
+              onClick={() => setConfirmation(null)}
             >
               Cancel
             </Button>
             <Button
               variant="danger"
               disabled={busy}
-              onClick={() => void apply(revoke, 'revoke')}
+              onClick={() => void apply(confirmation.id, confirmation.action)}
             >
-              Revoke probe
+              {confirmation.action === 'decline'
+                ? 'Decline application'
+                : 'Revoke probe'}
             </Button>
           </div>
         </Dialog>
