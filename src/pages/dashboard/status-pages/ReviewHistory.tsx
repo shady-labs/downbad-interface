@@ -11,6 +11,7 @@ import { Loading } from '../../../ui/feedback.tsx';
 import type { Request } from '../../../shared/http.ts';
 import { useResource } from '../../../shared/useResource.ts';
 import { Button } from '../../../ui/shadcn/button.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
 
 const ranges = [
   [1, '24h'],
@@ -135,12 +136,14 @@ export function ReviewHistory({
       <h3>Uptime history · {days === 1 ? '24 hours' : days + ' days'} · UTC</h3>
       <Ranges options={ranges} value={days} onChange={setDays} />
       {error ? (
-        <p role="alert">
-          History unavailable.{' '}
-          <Button variant="secondary" size="sm" onClick={refresh}>
-            Retry
-          </Button>
-        </p>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>
+            <p>History unavailable.</p>
+            <Button variant="secondary" size="sm" onClick={refresh}>
+              Retry
+            </Button>
+          </AlertDescription>
+        </Alert>
       ) : visible ? (
         monitors.map((m) => {
           const window = visible.get(m.id);

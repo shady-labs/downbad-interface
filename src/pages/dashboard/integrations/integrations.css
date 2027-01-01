@@ -9,18 +9,15 @@
 .dev-tools p {
   color: var(--muted);
 }
-.dev-tools a {
+.dev-tools a:not([data-slot='button']) {
   color: var(--text);
   text-decoration: underline;
   text-underline-offset: 0.2rem;
 }
-.dev-tools h2 {
-  font-size: 1.2rem;
-}
 .dev-tools blockquote {
   margin: 0;
   padding: 0.8rem 1rem;
-  border-left: 3px solid var(--console-purple);
+  border: 1px solid var(--line);
   background: var(--background);
 }
 .dev-tools small {

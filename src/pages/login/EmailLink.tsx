@@ -14,6 +14,9 @@ import {
 import { SuggestPasskey } from './SuggestPasskey.tsx';
 import { Button } from '../../ui/shadcn/button.tsx';
 import { Input } from '../../ui/shadcn/input.tsx';
+import { Label } from '../../ui/shadcn/label.tsx';
+import { Alert } from '../../ui/shadcn/alert.tsx';
+import { Card } from '../../ui/shadcn/card.tsx';
 
 type View =
   | { step: 'checking' }
@@ -75,7 +78,7 @@ export default function EmailLink({ hash }: { hash: string }) {
         <Brand />
         <ThemeButton />
       </div>
-      <section className="card card-body" aria-live="polite">
+      <Card aria-live="polite">
         <small>EMAIL SIGN-IN</small>
         {view.step === 'checking' ? (
           <p role="status">Checking link…</p>
@@ -84,10 +87,10 @@ export default function EmailLink({ hash }: { hash: string }) {
             <h1 ref={heading} tabIndex={-1}>
               Link unavailable.
             </h1>
-            <p role="alert">
+            <Alert variant="destructive" role="alert">
               This link has expired, was already used or is invalid. Each link
               works once for 15 minutes.
-            </p>
+            </Alert>
             <Button asChild variant="primary">
               <a href="/app?login">Request a new link</a>
             </Button>
@@ -97,7 +100,9 @@ export default function EmailLink({ hash }: { hash: string }) {
             <h1 ref={heading} tabIndex={-1}>
               Couldn’t check this link.
             </h1>
-            <p role="alert">{view.message}</p>
+            <Alert variant="destructive" role="alert">
+              {view.message}
+            </Alert>
             <Button
               type="button"
               variant="primary"
@@ -146,7 +151,7 @@ export default function EmailLink({ hash }: { hash: string }) {
                   })
                 }
               >
-                <label>
+                <Label className="grid items-stretch">
                   Workspace name
                   <Input
                     name="name"
@@ -154,8 +159,8 @@ export default function EmailLink({ hash }: { hash: string }) {
                     placeholder="My team"
                     required
                   />
-                </label>
-                <label>
+                </Label>
+                <Label className="grid items-stretch">
                   Username
                   <Input
                     name="handle"
@@ -166,7 +171,7 @@ export default function EmailLink({ hash }: { hash: string }) {
                     placeholder="your-name"
                     required
                   />
-                </label>
+                </Label>
               </ActionForm>
             ) : (
               <ActionForm
@@ -186,7 +191,7 @@ export default function EmailLink({ hash }: { hash: string }) {
             )}
           </>
         )}
-      </section>
+      </Card>
     </main>
   );
 }

@@ -1,9 +1,11 @@
+import { StatusBadge } from '../../../components/StatusBadge.tsx';
 import { shareOrigin } from '../../../shared/brand.ts';
 import { ObservedAt } from '../../../components/ObservedAt.tsx';
 import {
   consumeProposal,
   createRoute,
   isScheduledJobsRoute,
+  scheduledJobsRoute,
   describeMonitor,
   checkLocationLabel,
   isManagedRegion,
@@ -14,6 +16,7 @@ import {
   monitorRoute,
   serverRoute,
   settingsMatch,
+  everyLabel,
 } from '../../../shared/monitoring.ts';
 import type { Association } from '../../../shared/monitoring.ts';
 import { locations } from '../../../shared/diagnostics.ts';
@@ -33,11 +36,18 @@ import {
   firstCheckLabel,
 } from '../../../shared/monitoring.ts';
 import { CheckHistory, CheckStrip } from './MonitorAnalytics.tsx';
-import { Dropdown, Option } from '../../../ui/controls.tsx';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { flushSync } from 'react-dom';
 import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
 import { Heading } from '../../../components/layout.tsx';
-import { Loading, Pill } from '../../../ui/feedback.tsx';
+import { Loading } from '../../../ui/feedback.tsx';
 import type {
   DelhiBeta,
   EmailAlerts,
@@ -53,6 +63,19 @@ import { useResource } from '../../../shared/useResource.ts';
 import { Button } from '../../../ui/shadcn/button.tsx';
 import { Dialog } from '../../../ui/shadcn/dialog.tsx';
 import { Input, NativeSelect } from '../../../ui/shadcn/input.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import { Card, CardContent } from '../../../ui/shadcn/card.tsx';
+import { Checkbox } from '../../../ui/shadcn/checkbox.tsx';
+import { Label } from '../../../ui/shadcn/label.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  DisclosureTrigger,
+} from '../../../ui/shadcn/collapsible.tsx';
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from '../../../ui/shadcn/toggle-group.tsx';
 
 const visibilityLabels = {
   private: 'Project only',
@@ -97,23 +120,42 @@ function monitorSummary(monitors: Monitor[], jobs: boolean) {
   }
   const parts = [...counts]
     .sort(([a], [b]) => listRank(a) - listRank(b))
-    .map(
-      ([state, n]) =>
-        n +
-        ' ' +
-        (summaryWords[state] ?? (stateNames[state] ?? state).toLowerCase()),
-    );
-  return [
-    monitors.length +
-      (jobs ? ' job' : ' monitor') +
-      (monitors.length === 1 ? '' : 's'),
-    ...parts,
-  ].join(' · ');
+    .map(([state, n]) => (
+      <span key={state} className={summaryInk[state]}>
+        {n +
+          ' ' +
+          (summaryWords[state] ?? (stateNames[state] ?? state).toLowerCase())}
+      </span>
+    ));
+  return (
+    <>
+      {monitors.length +
+        (jobs ? ' job' : ' monitor') +
+        (monitors.length === 1 ? '' : 's')}
+      {parts.map((part) => (
+        <Fragment key={part.key}> · {part}</Fragment>
+      ))}
+    </>
+  );
 }
+// Each count reads in its signal colour; the words carry the meaning too.
+const summaryInk: Record<string, string> = {
+  down: 'text-destructive',
+  degraded: 'text-attention',
+  stale: 'text-attention',
+  operational: 'text-healthy-ink',
+};
 const problemWords: Record<string, string> = {
   down: 'is down',
   degraded: 'is slow',
   stale: 'is overdue',
+};
+// The callout takes its problem's signal: coral for down, purple for slow,
+// the plain panel for overdue, each with the matching pixel shade.
+const problemSurfaces: Record<string, string> = {
+  down: 'bg-destructive-surface pixel-tint-destructive',
+  degraded: 'bg-accent pixel-tint-attention',
+  stale: 'bg-panel',
 };
 const problemTones: Record<string, string> = {
   down: 'down',
@@ -124,9 +166,12 @@ const problemTones: Record<string, string> = {
 function ProblemCallout({
   monitors,
   api,
+  route,
 }: {
   monitors: Monitor[];
   api: Request;
+  /** Opens a monitor, keeping the Scheduled jobs context when it applies. */
+  route(id: string): string;
 }) {
   const problems = monitors
     .filter((m) => problemOrder.includes(checkState(m)))
@@ -151,13 +196,17 @@ function ProblemCallout({
   ].filter((fact, i, all) => fact !== null && all.indexOf(fact) === i);
   return (
     <section
-      className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4 border border-line border-l-3 border-l-(--plot) bg-panel [overflow-wrap:anywhere]"
+      className={
+        'flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4 shadow-pixel-lg [overflow-wrap:anywhere] ' +
+        problemSurfaces[state]
+      }
       data-tone={problemTones[state]}
       aria-label="Needs attention"
     >
       <div className="min-w-0">
         <strong className="block">
-          {first.name} {problemWords[state]}
+          {first.name}{' '}
+          <span className={summaryInk[state]}>{problemWords[state]}</span>
         </strong>
         <small className="block mt-1 text-muted">
           {[
@@ -173,7 +222,7 @@ function ProblemCallout({
       <div className="flex flex-wrap items-center gap-3">
         <AlertCoverage api={api} monitor={first.id} />
         <Button asChild variant="secondary" size="sm">
-          <a href={monitorRoute(first.id)}>Inspect check</a>
+          <a href={route(first.id)}>Inspect check</a>
         </Button>
       </div>
     </section>
@@ -346,7 +395,8 @@ function MonitorForm({
   const [paused, pause] = useState(item?.paused ?? false);
   const [failures, setFailures] = useState(String(item?.failureThreshold ?? 2));
   const radar = item?.visibility === 'both' || item?.visibility === 'radar';
-  const custom = useRef<HTMLDetailsElement>(null);
+  const custom = useRef<HTMLDivElement>(null);
+  const [customOpen, showCustom] = useState(!!server);
   useEffect(() => {
     if (item) document.getElementById('monitor-editor')?.focus();
   }, [item]);
@@ -418,8 +468,9 @@ function MonitorForm({
       tabIndex={-1}
       onChange={dirty}
       onInvalid={(e) => {
-        if (custom.current?.contains(e.target as Node))
-          custom.current.open = true;
+        // Open synchronously so the browser can focus the invalid field.
+        if (e.target instanceof Node && custom.current?.contains(e.target))
+          flushSync(() => showCustom(true));
       }}
     >
       <ActionForm
@@ -481,19 +532,24 @@ function MonitorForm({
         {!item && (
           <label>
             Monitor type
-            <Dropdown
+            <NativeSelect
               value={type}
-              onValueChange={(value) => {
-                dirty();
-                setType(value as Monitor['type']);
+              onChange={(e) => {
+                const value = e.target.value;
+                if (
+                  value === 'http' ||
+                  value === 'tcp' ||
+                  value === 'heartbeat'
+                )
+                  setType(value);
               }}
             >
               {Object.entries(monitorTypes).map(([key, label]) => (
-                <Option key={key} value={key}>
+                <option key={key} value={key}>
                   {label}
-                </Option>
+                </option>
               ))}
-            </Dropdown>
+            </NativeSelect>
           </label>
         )}
         {type !== 'heartbeat' && (
@@ -558,25 +614,29 @@ function MonitorForm({
               </small>
             )}
             {serverId && data && !host && (
-              <small role="alert">
-                Check the intended server and project. No selection was
-                substituted.
-              </small>
+              <Alert variant="destructive" role="alert">
+                <AlertDescription>
+                  Check the intended server and project. No selection was
+                  substituted.
+                </AlertDescription>
+              </Alert>
             )}
           </label>
         )}
         {!item && error && (
-          <p role="alert">
-            Servers unavailable.{' '}
-            <Button type="button" variant="ghost" size="sm" onClick={refresh}>
-              Retry
-            </Button>
-          </p>
+          <Alert variant="destructive" role="alert">
+            <AlertDescription className="flex flex-wrap items-center gap-2">
+              Servers unavailable.
+              <Button type="button" variant="ghost" size="sm" onClick={refresh}>
+                Retry
+              </Button>
+            </AlertDescription>
+          </Alert>
         )}
         {changed && (
           <section
             key={target}
-            className="p-4 [border-inline-start:3px_solid_var(--console-purple)] bg-(--console-purple-panel) [overflow-wrap:anywhere]"
+            className="p-4 bg-(--console-purple-panel) [overflow-wrap:anywhere]"
             aria-live="polite"
           >
             <strong>Replace this endpoint?</strong>
@@ -597,184 +657,200 @@ function MonitorForm({
             >
               Create separate monitor
             </Button>
-            <label className="checkbox">
-              <Input type="checkbox" required />I understand the history will be
-              lost
-            </label>
+            <Label>
+              <Checkbox required onCheckedChange={dirty} />I understand the
+              history will be lost
+            </Label>
           </section>
         )}
         {demo && <p className="hint">Demo checks use sample data.</p>}
-        <details ref={custom} open={!!server || undefined}>
-          <summary>
+        <Collapsible
+          ref={custom}
+          className="grid grid-cols-[minmax(0,1fr)] gap-4"
+          open={customOpen}
+          onOpenChange={showCustom}
+        >
+          <DisclosureTrigger>
             {type === 'http'
               ? 'Location, timing & visibility'
               : 'Timing & visibility'}
-          </summary>
-          {type === 'http' && (
-            <>
-              <label>
-                {regional ? 'Primary location' : 'Check from'}
-                <NativeSelect
-                  value={primary}
-                  onChange={(e) => {
-                    const next = e.target.value;
-                    if (next !== 'auto' && !isManagedRegion(next)) return;
-                    if (next !== primary) edited(false);
-                    const nextRegion =
-                      next === 'auto' ? (item?.region ?? 'iad1') : next;
-                    setPlacement({
-                      primary: next,
-                      extra: extra.filter((r) => r !== nextRegion),
-                    });
-                  }}
-                >
-                  {regional && <option value="auto">Auto</option>}
-                  {managedRegions.map((r) =>
-                    available(r) || item?.region === r ? (
-                      <option key={r} value={r} disabled={!available(r)}>
-                        {locations[r]}
-                        {!available(r) ? ' · unavailable' : ''}
-                      </option>
-                    ) : null,
-                  )}
-                </NativeSelect>
-                {regional && primary === 'auto' && (
-                  <small>
-                    pninefive chooses a managed primary based on probe
-                    availability and measured response. You can pin a location
-                    at any time.
-                  </small>
-                )}
-                {limited && (
-                  <small>
-                    Adjusted from {requested}s to 300s. Choose only US East to
-                    restore {requested}s.
-                  </small>
-                )}
-                {remote && (
-                  <small>
-                    Minimum interval 300 seconds · Timeout up to 8 seconds.
-                    Remote manual checks are unavailable.
-                  </small>
-                )}
-              </label>
-              {regional && (
-                <fieldset className="min-w-0">
-                  <legend>Additional locations</legend>
-                  <small className="text-muted">
-                    Compare checks here. The primary location drives alerts.
-                  </small>
-                  {managedRegions
-                    .filter((r) => r !== region)
-                    .map((r) => {
-                      const selected = extra.includes(r);
-                      return (
-                        <label key={r} className="checkbox">
-                          <Input
-                            type="checkbox"
-                            checked={selected}
-                            disabled={!available(r) && !selected}
-                            onChange={(e) => {
-                              const checked = e.target.checked;
-                              edited(false);
-                              setPlacement({
-                                ...placement,
-                                extra: checked
-                                  ? [...extra, r]
-                                  : extra.filter((value) => value !== r),
-                              });
-                            }}
-                          />
+          </DisclosureTrigger>
+          <CollapsibleContent
+            forceMount
+            className="grid grid-cols-[minmax(0,1fr)] gap-4 data-[state=closed]:hidden"
+          >
+            {type === 'http' && (
+              <>
+                <label>
+                  {regional ? 'Primary location' : 'Check from'}
+                  <NativeSelect
+                    value={primary}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      if (next !== 'auto' && !isManagedRegion(next)) return;
+                      if (next !== primary) edited(false);
+                      const nextRegion =
+                        next === 'auto' ? (item?.region ?? 'iad1') : next;
+                      setPlacement({
+                        primary: next,
+                        extra: extra.filter((r) => r !== nextRegion),
+                      });
+                    }}
+                  >
+                    {regional && <option value="auto">Auto</option>}
+                    {managedRegions.map((r) =>
+                      available(r) || item?.region === r ? (
+                        <option key={r} value={r} disabled={!available(r)}>
                           {locations[r]}
                           {!available(r) ? ' · unavailable' : ''}
-                        </label>
-                      );
-                    })}
-                  {delhiBeta?.canManage && (
-                    <>
-                      <label className="checkbox">
-                        <Input
-                          type="checkbox"
-                          checked={compareDelhi}
-                          disabled={!canAddDelhi && !compareDelhi}
-                          onChange={(e) => setDelhi(e.target.checked)}
-                        />
-                        {delhiLabel}
-                      </label>
-                      <small className="text-muted">
-                        {changed && item?.delhiCommunity && !canAddDelhi
-                          ? 'Changing the target removes its Delhi comparison.'
-                          : canAddDelhi
-                            ? 'Compare a public check from the volunteer connection. Your primary still drives alerts.'
-                            : delhiBeta.enabled
-                              ? 'Available for the project’s approved endpoint.'
-                              : 'Enable project opt-in under Monitors first.'}
-                      </small>
-                    </>
+                        </option>
+                      ) : null,
+                    )}
+                  </NativeSelect>
+                  {regional && primary === 'auto' && (
+                    <small>
+                      pninefive chooses a managed primary based on probe
+                      availability and measured response. You can pin a location
+                      at any time.
+                    </small>
                   )}
-                </fieldset>
-              )}
-            </>
-          )}
-          <div className="two-fields">
-            <label>
-              Interval in seconds
-              <Input
-                name="intervalSeconds"
-                type="number"
-                min={min}
-                max={86400}
-                required
-                value={interval}
-                onChange={(e) => {
-                  if (remote) edited(true);
-                  setPeriods({ ...periods, [type]: e.target.value });
+                  {limited && (
+                    <small>
+                      Adjusted from {requested}s to 300s. Choose only US East to
+                      restore {requested}s.
+                    </small>
+                  )}
+                  {remote && (
+                    <small>
+                      Minimum interval 300 seconds · Timeout up to 8 seconds.
+                      Remote manual checks are unavailable.
+                    </small>
+                  )}
+                </label>
+                {regional && (
+                  <fieldset className="min-w-0">
+                    <legend>Additional locations</legend>
+                    <small className="text-muted">
+                      Compare checks here. The primary location drives alerts.
+                    </small>
+                    {managedRegions
+                      .filter((r) => r !== region)
+                      .map((r) => {
+                        const selected = extra.includes(r);
+                        return (
+                          <Label key={r}>
+                            <Checkbox
+                              checked={selected}
+                              disabled={!available(r) && !selected}
+                              onCheckedChange={(value) => {
+                                const checked = value === true;
+                                dirty();
+                                edited(false);
+                                setPlacement({
+                                  ...placement,
+                                  extra: checked
+                                    ? [...extra, r]
+                                    : extra.filter((value) => value !== r),
+                                });
+                              }}
+                            />
+                            {locations[r]}
+                            {!available(r) ? ' · unavailable' : ''}
+                          </Label>
+                        );
+                      })}
+                    {delhiBeta?.canManage && (
+                      <>
+                        <Label>
+                          <Checkbox
+                            checked={compareDelhi}
+                            disabled={!canAddDelhi && !compareDelhi}
+                            onCheckedChange={(value) => {
+                              dirty();
+                              setDelhi(value === true);
+                            }}
+                          />
+                          {delhiLabel}
+                        </Label>
+                        <small className="text-muted">
+                          {changed && item?.delhiCommunity && !canAddDelhi
+                            ? 'Changing the target removes its Delhi comparison.'
+                            : canAddDelhi
+                              ? 'Compare a public check from the volunteer connection. Your primary still drives alerts.'
+                              : delhiBeta.enabled
+                                ? 'Available for the project’s approved endpoint.'
+                                : 'Enable project opt-in under Monitors first.'}
+                        </small>
+                      </>
+                    )}
+                  </fieldset>
+                )}
+              </>
+            )}
+            <div className="two-fields">
+              <label>
+                Interval in seconds
+                <Input
+                  name="intervalSeconds"
+                  type="number"
+                  min={min}
+                  max={86400}
+                  required
+                  value={interval}
+                  onChange={(e) => {
+                    if (remote) edited(true);
+                    setPeriods({ ...periods, [type]: e.target.value });
+                  }}
+                />
+              </label>
+              <label>
+                Mark down after (failures)
+                <Input
+                  name="failureThreshold"
+                  type="number"
+                  min={1}
+                  max={10}
+                  required
+                  value={failures}
+                  onChange={(e) => setFailures(e.target.value)}
+                />
+              </label>
+            </div>
+            <Label>
+              <Checkbox
+                name="published"
+                checked={published}
+                onCheckedChange={(value) => {
+                  dirty();
+                  publish(value === true);
                 }}
               />
-            </label>
-            <label>
-              Mark down after (failures)
-              <Input
-                name="failureThreshold"
-                type="number"
-                min={1}
-                max={10}
-                required
-                value={failures}
-                onChange={(e) => setFailures(e.target.value)}
-              />
-            </label>
-          </div>
-          <label className="checkbox">
-            <Input
-              name="published"
-              type="checkbox"
-              checked={published}
-              onChange={(e) => publish(e.target.checked)}
-            />
-            Show on the public status page
-          </label>
-          {(item?.visibility === 'both' || item?.visibility === 'radar') && (
-            <p className="hint">
-              Public radar is managed separately. Ask a platform operator to
-              unlist it while checks continue. Pausing stops monitoring and
-              hides the radar entry until checks resume.
-            </p>
-          )}
-          {item && (
-            <label className="checkbox">
-              <Input
-                name="paused"
-                type="checkbox"
-                checked={paused}
-                onChange={(e) => pause(e.target.checked)}
-              />
-              Pause checks
-            </label>
-          )}
-        </details>
+              Show on the public status page
+            </Label>
+            {(item?.visibility === 'both' || item?.visibility === 'radar') && (
+              <p className="hint">
+                Public radar is managed separately. Ask a platform operator to
+                unlist it while checks continue. Pausing stops monitoring and
+                hides the radar entry until checks resume.
+              </p>
+            )}
+            {item && (
+              <Label>
+                <Checkbox
+                  name="paused"
+                  checked={paused}
+                  onCheckedChange={(value) => {
+                    dirty();
+                    pause(value === true);
+                  }}
+                />
+                Pause checks
+              </Label>
+            )}
+          </CollapsibleContent>
+        </Collapsible>
         <aside
-          className="monitor-review grid grid-cols-[minmax(0,1fr)] gap-[.6rem] min-w-0 p-4 border border-line border-l-3 border-l-(--console-purple) bg-background text-[.875rem] leading-[1.5] [overflow-wrap:anywhere]"
+          className="monitor-review grid grid-cols-[minmax(0,1fr)] gap-[.6rem] min-w-0 p-4 bg-background text-[.875rem] leading-[1.5] [overflow-wrap:anywhere]"
           aria-label="Review settings"
         >
           <strong>
@@ -815,12 +891,19 @@ function MonitorForm({
           </small>
         </aside>
         {stale && (
-          <p role="alert">
-            Settings changed or unavailable.{' '}
-            <button type="button" onClick={reload}>
-              Reload settings
-            </button>
-          </p>
+          <Alert variant="destructive" role="alert">
+            <AlertDescription className="flex flex-wrap items-center gap-2">
+              Settings changed or unavailable.
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={reload}
+              >
+                Reload settings
+              </Button>
+            </AlertDescription>
+          </Alert>
         )}
       </ActionForm>
     </div>
@@ -838,6 +921,13 @@ export default function Monitors({
   command,
   consumeCommand,
 }: FeatureProps) {
+  // The sidebar's Scheduled jobs entry opens this section for check-in monitors
+  // only. Its links keep `kind=jobs`, so a job's page returns to the jobs list
+  // and the sidebar keeps Scheduled jobs marked.
+  const [jobs] = useState(() => isScheduledJobsRoute(location.hash));
+  const home = jobs ? scheduledJobsRoute : '#monitors';
+  const openRoute = (id: string) =>
+    monitorRoute(id) + (jobs ? '&kind=jobs' : '');
   const load = useCallback(
     (signal: AbortSignal) =>
       api<
@@ -862,6 +952,8 @@ export default function Monitors({
   const dirty = useRef(false);
   const seed = useRef<Monitor>(undefined);
   const [editID, edit] = useState('');
+  // The monitor whose settings panel the person opened.
+  const [settingsFor, showSettings] = useState('');
   const [reloadID, reloadForm] = useState(0);
   const [duplicate, setDuplicate] = useState<{
     host: Server;
@@ -945,18 +1037,16 @@ export default function Monitors({
         return;
       leave(
         mode.kind === 'edit'
-          ? monitorRoute(mode.item.id)
+          ? openRoute(mode.item.id)
           : mode.server
             ? serverRoute(mode.server)
             : mode.seed
-              ? monitorRoute(mode.seed.id)
-              : '#monitors',
+              ? openRoute(mode.seed.id)
+              : home,
       );
-    } else if (mode?.kind === 'heartbeat') leave(monitorRoute(mode.id));
+    } else if (mode?.kind === 'heartbeat') leave(openRoute(mode.id));
     else setMode(undefined);
   };
-  // The sidebar's Scheduled jobs entry opens this section for check-in monitors only.
-  const [jobs] = useState(() => isScheduledJobsRoute(location.hash));
   const monitors = useMemo(
     () =>
       (data?.items ?? [])
@@ -1138,21 +1228,29 @@ export default function Monitors({
               url: new URL(saved.heartbeatPath, shareOrigin(location.origin))
                 .href,
             });
-          else leave(monitorRoute(saved.id));
+          else leave(openRoute(saved.id));
           refresh();
         }}
       />
     ) : null;
   return (
     <>
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <Alert role="status">
+          <AlertDescription>{notice}</AlertDescription>
+        </Alert>
+      )}
       {error && (
-        <p role="alert">
-          {data
-            ? 'Couldn’t refresh monitors. Showing the last results.'
-            : error}{' '}
-          <button onClick={refresh}>Retry</button>
-        </p>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription className="flex flex-wrap items-center gap-2">
+            {data
+              ? 'Couldn’t refresh monitors. Showing the last results.'
+              : error}
+            <Button variant="secondary" size="sm" onClick={refresh}>
+              Retry
+            </Button>
+          </AlertDescription>
+        </Alert>
       )}
       {mode?.kind === 'new' ? (
         <section className="detail-view">
@@ -1180,40 +1278,46 @@ export default function Monitors({
                 : 'Set up an uptime check or scheduled job')
             }
           />
-          <div className="card card-body">
-            <div hidden={!!duplicate}>{editor}</div>
-            {duplicate && (
-              <DuplicateReview
-                change={() => {
-                  setDuplicate(undefined);
-                  requestAnimationFrame(() =>
-                    document
-                      .querySelector<HTMLInputElement>(
-                        '#monitor-editor input[name=target]',
-                      )
-                      ?.focus(),
-                  );
-                }}
-                api={api}
-                {...duplicate}
-                done={(id) => {
-                  notify('Linked to ' + duplicate.host.name + '.');
-                  refreshLinks((n) => n + 1);
-                  leave(monitorRoute(id));
-                }}
-              />
-            )}
-          </div>
+          <Card>
+            <CardContent>
+              <div hidden={!!duplicate}>{editor}</div>
+              {duplicate && (
+                <DuplicateReview
+                  change={() => {
+                    setDuplicate(undefined);
+                    requestAnimationFrame(() =>
+                      document
+                        .querySelector<HTMLInputElement>(
+                          '#monitor-editor input[name=target]',
+                        )
+                        ?.focus(),
+                    );
+                  }}
+                  api={api}
+                  {...duplicate}
+                  done={(id) => {
+                    notify('Linked to ' + duplicate.host.name + '.');
+                    refreshLinks((n) => n + 1);
+                    leave(openRoute(id));
+                  }}
+                />
+              )}
+            </CardContent>
+          </Card>
         </section>
       ) : requested !== null ? (
         <div className="detail-view">
-          <a className="link-inline" href="#monitors">
-            ← Back to Monitors
+          <a className="link-inline" href={home}>
+            ← Back to {jobs ? 'Scheduled jobs' : 'Monitors'}
           </a>
           {!data ? (
             !error && <Loading inline label="Loading monitor…" />
           ) : !selected ? (
-            <p role="alert">That monitor is unavailable in this project.</p>
+            <Alert variant="destructive" role="alert">
+              <AlertDescription>
+                That monitor is unavailable in this project.
+              </AlertDescription>
+            </Alert>
           ) : (
             <>
               <Heading
@@ -1224,8 +1328,9 @@ export default function Monitors({
                 }
               />
               {created === selected.id && (
-                <section
-                  className="card card-body flex flex-wrap items-center justify-between gap-3 border-l-(color:--action-fill)!"
+                <Card
+                  role="region"
+                  className="flex-row flex-wrap items-center justify-between gap-3 p-4"
                   aria-label="Monitor created"
                 >
                   <p className="m-0" role="status">
@@ -1249,7 +1354,7 @@ export default function Monitors({
                       Create alert
                     </a>
                   </Button>
-                </section>
+                </Card>
               )}
               <CheckHistory
                 key={selected.id}
@@ -1267,55 +1372,65 @@ export default function Monitors({
                   revision={revision + linkVersion}
                   disabled={!!error}
                 />
-                <details
-                  className="card monitor-settings"
-                  open={
-                    mode?.kind === 'edit' || editID === selected.id || undefined
-                  }
-                >
-                  <summary>
-                    Monitor settings{' '}
-                    <small>
-                      {selected.intervalSeconds}s · {visibilityLabel(selected)}
-                    </small>
-                  </summary>
-                  <div className="actions">
-                    {mode?.kind !== 'edit' && (
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        disabled={!!error}
-                        onClick={() =>
-                          (location.hash =
-                            monitorRoute(selected.id) + '&edit=1')
-                        }
-                      >
-                        Edit monitor
-                      </Button>
-                    )}
-                    <a
-                      className="link-inline"
-                      href={
-                        '#alerts?monitor=' + encodeURIComponent(selected.id)
-                      }
-                    >
-                      Review alerts
-                    </a>
-                    {mode?.kind !== 'edit' && (
-                      <Button
-                        variant="danger"
-                        size="sm"
-                        disabled={!!error}
-                        onClick={() =>
-                          setMode({ kind: 'delete', item: { ...selected } })
-                        }
-                      >
-                        Delete monitor
-                      </Button>
-                    )}
-                  </div>
-                  {editor}
-                </details>
+                <Card className="monitor-settings gap-3">
+                  <Collapsible
+                    className="grid gap-3"
+                    open={
+                      mode?.kind === 'edit' ||
+                      editID === selected.id ||
+                      settingsFor === selected.id
+                    }
+                    onOpenChange={(open) =>
+                      showSettings(open ? selected.id : '')
+                    }
+                  >
+                    <DisclosureTrigger>
+                      Monitor settings{' '}
+                      <small>
+                        {everyLabel(selected.intervalSeconds)} ·{' '}
+                        {visibilityLabel(selected)}
+                      </small>
+                    </DisclosureTrigger>
+                    <CollapsibleContent className="grid gap-3">
+                      <div className="actions">
+                        {mode?.kind !== 'edit' && (
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            disabled={!!error}
+                            onClick={() =>
+                              (location.hash =
+                                openRoute(selected.id) + '&edit=1')
+                            }
+                          >
+                            Edit monitor
+                          </Button>
+                        )}
+                        <a
+                          className="link-inline"
+                          href={
+                            '#alerts?monitor=' + encodeURIComponent(selected.id)
+                          }
+                        >
+                          Review alerts
+                        </a>
+                        {mode?.kind !== 'edit' && (
+                          <Button
+                            variant="danger"
+                            size="sm"
+                            disabled={!!error}
+                            onClick={() =>
+                              setMode({ kind: 'delete', item: { ...selected } })
+                            }
+                          >
+                            Delete monitor
+                          </Button>
+                        )}
+                      </div>
+                      {editor}
+                    </CollapsibleContent>
+                  </Collapsible>
+                </Card>
               </CheckHistory>
             </>
           )}
@@ -1349,55 +1464,64 @@ export default function Monitors({
           )}
           {!data && !error && <Loading inline label="Loading monitors…" />}
           {!demo && !visit && data?.delhiBeta?.canManage && (
-            <details className="card card-body min-w-0">
-              <summary>{delhiLabel}</summary>
-              <ActionForm
-                label={
-                  data.delhiBeta.enabled
-                    ? 'Withdraw project opt-in'
-                    : 'Opt in to Delhi comparisons'
-                }
-                disabled={!!error}
-                submit={async () => {
-                  const enabled = !data.delhiBeta?.enabled;
-                  await api('/community-opt-in', 'POST', { enabled });
-                  notify(
-                    enabled
-                      ? 'Project opted in. Choose Delhi on the approved monitor.'
-                      : 'Project opt-in withdrawn.',
-                  );
-                  refresh();
-                }}
-              >
-                <p>
-                  Opt in to make Delhi available for the verified public
-                  endpoint. Add it from that monitor’s Additional locations. The
-                  volunteer device can see the endpoint you select.
-                </p>
-                <p className="hint [overflow-wrap:anywhere]">
-                  {data.delhiBeta.endpoint}
-                </p>
-              </ActionForm>
-            </details>
+            <Card className="min-w-0 p-4">
+              <Collapsible>
+                <DisclosureTrigger>{delhiLabel}</DisclosureTrigger>
+                <CollapsibleContent>
+                  <ActionForm
+                    label={
+                      data.delhiBeta.enabled
+                        ? 'Withdraw project opt-in'
+                        : 'Opt in to Delhi comparisons'
+                    }
+                    disabled={!!error}
+                    submit={async () => {
+                      const enabled = !data.delhiBeta?.enabled;
+                      await api('/community-opt-in', 'POST', { enabled });
+                      notify(
+                        enabled
+                          ? 'Project opted in. Choose Delhi on the approved monitor.'
+                          : 'Project opt-in withdrawn.',
+                      );
+                      refresh();
+                    }}
+                  >
+                    <p>
+                      Opt in to make Delhi available for the verified public
+                      endpoint. Add it from that monitor’s Additional locations.
+                      The volunteer device can see the endpoint you select.
+                    </p>
+                    <p className="hint [overflow-wrap:anywhere]">
+                      {data.delhiBeta.endpoint}
+                    </p>
+                  </ActionForm>
+                </CollapsibleContent>
+              </Collapsible>
+            </Card>
           )}
           {data && !monitors.length && (
             <FirstSteps start={() => (location.hash = createRoute())} />
           )}
           {!!monitors.length && (
-            <ProblemCallout monitors={monitors} api={api} />
+            <ProblemCallout monitors={monitors} api={api} route={openRoute} />
           )}
           {!!monitors.length && (
-            <section
-              className="card card-body grid grid-cols-[minmax(0,1fr)] gap-2 [container-type:inline-size]"
+            <Card
+              role="region"
+              className="grid grid-cols-[minmax(0,1fr)] gap-2 p-4 [container-type:inline-size]"
               aria-label="Check activity"
             >
               {(Object.keys(counts).length > 1 || !demo) && (
                 <div className="actions [@container(max-width:16rem)]:[overflow-wrap:anywhere] [@container(max-width:16rem)]:min-w-0">
                   {Object.keys(counts).length > 1 && (
-                    <div
-                      className="flex flex-wrap gap-2 below-600px:flex-nowrap below-600px:overflow-x-auto below-600px:max-w-full below-600px:pb-1 below-600px:*:flex-none"
-                      role="group"
+                    <ToggleGroup
+                      type="single"
+                      className="gap-2 below-600px:flex-nowrap below-600px:overflow-x-auto below-600px:max-w-full below-600px:pb-1 below-600px:*:flex-none"
                       aria-label="Show checks by status"
+                      value={counts[filter] ? filter : 'all'}
+                      onValueChange={(state) => {
+                        if (state) setFilter(state);
+                      }}
                     >
                       {[
                         'all',
@@ -1405,21 +1529,14 @@ export default function Monitors({
                           (a, b) => listRank(a) - listRank(b),
                         ),
                       ].map((state) => (
-                        <button
-                          key={state}
-                          type="button"
-                          className="px-[.65rem] py-[.4rem] border border-line bg-panel text-muted text-[.78rem] font-[600] cursor-pointer hover:text-text aria-pressed:bg-(--console-purple-panel) aria-pressed:border-(--console-purple) aria-pressed:text-text focus-visible:[outline:2px_solid_var(--focus)] focus-visible:[outline-offset:2px]"
-                          aria-pressed={
-                            state === filter ||
-                            (state === 'all' && !counts[filter])
-                          }
-                          onClick={() => setFilter(state)}
-                        >
+                        <ToggleGroupItem key={state} value={state}>
                           {state === 'all' ? 'All' : stateNames[state]}{' '}
-                          {state === 'all' ? monitors.length : counts[state]}
-                        </button>
+                          <span className={summaryInk[state]}>
+                            {state === 'all' ? monitors.length : counts[state]}
+                          </span>
+                        </ToggleGroupItem>
                       ))}
-                    </div>
+                    </ToggleGroup>
                   )}
                   {!demo && (
                     <small className="ml-auto text-muted">
@@ -1469,9 +1586,7 @@ export default function Monitors({
                           onClick={(e) => {
                             trigger.current = e.currentTarget.id;
                           }}
-                          href={
-                            '#monitors?monitor=' + encodeURIComponent(item.id)
-                          }
+                          href={openRoute(item.id)}
                         >
                           {item.name}
                         </a>
@@ -1501,7 +1616,7 @@ export default function Monitors({
                         <span className="sr-only">{stateNames[state]}</span>
                       ) : (
                         <span className="monitor-state">
-                          <Pill state={state} />
+                          <StatusBadge state={state} />
                         </span>
                       )}
                       {item.type !== 'heartbeat' && latency != null && (
@@ -1529,7 +1644,7 @@ export default function Monitors({
                   </article>
                 );
               })}
-            </section>
+            </Card>
           )}
         </>
       )}
@@ -1542,6 +1657,7 @@ export default function Monitors({
         <Dialog title="Delete monitor?" close={close}>
           <ActionForm
             label="Delete monitor"
+            danger
             close={close}
             submit={async () => {
               const latest = await api<List<Monitor>>('/monitors');
@@ -1559,11 +1675,8 @@ export default function Monitors({
               await api('/monitors/' + mode.item.id, 'DELETE');
               close();
               refresh();
-              if (
-                location.hash ===
-                '#monitors?monitor=' + encodeURIComponent(mode.item.id)
-              )
-                location.hash = 'monitors';
+              if (location.hash === openRoute(mode.item.id))
+                location.hash = home;
             }}
           >
             <p>
@@ -1671,7 +1784,7 @@ function DuplicateReview({
             </a>
             <small>
               {describeMonitor(m)} · {visibilityLabel(m)} ·{' '}
-              {m.paused ? 'Paused' : 'Every ' + m.intervalSeconds + 's'}
+              {m.paused ? 'Paused' : everyLabel(m.intervalSeconds)}
             </small>
             {other.length > 0 && <p>Already linked to {other.join(', ')}</p>}
           </ActionForm>

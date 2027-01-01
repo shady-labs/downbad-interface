@@ -198,8 +198,8 @@ export function RadarHero({ feed }: { feed: Feed }) {
       className="showcase relative isolate"
       aria-label="Live gateway monitor"
     >
-      <div className="stage relative [border:1px_solid_var(--line-strong)] rounded-(--radius-panel) bg-panel [box-shadow:var(--glass-shadow)] tabular-nums">
-        <div className="flex items-center justify-between gap-2 py-[.82rem] px-[1.3rem] [border-bottom:1px_solid_var(--line)] text-[.78rem] text-muted below-40rem:px-[.8rem] below-40rem:text-[.69rem]">
+      <div className="stage relative rounded-(--radius-panel) bg-panel [box-shadow:var(--glass-shadow)] tabular-nums">
+        <div className="flex items-center justify-between gap-2 py-[.82rem] px-[1.3rem] text-[.78rem] text-muted below-40rem:px-[.8rem] below-40rem:text-[.69rem]">
           <span className="text-text" data-live={label === 'Live'}>
             <i className="mr-[.4rem] bg-(--graph)" />
             {label} / HTTPS
@@ -243,18 +243,18 @@ export function RadarHero({ feed }: { feed: Feed }) {
           <span>{item && timing(item, now)}</span>
         </div>
         <RangePicker {...feed} />
-        <div className="grid grid-cols-[repeat(3,1fr)] [border-top:1px_solid_var(--line)] bg-surface">
+        <div className="grid grid-cols-[repeat(3,1fr)] bg-surface">
           <div className={statCell}>
             {period(days || 1)} uptime
             <strong className={statValue}>
               {item && uptime(item, days || 1)}
             </strong>
           </div>
-          <div className={statCell + ' [border-left:1px_solid_var(--line)]'}>
+          <div className={statCell}>
             {days ? 'Low avg' : 'Fastest'}
             <strong className={statValue}>{ms(times[0])}</strong>
           </div>
-          <div className={statCell + ' [border-left:1px_solid_var(--line)]'}>
+          <div className={statCell}>
             {days ? 'High avg' : 'Slowest'}
             <strong className={statValue}>{ms(times.at(-1))}</strong>
           </div>
@@ -269,7 +269,7 @@ export function RadarHero({ feed }: { feed: Feed }) {
             observed
           </small>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-[.3rem] [border-top:1px_solid_var(--line)] py-[.85rem] px-[1.35rem] text-[.8rem] below-40rem:px-[.8rem] below-40rem:text-[.69rem] [&_a:hover]:underline [&_a:hover]:underline-offset-[.3em]">
+        <div className="flex flex-wrap items-center justify-between gap-[.3rem] py-[.85rem] px-[1.35rem] text-[.8rem] below-40rem:px-[.8rem] below-40rem:text-[.69rem] [&_a:hover]:underline [&_a:hover]:underline-offset-[.3em]">
           <a href={radarHref(days, 'down-bad')}>Check history ↗</a>
           <a href="/demo?outage=1">Simulate outage in demo ↗</a>
         </div>
@@ -324,7 +324,8 @@ function Detail({
       )}
       <div className="radar-detail">
         <div className="radar-bar">
-          <strong>
+          <strong className="radar-state" data-state={stateOf(item, now)}>
+            <i />
             {stateOf(item, now)} · Latest {ms(latest?.latency)}
           </strong>
           <small>

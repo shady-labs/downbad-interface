@@ -51,10 +51,8 @@ time,
   margin-bottom: 1rem;
 }
 .eyebrow span {
-  color: var(--console-purple);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  color: var(--text);
+  font-weight: 600;
 }
 .eyebrow span::before {
   content: '';
@@ -70,9 +68,9 @@ time,
   gap: 1rem;
   padding: 1.3rem;
   margin: 1.75rem 0;
-  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
-  border-left: 4px solid;
   background: var(--surface);
+  /* The dashboard's pixel shadow, tinted by the state colour. */
+  box-shadow: 4px 4px 0 color-mix(in srgb, currentColor 30%, var(--shadow-base));
 }
 .summary svg {
   flex: none;
@@ -103,14 +101,19 @@ time,
   color: var(--console-purple);
 }
 
+/* Cards match the dashboard: no outline, a pixel shadow, a plain title. */
 section {
   margin-bottom: 1.5rem;
-  border: 1px solid var(--line);
   background: var(--panel);
+  box-shadow: 4px 4px 0 var(--shadow-base);
 }
 .card-title {
-  padding: 0.9rem 1.25rem;
-  background: var(--surface);
+  margin: 0;
+  padding: 1.25rem 1.25rem 0.5rem;
+  font-size: 1rem;
+}
+section > .time-picker {
+  padding: 0.25rem 1.25rem 0.5rem;
 }
 section > p {
   margin: 0;
@@ -125,8 +128,11 @@ ol {
 }
 .component,
 .incident {
-  border-top: 1px solid var(--line);
   padding: 1.25rem;
+}
+/* Only rows in a list are divided; the first sits under the card title. */
+:is(.component, .incident) + :is(.component, .incident) {
+  border-top: 1px solid var(--line);
 }
 .component > small {
   display: block;
@@ -140,7 +146,8 @@ ol {
   scroll-margin-top: 1rem;
 }
 .incident:target {
-  box-shadow: inset 3px 0 var(--console-purple);
+  outline: 2px solid var(--console-purple);
+  outline-offset: 2px;
 }
 h3 {
   margin: 0;
@@ -297,7 +304,6 @@ footer a {
 }
 
 .snapshot-warning {
-  border-left: 3px solid var(--attention);
   background: var(--attention-surface);
   color: var(--attention);
   padding: 0.75rem 1rem;

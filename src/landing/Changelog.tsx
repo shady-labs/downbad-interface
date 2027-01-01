@@ -3,6 +3,32 @@ export function Changelog() {
     <>
       <p>{'What’s new in pninefive'}</p>
       <section>
+        <h2>2 Jan 2027 · Clearer pages and controls</h2>
+        <p>
+          Each page has one main action, with secondary and quieter actions
+          beside it. Cards and buttons drop their outlines for a small pixel
+          shadow, and the current tab, filter or range is marked in teal. Choose
+          Night, System or Light from your profile menu at the bottom of the
+          sidebar.
+        </p>
+        <p>
+          Status history turns coral only when most checks in an interval
+          failed; a few failures show purple. Scheduled jobs show when a missed
+          heartbeat became overdue.
+        </p>
+      </section>
+      <section>
+        <h2>1 Jan 2027 · Sign in with your email</h2>
+        <p>
+          Enter your email on either sign-in tab and choose Email me a link. The
+          link works once for 15 minutes: a new address creates an account, one
+          you have added signs you in. There is still no password. Add or change
+          your address under Settings → Account → Sign-in methods; the last way
+          to sign in can’t be removed. Administrator access still needs a
+          passkey. <a href="/docs#account">Set up your workspace</a>.
+        </p>
+      </section>
+      <section>
         <h2>31 Dec 2026 · Show server stats on your website</h2>
         <p>
           Embed a live widget with one server’s CPU, memory, disk or network
@@ -20,8 +46,8 @@ export function Changelog() {
           Invite teammates to your organization. Open Members &amp; invitations
           in the sidebar, choose Invite, enter their email and pick Admin or
           Member. Members open only the projects you choose. Each link works
-          once, expires in 7 days and shares nothing until they accept with a
-          passkey.
+          once, expires in 7 days and shares nothing until they sign in and
+          accept.
         </p>
         <p>
           Existing workspaces already belong to your own organization, with you

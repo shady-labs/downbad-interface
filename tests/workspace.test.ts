@@ -934,7 +934,7 @@ type AlertModules =
   typeof import('../src/pages/dashboard/alerts/AlertEditor.tsx') &
     typeof import('../src/pages/dashboard/alerts/EmailAlerts.tsx') &
     typeof import('../src/pages/dashboard/alerts/alertIdentity.ts');
-const { alertOrigin, sameTarget, sourceName, testOutcome } =
+const { alertOrigin, deliveryChannel, sameTarget, sourceName, testOutcome } =
   await importBundle<AlertModules>(`
   export * from './src/pages/dashboard/alerts/AlertEditor.tsx';
   export * from './src/pages/dashboard/alerts/EmailAlerts.tsx';
@@ -961,6 +961,21 @@ test('alert review keeps an exact source and rejects missing or retargeted selec
   assert.ok(!sameTarget(before, { ...before, target: 'https://two.example/' }));
   assert.ok(!sameTarget(before, { ...before, region: 'bom1' }));
   assert.ok(!sameTarget(before, undefined));
+});
+
+test('a new alert opens the webhook form when email is off, never an empty choice', () => {
+  const base = { chosen: undefined, editing: false, wide: false };
+  assert.equal(deliveryChannel({ ...base, emailOff: true }), 'webhook');
+  assert.equal(deliveryChannel({ ...base, emailOff: false }), undefined);
+  // A webhook for every server still waits for its scope review.
+  assert.equal(
+    deliveryChannel({ ...base, emailOff: true, wide: true }),
+    undefined,
+  );
+  assert.equal(
+    deliveryChannel({ ...base, emailOff: true, chosen: 'email' }),
+    'email',
+  );
 });
 
 test('private selectors distinguish repeated names without exposing query values or credentials', () => {

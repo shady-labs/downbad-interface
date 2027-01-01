@@ -1,3 +1,5 @@
+import { StatusBadge } from '../../../components/StatusBadge.tsx';
+import { DataTable } from '../../../components/DataTable.tsx';
 import { exactTime } from '../../../shared/time.ts';
 import { ObservedAt } from '../../../components/ObservedAt.tsx';
 import {
@@ -9,6 +11,7 @@ import {
   isProbeRegion,
   probeRegionName,
   secondaryRegions,
+  everyLabel,
 } from '../../../shared/monitoring.ts';
 import { DiagnosticCopy } from '../../../components/DiagnosticCopy.tsx';
 import {
@@ -34,10 +37,17 @@ import type {
 } from '../../../shared/contracts.ts';
 import type { Request } from '../../../shared/http.ts';
 import { useResource } from '../../../shared/useResource.ts';
-import { Loading, Pill } from '../../../ui/feedback.tsx';
-import { Table } from '../../../components/layout.tsx';
+import { Loading } from '../../../ui/feedback.tsx';
+
 import { Button } from '../../../ui/shadcn/button.tsx';
 import { NativeSelect } from '../../../ui/shadcn/input.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
+import { Card, CardTitle } from '../../../ui/shadcn/card.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  DisclosureTrigger,
+} from '../../../ui/shadcn/collapsible.tsx';
 
 const spans = ['Live', '1h', '6h', '24h', '7d', '30d', '90d'];
 const ms = (n?: number | null) => (n == null ? '—' : n + ' ms');
@@ -83,6 +93,13 @@ function readings(checks: Check[], type: Monitor['type']): Point[] {
     .reverse()
     .map((c) => reading(c, type, peak));
 }
+// A reading in its signal colour; healthy readings keep the text colour.
+const stateInk: Record<string, string> = {
+  down: 'text-destructive',
+  degraded: 'text-attention',
+  stale: 'text-attention',
+};
+
 export function CheckStrip({
   checks,
   type,
@@ -212,19 +229,25 @@ function HttpTimings({ check }: { check: Check }) {
     ['First byte from start', timings.firstByteMs],
   ] as const;
   return (
-    <details className="col-span-full min-w-0 border-t border-line px-4 text-[.875rem]">
-      <summary>HTTP timings</summary>
-      <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3 pb-4">
-        {fields.map(([label, value]) => (
-          <div key={label}>
-            <dt className="text-muted">{label}</dt>
-            <dd className="m-0 font-[600]">
-              {value === null ? 'Unavailable' : ms(value)}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </details>
+    <Collapsible className="col-span-full min-w-0 border-t border-line px-4 text-[.875rem]">
+      <DisclosureTrigger>HTTP timings</DisclosureTrigger>
+      <CollapsibleContent
+        forceMount
+        className="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3 pb-4 data-[state=closed]:hidden"
+        asChild
+      >
+        <dl>
+          {fields.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-muted">{label}</dt>
+              <dd className="m-0 font-[600]">
+                {value === null ? 'Unavailable' : ms(value)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
 
@@ -259,7 +282,7 @@ function RegionObservation({
       {note ?? (
         <>
           {latest?.latency != null && ms(latest.latency)}{' '}
-          {latest && <Pill state={latest.state} />}
+          {latest && <StatusBadge state={latest.state} />}
         </>
       )}{' '}
       {source.checkedAt !== null && <ObservedAt at={source.checkedAt} />}
@@ -270,43 +293,45 @@ function RegionObservation({
 function CommunityEvidence({ source }: { source: RegionHistory }) {
   const facts = source.website;
   return (
-    <details className="min-w-0">
-      <summary>Provisional website observations</summary>
-      <p className="hint">
-        An invited community probe reported these measurements. Review any
-        suspected issue using a managed check.
-      </p>
-      {facts ? (
-        <dl className="grid gap-1 m-0 [&_dd]:m-0">
-          <dt>Observed</dt>
-          <dd>{exactTime(facts.at)}</dd>
-          <dt>Certificate valid until</dt>
-          <dd>{exactTime(facts.validUntil)}</dd>
-          <dt>Negotiated TLS</dt>
-          <dd>{facts.tls}</dd>
-          <dt>Headers present</dt>
-          <dd>
-            {[
-              facts.hsts && 'HSTS',
-              facts.csp && 'CSP',
-              facts.nosniff && 'X-Content-Type-Options',
-            ]
-              .filter(Boolean)
-              .join(', ') || 'None of the sampled headers'}
-          </dd>
-          <dt>DNS comparison data</dt>
-          <dd>
-            {!facts.dnsObserved
-              ? 'Unavailable'
-              : facts.dnsChanged
-                ? 'Changed since the previous Delhi reading'
-                : 'Observed'}
-          </dd>
-        </dl>
-      ) : (
-        <p>Waiting for a qualifying HTTPS check.</p>
-      )}
-    </details>
+    <Collapsible className="min-w-0">
+      <DisclosureTrigger>Provisional website observations</DisclosureTrigger>
+      <CollapsibleContent>
+        <p className="hint">
+          An invited community probe reported these measurements. Review any
+          suspected issue using a managed check.
+        </p>
+        {facts ? (
+          <dl className="grid gap-1 m-0 [&_dd]:m-0">
+            <dt>Observed</dt>
+            <dd>{exactTime(facts.at)}</dd>
+            <dt>Certificate valid until</dt>
+            <dd>{exactTime(facts.validUntil)}</dd>
+            <dt>Negotiated TLS</dt>
+            <dd>{facts.tls}</dd>
+            <dt>Headers present</dt>
+            <dd>
+              {[
+                facts.hsts && 'HSTS',
+                facts.csp && 'CSP',
+                facts.nosniff && 'X-Content-Type-Options',
+              ]
+                .filter(Boolean)
+                .join(', ') || 'None of the sampled headers'}
+            </dd>
+            <dt>DNS comparison data</dt>
+            <dd>
+              {!facts.dnsObserved
+                ? 'Unavailable'
+                : facts.dnsChanged
+                  ? 'Changed since the previous Delhi reading'
+                  : 'Observed'}
+            </dd>
+          </dl>
+        ) : (
+          <p>Waiting for a qualifying HTTPS check.</p>
+        )}
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
 
@@ -389,7 +414,10 @@ function CompareRegions({
                 key={span}
                 points={points}
                 label={location + ' response history'}
-                className="my-2 h-14"
+                className={
+                  'my-2 h-14' +
+                  (source.region === regions.primary ? '' : ' plot-compare')
+                }
               />
             )}
           </section>
@@ -540,6 +568,8 @@ export function CheckHistory({
   const retry = retryLabel(item);
   const heartbeat = demo ? item.checkedAt : item.lastHeartbeatAt;
   const due = heartbeat ?? (heartbeat === null ? item.createdAt : undefined);
+  const nextDue = due ? due + item.intervalSeconds * 1000 : 0;
+  const overdue = nextDue > 0 && nextDue < Date.now();
   const last = probeEvidence(latest);
   const degraded = item.type === 'http' && latest?.state === 'degraded';
   const threshold =
@@ -558,17 +588,25 @@ export function CheckHistory({
   return (
     <>
       {item.type === 'http' && item.coverageGap && (
-        <p role="status">
-          Primary coverage gap · {exactTime(item.coverageGap)}. Showing earlier
-          observations.
-        </p>
+        <Alert variant="attention" role="status">
+          <AlertDescription>
+            Primary coverage gap · {exactTime(item.coverageGap)}. Showing
+            earlier observations.
+          </AlertDescription>
+        </Alert>
       )}
-      <section className="card observation" aria-label="Latest observation">
+      <Card
+        role="region"
+        className="observation gap-0 py-0"
+        aria-label="Latest observation"
+      >
         <div>
           <small>Monitor status</small>
           <strong>
-            <Pill state={checkState(item)} />{' '}
-            {last.httpStatus ? 'HTTP ' + last.httpStatus : latest?.detail}
+            <StatusBadge state={checkState(item)} />{' '}
+            <span className={stateInk[checkState(item)]}>
+              {last.httpStatus ? 'HTTP ' + last.httpStatus : latest?.detail}
+            </span>
           </strong>
           {retry && <small>{retry}</small>}
         </div>
@@ -585,13 +623,14 @@ export function CheckHistory({
               </strong>
             </div>
             <div>
-              <small>Expected every {item.intervalSeconds}s</small>
-              <strong>
+              <small>Expected {everyLabel(item.intervalSeconds)}</small>
+              {/* A due time in the past is a missed heartbeat, not a next one. */}
+              <strong className={overdue ? 'text-destructive' : undefined}>
                 {item.paused
                   ? 'Paused'
-                  : due
-                    ? 'Next due · ' +
-                      exactTime(due + item.intervalSeconds * 1000)
+                  : nextDue
+                    ? (overdue ? 'Overdue since ' : 'Next due · ') +
+                      exactTime(nextDue)
                     : 'Due time unavailable'}
               </strong>
             </div>
@@ -601,13 +640,15 @@ export function CheckHistory({
             <div>
               <small>{tcp ? 'TCP connection time' : 'Response time'}</small>
               <strong>
-                {last.durationMs != null
-                  ? ms(last.durationMs)
-                  : !latest
-                    ? 'Waiting for first check'
-                    : latest.state === 'down'
-                      ? 'No response'
-                      : 'Not measured'}{' '}
+                {last.durationMs != null ? (
+                  ms(last.durationMs)
+                ) : !latest ? (
+                  'Waiting for first check'
+                ) : latest.state === 'down' ? (
+                  <span className="text-destructive">No response</span>
+                ) : (
+                  'Not measured'
+                )}{' '}
                 {latest && <ObservedAt at={latest.time} />}
               </strong>
             </div>
@@ -636,7 +677,7 @@ export function CheckHistory({
           </>
         )}
         {item.type === 'http' && latest && <HttpTimings check={latest} />}
-      </section>
+      </Card>
       {degraded && (
         <p className="hint">
           {last.reason === 'Unknown'
@@ -646,18 +687,22 @@ export function CheckHistory({
         </p>
       )}
       {checkState(item) === 'stale' && !!item.checkedAt && (
-        <p role="status">Overdue · Showing the last available observation.</p>
+        <Alert variant="attention" role="status">
+          <AlertDescription>
+            Overdue · Showing the last available observation.
+          </AlertDescription>
+        </Alert>
       )}
-      <section className="card card-body history-panel">
+      <Card className="history-panel p-4">
         <div className="history-heading">
           <div>
-            <h2 className="card-title">
+            <CardTitle>
               {job
                 ? 'Heartbeat history'
                 : tcp
                   ? 'Connection history'
                   : 'Response history'}
-            </h2>
+            </CardTitle>
             <small>
               {demo ? 'Simulated · ' : ''}
               {item.paused ? 'Paused · ' : ''}
@@ -716,14 +761,16 @@ export function CheckHistory({
           </div>
         </div>
         {error && (
-          <p role="alert">
-            {data
-              ? 'Showing previous history. Refresh failed.'
-              : 'History unavailable.'}{' '}
-            <Button variant="secondary" size="sm" onClick={refresh}>
-              Retry history
-            </Button>
-          </p>
+          <Alert variant="destructive" role="alert">
+            <AlertDescription className="flex flex-wrap items-center gap-2">
+              {data
+                ? 'Showing previous history. Refresh failed.'
+                : 'History unavailable.'}
+              <Button variant="secondary" size="sm" onClick={refresh}>
+                Retry history
+              </Button>
+            </AlertDescription>
+          </Alert>
         )}
         {!error && data?.span !== span && (
           <Loading inline label="Loading checks…" />
@@ -770,70 +817,74 @@ export function CheckHistory({
               </small>
             )}
             {deployments.error && (
-              <small role="alert">
-                Deployment history unavailable or stale.
-              </small>
+              <Alert variant="destructive" role="alert">
+                <AlertDescription>
+                  Deployment history unavailable or stale.
+                </AlertDescription>
+              </Alert>
             )}
             <small className="history-legend">
               <span>Operational</span>
               <span>Degraded</span>
               <span>Down</span>
             </small>
-            <details>
-              <summary>Details</summary>
-              {!delhi && item.type === 'http' && latest && !degraded && (
-                <p className="hint">{threshold}</p>
-              )}
-              {failure && (
-                <small>
-                  Latest failure in these checks · {exactTime(failure.time)}{' '}
-                  {failure.detail}
-                </small>
-              )}
-              {!delhi && (
-                <div className="actions">
-                  <DiagnosticCopy
-                    label="Copy latest checks for AI"
-                    report={monitorReport(
-                      item,
-                      view === 'primary' ? observations : checks,
-                      visibleEvents,
-                    )}
-                  />
-                </div>
-              )}
-              <small>
-                {job ? 'Heartbeat statistics' : 'Statistics & percentiles'} ·{' '}
-                {span}
-              </small>
-              <dl className="grid grid-cols-[repeat(4,minmax(0,1fr))] gap-px mx-0 my-4 [border:1px_solid_var(--line)] bg-line below-32rem:grid-cols-[repeat(2,minmax(0,1fr))]">
-                {Object.entries({
-                  [delhi ? 'Success rate' : 'Uptime']: uptime(
-                    s.passing,
-                    s.total,
-                  ),
-                  Passing: s.passing,
-                  Failed: s.total - s.passing,
-                  ...(job
-                    ? {}
-                    : {
-                        Avg: ms(s.average),
-                        Min: ms(s.min),
-                        Max: ms(s.max),
-                        P95: ms(s.p95),
-                        P99: ms(s.p99),
-                      }),
-                }).map(([label, value]) => (
-                  <div key={label} className="p-[.55rem] bg-panel">
-                    <dt className="text-[.72rem] text-muted">{label}</dt>
-                    <dd className="m-0 font-[600]">{value}</dd>
+            <Collapsible className="border-t border-line">
+              <DisclosureTrigger>Details</DisclosureTrigger>
+              <CollapsibleContent>
+                {!delhi && item.type === 'http' && latest && !degraded && (
+                  <p className="hint">{threshold}</p>
+                )}
+                {failure && (
+                  <small>
+                    Latest failure in these checks · {exactTime(failure.time)}{' '}
+                    {failure.detail}
+                  </small>
+                )}
+                {!delhi && (
+                  <div className="actions">
+                    <DiagnosticCopy
+                      label="Copy latest checks for AI"
+                      report={monitorReport(
+                        item,
+                        view === 'primary' ? observations : checks,
+                        visibleEvents,
+                      )}
+                    />
                   </div>
-                ))}
-              </dl>
-            </details>
+                )}
+                <small>
+                  {job ? 'Heartbeat statistics' : 'Statistics & percentiles'} ·{' '}
+                  {span}
+                </small>
+                <dl className="grid grid-cols-[repeat(4,minmax(0,1fr))] gap-px mx-0 my-4 [border:1px_solid_var(--line)] bg-line below-32rem:grid-cols-[repeat(2,minmax(0,1fr))]">
+                  {Object.entries({
+                    [delhi ? 'Success rate' : 'Uptime']: uptime(
+                      s.passing,
+                      s.total,
+                    ),
+                    Passing: s.passing,
+                    Failed: s.total - s.passing,
+                    ...(job
+                      ? {}
+                      : {
+                          Avg: ms(s.average),
+                          Min: ms(s.min),
+                          Max: ms(s.max),
+                          P95: ms(s.p95),
+                          P99: ms(s.p99),
+                        }),
+                  }).map(([label, value]) => (
+                    <div key={label} className="p-[.55rem] bg-panel">
+                      <dt className="text-[.72rem] text-muted">{label}</dt>
+                      <dd className="m-0 font-[600]">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </CollapsibleContent>
+            </Collapsible>
           </>
         )}
-      </section>
+      </Card>
       <div className={compare ? '' : 'monitor-columns'}>
         {!compare && (
           <div>
@@ -843,14 +894,14 @@ export function CheckHistory({
               </small>
             )}
             {data && (
-              <Table
+              <DataTable
                 title={job ? 'Latest heartbeat results' : 'Latest checks'}
                 columns={['Time', 'Status', 'Result']}
                 rows={checks.slice(0, all ? 24 : 3).map((c, i) => ({
                   id: c.time + ':' + i,
                   cells: [
                     <time title={exactTime(c.time)}>{exactTime(c.time)}</time>,
-                    <Pill state={c.state} />,
+                    <StatusBadge state={c.state} />,
                     [
                       c.detail || (c.httpStatus && 'HTTP ' + c.httpStatus),
                       !job &&
@@ -864,7 +915,7 @@ export function CheckHistory({
               />
             )}
             {checks.length > 3 && (
-              <Button variant="ghost" onClick={() => showAll(!all)}>
+              <Button variant="tertiary" onClick={() => showAll(!all)}>
                 {all ? 'Show fewer' : 'Show all ' + checks.length + ' checks'}
               </Button>
             )}

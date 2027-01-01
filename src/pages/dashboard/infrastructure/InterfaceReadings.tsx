@@ -1,4 +1,10 @@
+import type { ReactNode } from 'react';
 import { usageTone } from '../../../ui/BlockGraph.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  DisclosureTrigger,
+} from '../../../ui/shadcn/collapsible.tsx';
 import type {
   InterfaceSample,
   ServerSample,
@@ -77,9 +83,9 @@ export function InterfaceReadings({
       Math.max(data.incoming, data.outgoing) >= data.capacity * 0.9,
   );
   return (
-    <div className="service-stack [overflow-wrap:anywhere]">
-      <details>
-        <summary>
+    <ServicePanel
+      summary={
+        <>
           <strong>Network interfaces</strong>
           <span>
             {!current
@@ -88,56 +94,79 @@ export function InterfaceReadings({
                 ? 'High utilization'
                 : 'Latest report'}
           </span>
-        </summary>
-        <ul className="list-none p-0 m-0">
-          {rows.map(({ item, data }) => (
-            <li
-              key={item.slot}
-              className="grid grid-cols-[repeat(3,minmax(0,1fr))] below-600px:grid-cols-[minmax(0,1fr)] gap-2 p-3 [border-bottom:1px_solid_var(--line)]"
-            >
-              <div>
-                <strong>Slot {item.slot}</strong>
-                {data && (
-                  <div className="hint">
-                    {data.capacity
-                      ? rate(data.capacity) + ' capacity'
-                      : 'Capacity unknown'}
-                  </div>
-                )}
-              </div>
-              {data ? (
-                <>
-                  <Direction
-                    label="In"
-                    value={data.incoming}
-                    capacity={data.capacity}
-                  />
-                  <Direction
-                    label="Out"
-                    value={data.outgoing}
-                    capacity={data.capacity}
-                  />
-                </>
-              ) : (
-                <span className="hint col-span-full">
-                  {!current
-                    ? 'Data stale'
-                    : item.state === 'ok'
-                      ? 'Rates unavailable'
-                      : status[item.state]}
-                </span>
+        </>
+      }
+    >
+      <ul className="list-none p-0 m-0">
+        {rows.map(({ item, data }) => (
+          <li
+            key={item.slot}
+            className="grid grid-cols-[repeat(3,minmax(0,1fr))] below-600px:grid-cols-[minmax(0,1fr)] gap-2 p-3 [border-bottom:1px_solid_var(--line)]"
+          >
+            <div>
+              <strong>Slot {item.slot}</strong>
+              {data && (
+                <div className="hint">
+                  {data.capacity
+                    ? rate(data.capacity) + ' capacity'
+                    : 'Capacity unknown'}
+                </div>
               )}
-            </li>
-          ))}
-        </ul>
-        <p className="hint p-3">
-          {high &&
-            'Check the configured speed and look for sustained traffic before changing capacity. '}
-          <a className="link-inline" href="/docs#network-interfaces">
-            Interface setup
-          </a>
-        </p>
-      </details>
-    </div>
+            </div>
+            {data ? (
+              <>
+                <Direction
+                  label="In"
+                  value={data.incoming}
+                  capacity={data.capacity}
+                />
+                <Direction
+                  label="Out"
+                  value={data.outgoing}
+                  capacity={data.capacity}
+                />
+              </>
+            ) : (
+              <span className="hint col-span-full">
+                {!current
+                  ? 'Data stale'
+                  : item.state === 'ok'
+                    ? 'Rates unavailable'
+                    : status[item.state]}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className="hint p-3">
+        {high &&
+          'Check the configured speed and look for sustained traffic before changing capacity. '}
+        <a className="link-inline" href="/docs#network-interfaces">
+          Interface setup
+        </a>
+      </p>
+    </ServicePanel>
+  );
+}
+
+// One collapsible panel under the telemetry: network interfaces, Docker and
+// private checks. The content stays mounted while closed so the readings
+// render with the page and keep their place between reports.
+export function ServicePanel({
+  summary,
+  children,
+}: {
+  summary: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <Collapsible className="mt-2 bg-panel [overflow-wrap:anywhere]">
+      <DisclosureTrigger className="w-full justify-between px-3">
+        {summary}
+      </DisclosureTrigger>
+      <CollapsibleContent forceMount className="data-[state=closed]:hidden">
+        {children}
+      </CollapsibleContent>
+    </Collapsible>
   );
 }

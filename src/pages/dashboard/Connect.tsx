@@ -9,7 +9,6 @@ import type {
   List,
   Server,
 } from '../../shared/contracts.ts';
-import { Dropdown, Option } from '../../ui/controls.tsx';
 import { HttpError, machineProof, type Request } from '../../shared/http.ts';
 import { ThemeButton } from '../../components/ThemeToggle.tsx';
 import { useResource } from '../../shared/useResource.ts';
@@ -22,7 +21,10 @@ import {
 } from '../../shared/connection.ts';
 import { Button } from '../../ui/shadcn/button.tsx';
 import { AccessState } from '../../components/AccessState.tsx';
-import { Input } from '../../ui/shadcn/input.tsx';
+import { Input, NativeSelect } from '../../ui/shadcn/input.tsx';
+import { Alert, AlertDescription } from '../../ui/shadcn/alert.tsx';
+import { Card } from '../../ui/shadcn/card.tsx';
+import { ToggleGroup, ToggleGroupItem } from '../../ui/shadcn/toggle-group.tsx';
 
 const progress = {
   approved: 'Approved. Waiting for your installer…',
@@ -88,15 +90,18 @@ export default function Connect({
         <Brand />
         <ThemeButton />
       </div>
-      <section className="card card-body">
+      <Card>
         {id ? (
           <Review key={id} id={id} account={account} request={request} />
         ) : (
-          <p role="alert">
-            Invalid setup link. Open the complete link from your own installer.
-          </p>
+          <Alert variant="destructive" role="alert">
+            <AlertDescription>
+              Invalid setup link. Open the complete link from your own
+              installer.
+            </AlertDescription>
+          </Alert>
         )}
-      </section>
+      </Card>
     </main>
   );
 }
@@ -307,7 +312,9 @@ function Review({
     return (
       <>
         <h1>Installation denied.</h1>
-        <a href="/app">Return to dashboard</a>
+        <Button asChild variant="secondary" className="justify-self-start">
+          <a href="/app">Return to dashboard</a>
+        </Button>
       </>
     );
   if (expired || error)
@@ -315,11 +322,13 @@ function Review({
       <>
         <h1>{expired ? 'Setup expired.' : 'Setup unavailable.'}</h1>
         {lastStage && <p>Last update · {lastStage}</p>}
-        <p role="alert">
-          {stage
-            ? 'Check this machine in Servers. Restart setup only if the registration expired before it was claimed.'
-            : 'Check Servers in the selected project before retrying on the intended host. An existing URL check alone does not confirm installation.'}
-        </p>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>
+            {stage
+              ? 'Check this machine in Servers. Restart setup only if the registration expired before it was claimed.'
+              : 'Check Servers in the selected project before retrying on the intended host. An existing URL check alone does not confirm installation.'}
+          </AlertDescription>
+        </Alert>
         <div className="actions">
           {data?.name && !data.serverId ? (
             <FindServer api={api} name={data.name} />
@@ -345,10 +354,12 @@ function Review({
           Registration did not finish for <strong>{data.name}</strong> in{' '}
           {account.workspace.name}.
         </p>
-        <p role="alert">
-          Check for an existing server with this machine name in Servers. If
-          registered, check its service and keep the existing history.
-        </p>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>
+            Check for an existing server with this machine name in Servers. If
+            registered, check its service and keep the existing history.
+          </AlertDescription>
+        </Alert>
         {data.name && <FindServer api={api} name={data.name} />}
       </>
     );
@@ -384,9 +395,12 @@ function Review({
             {c ? (
               <CoverageResult coverage={c} review={!!issue} />
             ) : (
-              <p role="alert">
-                Uptime setup unconfirmed. Review linked monitors on the server.
-              </p>
+              <Alert variant="attention" role="alert">
+                <AlertDescription>
+                  Uptime setup unconfirmed. Review linked monitors on the
+                  server.
+                </AlertDescription>
+              </Alert>
             )}
           </>
         )}
@@ -432,7 +446,9 @@ function Review({
           Keep the installer open until the first report arrives. If
           interrupted, check the existing server before starting again.
         </p>
-        <a href={destination}>Check Servers</a>
+        <Button asChild variant="secondary" className="justify-self-start">
+          <a href={destination}>Check Servers</a>
+        </Button>
       </>
     );
   return (
@@ -452,18 +468,18 @@ function Review({
         </div>
         <div className={detail}>
           Workspace
-          <Dropdown
+          <NativeSelect
             aria-label="Workspace"
             value={workspace}
             disabled={busy}
-            onValueChange={select}
+            onChange={(event) => void select(event.target.value)}
           >
             {account.workspaces.map((item) => (
-              <Option key={item.slug} value={item.slug}>
+              <option key={item.slug} value={item.slug}>
                 {item.name} · {item.slug}
-              </Option>
+              </option>
             ))}
-          </Dropdown>
+          </NativeSelect>
         </div>
       </div>
       <p>
@@ -479,10 +495,12 @@ function Review({
         }}
       >
         {reconfirm && (
-          <p role="status">
-            Project changed. Your previous choices and any typed endpoint were
-            cleared. Review the destination and confirm coverage again.
-          </p>
+          <Alert variant="attention" role="status">
+            <AlertDescription>
+              Project changed. Your previous choices and any typed endpoint were
+              cleared. Review the destination and confirm coverage again.
+            </AlertDescription>
+          </Alert>
         )}
         {reconfirm && data.monitorTarget && (
           <Button type="button" variant="secondary" onClick={confirmChoice}>
@@ -490,40 +508,25 @@ function Review({
           </Button>
         )}
         {!data.monitorTarget && (
-          <div
-            className="coverage-options"
-            role="group"
+          <ToggleGroup
+            type="single"
             aria-label="Monitoring coverage"
+            disabled={busy}
+            value={both ? 'both' : reconfirm ? '' : 'server'}
+            onValueChange={(next) => {
+              if (!next) return;
+              confirmChoice();
+              setBoth(next === 'both');
+              setFailure('');
+            }}
           >
-            <Button
-              variant="secondary"
-              size="sm"
-              type="button"
-              disabled={busy}
-              aria-pressed={!reconfirm && !both}
-              onClick={() => {
-                confirmChoice();
-                setBoth(false);
-                setFailure('');
-              }}
-            >
+            <ToggleGroupItem value="server" className="whitespace-normal">
               Server only
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              type="button"
-              disabled={busy}
-              aria-pressed={both}
-              onClick={() => {
-                confirmChoice();
-                setBoth(true);
-                setFailure('');
-              }}
-            >
+            </ToggleGroupItem>
+            <ToggleGroupItem value="both" className="whitespace-normal">
               Server + public check
-            </Button>
-          </div>
+            </ToggleGroupItem>
+          </ToggleGroup>
         )}
         {combined && (
           <Endpoint
@@ -533,7 +536,11 @@ function Review({
             pilot={!!account.workspace.pilot}
           />
         )}
-        {failure && <p role="alert">{failure}</p>}
+        {failure && (
+          <Alert variant="destructive" role="alert">
+            <AlertDescription>{failure}</AlertDescription>
+          </Alert>
+        )}
         {automatic ? (
           <p className="hint">
             Your browser may request local network access to verify this

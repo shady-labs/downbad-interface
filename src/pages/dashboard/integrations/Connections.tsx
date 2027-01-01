@@ -1,6 +1,8 @@
+import { Switch } from '../../../ui/shadcn/switch.tsx';
+import { StatusBadge } from '../../../components/StatusBadge.tsx';
+import { DataTable } from '../../../components/DataTable.tsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Loading, Pill } from '../../../ui/feedback.tsx';
-import { Table } from '../../../components/layout.tsx';
+import { Loading } from '../../../ui/feedback.tsx';
 import { time } from '../../../shared/time.ts';
 import type {
   ConnectionRequest,
@@ -11,6 +13,9 @@ import { useResource } from '../../../shared/useResource.ts';
 import { checkGrant, validID } from '../../../shared/connection.ts';
 import { Button } from '../../../ui/shadcn/button.tsx';
 import { Input } from '../../../ui/shadcn/input.tsx';
+import { Label } from '../../../ui/shadcn/label.tsx';
+import { Card, CardTitle } from '../../../ui/shadcn/card.tsx';
+import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
 
 export const scopeList =
   'flex flex-wrap gap-1 [&_code]:[font:500_.75rem_var(--mono)] [&_code]:bg-surface [&_code]:border [&_code]:border-line [&_code]:p-[.15rem_.35rem]';
@@ -37,8 +42,14 @@ const clientCopy = {
     title: 'Connected assistants',
     login: 'downbad login --mcp',
     what: 'an assistant',
+    empty: 'No assistant is connected yet.',
   },
-  cli: { title: 'Signed-in CLIs', login: 'downbad login', what: 'the CLI' },
+  cli: {
+    title: 'Signed-in CLIs',
+    login: 'downbad login',
+    what: 'the CLI',
+    empty: 'No CLI is signed in yet.',
+  },
 };
 
 export function Connections({
@@ -57,24 +68,35 @@ export function Connections({
   const active = (k: DeveloperKey) => !k.revoked && k.expires > now;
   return (
     <>
-      <p className="hint">
-        Run <code>{copy.login}</code> to connect {copy.what}, then open the link
-        from your own terminal. Active credentials ·{' '}
-        {keys.filter(active).length} / 25, shared with{' '}
-        <a href="#developers?api">script keys</a>.
-      </p>
-      {clients.some((k) => !active(k)) && (
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-pressed={history}
-          onClick={() => showHistory(!history)}
-        >
-          {history ? 'Active only' : 'Show inactive clients'}
-        </Button>
-      )}
-      <Table
+      <DataTable
         title={copy.title}
+        empty={copy.empty}
+        description={
+          <p>
+            Run{' '}
+            <code className="rounded-(--radius-control) bg-surface px-1.5 py-0.5 text-text">
+              {copy.login}
+            </code>{' '}
+            to connect {copy.what}, then open the link from your own terminal.
+            Active credentials{' '}
+            <span className="text-text tabular-nums">
+              {keys.filter(active).length} / 25
+            </span>
+            , shared with{' '}
+            <a className="link-inline" href="#developers?api">
+              script keys
+            </a>
+            .
+          </p>
+        }
+        action={
+          clients.some((k) => !active(k)) && (
+            <Label className="w-fit cursor-pointer font-normal text-muted">
+              <Switch checked={history} onCheckedChange={showHistory} />
+              Show inactive
+            </Label>
+          )
+        }
         columns={['Client', 'Permissions', 'Last used', 'Expires', 'Actions']}
         rows={clients
           .filter((k) => history || active(k))
@@ -98,7 +120,9 @@ export function Connections({
               </>,
               time(k.expires),
               k.revoked || k.expires <= Date.now() ? (
-                <Pill state="paused">{k.revoked ? 'Revoked' : 'Expired'}</Pill>
+                <StatusBadge state="paused">
+                  {k.revoked ? 'Revoked' : 'Expired'}
+                </StatusBadge>
               ) : (
                 <Button variant="danger" size="sm" onClick={() => revoke(k)}>
                   Revoke grant
@@ -194,19 +218,23 @@ export function Consent({
   }
   if (expired || (hasSnapshot && data === null))
     return (
-      <p role="alert">
-        This link expired or is unavailable. Start a new request in your
-        terminal and open the new link.
-      </p>
+      <Alert variant="destructive" role="alert">
+        <AlertDescription>
+          This link expired or is unavailable. Start a new request in your
+          terminal and open the new link.
+        </AlertDescription>
+      </Alert>
     );
   if (error)
     return (
-      <p role="alert">
-        Couldn’t load this request.{' '}
-        <Button variant="plain" size="sm" onClick={retry}>
-          Retry
-        </Button>
-      </p>
+      <Alert variant="destructive" role="alert">
+        <AlertDescription className="flex flex-wrap items-center gap-2">
+          Couldn’t load this request.
+          <Button variant="secondary" size="sm" onClick={retry}>
+            Retry
+          </Button>
+        </AlertDescription>
+      </Alert>
     );
   if (!data) return <Loading inline label="Checking connection request…" />;
   if (data.client === 'machine' && data.monitorTarget)
@@ -217,12 +245,12 @@ export function Consent({
     );
   const elevated = data.scopes.filter((s) => !s.endsWith(':read'));
   return (
-    <section className="card card-body dev-tools">
+    <Card className="dev-tools px-5">
       {data.client === 'machine' ? (
         <>
-          <h2>
+          <CardTitle>
             Connect {data.name} to <bdi>{workspaceName}</bdi>?
-          </h2>
+          </CardTitle>
           <small>
             Workspace ID · <bdi>{workspace}</bdi>
           </small>
@@ -250,9 +278,9 @@ export function Consent({
         </>
       ) : (
         <>
-          <h2>
+          <CardTitle>
             Connect {data.client.toUpperCase()} to <bdi>{workspaceName}</bdi>?
-          </h2>
+          </CardTitle>
           <small>
             Workspace ID · <bdi>{workspace}</bdi>
           </small>
@@ -274,7 +302,9 @@ export function Consent({
           </div>
           {elevated.length > 0 && (
             <div className="grid justify-items-start gap-2">
-              <Pill state="attention">Additional permissions</Pill>
+              <StatusBadge state="attention">
+                Additional permissions
+              </StatusBadge>
               <div className={scopeList + ' max-w-none'}>
                 {elevated.map((s) => (
                   <code key={s}>{s}</code>
@@ -295,12 +325,13 @@ export function Consent({
         assistant.
       </p>
       <form
+        className="grid gap-3"
         onSubmit={(event) => {
           event.preventDefault();
           void decide('approve');
         }}
       >
-        <label>
+        <Label className="grid">
           8-character code from your terminal
           <Input
             ref={code}
@@ -312,8 +343,12 @@ export function Consent({
             spellCheck={false}
             disabled={busy}
           />
-        </label>
-        {failure && <p role="alert">{failure}</p>}
+        </Label>
+        {failure && (
+          <Alert variant="destructive" role="alert">
+            <AlertDescription>{failure}</AlertDescription>
+          </Alert>
+        )}
         <div className="actions">
           <Button variant="primary" disabled={busy}>
             {data.client === 'machine'
@@ -330,6 +365,6 @@ export function Consent({
           </Button>
         </div>
       </form>
-    </section>
+    </Card>
   );
 }

@@ -323,7 +323,11 @@ button,
 summary {
   cursor: pointer;
 }
-button {
+/* a.button is a link that reads as a button, like the probe download. */
+button,
+a.button {
+  display: inline-flex;
+  align-items: center;
   background: transparent;
   gap: 9px;
   font-weight: 650;
@@ -334,18 +338,25 @@ button {
   justify-content: center;
   font-size: 13px;
 }
-button:hover {
+:is(button, a.button):hover {
   background: var(--dot);
   border-color: var(--dim);
 }
-button.primary {
+:is(button, a.button).primary {
   background: var(--gold);
   color: var(--action-ink);
-  border-color: var(--gold);
+  border-color: transparent;
   font-weight: 780;
+  text-decoration: none;
+  box-shadow: 3px 3px 0
+    color-mix(in srgb, var(--gold) 30%, var(--shadow-base, var(--edge)));
 }
-button.primary:hover {
+:is(button, a.button).primary:hover {
   background: var(--action-hover);
+}
+:is(button, a.button).primary:active:not(:disabled) {
+  box-shadow: 1px 1px 0
+    color-mix(in srgb, var(--gold) 30%, var(--shadow-base, var(--edge)));
 }
 :focus-visible {
   outline: 2px solid var(--violet);
@@ -447,9 +458,7 @@ nav [aria-current='location'] {
 .eyebrow {
   font-size: 12px;
   gap: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  font-weight: 700;
+  font-weight: 650;
   color: var(--violet);
 }
 .eyebrow i {
@@ -546,8 +555,8 @@ code {
   color: var(--ink);
   font-weight: 650;
 }
+/* Panels carry the pixel shadow alone, like the rest of pninefive. */
 .panel {
-  border: 1px solid var(--line-strong);
   background: var(--panel);
   border-radius: var(--radius-panel);
   box-shadow: var(--glass-shadow);
@@ -1177,6 +1186,7 @@ footer .brand {
 
 .intro .pilot-link {
   display: inline-block;
+  margin-right: 1.25rem;
   font-weight: 700;
   color: var(--violet);
   margin-top: 1rem;

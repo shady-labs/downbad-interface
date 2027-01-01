@@ -5,6 +5,9 @@ import { CopyValue } from '../../components/forms.tsx';
 import { customerProof } from './community.ts';
 import { Button } from '../../ui/shadcn/button.tsx';
 import { Input } from '../../ui/shadcn/input.tsx';
+import { Label } from '../../ui/shadcn/label.tsx';
+import { Alert } from '../../ui/shadcn/alert.tsx';
+import { Card, CardTitle } from '../../ui/shadcn/card.tsx';
 
 export type CustomerProbeChange =
   | {
@@ -54,11 +57,12 @@ export function CustomerProbes({
   const showsEmailForm =
     scope !== 'accepted' && (scope !== 'pending' || !delivery);
   return (
-    <section
-      className="card card-body grid gap-4 min-w-0"
+    <Card
+      role="region"
+      className="grid gap-4 min-w-0 p-4"
       aria-label="Delhi customer beta"
     >
-      <h2 className="card-title">Delhi customer beta</h2>
+      <CardTitle>Delhi customer beta</CardTitle>
       <p>
         The paired host reviews the admitted endpoint. The workspace owner
         controls whether to add Delhi as a comparison. Customer checks require a
@@ -82,9 +86,9 @@ export function CustomerProbes({
             <dd>{scope ?? 'No offer yet'}</dd>
           </dl>
           {scope === 'pending' && (
-            <p role="status">
+            <Alert variant="info" role="status">
               Waiting for the paired host to review the offer.
-            </p>
+            </Alert>
           )}
           {delivery && (
             <p role="status">
@@ -169,7 +173,7 @@ export function CustomerProbes({
           }
         />
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -257,7 +261,7 @@ function AdmitEndpoint({
         }
       }}
     >
-      <label>
+      <Label className="grid items-stretch">
         Workspace ID
         <Input
           required
@@ -269,8 +273,8 @@ function AdmitEndpoint({
             setWarning('');
           }}
         />
-      </label>
-      <label>
+      </Label>
+      <Label className="grid items-stretch">
         Public HTTPS health URL
         <Input
           type="url"
@@ -283,8 +287,12 @@ function AdmitEndpoint({
             setWarning('');
           }}
         />
-      </label>
-      {warning && <p role="alert">{warning}</p>}
+      </Label>
+      {warning && (
+        <Alert variant="destructive" role="alert">
+          {warning}
+        </Alert>
+      )}
       {exact && (
         <>
           <p>

@@ -1,18 +1,32 @@
 import type { Theme } from './contracts.ts';
 
-export function savedTheme(): Theme {
+/** What someone picked: a theme, or System to follow the device. */
+export type ThemeChoice = Theme | 'system';
+
+export function savedThemeChoice(): ThemeChoice {
   try {
-    return globalThis.localStorage?.getItem('overline.theme') === 'light'
-      ? 'light'
-      : 'graphite';
+    const saved = globalThis.localStorage?.getItem('overline.theme');
+    return saved === 'light' || saved === 'system' ? saved : 'graphite';
   } catch {
     return 'graphite';
   }
 }
 
-export function saveTheme(theme: Theme) {
+export const systemThemeQuery = '(prefers-color-scheme: light)';
+
+/** The device's theme; Night unless it asks for light. */
+export const systemTheme = (): Theme =>
+  globalThis.matchMedia?.(systemThemeQuery).matches ? 'light' : 'graphite';
+
+export const resolveTheme = (choice: ThemeChoice): Theme =>
+  choice === 'system' ? systemTheme() : choice;
+
+/** The theme to paint now, with System resolved. */
+export const savedTheme = (): Theme => resolveTheme(savedThemeChoice());
+
+export function saveTheme(choice: ThemeChoice) {
   try {
-    localStorage.setItem('overline.theme', theme);
+    localStorage.setItem('overline.theme', choice);
   } catch {
     /* Keep the current preference for this page only. */
   }

@@ -17,6 +17,9 @@ function percentage(value: number) {
       : value.toFixed(2) + '%';
 }
 
+/** An interval turns coral once more than a tenth of its checks failed. */
+const downBelow = 90;
+
 const utc = (time: number) =>
   new Date(time).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 
@@ -55,8 +58,10 @@ export function History({
           : value === 100
             ? 10
             : Math.max(1, 10 - Math.ceil(10 * Math.sqrt(1 - value / 100))),
+      // Coral means most of an interval failed, not that one check did: a
+      // day at 99.7% reads as attention, with the failures in its tooltip.
       tone:
-        (bin && bin.passing < bin.total) || value === 0
+        value != null && value < downBelow
           ? 'down'
           : bin?.degraded || (value != null && value < 100)
             ? 'degraded'
@@ -133,8 +138,18 @@ export function History({
       {item.monitoringSince != null && (
         <small className="block">
           Monitoring started {utc(item.monitoringSince)}
-          {before > 0 ? ' · ' + before + ' intervals before monitoring' : ''}
-          {missing > 0 ? ' · ' + missing + ' intervals without checks' : ''}
+          {before > 0
+            ? ' · ' +
+              before +
+              (before === 1 ? ' interval' : ' intervals') +
+              ' before monitoring'
+            : ''}
+          {missing > 0
+            ? ' · ' +
+              missing +
+              (missing === 1 ? ' interval' : ' intervals') +
+              ' without checks'
+            : ''}
         </small>
       )}
       <div className="history-scale">

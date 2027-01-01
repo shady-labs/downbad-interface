@@ -1,7 +1,9 @@
+import { StatusBadge } from '../../components/StatusBadge.tsx';
+import { DataTable } from '../../components/DataTable.tsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AdminPilot } from '../../shared/contracts.ts';
-import { Heading, Table } from '../../components/layout.tsx';
-import { Loading, Pill } from '../../ui/feedback.tsx';
+import { Heading } from '../../components/layout.tsx';
+import { Loading } from '../../ui/feedback.tsx';
 import { HttpError, type Request } from '../../shared/http.ts';
 import { useResource } from '../../shared/useResource.ts';
 import {
@@ -17,7 +19,11 @@ import { CustomerProbes, type CustomerProbeChange } from './CustomerProbes.tsx';
 import { ProbeApplications } from './ProbeApplications.tsx';
 import { Button } from '../../ui/shadcn/button.tsx';
 import { Dialog } from '../../ui/shadcn/dialog.tsx';
-import { Input, Textarea } from '../../ui/shadcn/input.tsx';
+import { Textarea } from '../../ui/shadcn/input.tsx';
+import { Label } from '../../ui/shadcn/label.tsx';
+import { Checkbox } from '../../ui/shadcn/checkbox.tsx';
+import { Alert } from '../../ui/shadcn/alert.tsx';
+import { Card, CardTitle } from '../../ui/shadcn/card.tsx';
 
 const states: Record<AdminPilot['state'], string> = {
   empty: 'No participant',
@@ -79,38 +85,36 @@ function CreateInvite({
         if (confirmed && !busy) submit(skipTrial);
       }}
     >
-      <label className="flex items-start gap-2 leading-[1.55]">
-        <Input
-          type="checkbox"
+      <Label className="items-start leading-[1.55]">
+        <Checkbox
           className="mt-1"
           disabled={busy}
           aria-describedby="hosting-mode"
           checked={skipTrial}
-          onChange={(e) => {
-            skip(e.target.checked);
+          onCheckedChange={(checked) => {
+            skip(checked === true);
             confirm(false);
           }}
         />
         Skip trial
-      </label>
+      </Label>
       <p className="metric" id="hosting-mode" role="status">
         {skipTrial
           ? 'Invite this host to run in the background until disconnected. They must agree and approve installation on their computer.'
           : 'The 24-hour trial starts when you create the link. You can offer ongoing hosting during the trial.'}
       </p>
-      <label className="flex items-start gap-2 leading-[1.55]">
-        <Input
-          type="checkbox"
+      <Label className="items-start leading-[1.55]">
+        <Checkbox
           className="mt-1"
           required
           checked={confirmed}
           disabled={busy}
-          onChange={(e) => confirm(e.target.checked)}
+          onCheckedChange={(checked) => confirm(checked === true)}
         />
         I confirmed permission for{' '}
         {skipTrial ? 'ongoing hosting' : 'the 24-hour trial'} and reviewed data
         limits, provider logs and backup retention with the host.
-      </label>
+      </Label>
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="primary" disabled={busy || !confirmed}>
           Create invite
@@ -140,7 +144,7 @@ function Handoff({
         Leaving this page clears it.
       </p>
       {manual && (
-        <label className="min-w-0">
+        <Label className="grid min-w-0 items-stretch">
           Copy this private link manually
           <Textarea
             readOnly
@@ -150,7 +154,7 @@ function Handoff({
             value={link}
             rows={3}
           />
-        </label>
+        </Label>
       )}
       <div className="flex flex-wrap gap-2">
         {!manual && (
@@ -195,16 +199,18 @@ function Activity({ pilot }: { pilot: AdminPilot }) {
         ))}
       </dl>
       {pilot.recent.length > 0 && (
-        <Table
+        <DataTable
           title="Latest readings"
           columns={['Time', 'Outcome', 'First byte', 'Total']}
           rows={pilot.recent.map((r, i) => ({
             id: String(i),
             cells: [
               when(r.at),
-              <Pill state={r.status === 200 ? 'operational' : 'degraded'}>
+              <StatusBadge
+                state={r.status === 200 ? 'operational' : 'degraded'}
+              >
                 {r.status ? 'HTTP ' + r.status : r.error || 'Failed'}
-              </Pill>,
+              </StatusBadge>,
               r.status ? r.firstMs + ' ms' : '—',
               r.totalMs + ' ms',
             ],
@@ -363,17 +369,19 @@ export default function CommunityProbes({ request }: { request: Request }) {
         </Button>
       </Heading>
       <ProbeApplications request={request} />
-      {notice && <p role="status">{notice}</p>}
-      {linkNotice && <p role="status">{linkNotice}</p>}
+      {notice && <Alert role="status">{notice}</Alert>}
+      {linkNotice && <Alert role="status">{linkNotice}</Alert>}
       {error ? (
-        <p role="alert">Pilot status unavailable. Refresh to retry.</p>
+        <Alert variant="destructive" role="alert">
+          Pilot status unavailable. Refresh to retry.
+        </Alert>
       ) : !pilot ? (
         <Loading inline label="Checking pilot…" />
       ) : (
-        <section className="card card-body grid gap-4 grid-cols-[minmax(0,1fr)]">
+        <Card className="grid gap-4 grid-cols-[minmax(0,1fr)] p-4">
           <div className="flex flex-wrap gap-3 items-center">
-            <h2 className="card-title">New Delhi</h2>
-            <Pill
+            <CardTitle>New Delhi</CardTitle>
+            <StatusBadge
               state={
                 pilot.state === 'fresh'
                   ? pilot.recent[0]?.status === 200
@@ -391,7 +399,7 @@ export default function CommunityProbes({ request }: { request: Request }) {
               {states[pilot.state]}
               {pilot.state === 'fresh' &&
                 (pilot.recent[0]?.status === 200 ? ' · HTTP 200' : ' · failed')}
-            </Pill>
+            </StatusBadge>
           </div>
           {pilot.state === 'empty' ? (
             <>
@@ -406,9 +414,9 @@ export default function CommunityProbes({ request }: { request: Request }) {
                   busy={busy}
                 />
               ) : (
-                <p role="status">
+                <Alert variant="attention" role="status">
                   Invites are unavailable until signing is configured.
-                </p>
+                </Alert>
               )}
             </>
           ) : (
@@ -451,10 +459,10 @@ export default function CommunityProbes({ request }: { request: Request }) {
                   </p>
                 ))}
               {pilot.promotionPending && (
-                <p role="status">
+                <Alert variant="info" role="status">
                   Ongoing hosting offered. Ask the host to open their pilot
                   controls before the trial ends.
-                </p>
+                </Alert>
               )}
               {pilot.state === 'review' && (
                 <p>The private link was opened. Waiting for consent.</p>
@@ -483,9 +491,9 @@ export default function CommunityProbes({ request }: { request: Request }) {
                 </p>
               )}
               {!pilot.ready && (
-                <p role="alert">
+                <Alert variant="destructive" role="alert">
                   Signing unavailable. New checks cannot start.
-                </p>
+                </Alert>
               )}
               {(!['invited', 'review', 'setup', 'pairing'].includes(
                 pilot.state,
@@ -531,7 +539,7 @@ export default function CommunityProbes({ request }: { request: Request }) {
               Updated {when(Math.floor(updatedAt / 1000))} · refreshes every 15s
             </span>
           </div>
-        </section>
+        </Card>
       )}
       {pilot && (
         <CustomerProbes

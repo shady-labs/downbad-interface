@@ -45,12 +45,20 @@ export function Documentation() {
         <p>
           {'Open pninefive, choose '}
           <strong>{'Create account'}</strong>
+          {', enter your email and choose '}
+          <strong>{'Email me a link'}</strong>
           {
-            ', enter a workspace name and username, and save your passkey. To return, choose '
+            ', or choose Create with a passkey. The link works once for 15 minutes; open it, then name your workspace and pick a username. To return, enter the same email under '
           }
           <strong>{'Sign in'}</strong>
+          {'. You can also choose '}
+          <strong>{'Continue with GitHub'}</strong>
           {
-            ' with that passkey. You can also enter your email under Or use your email on either tab: pninefive sends a one-time link that works for 15 minutes. A new address gets a link to create an account; an address you’ve added signs you in. Continue with GitHub signs in the account that connected it, or creates a new one; connect GitHub to an existing account under Settings → Account. Open your profile at the bottom of the sidebar to switch workspaces and projects or sign out. Claiming a legacy project, under Settings → Account, needs the original key to an unclaimed project or one you already own.'
+            ' when it is offered, which signs in the account that connected it or creates a new one, or '
+          }
+          <strong>{'Sign in with a passkey'}</strong>
+          {
+            ' once you have saved one. Connect GitHub to an existing account under Settings → Account. Open your profile at the bottom of the sidebar to switch workspaces and projects or sign out. Claiming a legacy project, under Settings → Account, needs the original key to an unclaimed project or one you already own.'
           }
         </p>
         <p>
@@ -73,11 +81,11 @@ export function Documentation() {
           no password.
         </p>
         <p>
-          Under Settings → Account → Sign-in email, add an address and open the
-          confirmation link to sign in by email when you don’t have a passkey.
-          An account that signs in only by email can save its first passkey
-          within 15 minutes of signing in. Administrator access always needs a
-          passkey.
+          Under Settings → Account → Sign-in methods, add an address and open
+          the confirmation link to sign in by email when you don’t have a
+          passkey. An account that signs in only by email can save its first
+          passkey within 15 minutes of signing in. Administrator access always
+          needs a passkey.
         </p>
         <p>
           Open Settings → Account → Add backup passkey. Verify with a current

@@ -3,8 +3,15 @@
 label {
   display: grid;
   gap: 0.5rem;
+}
+/* A legend names a group of choices the way a label names one field. */
+label,
+legend {
   font-size: 0.875rem;
   font-weight: 600;
+}
+legend {
+  padding: 0;
 }
 
 input,
@@ -38,8 +45,7 @@ form {
   gap: 1rem;
 }
 
-.button,
-.icon-button {
+.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -60,9 +66,8 @@ form {
 .button.primary {
   background: var(--action-fill);
   color: var(--action-ink);
-  box-shadow:
-    inset 0 1px 0 #fff4bb,
-    0 3px 14px #ffd84d29;
+  box-shadow: 3px 3px 0
+    color-mix(in srgb, var(--action-fill) 30%, var(--shadow-base));
 }
 
 .button.secondary {
@@ -82,11 +87,6 @@ form {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%);
 }
 
-.icon-button {
-  background: var(--surface);
-  border-color: var(--line);
-  color: var(--text);
-}
 .button.quiet {
   background: transparent;
   color: var(--muted);
@@ -113,27 +113,17 @@ form {
     background-color: var(--hover);
     border-color: var(--line-strong);
   }
-  .button.quiet:hover,
-  .icon-button:hover {
+  .button.quiet:hover {
     background: var(--hover);
     color: var(--text);
   }
 }
 
-.button:active:not(:disabled),
-.icon-button:active {
+.button:active:not(:disabled) {
   border-color: currentColor;
 }
 .button.primary:active:not(:disabled) {
   background: var(--action-hover);
-}
-
-.error-message {
-  padding: 0.75rem;
-  border-radius: var(--radius-control);
-  background: var(--red-surface);
-  color: var(--red);
-  font-size: 0.8125rem;
 }
 
 /* A card may be narrower than a single action at larger text sizes. */
@@ -146,20 +136,49 @@ form {
   overflow-wrap: anywhere;
 }
 
+/* The title and its actions share one row: the heading on the left, actions
+   on the right, centred on the heading's line. The description runs beneath
+   both. Anything after the text block is an action. */
 .page-title {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
   margin-bottom: 1.75rem;
 }
-
+.page-title > :first-child {
+  display: contents;
+}
 .page-title h1 {
-  margin-bottom: 0.5rem;
+  grid-column: 1;
+  grid-row: 1;
+}
+/* The breadcrumb leads, above the title and its actions. */
+.page-title nav {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+.page-title:has(> div > nav) h1,
+.page-title:has(> div > nav) > :not(:first-child) {
+  grid-row: 2;
+}
+.page-title:has(> div > nav) p {
+  grid-row: 3;
 }
 .page-title p {
+  grid-column: 1 / -1;
+  grid-row: 2;
   color: var(--muted);
   font-size: 0.9375rem;
+}
+.page-title > :not(:first-child) {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 0.5rem;
 }
 
 /* Data and publishing */
@@ -168,8 +187,8 @@ form {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-bottom: 1.625rem;
-  border: 1px solid var(--line);
   border-radius: var(--radius-panel);
+  box-shadow: var(--glass-shadow);
   /* Eased (sine in-out) rather than linear, so the blend has no visible band. */
   background: linear-gradient(
     var(--surface),
@@ -185,10 +204,17 @@ form {
 
 .card {
   margin-bottom: 1rem;
-  border: 1px solid var(--line);
+  /* Cards separate by their panel fill and pixel shadow; no outline. */
+  border: 0;
   border-radius: var(--radius-panel);
   background: var(--panel);
   overflow: hidden;
+}
+/* Raised contrast and forced colours need an edge the fill can't give. */
+@media (prefers-contrast: more), (forced-colors: active) {
+  .card {
+    border: 1px solid var(--line);
+  }
 }
 
 .table-header {
@@ -204,10 +230,7 @@ form {
 .card-body {
   padding: 1rem;
 }
-.table-wrap {
-  overflow-x: auto;
-  container-type: inline-size;
-}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -251,6 +274,10 @@ td small {
   justify-content: flex-end;
   align-items: center;
   gap: 0.375rem;
+}
+/* shadcn's table container is the size the row layout responds to. */
+[data-slot='table-container'] {
+  container-type: inline-size;
 }
 .cell-label {
   display: none;
@@ -310,23 +337,15 @@ td small {
   text-align: center;
 }
 
-.icon-button {
-  width: 2.75rem;
-  padding: 0;
-  font-size: 1.25rem;
-}
-
 dialog {
   width: min(35rem, calc(100% - 1.5rem));
   max-height: 87svh;
   padding: 0;
   border: 1px solid var(--glass-edge);
-  border-radius: 1.375rem;
+  border-radius: var(--radius-panel);
   background: var(--glass);
   color: var(--text);
-  box-shadow:
-    inset 0 1px 0 #ffffff1e,
-    0 1.25rem 4rem oklch(10% 0.006 97 / 0.73);
+  box-shadow: 6px 6px 0 var(--shadow-base);
 }
 
 dialog::backdrop {
@@ -363,9 +382,6 @@ body:has(dialog[open])
 }
 [data-theme='light'] th {
   background: var(--surface);
-}
-[data-theme='light'] dialog {
-  box-shadow: 0 1.25rem 4rem oklch(30% 0.03 97 / 0.16);
 }
 [data-theme='light'] dialog::backdrop {
   background: oklch(26% 0.015 97 / 0.25);
@@ -421,6 +437,14 @@ body:has(dialog[open])
   text-underline-offset: 0.1875rem;
 }
 
+/* A row's first cell names it. */
+.data-table td:first-child > .cell-value {
+  font-weight: 600;
+}
+.data-table td:first-child > .cell-value :is(small, [role='status']) {
+  font-weight: 400;
+}
+
 @container (max-width: 44rem) {
   .data-table,
   .data-table tbody,
@@ -449,11 +473,18 @@ body:has(dialog[open])
     padding: 0;
     border: 0;
   }
-  .data-table td:is(:first-child, .action-col) {
-    grid-column: 1 / -1;
+  /* The name and its actions share the first line; details sit below. */
+  .data-table td:first-child {
+    grid-column: 1;
+    align-self: center;
+  }
+  .data-table td.action-col {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
   }
   .data-table .action-col .cell-value {
-    justify-content: flex-start;
+    justify-content: flex-end;
   }
   .data-table .cell-label {
     display: block;
@@ -476,7 +507,7 @@ body:has(dialog[open])
     :is(.button.compact, [data-slot='button'][data-size='sm']) {
     min-height: 2.75rem;
   }
-  .data-table .pill {
+  .data-table :is(.pill, [data-slot='badge']) {
     max-width: 100%;
     white-space: normal;
   }
@@ -505,22 +536,17 @@ body:has(dialog[open])
 /* Phones keep the title and its action on one row when they fit, the
    description below; at large text the action drops under the title. */
 @media (max-width: 28rem) {
-  .page-title {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 0.75rem;
-  }
-  .page-title > div {
-    display: contents;
-  }
-  .page-title > div > p {
-    order: 1;
-    flex-basis: 100%;
-  }
   .page-title h1 {
     overflow-wrap: normal;
+  }
+  /* On phones and at large text the actions drop under the description. */
+  .page-title > :not(:first-child) {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: start;
+  }
+  .page-title:has(> div > nav) > :not(:first-child) {
+    grid-row: 4;
   }
   .two-fields {
     grid-template-columns: 1fr;
@@ -616,5 +642,17 @@ body:has(dialog[open])
 @media (max-width: 23rem) {
   .resources {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Narrow lists give the name and the actions a full line each. */
+@container (max-width: 26rem) {
+  .data-table td:is(:first-child, .action-col) {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    justify-self: stretch;
+  }
+  .data-table .action-col .cell-value {
+    justify-content: flex-start;
   }
 }
