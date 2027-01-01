@@ -34,7 +34,14 @@ import {
   firstCheckLabel,
 } from '../../../shared/monitoring.ts';
 import { CheckHistory, CheckStrip } from './MonitorAnalytics.tsx';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { flushSync } from 'react-dom';
 import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
 import { Heading } from '../../../components/layout.tsx';
@@ -111,19 +118,31 @@ function monitorSummary(monitors: Monitor[], jobs: boolean) {
   }
   const parts = [...counts]
     .sort(([a], [b]) => listRank(a) - listRank(b))
-    .map(
-      ([state, n]) =>
-        n +
-        ' ' +
-        (summaryWords[state] ?? (stateNames[state] ?? state).toLowerCase()),
-    );
-  return [
-    monitors.length +
-      (jobs ? ' job' : ' monitor') +
-      (monitors.length === 1 ? '' : 's'),
-    ...parts,
-  ].join(' · ');
+    .map(([state, n]) => (
+      <span key={state} className={summaryInk[state]}>
+        {n +
+          ' ' +
+          (summaryWords[state] ?? (stateNames[state] ?? state).toLowerCase())}
+      </span>
+    ));
+  return (
+    <>
+      {monitors.length +
+        (jobs ? ' job' : ' monitor') +
+        (monitors.length === 1 ? '' : 's')}
+      {parts.map((part) => (
+        <Fragment key={part.key}> · {part}</Fragment>
+      ))}
+    </>
+  );
 }
+// Each count reads in its signal colour; the words carry the meaning too.
+const summaryInk: Record<string, string> = {
+  down: 'text-destructive',
+  degraded: 'text-attention',
+  stale: 'text-attention',
+  operational: 'text-healthy-ink',
+};
 const problemWords: Record<string, string> = {
   down: 'is down',
   degraded: 'is slow',

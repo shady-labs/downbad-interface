@@ -368,6 +368,8 @@
   background: var(--surface);
   color: var(--text);
   font-weight: 600;
+  box-shadow: 2px 2px 0
+    color-mix(in srgb, var(--action-fill) 30%, var(--shadow-base));
 }
 :is(.react-nav a, .rail-settings, .settings-nav a)[aria-current='page']
   .console-icon {

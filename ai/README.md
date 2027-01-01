@@ -316,7 +316,14 @@ roles and no outline: primary (yellow fill, one per view), secondary (surface
 fill) and tertiary (transparent, teal text). Teal marks selection (filters,
 tabs, segmented choices, the selected row, time ranges), information and
 tertiary actions; purple keeps meaning attention. A page's actions sit on the
-title's row, on the right, through `.page-title`. Pick a select by need:
+title's row, on the right, through `.page-title`. Raised things cast one hard
+pixel shade from `--shadow-base`: cards 4px, menus and dialogs their own offset,
+filled buttons and selected segments the `shadow-pixel-*` utilities in
+`tailwind.css`, tinted by `pixel-tint-*` (the button's yellow, the selection's
+teal) and sunk by `pixel-press`. Use those utilities; never a blurred shadow or
+glow. Counts in page descriptions read in their signal colour
+(`text-destructive`, `text-attention`, `text-healthy-ink`, a darker marigold on
+paper), and every page title ends in one yellow pixel. Pick a select by need:
 NativeSelect, because Radix Select injects a `<style>` tag the CSP refuses.
 DropdownMenu is non-modal for the same reason. Native dialogs sit in the top
 layer, so a Tooltip inside one passes `container`. Tailwind has no default theme

@@ -285,15 +285,23 @@ export default function Infrastructure({
       <Heading
         title="Servers"
         description={
-          servers.length
-            ? servers.length +
-              (servers.length === 1 ? ' machine · ' : ' machines · ') +
-              (error
-                ? 'Status unavailable'
-                : servers.filter((s) =>
+          servers.length ? (
+            <>
+              {servers.length +
+                (servers.length === 1 ? ' machine · ' : ' machines · ')}
+              {error ? (
+                'Status unavailable'
+              ) : (
+                <span className="text-healthy-ink">
+                  {servers.filter((s) =>
                     ['online', 'warning', 'attention'].includes(s.state),
-                  ).length + ' reporting')
-            : 'Connect a Windows, macOS or Linux machine.'
+                  ).length + ' reporting'}
+                </span>
+              )}
+            </>
+          ) : (
+            'Connect a Windows, macOS or Linux machine.'
+          )
         }
       >
         <Button variant="primary" onClick={() => setupServer()}>

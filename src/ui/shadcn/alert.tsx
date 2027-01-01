@@ -7,15 +7,16 @@ import { cn } from './cn.ts';
 // role="alert" only for a failure that needs announcing, role="status" for
 // progress.
 const alertVariants = cva(
-  'relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-lg border px-4 py-3 text-sm has-[>svg]:grid-cols-[1rem_1fr] has-[>svg]:gap-x-3 [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current',
+  'relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-lg border px-4 py-3 text-sm shadow-pixel has-[>svg]:grid-cols-[1rem_1fr] has-[>svg]:gap-x-3 [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current',
   {
     variants: {
       variant: {
-        default: 'border-border bg-card text-text',
-        attention: 'border-transparent bg-accent text-text',
+        default: 'border-transparent bg-card text-text',
+        attention:
+          'border-transparent bg-accent text-text pixel-tint-accent-edge',
         destructive:
-          'border-destructive bg-destructive-surface text-destructive *:data-[slot=alert-description]:text-destructive',
-        info: 'border-transparent bg-teal-surface text-text',
+          'border-transparent bg-destructive-surface text-destructive pixel-tint-destructive *:data-[slot=alert-description]:text-destructive',
+        info: 'border-transparent bg-teal-surface text-text pixel-tint-teal',
       },
     },
     defaultVariants: { variant: 'default' },

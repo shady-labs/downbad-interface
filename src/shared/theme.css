@@ -24,8 +24,13 @@
   --glass: var(--panel);
   --glass-tint: var(--panel);
   --glass-edge: var(--line);
-  --glass-shadow: 4px 4px 0 #050408;
+  /* The pixel shade every raised thing casts: cards, menus, dialogs and the
+     filled controls. Elements tint it with --pixel-tint (see tailwind.css). */
+  --shadow-base: #050408;
+  --glass-shadow: 4px 4px 0 var(--shadow-base);
   --healthy: var(--action-fill);
+  /* Healthy as text: the signal itself on Night, darkened on paper for 4.5:1. */
+  --healthy-ink: var(--healthy);
   --healthy-surface: #231d0b;
   /* Sea-glass teal: neutral information, links and comparison series. It is
      never a health signal, so it sits beside yellow, purple and coral. */
@@ -75,9 +80,11 @@
   --glass: var(--panel);
   --glass-tint: var(--panel);
   --glass-edge: var(--line);
-  --glass-shadow: 4px 4px 0 #e2d8ba;
+  --shadow-base: #e2d8ba;
+  --glass-shadow: 4px 4px 0 var(--shadow-base);
   --grid-pixel: #ece5cf;
   --healthy: var(--graph);
+  --healthy-ink: color-mix(in srgb, var(--graph) 62%, var(--text));
   --healthy-surface: #f6e8b0;
   --attention: var(--console-purple);
   --attention-surface: var(--console-purple-panel);
@@ -112,16 +119,15 @@
 
 [data-theme='light'] .page-heading,
 [data-theme='light'] .auth-copy h1 {
-  color: black;
   font-weight: 780;
 }
-[data-theme='light'] .page-heading::after {
+/* Every page title ends in one yellow pixel, the wordmark's two-tone signal. */
+.page-heading::after {
   content: '';
   display: inline-block;
-  width: 0.21em;
-  height: 0.21em;
-  margin-left: 0.06em;
-  border-radius: 50%;
+  width: 0.2em;
+  height: 0.2em;
+  margin-left: 0.08em;
   background: var(--action-fill);
 }
 .card-title {
@@ -410,9 +416,6 @@ body[data-surface='status'] .page-heading::after {
 [data-theme='light'] .page-heading,
 [data-theme='light'] .auth-copy h1 {
   color: var(--text);
-}
-[data-theme='light'] .page-heading::after {
-  display: none;
 }
 
 .signature {

@@ -64,15 +64,6 @@
   justify-content: center;
   font-size: 0.82rem;
 }
-.auth-card form [data-slot='button'][data-variant='primary'] {
-  box-shadow: 4px 4px 0
-    color-mix(in srgb, var(--action-fill) 25%, var(--background));
-}
-.auth-card form [data-slot='button'][data-variant='primary']:active {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0
-    color-mix(in srgb, var(--action-fill) 25%, var(--background));
-}
 @media (max-width: 60rem) {
   .auth-scroll {
     padding: 1.5rem 1.5rem 2rem;

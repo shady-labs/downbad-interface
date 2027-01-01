@@ -40,7 +40,7 @@ export function TabsTrigger({
     <Primitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        'inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent px-2.5 text-sm font-medium whitespace-nowrap outline-none hover:text-text focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-teal-surface data-[state=active]:text-teal-ink motion:transition-colors [&_svg]:size-4 [&_svg]:shrink-0',
+        'inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent px-2.5 text-sm font-medium whitespace-nowrap outline-none hover:text-text focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-teal-surface data-[state=active]:text-teal-ink data-[state=active]:shadow-pixel-sm data-[state=active]:pixel-tint-teal motion:transition-colors [&_svg]:size-4 [&_svg]:shrink-0',
         className,
       )}
       {...props}

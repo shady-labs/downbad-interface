@@ -11,7 +11,7 @@ export const badgeVariants = cva(
     variants: {
       variant: {
         default: 'bg-hover text-muted',
-        healthy: 'bg-healthy-surface text-healthy',
+        healthy: 'bg-healthy-surface text-healthy-ink',
         attention: 'bg-accent text-accent-edge',
         destructive: 'bg-destructive-surface text-destructive',
         info: 'bg-teal-surface text-teal-ink',

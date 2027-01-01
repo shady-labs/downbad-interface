@@ -24,6 +24,11 @@
   and holds God Mode, a Night, System or Light theme choice, Documentation and
   sign out, so pages start with their title. The sidebar has a fine paper grain,
   yellow in Light, and cards carry a fainter one.
+- One pixel shade runs through the app: cards, menus, dialogs, tooltips,
+  notices, filled buttons and the selected choice cast a hard offset shadow
+  tinted by their own colour, and buttons sink into it when pressed. Page
+  descriptions colour their counts by signal, and every title ends in a yellow
+  pixel.
 - Page actions sit on the same row as the title, on the right. Buttons come in
   three roles: yellow primary, filled secondary and transparent teal tertiary.
   Selected filters, tabs, time ranges and rows are teal, and cards and controls

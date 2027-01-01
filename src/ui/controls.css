@@ -5,12 +5,15 @@
   border-radius: var(--radius-control);
 }
 .button.primary {
-  border-color: color-mix(in srgb, var(--action-fill) 78%, var(--text));
-  box-shadow: 2px 2px 0 var(--background);
+  border-color: transparent;
+}
+.button:is(.primary, .secondary):active:not(:disabled) {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--shadow-base);
 }
 .button.secondary {
   background: var(--secondary-tint);
-  box-shadow: none;
+  box-shadow: 3px 3px 0 var(--shadow-base);
 }
 .button.quiet:hover {
   background: var(--surface);
@@ -20,8 +23,7 @@
 .demo-tools {
   border-radius: var(--radius-panel);
 }
-.card,
-dialog {
+.card {
   box-shadow: var(--glass-shadow);
 }
 .table-header {
