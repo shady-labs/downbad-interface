@@ -12,6 +12,7 @@ const states = [
   'running',
   'paused',
   'expired',
+  'declined',
 ] as const;
 
 type ProbeState = (typeof states)[number];
@@ -26,6 +27,7 @@ export type Probe = {
 };
 type CommunityView = {
   applicationsOpen: boolean;
+  atCapacity: boolean;
   signedIn: boolean;
   probe: Probe | null;
 };
@@ -52,11 +54,13 @@ export function parseProbe(value: unknown): CommunityView {
     'applicationsOpen' in value &&
     typeof value.applicationsOpen === 'boolean' &&
     'signedIn' in value &&
-    typeof value.signedIn === 'boolean'
+    typeof value.signedIn === 'boolean' &&
+    (!('atCapacity' in value) || typeof value.atCapacity === 'boolean')
   ) {
     const { applicationsOpen, signedIn } = value;
+    const atCapacity = 'atCapacity' in value && value.atCapacity === true;
     if (value.state === 'none')
-      return { applicationsOpen, signedIn, probe: null };
+      return { applicationsOpen, atCapacity, signedIn, probe: null };
     const state = states.find((item) => item === value.state);
     if (
       state &&
@@ -75,6 +79,7 @@ export function parseProbe(value: unknown): CommunityView {
     )
       return {
         applicationsOpen,
+        atCapacity,
         signedIn,
         probe: {
           id: value.id,

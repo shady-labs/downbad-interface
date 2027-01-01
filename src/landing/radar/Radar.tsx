@@ -586,6 +586,12 @@ export function Radar({ path, feed }: { path: string; feed: Feed }) {
                   : 'Pending'}
               </p>
             ) : null}
+            <a
+              className="radar-back mt-3 inline-flex text-[.8rem] font-[650]"
+              href="/community-probes"
+            >
+              Contribute a probe <span aria-hidden="true">↗</span>
+            </a>
           </div>
           <Scope items={items ?? []} now={now} />
         </div>

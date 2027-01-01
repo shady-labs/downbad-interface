@@ -286,25 +286,32 @@ people: admin is full access, member is chosen projects. The demo shows two
 sample workspaces and sends nothing. Rollback: revert the web PR; the API keeps
 older dashboards working.
 
-## Current work · Community Probes · 1 Jan 2027
+## Current work · Community Probes launch · 1 Jan 2027
 
-[Community probes #132](https://github.com/shady-labs/downbad-interface/issues/132)
-and
-[public applications #135](https://github.com/shady-labs/downbad-interface/issues/135).
-The landing page reuses the Delhi art. Setup and status use the first-party
-community API. Signed workers still open the Delhi route. A valid pilot session
-retains that route, otherwise a matching link can enter the passkey flow.
-Fragments are cleared before network requests and held only in the current tab's
-memory during sign-in. Guard Mode reviews applications. Contributor status
-counts accepted results and distinguishes approval from a first check.
+[Public launch #211](https://github.com/shady-labs/downbad-interface/issues/211)
+links the radar entry, signed download, code confirmation, operator decision and
+host controls. An invited tester can check eligibility by signing in while
+general intake is closed. Preserve the first-party scope. Signed workers still
+open the Delhi route. A valid pilot session retains that route, otherwise a
+matching link can enter the passkey flow. Fragments are cleared before network
+requests and held only in the current tab's memory during in-page passkey
+sign-in. Guard Mode can approve or decline pending applications, or revoke
+access after approval. Contributor status shows capacity, review and trial
+states and distinguishes approval from a first check.
 
-Deploy the compatible API before the web. Keep public intake closed pending
-cohort review, customer checks off and unverified coverage off radar. Rehearse
-with synthetic data, then verify the deployed landing and closed status without
-pairing a production device.
+Deploy the compatible API before the web. Verify the landing and closed state.
+Run the invited rehearsal and review the matched trial and limited cohort
+evidence before opening public intake. Keep customer checks off. Coverage
+publication stays under
+[public coverage #135](https://github.com/shady-labs/downbad-interface/issues/135).
+
+Coordinate the in-page passkey mode in `Login.tsx` and the review actions in
+`ProbeApplications.tsx` with the shared control changes in
+[PR #231](https://github.com/shady-labs/downbad-interface/pull/231).
 
 | Path                                         | Purpose                                       | Why this owner                                                                   |
 | -------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------- |
+| `src/landing/radar/Radar.tsx`                | Volunteer entry on the main radar             | Discovery uses the current page without adding any reads                         |
 | `src/pages/delhi/CommunityLanding.tsx`       | Public landing and guide header               | Reuses the Delhi layout and artwork without loading setup or auth code           |
 | `src/pages/delhi/CommunityProbe.tsx`         | Contributor setup, pairing and status         | Owns the passkey return and the public cohort journey outside the invite session |
 | `src/pages/delhi/communityEnrollment.ts`     | Community API signals and response validation | Keeps the account session and private invitation protocol separate               |

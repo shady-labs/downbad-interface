@@ -20,12 +20,13 @@ it is not a sprint schedule or a shipped-work archive.
   retain existing origins, commands and credentials. Retirement requires
   independent release evidence and an explicit decision.
 - [Community probes #132](https://github.com/shady-labs/downbad-interface/issues/132):
-  keep
-  [public applications #135](https://github.com/shady-labs/downbad-interface/issues/135)
-  closed until consent, device behavior, matched readings, costs and removal are
-  verified. The public guide and private controls use the existing signed probe
-  builds. Opening intake, verifying coverage for radar and turning on customer
-  checks are separate rollout decisions.
+  [public launch #211](https://github.com/shady-labs/downbad-interface/issues/211)
+  tracks verified admission, a private rehearsal, the limited cohort and opening
+  applications with manual review. Start with the existing signed workers and
+  pninefive's own health endpoint. The
+  [publication review in #135](https://github.com/shady-labs/downbad-interface/issues/135)
+  governs whether volunteer results can appear on radar. Customer dispatch
+  remains off during this launch.
 - [Smart probe selection and multi-region monitoring](https://github.com/shady-labs/downbad-infra/issues/205)
   is P1. Managed selection uses a stable Auto or pinned primary and a label for
   the observed location. Optional comparisons share one monitor and show

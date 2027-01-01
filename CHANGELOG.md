@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Link Community Probes from radar. Show how to sign in for an invited trial,
+  when the review queue is full, and how to see a decision or withdraw.
+  Reviewers can decline a pending application separately from revoking a probe.
+
 - A workspace now holds several projects. Switch between your own and shared
   workspaces from the top of the sidebar, create a project or a new workspace
   (up to 5 you own), and rename them under People & projects. Admins have full
