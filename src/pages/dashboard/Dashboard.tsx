@@ -1106,14 +1106,18 @@ function DashboardLayout({
           close={() => dispatch({ type: 'dialog-closed' })}
         >
           <section className="rail-menu-body" aria-label="Projects">
-            <h3 tabIndex={-1} ref={menuHeading}>
+            <h3
+              tabIndex={-1}
+              ref={menuHeading}
+              className="[overflow-wrap:anywhere]"
+            >
               {organizations.length ? 'Workspaces and projects' : 'Projects'}
             </h3>
             {projectGroups.map(({ org, projects }) => (
               <div key={org?.slug ?? 'projects'} className="grid gap-2">
                 {org && (
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h4 className="m-0">
+                    <h4 className="m-0 min-w-0 [overflow-wrap:anywhere]">
                       {org.name}{' '}
                       <small className="text-muted font-[400]">
                         · {roleNames[org.role]}

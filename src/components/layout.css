@@ -300,6 +300,13 @@ td small {
 .actions.end {
   justify-content: flex-end;
 }
+/* A form's own buttons may wrap: at 320px with 200% text a label such as
+   Create project is wider than a dialog, and the row already wraps. */
+.actions > .button {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
 
 .icon-button {
   width: 2.75rem;
