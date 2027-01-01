@@ -29,6 +29,10 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- Status history colours: an interval turns coral only when more than a tenth of
+  its checks failed. A few failed checks colour it purple, with the count in its
+  tooltip, so a service at 99.7% no longer shows as a solid coral block. This
+  matches how older daily history was already coloured.
 - Public status page pass: cards drop their outlines and shaded title bands for
   the dashboard's pixel shadow, and the overall status banner takes a shadow in
   its own colour. The range switch sits inside the card's padding, the header

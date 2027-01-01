@@ -341,6 +341,24 @@ test('public incidents explain affected manual and monitored rows without a conf
   );
 });
 
+test('a few failed checks colour an interval as attention, most as down', () => {
+  const windows = [
+    {
+      days: 90,
+      until: 1800000000000,
+      total: 2900,
+      passing: 2437,
+      buckets: [
+        { slot: 88, total: 1440, passing: 1436 },
+        { slot: 89, total: 1440, passing: 1000 },
+      ],
+    },
+  ];
+  const html = renderOrbit([{ ...gateway, source: 'monitor', windows }], []);
+  assert.match(html, /translate\(704 0\)" data-tone="degraded"/);
+  assert.match(html, /translate\(712 0\)" class="is-latest" data-tone="down"/);
+});
+
 test('a successful but slow public interval names the degradation reason', () => {
   const windows = [
     {
