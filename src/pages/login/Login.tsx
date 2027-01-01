@@ -14,6 +14,7 @@ import {
 } from './passkeyWindow.ts';
 import { ActionForm, field } from '../../components/forms.tsx';
 import { sendLink } from './emailLink.ts';
+import { startGitHub } from './githubSignIn.ts';
 import { Brand } from '../../components/Brand.tsx';
 import { ThemeButton } from '../../components/ThemeToggle.tsx';
 import type { PasskeyLoginResult } from '../../shared/contracts.ts';
@@ -30,6 +31,7 @@ export default function Login({
   admin,
   connect,
   error,
+  github = false,
 }: {
   request: Request;
   announceSession(): void;
@@ -38,6 +40,8 @@ export default function Login({
   admin: boolean;
   connect?: boolean;
   error?: string;
+  /** The API has GitHub sign-in configured. */
+  github?: boolean;
 }) {
   const [login, setLogin] = useState(initialLogin || admin);
   const [choosing, choose] = useState(Boolean(connect && !admin));
@@ -343,7 +347,9 @@ export default function Login({
                         </a>
                       )}
                     </form>
-                    {emailLinks && <EmailSignIn request={request} />}
+                    {emailLinks && (
+                      <OtherMethods request={request} github={github} />
+                    )}
                   </>
                 ) : (
                   <ActionForm
@@ -387,7 +393,9 @@ export default function Login({
                     </label>
                   </ActionForm>
                 )}
-                {!login && emailLinks && <EmailSignIn request={request} />}
+                {!login && emailLinks && (
+                  <OtherMethods request={request} github={github} />
+                )}
                 <details
                   ref={help}
                   key={login ? 'login' : 'signup'}
@@ -461,16 +469,49 @@ export default function Login({
   );
 }
 
-// The API answers the same for every address, so this never says whether an
-// account exists: a known address gets a sign-in link, a new one a signup link.
-function EmailSignIn({ request }: { request: Request }) {
+// GitHub signs in a connected account or starts a new one. The email form gets
+// the same answer for every address, so it never says whether an account
+// exists: a known address gets a sign-in link, a new one a signup link.
+function OtherMethods({
+  request,
+  github,
+}: {
+  request: Request;
+  github: boolean;
+}) {
   const [sent, setSent] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const [failure, setFailure] = useState('');
   const status = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     if (sent) status.current?.focus();
   }, [sent]);
   return (
     <div className="grid gap-2 mt-6 pt-5 [border-top:1px_dashed_var(--line)]">
+      {github && (
+        <>
+          <button
+            type="button"
+            className="button secondary"
+            disabled={leaving}
+            onClick={() => {
+              setLeaving(true);
+              setFailure('');
+              startGitHub(request, false).catch((error: unknown) => {
+                setLeaving(false);
+                setFailure(errorMessage(error));
+              });
+            }}
+          >
+            {leaving ? 'Opening GitHub…' : 'Continue with GitHub'}
+          </button>
+          {failure && (
+            <p className="error-message" role="alert">
+              {failure}
+            </p>
+          )}
+        </>
+      )}
       {sent ? (
         <>
           <p

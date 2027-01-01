@@ -4,9 +4,15 @@ import { publicOrigin } from '../../shared/brand.ts';
 import { Input } from '../../ui/controls.tsx';
 import { ActionForm, field } from '../../components/forms.tsx';
 import { time } from '../../shared/time.ts';
-import { type Request } from '../../shared/http.ts';
+import { errorMessage, type Request } from '../../shared/http.ts';
 import { useResource } from '../../shared/useResource.ts';
 import { removeEmail, sendLink, signInEmail } from './emailLink.ts';
+import {
+  githubAccount,
+  githubOffered,
+  startGitHub,
+  unlinkGitHub,
+} from './githubSignIn.ts';
 import { saveFirstPasskey, type SaveState } from './passkeySave.ts';
 
 export function PasskeyHelp() {
@@ -155,7 +161,7 @@ export function Passkeys({
   }
   return (
     <div className="dev-tools">
-      <SignInEmailSettings request={request} passkeys={data?.passkeys.length} />
+      <SignInMethods request={request} passkeys={data?.passkeys.length} />
       {error && (
         <p role="alert">
           Couldn’t check your passkeys.{' '}
@@ -300,9 +306,10 @@ const firstPasskeyNotes: Record<SaveState, string> = {
     'Sign in again with an email link, then save your first passkey within 15 minutes.',
 };
 
-// The sign-in email is read from the session so each opening shows the
-// current address, including one confirmed in another tab.
-function SignInEmailSettings({
+// Email and GitHub are read from the session so each opening shows the current
+// state, including an address confirmed in another tab. The last way to sign
+// in can't be removed.
+function SignInMethods({
   request,
   passkeys,
 }: {
@@ -317,81 +324,150 @@ function SignInEmailSettings({
   const { data, refresh } = useResource(load, 0);
   const [sent, setSent] = useState<string | null>(null);
   const [changing, setChanging] = useState(false);
+  const [connecting, setConnecting] = useState(false);
+  const [githubFailure, setGitHubFailure] = useState('');
+  if (data === undefined) return null;
   const email = signInEmail(data);
-  if (data === undefined || email.kind === 'unsupported') return null;
-  const onlyMethod = email.kind === 'set' && passkeys === 0;
+  const github = githubOffered(data) ? githubAccount(data) : null;
+  const noPasskey = passkeys === 0;
+  const onlyMethod =
+    email.kind === 'set' && noPasskey && github?.kind !== 'set';
+  const onlyGitHub =
+    github?.kind === 'set' && noPasskey && email.kind !== 'set';
   return (
-    <section className="grid gap-2" aria-label="Sign-in email">
-      <h3>Sign-in email</h3>
-      {email.kind === 'set' ? (
-        <p>
-          <bdi>{email.address}</bdi> can receive a one-time sign-in link.
-        </p>
-      ) : (
-        <p>
-          Add an email to sign in with a link when you don’t have your passkey.
-        </p>
+    <>
+      {github && github.kind !== 'unsupported' && (
+        <section className="grid gap-2" aria-label="GitHub">
+          <h3>GitHub</h3>
+          {github.kind === 'set' ? (
+            <>
+              <p>
+                Sign in with GitHub as <bdi>@{github.login}</bdi>.
+              </p>
+              {onlyGitHub ? (
+                <p className="hint">
+                  GitHub is your only way to sign in. Save a passkey or add an
+                  email before you can disconnect it.
+                </p>
+              ) : (
+                <ActionForm
+                  label="Disconnect GitHub"
+                  secondary
+                  submit={async () => {
+                    await unlinkGitHub(request);
+                    refresh();
+                  }}
+                >
+                  <p className="hint">
+                    Disconnecting stops GitHub sign-in. Other methods keep
+                    working.
+                  </p>
+                </ActionForm>
+              )}
+            </>
+          ) : (
+            <>
+              <p>
+                Connect GitHub to sign in with it. Only your public profile is
+                read.
+              </p>
+              <button
+                type="button"
+                className="button secondary compact"
+                disabled={connecting}
+                onClick={() => {
+                  setConnecting(true);
+                  setGitHubFailure('');
+                  startGitHub(request, true).catch((error: unknown) => {
+                    setConnecting(false);
+                    setGitHubFailure(errorMessage(error));
+                  });
+                }}
+              >
+                {connecting ? 'Opening GitHub…' : 'Connect GitHub'}
+              </button>
+              {githubFailure && <p role="alert">{githubFailure}</p>}
+            </>
+          )}
+        </section>
       )}
-      {sent ? (
-        <p role="status">
-          Check <bdi>{sent}</bdi> and open the link within 15 minutes to confirm
-          it.
-        </p>
-      ) : email.kind === 'none' || changing ? (
-        <ActionForm
-          label="Send confirmation link"
-          close={email.kind === 'set' ? () => setChanging(false) : undefined}
-          submit={async (form) => {
-            const address = field(form, 'email').trim();
-            await sendLink(request, address, true);
-            setSent(address);
-            setChanging(false);
-          }}
-        >
-          <label>
-            {email.kind === 'set' ? 'New email' : 'Email'}
-            <Input
-              name="email"
-              type="email"
-              autoComplete="email"
-              maxLength={254}
-              spellCheck={false}
-              placeholder="you@example.com"
-              required
-            />
-          </label>
-        </ActionForm>
-      ) : (
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            className="button secondary compact"
-            onClick={() => setChanging(true)}
-          >
-            Change email
-          </button>
-          {!onlyMethod && (
+      {email.kind !== 'unsupported' && (
+        <section className="grid gap-2" aria-label="Sign-in email">
+          <h3>Sign-in email</h3>
+          {email.kind === 'set' ? (
+            <p>
+              <bdi>{email.address}</bdi> can receive a one-time sign-in link.
+            </p>
+          ) : (
+            <p>
+              Add an email to sign in with a link when you don’t have your
+              passkey.
+            </p>
+          )}
+          {sent ? (
+            <p role="status">
+              Check <bdi>{sent}</bdi> and open the link within 15 minutes to
+              confirm it.
+            </p>
+          ) : email.kind === 'none' || changing ? (
             <ActionForm
-              label="Remove email"
-              secondary
-              submit={async () => {
-                await removeEmail(request);
-                refresh();
+              label="Send confirmation link"
+              close={
+                email.kind === 'set' ? () => setChanging(false) : undefined
+              }
+              submit={async (form) => {
+                const address = field(form, 'email').trim();
+                await sendLink(request, address, true);
+                setSent(address);
+                setChanging(false);
               }}
             >
-              <p className="hint">
-                Removing it stops email links. Your passkeys keep working.
-              </p>
+              <label>
+                {email.kind === 'set' ? 'New email' : 'Email'}
+                <Input
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  maxLength={254}
+                  spellCheck={false}
+                  placeholder="you@example.com"
+                  required
+                />
+              </label>
             </ActionForm>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="button secondary compact"
+                onClick={() => setChanging(true)}
+              >
+                Change email
+              </button>
+              {!onlyMethod && (
+                <ActionForm
+                  label="Remove email"
+                  secondary
+                  submit={async () => {
+                    await removeEmail(request);
+                    refresh();
+                  }}
+                >
+                  <p className="hint">
+                    Removing it stops email links. Your passkeys keep working.
+                  </p>
+                </ActionForm>
+              )}
+            </div>
           )}
-        </div>
+          {onlyMethod && (
+            <p className="hint">
+              This email is your only way to sign in. Save a passkey before you
+              can remove it.
+            </p>
+          )}
+        </section>
       )}
-      {onlyMethod && (
-        <p className="hint">
-          This email is your only way to sign in. Save a passkey before you can
-          remove it.
-        </p>
-      )}
-    </section>
+    </>
   );
 }

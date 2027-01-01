@@ -12,6 +12,13 @@ import {
   previewLink,
   signInEmail,
 } from '../src/pages/login/emailLink.ts';
+import {
+  githubAccount,
+  githubOffered,
+  parseGitHubResult,
+  parseStart,
+  suggestedHandle,
+} from '../src/pages/login/githubSignIn.ts';
 import { passkeyOrigin, publicOrigin } from '../src/shared/brand.ts';
 import {
   canRetryInWindow,
@@ -310,4 +317,38 @@ test('a refused first passkey never opens a device prompt', async () => {
     assert.equal(await saveFirstPasskey(request, signal), expected);
     assert.deepEqual(paths, ['/app/auth/passkeys/first']);
   }
+});
+
+test('GitHub sign-in follows only a GitHub authorize URL and trusts only confirmed results', () => {
+  const authorize = 'https://github.com/login/oauth/authorize?client_id=x';
+  assert.equal(parseStart({ url: authorize }), authorize);
+  for (const url of [
+    'https://github.com.example.test/login/oauth/authorize?x',
+    'https://github.com/login/oauth/access_token?x',
+    'javascript:alert(1)',
+    '/app',
+    7,
+  ])
+    assert.equal(parseStart({ url }), null);
+
+  assert.equal(parseGitHubResult({ purpose: 'sign-in', login: 'octo' }), null);
+  assert.equal(parseGitHubResult({ ok: true, purpose: 'admin' }), null);
+  assert.deepEqual(
+    parseGitHubResult({ ok: true, purpose: 'connect', login: 'octo' }),
+    { purpose: 'connect', login: 'octo', suggestPasskey: false },
+  );
+
+  // Older APIs and unconfigured ones show no GitHub option.
+  assert.equal(githubOffered({ user: null }), false);
+  assert.equal(githubOffered({ user: null, githubSignIn: true }), true);
+  assert.deepEqual(githubAccount({ user: { name: 'Ada' } }), {
+    kind: 'unsupported',
+  });
+  assert.deepEqual(githubAccount({ user: { github: null } }), { kind: 'none' });
+  assert.deepEqual(githubAccount({ user: { github: 'octo' } }), {
+    kind: 'set',
+    login: 'octo',
+  });
+  assert.equal(suggestedHandle('Octo-Cat'), 'octo-cat');
+  assert.equal(suggestedHandle('9lives'), '');
 });

@@ -438,9 +438,22 @@ chooses to continue, so mail scanners consume nothing. Links work once for 15
 minutes. Passkeys & email adds, changes or removes the address; the last sign-in
 method cannot be removed. After the first email sign-in without a passkey, the
 link page offers one passkey save, which the API allows only within 15 minutes
-of signing in. Admin access and setup flows stay passkey-only. GitHub sign-in
-follows as a separate change. Rollback: revert this PR; email sessions keep
-working until they expire.
+of signing in. Admin access and setup flows stay passkey-only. Shipped in #212.
+Rollback: revert that PR; email sessions keep working until they expire.
+
+## Current work · GitHub sign-in · 1 Jan 2027
+
+GitHub is a third sign-in method, from a separate OAuth App with no scopes and
+unrelated to the GitHub import App. The API (downbad-infra,
+`feat/github-sign-in`) owns the state, PKCE, code exchange and account links;
+release it first, then set its two login env vars. Continue with GitHub appears
+only when the session says `githubSignIn`. GitHub returns to
+`/app?sign-in=github`; `main.tsx` takes the code and state and clears them
+before rendering, and the import callback ignores that return. A new GitHub
+identity creates an account (workspace and username); accounts are never matched
+by email, so an existing account connects GitHub under Passkeys & email. The
+last sign-in method can't be disconnected. Admin access stays passkey-only.
+Rollback: revert this PR; GitHub sessions keep working until they expire.
 
 ## File additions for this change
 
@@ -459,6 +472,9 @@ working until they expire.
 | `src/pages/dashboard/infrastructure/Embed.tsx` | Widget builder: create, edit, embed code, delete                 | Lazy dialog opened from a selected server, off the first screen              |
 | `src/pages/login/EmailLink.tsx`                | Email sign-in link page: check, then sign in, sign up or confirm | Shown from `#email-sign-in=` before the dashboard loads; its own lazy chunk  |
 | `src/pages/login/emailLink.ts`                 | Email link token, response validation and requests               | Shared by the sign-in form, the link page and the Passkeys & email dialog    |
+| `src/pages/login/GitHubReturn.tsx`             | GitHub sign-in return: finish, create account or connected       | Shown from `/app?sign-in=github` before the dashboard loads; own lazy chunk  |
+| `src/pages/login/githubSignIn.ts`              | GitHub sign-in requests and response validation                  | Shared by the sign-in form, the return page and the Passkeys & email dialog  |
+| `src/pages/login/SuggestPasskey.tsx`           | One skippable first-passkey offer after email or GitHub sign-in  | Reused by both return pages; neither owns the other                          |
 
 ## Current work · Linux signed probe updates · 30 Dec 2026
 

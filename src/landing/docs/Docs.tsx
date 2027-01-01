@@ -50,7 +50,7 @@ export function Documentation() {
           }
           <strong>{'Sign in'}</strong>
           {
-            ' with that passkey. You can also enter your email under Or use your email on either tab: pninefive sends a one-time link that works for 15 minutes. A new address gets a link to create an account; an address you’ve added signs you in. Choose Workspace & account to switch projects or see who is in your organization. Advanced → Claim a legacy workspace needs the original key to an unclaimed workspace or one you already own.'
+            ' with that passkey. You can also enter your email under Or use your email on either tab: pninefive sends a one-time link that works for 15 minutes. A new address gets a link to create an account; an address you’ve added signs you in. Continue with GitHub signs in the account that connected it, or creates a new one; connect GitHub to an existing account under Passkeys & email. Choose Workspace & account to switch projects or see who is in your organization. Advanced → Claim a legacy workspace needs the original key to an unclaimed workspace or one you already own.'
           }
         </p>
         <p>
