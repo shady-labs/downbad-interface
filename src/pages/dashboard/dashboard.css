@@ -1100,10 +1100,10 @@
    contents. --rail-grain sets how strong it reads in each theme. */
 .react-dashboard > .rail {
   isolation: isolate;
-  --rail-grain: 0.16;
+  --rail-grain: 0.13;
 }
 [data-theme='light'] .react-dashboard > .rail {
-  --rail-grain: 0.12;
+  --rail-grain: 0.1;
 }
 .react-dashboard > .rail::before {
   content: '';
@@ -1114,6 +1114,12 @@
   opacity: var(--rail-grain);
   background: url('./grain.png') 0 0 / 64px 64px;
   image-rendering: pixelated;
+}
+/* On dense screens each speck is one device pixel, not a 2×2 block. */
+@media (min-resolution: 2dppx) {
+  .react-dashboard > .rail::before {
+    background-size: 32px 32px;
+  }
 }
 @media (forced-colors: active) {
   .react-dashboard > .rail::before {
