@@ -324,7 +324,8 @@ function Detail({
       )}
       <div className="radar-detail">
         <div className="radar-bar">
-          <strong>
+          <strong className="radar-state" data-state={stateOf(item, now)}>
+            <i />
             {stateOf(item, now)} · Latest {ms(latest?.latency)}
           </strong>
           <small>

@@ -260,9 +260,14 @@ footer .brand {
   padding: 0.9rem 0;
   border-bottom: 1px solid var(--line);
 }
-.radar-row i {
+:is(.radar-row, .radar-state) i {
   background: var(--action-fill);
   box-shadow: 0 0 0 1px var(--line-strong);
+}
+.radar-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 .radar p,
 .radar small,
@@ -276,13 +281,18 @@ footer .brand {
   gap: 0.5rem;
   margin-top: 0.2rem;
 }
-.radar-row small[data-state='down'] i {
-  background: #ff6565;
+/* Theme tokens, so the dots keep their contrast on paper as well as plum. */
+:is(.radar-row small, .radar-state)[data-state='down'] i {
+  background: var(--red);
 }
-.radar-row small[data-state='degraded'] i {
-  background: #b9a1ff;
+:is(.radar-row small, .radar-state)[data-state='degraded'] i {
+  background: var(--attention);
 }
-.radar-row small:is([data-state='stale'], [data-state='pending']) i {
+:is(.radar-row small, .radar-state):is(
+    [data-state='stale'],
+    [data-state='pending']
+  )
+  i {
   background: var(--muted);
 }
 
@@ -403,10 +413,10 @@ footer .brand {
   background: var(--teal-surface);
   font-weight: 700;
 }
+/* Cards carry the pixel shadow alone, like the dashboard and status pages. */
 .radar-list,
 .radar-detail,
 .radar-stats {
-  border: 1px solid var(--line-strong);
   background: var(--panel);
   box-shadow: var(--glass-shadow);
 }
@@ -460,7 +470,9 @@ footer .brand {
 }
 .radar-stats > div {
   padding: 1.25rem;
-  border: 1px solid var(--line);
+}
+.radar-detail .radar-bar {
+  border-bottom: 0;
 }
 .radar-stats strong {
   display: block;

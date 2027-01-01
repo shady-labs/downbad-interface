@@ -29,6 +29,11 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- Radar pass: the monitor list, detail chart and period comparison drop their
+  outlines and keep the pixel shadow, and the detail chart loses its inner
+  rules. A service's state in the detail header carries the same colour dot as
+  the list. Down and degraded dots use the theme's coral and purple, so they
+  keep their contrast on paper.
 - Landing page pass: buttons, the live check card and the demo tiles use the
   dashboard's pixel shadows instead of outlines, and the demo tiles become
   separate cards with a gap. Selected ranges and the Dashboard / AI assistant
