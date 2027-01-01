@@ -71,7 +71,10 @@ import {
 } from '../src/pages/dashboard/infrastructure/pendingUptime.ts';
 import {
   ageLabel,
+  alignRegionChecks,
+  checkLocationLabel,
   checkState,
+  settingsMatch,
   retryLabel,
   safeTarget,
   targetIdentity,
@@ -312,6 +315,68 @@ test('scheduler grace, pending, paused and active outages are distinct', () => {
     checkState({ ...m, checkedAt: null as unknown as undefined }, 151001),
     'pending',
   );
+});
+
+test('monitor location comes from observed checks and qualifies overdue results', () => {
+  const item = monitor({
+    region: 'bom1',
+    intervalSeconds: 300,
+    checkedAt: 1800,
+  });
+  assert.equal(
+    checkLocationLabel(item, undefined, 2000),
+    'Location unavailable',
+  );
+  const sample = {
+    time: 1800,
+    region: 'iad1',
+    state: 'operational',
+  } satisfies Check;
+  assert.equal(checkLocationLabel(item, sample, 2000), 'Checked from US East');
+  assert.equal(
+    checkLocationLabel({ ...item, coverageGap: 1900 }, sample, 2000),
+    'Last checked from US East',
+  );
+  assert.equal(
+    checkLocationLabel(item, sample, 400000),
+    'Last checked from US East',
+  );
+  assert.equal(
+    checkLocationLabel({ ...item, type: 'tcp' }, sample, 2000),
+    null,
+  );
+});
+
+test('automatic primary movement keeps edits valid, while changed settings invalidate them', () => {
+  const saved = monitor({
+    regionMode: 'auto',
+    region: 'iad1',
+    secondaryRegions: ['sin1'],
+  });
+  assert.equal(settingsMatch(saved, { ...saved, region: 'bom1' }), true);
+  assert.equal(settingsMatch(saved, { ...saved, regionMode: 'pinned' }), false);
+  assert.equal(
+    settingsMatch(saved, { ...saved, secondaryRegions: ['bom1'] }),
+    false,
+  );
+  const pinned = monitor({ region: 'iad1' });
+  assert.equal(settingsMatch(pinned, { ...pinned, region: 'sin1' }), false);
+});
+
+test('regional charts align by interval without carrying a sample across a coverage gap', () => {
+  const current = { time: 4210, state: 'operational', latency: 18 };
+  const prior = { time: 4030, state: 'down' };
+  const other = { time: 3150, state: 'degraded', latency: 280 };
+  const primary = alignRegionChecks([current, prior], 1000, 4210);
+  const secondary = alignRegionChecks([other], 1000, 4210);
+  assert.deepEqual(primary.slice(-2), [
+    { start: 3000, sample: null },
+    { start: 4000, sample: current },
+  ]);
+  assert.deepEqual(secondary.slice(-2), [
+    { start: 3000, sample: other },
+    { start: 4000, sample: null },
+  ]);
 });
 
 test('retry evidence requires a matching snapshot and never replaces the monitor decision', () => {

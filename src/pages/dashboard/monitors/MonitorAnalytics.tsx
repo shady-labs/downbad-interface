@@ -4,6 +4,10 @@ import {
   checkState,
   retryLabel,
   firstCheckLabel,
+  alignRegionChecks,
+  checkLocationLabel,
+  isManagedRegion,
+  secondaryRegions,
 } from '../../../shared/monitoring.ts';
 import { DiagnosticCopy } from '../../../components/DiagnosticCopy.tsx';
 import {
@@ -23,6 +27,9 @@ import type {
   List,
   Monitor,
   MonitorAnalytics,
+  MonitorRegions,
+  Region,
+  RegionHistory,
   RadarBucket,
 } from '../../../shared/contracts.ts';
 import type { Request } from '../../../shared/http.ts';
@@ -46,29 +53,33 @@ const tone = (state: string) =>
 function stamp(start: number, end?: number) {
   return exactTime(start) + (end ? ' – ' + exactTime(end) : '');
 }
+function reading(c: Check, type: Monitor['type'], peak: number): Point {
+  return {
+    key: c.time,
+    stamp: stamp(c.time),
+    level:
+      c.state === 'pending'
+        ? null
+        : type === 'heartbeat'
+          ? 5
+          : Math.max(1, ((c.latency ?? 0) * 10) / peak),
+    tone: tone(c.state),
+    rows:
+      type === 'heartbeat'
+        ? [['Status', c.state]]
+        : [
+            [type === 'tcp' ? 'Connection' : 'Response', ms(c.latency)],
+            ['Status', c.state],
+          ],
+  };
+}
+
 function readings(checks: Check[], type: Monitor['type']): Point[] {
   const peak = Math.max(1, ...checks.map((c) => c.latency ?? 0));
   return checks
     .slice()
     .reverse()
-    .map((c) => ({
-      key: c.time,
-      stamp: stamp(c.time),
-      level:
-        c.state === 'pending'
-          ? null
-          : type === 'heartbeat'
-            ? 5
-            : Math.max(1, ((c.latency ?? 0) * 10) / peak),
-      tone: tone(c.state),
-      rows:
-        type === 'heartbeat'
-          ? [['Status', c.state]]
-          : [
-              [type === 'tcp' ? 'Connection' : 'Response', ms(c.latency)],
-              ['Status', c.state],
-            ],
-    }));
+    .map((c) => reading(c, type, peak));
 }
 export function CheckStrip({
   checks,
@@ -155,14 +166,21 @@ function demoBins(checks: Check[], range: string): MonitorAnalytics {
   };
 }
 
-function history(data: MonitorAnalytics, job: boolean): Point[] {
-  const max = Math.max(1, ...data.buckets.map((b) => b.latency ?? 0));
+function history(
+  data: MonitorAnalytics,
+  job: boolean,
+  scale = Math.max(1, ...data.buckets.map((b) => b.latency ?? 0)),
+): Point[] {
   return Array.from({ length: data.slots }, (_, slot): Point => {
     const b = data.buckets.find((b) => b.slot === slot);
     const t = data.until - (data.slots - slot) * data.width;
     return {
       stamp: stamp(t, t + data.width),
-      level: b ? (job ? 5 : Math.max(1, ((b.latency ?? 0) * 10) / max)) : null,
+      level: b
+        ? job
+          ? 5
+          : Math.max(1, ((b.latency ?? 0) * 10) / scale)
+        : null,
       tone: b ? tone(b.state) : 'neutral',
       rows: b
         ? job
@@ -208,24 +226,182 @@ function HttpTimings({ check }: { check: Check }) {
   );
 }
 
+type RegionView = 'primary' | 'all' | Region;
+
+function regionName(region: unknown) {
+  return isManagedRegion(region) ? locations[region] : 'Location unavailable';
+}
+
+function RegionObservation({
+  source,
+  item,
+}: {
+  source: RegionHistory;
+  item: Monitor;
+}) {
+  const latest = source.items[0];
+  const note = item.paused
+    ? 'Paused'
+    : source.coverageGap !== null &&
+        source.coverageGap >= (source.checkedAt ?? 0)
+      ? 'Coverage unavailable'
+      : source.checkedAt === null
+        ? 'Waiting for first check'
+        : Date.now() - source.checkedAt > (item.intervalSeconds + 90) * 1000
+          ? 'Last result overdue'
+          : latest
+            ? null
+            : 'No recorded checks';
+  return (
+    <>
+      {note ?? (
+        <>
+          {latest?.latency != null && ms(latest.latency)}{' '}
+          {latest && <Pill state={latest.state} />}
+        </>
+      )}{' '}
+      {source.checkedAt !== null && <ObservedAt at={source.checkedAt} />}
+    </>
+  );
+}
+
+function CompareRegions({
+  item,
+  regions,
+  span,
+}: {
+  item: Monitor;
+  regions: MonitorRegions;
+  span: string;
+}) {
+  const width = Math.max(1, item.intervalSeconds * 1000);
+  const end = Math.max(
+    0,
+    ...regions.sources.flatMap((source) => [
+      source.checkedAt ?? 0,
+      source.coverageGap ?? 0,
+      source.items[0]?.time ?? 0,
+    ]),
+  );
+  const scale = Math.max(
+    1,
+    ...regions.sources.flatMap((source) =>
+      span === 'Live'
+        ? source.items.map((sample) => sample.latency ?? 0)
+        : (source.analytics?.buckets ?? []).map(
+            (bucket) => bucket.latency ?? 0,
+          ),
+    ),
+  );
+  return (
+    <div className="grid min-w-0 gap-4">
+      <small className="text-muted">
+        Same time scale across locations. Alerts follow the primary.
+      </small>
+      {regions.sources.map((source) => {
+        const location = regionName(source.region);
+        const points =
+          span === 'Live'
+            ? end && source.items.length > 0
+              ? alignRegionChecks(source.items, width, end).map(
+                  ({ start, sample }): Point =>
+                    sample
+                      ? reading(sample, 'http', scale)
+                      : {
+                          key: start,
+                          stamp: stamp(start, start + width),
+                          level: null,
+                          tone: 'neutral',
+                          rows: [['History', 'No checks']],
+                        },
+                )
+              : []
+            : source.analytics
+              ? history(source.analytics, false, scale)
+              : [];
+        return (
+          <section
+            key={source.region}
+            className="min-w-0 border-t border-line pt-3"
+            aria-label={location}
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <strong>
+                {location}
+                {source.region === regions.primary ? ' · Primary' : ''}
+              </strong>
+              <small className="text-muted">
+                <RegionObservation source={source} item={item} />
+              </small>
+            </div>
+            {points.length > 0 && (
+              <Chart
+                key={span}
+                points={points}
+                label={location + ' response history'}
+                className="my-2 h-14"
+              />
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
 export function CheckHistory({
   api,
   item,
   demo,
   outdated,
+  regional,
   children,
 }: {
   api: Request;
   item: Monitor;
   demo: boolean;
   outdated: boolean;
+  regional: boolean;
   children: ReactNode;
 }) {
   const [all, showAll] = useState(false);
   const [span, setSpan] = useState('Live');
+  const [requestedView, setView] = useState<RegionView>('primary');
+  const regionalHistory = regional && item.type === 'http' && !demo;
+  const configured = item.region ?? 'iad1';
+  const additional = secondaryRegions(item);
+  const sources = [
+    configured,
+    ...additional.filter((region) => region !== configured),
+  ];
+  const placementKey = additional.join(',');
+  const view: RegionView =
+    regionalHistory &&
+    (requestedView === 'all'
+      ? sources.length > 1
+      : isManagedRegion(requestedView) && sources.includes(requestedView))
+      ? requestedView
+      : 'primary';
   const load = useCallback(
     async (signal: AbortSignal) => {
       const base = '/monitors/' + item.id;
+      if (regionalHistory) {
+        const regions = await api<MonitorRegions>(
+          base + '/regions?range=' + encodeURIComponent(span),
+          'GET',
+          undefined,
+          signal,
+        );
+        return {
+          target: item.target,
+          region: item.region,
+          placementKey,
+          checks: [],
+          stats: null,
+          regions,
+          span,
+        };
+      }
       const [logs, stats] = await Promise.all([
         api<List<Check>>(base + '/checks?limit=24', 'GET', undefined, signal),
         span === 'Live' || demo
@@ -240,12 +416,23 @@ export function CheckHistory({
       return {
         target: item.target,
         region: item.region,
+        placementKey,
         checks: logs.items,
         stats: demo && span !== 'Live' ? demoBins(logs.items, span) : stats,
+        regions: null,
         span,
       };
     },
-    [api, item.id, item.target, item.region, span, demo],
+    [
+      api,
+      item.id,
+      item.target,
+      item.region,
+      span,
+      demo,
+      regionalHistory,
+      placementKey,
+    ],
   );
   const {
     data: result,
@@ -256,6 +443,8 @@ export function CheckHistory({
     result &&
     result.target === item.target &&
     result.region === item.region &&
+    result.placementKey === placementKey &&
+    (result.regions !== null) === regionalHistory &&
     result.span === span
       ? result
       : undefined;
@@ -265,8 +454,17 @@ export function CheckHistory({
     [api],
   );
   const deployments = useResource(loadDeployments, 0, 30000);
-  const checks = data?.checks ?? [],
-    stats = data?.stats;
+  const regionalData = data?.regions ?? null;
+  const sourceRegion =
+    view === 'primary' || view === 'all'
+      ? (regionalData?.primary ?? configured)
+      : view;
+  const selected = regionalData?.sources.find(
+    (source) => source.region === sourceRegion,
+  );
+  const compare = view === 'all' && regionalData !== null;
+  const checks = selected?.items ?? data?.checks ?? [];
+  const stats = selected?.analytics ?? data?.stats;
   const groups = deploymentSlots(
     deployments.data?.items ?? [],
     checks,
@@ -281,8 +479,9 @@ export function CheckHistory({
   const s = stats ?? summary(checks);
   // The list can refresh before detailed history. Never carry timings over to a newer result.
   const sample = item.recentChecks?.[0];
-  const observations =
-    sample && (!checks[0] || sample.time > checks[0].time)
+  const observations = regionalHistory
+    ? (item.recentChecks ?? [])
+    : sample && (!checks[0] || sample.time > checks[0].time)
       ? [sample, ...checks]
       : checks;
   const latest = observations[0];
@@ -306,8 +505,8 @@ export function CheckHistory({
     <>
       {item.type === 'http' && item.coverageGap && (
         <p role="status">
-          Coverage gap · {exactTime(item.coverageGap)} · No target result from{' '}
-          {locations[item.region ?? 'iad1']}. Previous checks are shown below.
+          Primary coverage gap · {exactTime(item.coverageGap)}. Showing earlier
+          observations.
         </p>
       )}
       <section className="card observation" aria-label="Latest observation">
@@ -353,14 +552,22 @@ export function CheckHistory({
               </strong>
             </div>
             <div>
-              <small>Check location</small>
+              <small>{tcp ? 'Check location' : 'Latest check location'}</small>
               <strong>
-                {last.region
-                  ? locations[last.region]
-                  : tcp
-                    ? 'TCP probe'
-                    : 'Location unavailable'}
+                {tcp
+                  ? 'TCP probe'
+                  : (checkLocationLabel(item, latest) ??
+                    'Waiting for first check')}
               </strong>
+              {!tcp && regionalHistory && (
+                <small>
+                  Primary · {regionName(configured)}
+                  {item.regionMode === 'auto' ? ' (Auto)' : ' (pinned)'}
+                  {last.region && last.region !== configured
+                    ? ' · Latest sample used a different source'
+                    : ''}
+                </small>
+              )}
             </div>
           </>
         )}
@@ -393,7 +600,7 @@ export function CheckHistory({
             <small>
               {demo ? 'Simulated · ' : ''}
               {item.paused ? 'Paused · ' : ''}
-              {!data
+              {!data || compare
                 ? ''
                 : stats
                   ? job
@@ -408,11 +615,39 @@ export function CheckHistory({
                       (checks.length === 1 ? ' check' : ' checks')}
             </small>
           </div>
-          <Ranges
-            options={spans.map((s) => [s, s] as const)}
-            value={span}
-            onChange={setSpan}
-          />
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            {regionalHistory && sources.length > 1 && (
+              <select
+                className="console-input max-w-full w-auto appearance-auto! px-2"
+                aria-label="History location"
+                value={view}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (
+                    value === 'primary' ||
+                    value === 'all' ||
+                    isManagedRegion(value)
+                  )
+                    setView(value);
+                }}
+              >
+                <option value="primary">
+                  Primary · {regionName(configured)}
+                </option>
+                {sources.map((region) => (
+                  <option key={region} value={region}>
+                    {regionName(region)}
+                  </option>
+                ))}
+                <option value="all">All enabled</option>
+              </select>
+            )}
+            <Ranges
+              options={spans.map((s) => [s, s] as const)}
+              value={span}
+              onChange={setSpan}
+            />
+          </div>
         </div>
         {error && (
           <p role="alert">
@@ -427,8 +662,17 @@ export function CheckHistory({
         {!error && data?.span !== span && (
           <Loading inline label="Loading checks…" />
         )}
-        {data?.span === span && (
+        {compare && (
+          <CompareRegions item={item} regions={regionalData} span={span} />
+        )}
+        {!compare && data?.span === span && (
           <>
+            {selected && (
+              <p className="hint">
+                {regionName(selected.region)} ·{' '}
+                <RegionObservation source={selected} item={item} />
+              </p>
+            )}
             {stats && (
               <p className="hint">
                 {stats.total} checks · {span}
@@ -438,7 +682,7 @@ export function CheckHistory({
               </p>
             )}
             <Chart
-              key={span}
+              key={span + ':' + view}
               points={markDeployments(
                 stats ? history(stats, job) : readings(checks, item.type),
                 groups,
@@ -446,6 +690,7 @@ export function CheckHistory({
               )}
               label={
                 item.name +
+                (selected ? ' · ' + regionName(selected.region) : '') +
                 (job ? ' heartbeats' : tcp ? ' connection' : ' response')
               }
               className="metric-plot"
@@ -481,7 +726,11 @@ export function CheckHistory({
               <div className="actions">
                 <DiagnosticCopy
                   label="Copy latest checks for AI"
-                  report={monitorReport(item, observations, visibleEvents)}
+                  report={monitorReport(
+                    item,
+                    view === 'primary' ? observations : checks,
+                    visibleEvents,
+                  )}
                 />
               </div>
               <small>
@@ -513,40 +762,42 @@ export function CheckHistory({
           </>
         )}
       </section>
-      <div className="monitor-columns">
-        <div>
-          {data && span !== 'Live' && (
-            <small>
-              Latest {checks.length} checks · Independent of chart range
-            </small>
-          )}
-          {data && (
-            <Table
-              title={job ? 'Latest heartbeat results' : 'Latest checks'}
-              columns={['Time', 'Status', 'Result']}
-              rows={checks.slice(0, all ? 24 : 3).map((c, i) => ({
-                id: c.time + ':' + i,
-                cells: [
-                  <time title={exactTime(c.time)}>{exactTime(c.time)}</time>,
-                  <Pill state={c.state} />,
-                  [
-                    c.detail || (c.httpStatus && 'HTTP ' + c.httpStatus),
-                    !job &&
-                      (c.durationMs ?? c.latency) != null &&
-                      ms(c.durationMs ?? c.latency),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ') || '—',
-                ],
-              }))}
-            />
-          )}
-          {checks.length > 3 && (
-            <button className="button quiet" onClick={() => showAll(!all)}>
-              {all ? 'Show fewer' : 'Show all ' + checks.length + ' checks'}
-            </button>
-          )}
-        </div>
+      <div className={compare ? '' : 'monitor-columns'}>
+        {!compare && (
+          <div>
+            {data && span !== 'Live' && (
+              <small>
+                Latest {checks.length} checks · Independent of chart range
+              </small>
+            )}
+            {data && (
+              <Table
+                title={job ? 'Latest heartbeat results' : 'Latest checks'}
+                columns={['Time', 'Status', 'Result']}
+                rows={checks.slice(0, all ? 24 : 3).map((c, i) => ({
+                  id: c.time + ':' + i,
+                  cells: [
+                    <time title={exactTime(c.time)}>{exactTime(c.time)}</time>,
+                    <Pill state={c.state} />,
+                    [
+                      c.detail || (c.httpStatus && 'HTTP ' + c.httpStatus),
+                      !job &&
+                        (c.durationMs ?? c.latency) != null &&
+                        ms(c.durationMs ?? c.latency),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ') || '—',
+                  ],
+                }))}
+              />
+            )}
+            {checks.length > 3 && (
+              <button className="button quiet" onClick={() => showAll(!all)}>
+                {all ? 'Show fewer' : 'Show all ' + checks.length + ' checks'}
+              </button>
+            )}
+          </div>
+        )}
         <div className="monitor-side">{children}</div>
       </div>
     </>

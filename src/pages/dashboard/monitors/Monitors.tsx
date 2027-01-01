@@ -4,6 +4,10 @@ import {
   consumeProposal,
   createRoute,
   describeMonitor,
+  checkLocationLabel,
+  isManagedRegion,
+  managedRegions,
+  secondaryRegions,
   linkNames,
   matching,
   monitorRoute,
@@ -81,7 +85,7 @@ function ProblemCallout({ monitors }: { monitors: Monitor[] }) {
     first.type !== 'heartbeat' && latest?.latency != null
       ? latest.latency + ' ms'
       : null,
-    first.region ? 'from ' + locations[first.region] : null,
+    checkLocationLabel(first, latest),
     latest?.detail ?? null,
   ].filter((fact, i, all) => fact !== null && all.indexOf(fact) === i);
   return (
@@ -170,6 +174,7 @@ function EndpointChange({
 
 function MonitorForm({
   regions,
+  regional,
   proposal,
   job,
   dirty,
@@ -186,6 +191,7 @@ function MonitorForm({
   save,
 }: {
   regions: Region[];
+  regional: boolean;
   proposal?: string;
   job?: boolean;
   dirty(): void;
@@ -235,8 +241,22 @@ function MonitorForm({
   const { data, error, refresh } = useResource(load, 0);
   const [serverId, setServerId] = useState(server ?? '');
   const host = data?.items.find((s) => s.id === serverId);
-  const [region, setRegion] = useState<Region>(item?.region ?? 'iad1');
-  const remote = type === 'http' && region !== 'iad1';
+  const [placement, setPlacement] = useState<{
+    primary: Region | 'auto';
+    extra: Region[];
+  }>(() => ({
+    primary:
+      regional && (item?.regionMode === 'auto' || !item)
+        ? 'auto'
+        : (item?.region ?? 'iad1'),
+    extra: secondaryRegions(item),
+  }));
+  const { primary, extra } = placement;
+  const region = primary === 'auto' ? (item?.region ?? 'iad1') : primary;
+  const available = (candidate: Region) =>
+    candidate === 'iad1' || regions.includes(candidate);
+  const remote =
+    type === 'http' && (primary !== 'iad1' || extra.some((r) => r !== 'iad1'));
   const min = remote ? 300 : pilot ? 120 : 30;
   const [periods, setPeriods] = useState<
     Partial<Record<Monitor['type'], string>>
@@ -304,7 +324,13 @@ function MonitorForm({
               type,
               ...(type === 'http'
                 ? {
-                    region,
+                    ...(primary === 'auto' ? {} : { region }),
+                    ...(regional
+                      ? {
+                          regionMode: primary === 'auto' ? 'auto' : 'pinned',
+                          secondaryRegions: extra,
+                        }
+                      : {}),
                     ...(remote && (item?.timeoutSeconds ?? 8) > 8
                       ? { timeoutSeconds: 8 }
                       : {}),
@@ -463,45 +489,89 @@ function MonitorForm({
               : 'Timing & visibility'}
           </summary>
           {type === 'http' && (
-            <label>
-              Check from
-              <select
-                className="console-input"
-                value={region}
-                onChange={(e) => {
-                  const next = e.target.value as Region;
-                  if (next !== region) edited(false);
-                  setRegion(next);
-                }}
-              >
-                {(['iad1', 'bom1', 'sin1'] as const).map((r) =>
-                  r === 'iad1' || regions.includes(r) || item?.region === r ? (
-                    <option
-                      key={r}
-                      value={r}
-                      disabled={r !== 'iad1' && !regions.includes(r)}
-                    >
-                      {locations[r]}
-                      {r !== 'iad1' && !regions.includes(r)
-                        ? ' · unavailable'
-                        : ''}
-                    </option>
-                  ) : null,
+            <>
+              <label>
+                {regional ? 'Primary location' : 'Check from'}
+                <select
+                  className="console-input"
+                  value={primary}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    if (next !== 'auto' && !isManagedRegion(next)) return;
+                    if (next !== primary) edited(false);
+                    const nextRegion =
+                      next === 'auto' ? (item?.region ?? 'iad1') : next;
+                    setPlacement({
+                      primary: next,
+                      extra: extra.filter((r) => r !== nextRegion),
+                    });
+                  }}
+                >
+                  {regional && <option value="auto">Auto</option>}
+                  {managedRegions.map((r) =>
+                    available(r) || item?.region === r ? (
+                      <option key={r} value={r} disabled={!available(r)}>
+                        {locations[r]}
+                        {!available(r) ? ' · unavailable' : ''}
+                      </option>
+                    ) : null,
+                  )}
+                </select>
+                {regional && primary === 'auto' && (
+                  <small>
+                    pninefive chooses a managed primary based on probe
+                    availability and measured response. You can pin a location
+                    at any time.
+                  </small>
                 )}
-              </select>
-              {limited && (
-                <small>
-                  Adjusted from {requested}s to 300s. Return to US East to
-                  restore {requested}s.
-                </small>
+                {limited && (
+                  <small>
+                    Adjusted from {requested}s to 300s. Choose only US East to
+                    restore {requested}s.
+                  </small>
+                )}
+                {remote && (
+                  <small>
+                    Minimum interval 300 seconds · Timeout up to 8 seconds.
+                    Remote manual checks are unavailable.
+                  </small>
+                )}
+              </label>
+              {regional && (
+                <fieldset className="min-w-0">
+                  <legend>Additional locations</legend>
+                  <small className="text-muted">
+                    Compare checks here. The primary location drives alerts.
+                  </small>
+                  {managedRegions
+                    .filter((r) => r !== region)
+                    .map((r) => {
+                      const selected = extra.includes(r);
+                      return (
+                        <label key={r} className="checkbox">
+                          <Input
+                            type="checkbox"
+                            checked={selected}
+                            disabled={!available(r) && !selected}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              edited(false);
+                              setPlacement({
+                                ...placement,
+                                extra: checked
+                                  ? [...extra, r]
+                                  : extra.filter((value) => value !== r),
+                              });
+                            }}
+                          />
+                          {locations[r]}
+                          {!available(r) ? ' · unavailable' : ''}
+                        </label>
+                      );
+                    })}
+                </fieldset>
               )}
-              {remote && (
-                <small>
-                  One location · Minimum interval 300 seconds · Timeout up to 8
-                  seconds. Manual checks unavailable.
-                </small>
-              )}
-            </label>
+            </>
           )}
           <div className="two-fields">
             <label>
@@ -585,7 +655,13 @@ function MonitorForm({
             <span>
               {type === 'tcp'
                 ? 'External TCP check'
-                : 'Checked from ' + locations[region]}
+                : primary === 'auto'
+                  ? 'Auto primary'
+                  : 'Primary · ' + locations[region]}
+              {type === 'http' &&
+                extra.length > 0 &&
+                ' · Also check from ' +
+                  extra.map((r) => locations[r]).join(', ')}
             </span>
           )}
           {host && <span>Linked server · {host.name}</span>}
@@ -619,12 +695,12 @@ export default function Monitors({
 }: FeatureProps) {
   const load = useCallback(
     (signal: AbortSignal) =>
-      api<List<Monitor> & { remoteRegions?: Region[] }>(
-        '/monitors?recentChecks=24',
-        'GET',
-        undefined,
-        signal,
-      ),
+      api<
+        List<Monitor> & {
+          remoteRegions?: Region[];
+          regionalMonitoring?: boolean;
+        }
+      >('/monitors?recentChecks=24', 'GET', undefined, signal),
     [api],
   );
   const { data, error, refresh } = useResource(
@@ -780,6 +856,7 @@ export default function Monitors({
     mode?.kind === 'new' || mode?.kind === 'edit' ? (
       <MonitorForm
         regions={data?.remoteRegions ?? []}
+        regional={data?.regionalMonitoring === true}
         stale={!!stale}
         dirty={() => {
           dirty.current = true;
@@ -988,6 +1065,7 @@ export default function Monitors({
                 item={selected}
                 demo={demo}
                 outdated={!!error}
+                regional={data?.regionalMonitoring === true}
               >
                 <Linked
                   workspace={workspace}
@@ -1135,11 +1213,18 @@ export default function Monitors({
                 const duplicateName = monitors.some(
                   (m) => m.name === item.name && m.id !== item.id,
                 );
-                const suffix = duplicateName
-                  ? ' · ' + describeMonitor(item)
-                  : '';
+                const descriptor =
+                  item.type === 'http'
+                    ? 'Primary ' +
+                      locations[item.region ?? 'iad1'] +
+                      ' · ' +
+                      safeTarget(item.target, item.type)
+                    : describeMonitor(item);
+                const suffix = duplicateName ? ' · ' + descriptor : '';
                 const retry = retryLabel(item);
-                const latency = item.recentChecks?.[0]?.latency;
+                const sample = item.recentChecks?.[0];
+                const latency = sample?.latency;
+                const from = checkLocationLabel(item, sample);
                 return (
                   <article
                     className="monitor-line group relative"
@@ -1168,12 +1253,9 @@ export default function Monitors({
                           }
                         >
                           {duplicateName
-                            ? describeMonitor(item)
+                            ? descriptor
                             : safeTarget(item.target, item.type) ||
                               monitorTypes[item.type]}
-                          {item.type !== 'heartbeat' &&
-                            item.region &&
-                            ' · ' + locations[item.region]}
                         </span>
                         {visibilityLabel(item)}
                       </small>
@@ -1200,6 +1282,7 @@ export default function Monitors({
                           firstCheckLabel(item)
                         )}
                       </small>
+                      {from && <small className="text-muted">{from}</small>}
                       {retry && (
                         <small>
                           {retry}

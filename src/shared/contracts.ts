@@ -99,6 +99,7 @@ export interface List<T> {
 }
 
 export type Region = 'iad1' | 'bom1' | 'sin1';
+export type RegionMode = 'auto' | 'pinned';
 export interface Check {
   region?: Region;
   httpStatus?: number;
@@ -120,6 +121,8 @@ export interface Check {
 export interface Monitor {
   lastHeartbeatAt?: number | null;
   region?: Region;
+  regionMode?: RegionMode;
+  secondaryRegions?: Region[];
   coverageGap?: number;
   timeoutSeconds?: number;
   id: string;
@@ -138,6 +141,19 @@ export interface Monitor {
   createdAt?: number;
   freshness?: string;
   heartbeatPath?: string;
+}
+
+export interface RegionHistory {
+  region: Region;
+  coverageGap: number | null;
+  checkedAt: number | null;
+  items: Check[];
+  analytics?: MonitorAnalytics;
+}
+
+export interface MonitorRegions {
+  primary: Region;
+  sources: RegionHistory[];
 }
 
 export interface Webhook {

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Show the recorded location of HTTP checks. Where enabled, choose Auto or pin a
+  primary region and compare additional locations in one history view.
+
 - Widgets can show machine specs (#202): an off-by-default Machine specs option
   adds the OS family, CPU architecture, cores, total memory and total disk from
   the latest report, and `/widget/{id}/data` carries them as `specs`. Kernel,

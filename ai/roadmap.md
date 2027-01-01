@@ -26,10 +26,10 @@ it is not a sprint schedule or a shipped-work archive.
   use a separate protected release feed and explicit opt-in for existing hosts.
   Broader participation is unscheduled.
 - [Smart probe selection and multi-region monitoring](https://github.com/shady-labs/downbad-infra/issues/205)
-  is P1. Start with managed regions, a stable Auto or pinned primary, and a
-  visible label for the observed location. Add optional comparisons after
-  measuring capacity. The primary owns alerts. Missing probe coverage stays
-  visible as a gap.
+  is P1. Managed selection uses a stable Auto or pinned primary and a label for
+  the observed location. Optional comparisons share one monitor and show
+  per-location history. Rollout follows measured capacity. The primary owns
+  alerts and missing coverage stays visible as a gap.
   [Regional monitoring #125](https://github.com/shady-labs/downbad-infra/issues/125)
   holds the earlier timing and location evidence.
 - [New Delhi community checks for customer monitors](https://github.com/shady-labs/downbad-infra/issues/204)
