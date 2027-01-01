@@ -393,6 +393,10 @@ queues one notification per offer revision and reports delivery status. Deploy
 migration 056 and API first, then verify the admin form against an isolated
 fixture and check the live dispatch gate stays closed.
 
+The review email opens pilot controls. A host with an expired browser session
+chooses the paired machine's platform in the recovery section before seeing a
+command. Keep this choice independent of the browser OS and the setup selector.
+
 The Delhi pilot links to signed Windows, Linux and macOS releases after
 verifying their assets and publisher signatures. The platform choice is local to
 the guide. Keep the existing pairing and first-party scope. macOS uses a login

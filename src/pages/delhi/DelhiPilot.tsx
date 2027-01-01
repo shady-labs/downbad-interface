@@ -9,6 +9,7 @@ import {
   isProbePlatform,
   probeCommand,
   probePlatforms,
+  probeRelease,
   stage,
   type Link,
   type ProbePlatform,
@@ -364,17 +365,11 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
           {screen.state === 'login' || screen.state === 'unavailable' ? (
             <details>
               <summary>Already hosting in the background?</summary>
+              <ReviewAccess />
               <p>
                 Reopen the verified program to pause, resume or uninstall. Ask
                 the coordinator to revoke access or delete data if you lose this
                 session.
-              </p>
-              <p>
-                To review a customer check offer, use your usual account on the
-                paired computer. Run{' '}
-                <code>{probeCommand(platform)} review-customer-scope</code> in
-                an interactive terminal and open the private review link in your
-                trusted browser.
               </p>
             </details>
           ) : (
@@ -387,5 +382,50 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
         </div>
       </main>
     </>
+  );
+}
+
+function ReviewAccess() {
+  const [platform, setPlatform] = useState<ProbePlatform | null>(null);
+  const release = platform ? probeRelease(platform) : null;
+  return (
+    <div className="grid gap-2">
+      <p>
+        To review an offer, use the account that paired the probe. Choose the
+        operating system and architecture of that host, even if you opened this
+        page on another device.
+      </p>
+      <label className="grid gap-2">
+        Paired probe platform
+        <select
+          value={platform ?? ''}
+          onChange={(event) => {
+            const value = event.target.value;
+            setPlatform(isProbePlatform(value) ? value : null);
+          }}
+        >
+          <option value="">Choose a platform</option>
+          {Object.entries(probePlatforms).map(([id, build]) => (
+            <option key={id} value={id}>
+              {build.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      {platform && release && (
+        <p className="break-words">
+          Verify the{' '}
+          <a href={release.guide} rel="noreferrer">
+            signed {release.label} release
+          </a>
+          . On the paired host, open its download folder in an interactive
+          terminal and run{' '}
+          <code>{probeCommand(platform)} review-customer-scope</code>.{' '}
+          {release.os === 'Linux'
+            ? 'Open the private link printed in your terminal.'
+            : 'The review opens in your browser.'}
+        </p>
+      )}
+    </div>
   );
 }
