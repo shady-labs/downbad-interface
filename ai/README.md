@@ -271,6 +271,19 @@ Build first (`node scripts/build.ts`) when the test reads built assets.
   partial issues and epics open until their full scope is verified. Never put
   private project data in public updates.
 
+## Current work · Dashboard feedback · 1 Jan 2027
+
+[Epic #228](https://github.com/shady-labs/downbad-interface/issues/228) collects
+design feedback from AI review skills and vibe-code tools, one issue per change
+(#215–#227). The sidebar shares one row style, with the workspace at the top and
+the account at the bottom; `.rail-menu` is `display: contents` on wide screens
+and the phone menu panel below 60rem. Monitors and Infrastructure sort worst
+first. The Monitors callout reads alert rules only while a monitor needs
+attention (`AlertCoverage`), through the same request client. The route
+`#alerts?all=monitors&new=1` opens the suggested rule for every monitor. Rate
+charts use `rateCeiling`; percentages stay 0–100. No API change. Rollback:
+revert the PR.
+
 ## Current work · Community Probes · 1 Jan 2027
 
 [Community probes #132](https://github.com/shady-labs/downbad-interface/issues/132)

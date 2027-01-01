@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- The dashboard sidebar groups the workspace, Search, Add monitoring, sections
+  and your account; the account menu holds theme, times, documentation and sign
+  out. Monitors lists the worst check first with a status summary and says when
+  a failing monitor notifies no one. A new monitor opens with its first-check
+  timing and Create alert. Infrastructure lists every server with CPU, memory,
+  disk and last report, and network charts scale to a rounded ceiling. Status
+  Pages leads with one action. Phones keep the title and action on one row and
+  open the menu over the page.
+
 - The sign-in page leads with email and GitHub; passkeys are the second option.
   Passkey help appears after a passkey attempt fails, and passkey signup opens
   on request. The demo link is easier to spot, and browser tabs show the p95

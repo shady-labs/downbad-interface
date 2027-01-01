@@ -178,7 +178,7 @@ function AddService({
                   key={m.id}
                   href={'#monitors?monitor=' + encodeURIComponent(m.id)}
                 >
-                  {sourceName(m, checks.items)} · Already listed →
+                  {sourceName(m, checks.items)} · Already listed
                 </a>
               ) : (
                 <button

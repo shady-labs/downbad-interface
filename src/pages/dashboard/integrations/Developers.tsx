@@ -89,7 +89,7 @@ const resources = [
 ];
 
 const permissions = `grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-[.8rem] min-w-0 m-0 p-[.8rem] border border-line
-  [&_legend]:font-[700] [&_legend]:text-[.85rem] [&_label]:flex [&_label]:items-center`;
+  [&_legend]:font-[600] [&_legend]:text-[.85rem] [&_label]:flex [&_label]:items-center`;
 
 function Permissions() {
   const [writes, setWrites] = useState(false);
@@ -414,7 +414,7 @@ export default function Developers({
         <>
           <div
             className={`grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[.8rem] below-40rem:grid-cols-[minmax(0,1fr)]
-        [&_.task-choice]:p-[1rem_1.25rem] [&_.task-choice]:text-[1rem] [&_small]:font-[450] [&_small]:text-[.8rem]`}
+        [&_.task-choice]:p-[1rem_1.25rem] [&_.task-choice]:text-[1rem] [&_small]:font-[400] [&_small]:text-[.8rem]`}
           >
             {automation.slice(0, 2).map(([name, hint]) => (
               <button
@@ -444,7 +444,7 @@ export default function Developers({
               </button>
             ))}
             <a className="button quiet compact" href="#alerts">
-              Manage webhooks in Alerts →
+              Manage webhooks in Alerts
             </a>
           </div>
         </>
@@ -613,7 +613,7 @@ export default function Developers({
             api={api}
             demo={demo}
           />
-          <details className="m-[1.25rem_0] [&_summary]:cursor-pointer [&_summary]:font-[650] [&_p]:m-[.75rem_0]">
+          <details className="m-[1.25rem_0] [&_summary]:cursor-pointer [&_summary]:font-[600] [&_p]:m-[.75rem_0]">
             <summary>Optional skills</summary>
             <p>
               Skills give your assistant instructions without granting workspace
@@ -623,7 +623,7 @@ export default function Developers({
               className="button secondary compact"
               onClick={() => chooseSection('Skills')}
             >
-              Browse skills →
+              Browse skills
             </button>
           </details>
         </>

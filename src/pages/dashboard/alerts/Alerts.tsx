@@ -40,8 +40,12 @@ function listRoute(scope?: Editor['initial']) {
   );
 }
 function fromRoute(): Editor | undefined {
-  if (new URLSearchParams(location.hash.split('?')[1]).get('new') === '1')
-    return { initial: alertOrigin(location.hash) };
+  const query = new URLSearchParams(location.hash.split('?')[1]);
+  if (query.get('new') !== '1') return;
+  // The suggested first rule: every monitor, destination still to choose.
+  if (query.get('all') === 'monitors')
+    return { initial: { source: 'monitors', id: '' } };
+  return { initial: alertOrigin(location.hash) };
 }
 function create() {
   const base = listRoute(alertOrigin(location.hash));
@@ -243,7 +247,7 @@ export default function Alerts({
             </strong>
           )}
           <a className="link-inline" href="#alerts">
-            All alert rules →
+            All alert rules
           </a>
         </section>
       )}
@@ -254,9 +258,26 @@ export default function Alerts({
           <h2 className="card-title">
             {origin ? 'No matching alerts' : 'No alerts yet'}
           </h2>
-          <p className="hint">
-            Choose Create alert to send notifications by email or webhook.
-          </p>
+          {origin ? (
+            <p className="hint">
+              Choose Create alert to send notifications by email or webhook.
+            </p>
+          ) : (
+            <>
+              <p className="hint">
+                Nothing notifies anyone yet. Start with one rule for every
+                monitor, then choose where it goes.
+              </p>
+              <div className="actions">
+                <a
+                  className="button secondary compact"
+                  href="#alerts?all=monitors&new=1"
+                >
+                  Alert when any monitor goes down
+                </a>
+              </div>
+            </>
+          )}
         </section>
       )}
       {!unavailable && (

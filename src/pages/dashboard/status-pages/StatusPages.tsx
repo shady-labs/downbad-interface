@@ -140,22 +140,24 @@ export default function StatusPages({
     <>
       <Heading
         title="Status Pages"
-        description={
-          page.enabled
-            ? 'Public · Anyone with the link can view updates.'
-            : 'Draft · Only your workspace can view updates.'
-        }
+        description="Services and incidents your visitors see."
       >
-        <button
-          className={
-            page.enabled && !empty && !active.length
-              ? 'button primary'
-              : 'button secondary'
-          }
-          onClick={() => (location.hash = 'status?post=new')}
-        >
-          New incident
-        </button>
+        {/* One primary: a page needs a service before an incident means much. */}
+        {empty ? (
+          <button
+            className="button primary"
+            onClick={() => setMode({ kind: 'component' })}
+          >
+            Add service
+          </button>
+        ) : (
+          <button
+            className={active.length ? 'button secondary' : 'button primary'}
+            onClick={() => (location.hash = 'status?post=new')}
+          >
+            New incident
+          </button>
+        )}
       </Heading>
       {notice && <p role="alert">{notice}</p>}
       {error && (
@@ -202,6 +204,11 @@ export default function StatusPages({
       >
         <div className="min-w-0 [overflow-wrap:anywhere] [&_h2]:mb-[.1875rem] [&_h2]:text-[1.0625rem]">
           <h2>{page.title}</h2>
+          <small className="block text-muted">
+            {page.enabled
+              ? 'Published · Anyone with the link can view it'
+              : 'Draft · Only your workspace can view it'}
+          </small>
           {!demo && page.enabled && <span className="metric">{page.path}</span>}
         </div>
         <div className="flex flex-wrap items-center gap-2 below-48rem:[&_.button.compact]:min-h-11 below-28rem:w-full below-28rem:justify-between">
@@ -231,66 +238,78 @@ export default function StatusPages({
           </button>
         </div>
       </section>
-      <div className="actions">
-        <button
-          className={empty ? 'button primary' : 'button secondary'}
-          onClick={() => setMode({ kind: 'component' })}
-        >
-          Add service
-        </button>
-      </div>
+      {!empty && (
+        <div className="actions">
+          <button
+            className="button secondary"
+            onClick={() => setMode({ kind: 'component' })}
+          >
+            Add service
+          </button>
+        </div>
+      )}
       <div className="grid [align-items:start] gap-4 my-3 *:min-w-0 [&_.card]:mx-0 below-60rem:grid-cols-[minmax(0,1fr)] above-74rem:grid-cols-[minmax(0,1.9fr)_minmax(18rem,1fr)]">
-        <Table
-          title="Services"
-          columns={['Service', 'Status', 'Source', 'Actions']}
-          rows={[
-            ...services.items.map((item) => ({
-              id: item.id,
-              cells: [
-                item.name,
-                <ProblemPill
-                  state={
-                    item.freshness === 'stale' && item.state !== 'down'
-                      ? 'stale'
-                      : item.state
-                  }
-                />,
-                'Manual',
-                <div className="actions">
-                  <button
-                    className="button secondary compact"
-                    onClick={() => setMode({ kind: 'component', item })}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    className="button quiet compact"
-                    onClick={() => setMode({ kind: 'remove', item })}
-                  >
-                    Remove
-                  </button>
-                </div>,
-              ],
-            })),
-            ...services.monitors.map((item) => ({
-              id: item.id,
-              cells: [
-                item.name,
-                <ProblemPill
-                  state={
-                    item.freshness === 'stale' && item.state !== 'down'
-                      ? 'stale'
-                      : item.state
-                  }
-                />,
-                'Monitor',
-                <a href={'#monitors?monitor=' + encodeURIComponent(item.id)}>
-                  View monitor
-                </a>,
-              ],
-            })),
-          ]}
-        />
+        {empty ? (
+          <section className="card card-body">
+            <h2 className="card-title">No services yet</h2>
+            <p className="hint">
+              Each service is a line on your status page. Add a monitor and its
+              state updates by itself, or add a service you update by hand.
+            </p>
+          </section>
+        ) : (
+          <Table
+            title="Services"
+            columns={['Service', 'Status', 'Source', 'Actions']}
+            rows={[
+              ...services.items.map((item) => ({
+                id: item.id,
+                cells: [
+                  item.name,
+                  <ProblemPill
+                    state={
+                      item.freshness === 'stale' && item.state !== 'down'
+                        ? 'stale'
+                        : item.state
+                    }
+                  />,
+                  'Manual',
+                  <div className="actions">
+                    <button
+                      className="button secondary compact"
+                      onClick={() => setMode({ kind: 'component', item })}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      className="button quiet compact"
+                      onClick={() => setMode({ kind: 'remove', item })}
+                    >
+                      Remove
+                    </button>
+                  </div>,
+                ],
+              })),
+              ...services.monitors.map((item) => ({
+                id: item.id,
+                cells: [
+                  item.name,
+                  <ProblemPill
+                    state={
+                      item.freshness === 'stale' && item.state !== 'down'
+                        ? 'stale'
+                        : item.state
+                    }
+                  />,
+                  'Monitor',
+                  <a href={'#monitors?monitor=' + encodeURIComponent(item.id)}>
+                    View monitor
+                  </a>,
+                ],
+              })),
+            ]}
+          />
+        )}
         <section className="card">
           <div className="table-header">
             <h2 className="card-title">Resolved incidents</h2>
@@ -305,7 +324,7 @@ export default function StatusPages({
                   tabIndex={-1}
                   key={item.id}
                 >
-                  <div className="grid justify-items-start gap-2 [&_h3]:text-[.9375rem] [&_h3]:font-[650] [&_h3]:[overflow-wrap:anywhere]">
+                  <div className="grid justify-items-start gap-2 [&_h3]:text-[.9375rem] [&_h3]:font-[600] [&_h3]:[overflow-wrap:anywhere]">
                     <Pill state={item.state} />
                     <h3>{item.title}</h3>
                   </div>

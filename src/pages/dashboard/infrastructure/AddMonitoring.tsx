@@ -173,8 +173,28 @@ export default function AddMonitoring({
     include(wantBoth);
     set('server');
   }
+  // Visible progress: what to monitor, where it runs, then the cloud finder when chosen.
+  const steps = [
+    ['pick', 'What to monitor'],
+    ['server', 'Where it runs'],
+    ...(step === 'cloud' ? [['cloud', 'Find the VM']] : []),
+  ];
   return (
     <Modal title={ai ? 'Set up with AI' : 'Add monitoring'} close={close}>
+      <ol
+        className="flex flex-wrap gap-x-4 gap-y-1 m-0 p-0 list-none text-[.75rem] text-muted"
+        aria-label="Setup steps"
+      >
+        {steps.map(([key, label], index) => (
+          <li
+            key={key}
+            aria-current={key === step ? 'step' : undefined}
+            className="aria-[current=step]:text-text aria-[current=step]:font-[600]"
+          >
+            {index + 1}. {label}
+          </li>
+        ))}
+      </ol>
       {step === 'pick' ? (
         <>
           <p>{ai ? 'Choose what to monitor.' : 'What do you need?'}</p>
@@ -192,9 +212,9 @@ export default function AddMonitoring({
             )}
             {!ai && (
               <button onClick={() => start('new-monitor')}>
-                Monitor a website
+                New monitor
                 <small>
-                  Public URL, TCP port or scheduled job. No agent required.
+                  Website, TCP port or scheduled job. No agent required.
                 </small>
               </button>
             )}

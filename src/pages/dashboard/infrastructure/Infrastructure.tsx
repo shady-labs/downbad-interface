@@ -15,13 +15,22 @@ import { MachineSetup, ServerProgress } from './MachineSetup.tsx';
 import { DiagnosticCopy } from '../../../components/DiagnosticCopy.tsx';
 import { serverReport } from '../../../shared/diagnostics.ts';
 import { Input, Textarea } from '../../../ui/controls.tsx';
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
 import { Heading } from '../../../components/layout.tsx';
 import { Loading, Modal, ProblemPill } from '../../../ui/feedback.tsx';
-import { stateNames } from '../../../shared/statusSummary.ts';
 import type { List, Server, Monitor } from '../../../shared/contracts.ts';
-import { LatestMetrics, ServerMetrics } from './ServerMetrics.tsx';
+import { ServerMetrics, latestUsage } from './ServerMetrics.tsx';
+import { usageTone } from '../../../ui/BlockGraph.tsx';
+import { ObservedAt } from '../../../components/ObservedAt.tsx';
 import {
   installOptions,
   installCommand,
@@ -172,7 +181,16 @@ export default function Infrastructure({
     manage(undefined);
     embed(null);
   };
-  const servers = data?.items ?? [];
+  // Worst first, so the machine that needs a look leads the overview.
+  const servers = useMemo(
+    () =>
+      [...(data?.items ?? [])].sort(
+        (a, b) =>
+          serverRank(a.state) - serverRank(b.state) ||
+          a.name.localeCompare(b.name),
+      ),
+    [data],
+  );
   const selected = choosing
     ? undefined
     : selection === null
@@ -214,6 +232,33 @@ export default function Infrastructure({
     if (updates && !match) manage(undefined);
   }, [updates, match]);
   const sample = selected?.history.at(-1);
+  const uptime = selected && (
+    <Linked
+      initial={initial}
+      workspace={workspace}
+      key={workspace + ':' + selected.id}
+      servers={servers}
+      api={api}
+      revision={revision}
+      source={selected}
+      demo={demo}
+      pilot={pilot}
+      disabled={!!error}
+    />
+  );
+  // Updates that need a decision stay visible; routine ones live under Manage server.
+  const agentAttention = ['available', 'failed', 'rolled_back'].includes(
+    selected?.agent?.state ?? '',
+  );
+  const agentLabel =
+    'Agent updates' +
+    (selected?.agent?.state === 'available'
+      ? ' · Available'
+      : selected?.agent?.state === 'failed'
+        ? ' · Failed'
+        : selected?.agent?.state === 'rolled_back'
+          ? ' · Rolled back'
+          : '');
   return (
     <>
       <Heading
@@ -290,88 +335,25 @@ export default function Infrastructure({
       )}
       {selected && (
         <section className="server-console" aria-label="Server telemetry">
-          <div className="hidden below-1000px:grid below-1000px:gap-2">
-            {servers.length > 4 && (
-              <Input
-                aria-label="Find server"
-                placeholder="Find server"
-                value={search}
-                onChange={(e) => find(e.target.value)}
-              />
-            )}
-            <select
-              className="console-input"
-              aria-label="Select server"
-              value={selected.id}
-              onChange={(e) => {
-                selectServer(e.target.value);
-              }}
-            >
-              {!matching.includes(selected) && (
-                <option value={selected.id}>{selected.name}</option>
-              )}
-              {matching.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {error
-                    ? s.name + ' · Status unavailable'
-                    : s.state === 'online'
-                      ? s.name
-                      : s.name + ' · ' + (stateNames[s.state] ?? s.state)}
-                </option>
-              ))}
-            </select>
-            {!matching.length && <small>No matching servers</small>}
-          </div>
-          <div
-            className="server-tabs flex overflow-x-auto gap-[.35rem] mb-4 p-[.2rem_.2rem_.45rem] [border-bottom:1px_solid_var(--line)]"
-            role="tablist"
-            aria-label="Servers"
-            onKeyDown={(event) => {
-              const index = servers.findIndex(
-                (server) => server.id === selected.id,
-              );
-              const next =
-                event.key === 'Home'
-                  ? 0
-                  : event.key === 'End'
-                    ? servers.length - 1
-                    : event.key === 'ArrowLeft'
-                      ? (index + servers.length - 1) % servers.length
-                      : event.key === 'ArrowRight'
-                        ? (index + 1) % servers.length
-                        : undefined;
-              const target = next === undefined ? undefined : servers[next];
-              if (next === undefined || !target) return;
-              event.preventDefault();
-              selectServer(target.id);
-              event.currentTarget
-                .querySelectorAll<HTMLButtonElement>('[role="tab"]')
-                [next]?.focus();
-            }}
-          >
-            {servers.map((server) => (
-              <button
-                type="button"
-                role="tab"
-                className={`inline-flex items-center gap-[.6rem] flex-none p-[.65rem] [border:1px_solid_var(--line)] bg-panel text-muted
-            aria-selected:bg-(--console-purple-panel) aria-selected:border-(--console-purple) aria-selected:text-text aria-selected:[box-shadow:inset_0_-2px_var(--action-fill)]`}
-                id={'server-tab-' + server.id}
-                key={server.id}
-                aria-selected={selected.id === server.id}
-                aria-controls="server-telemetry"
-                tabIndex={selected.id === server.id ? 0 : -1}
-                onClick={() => selectServer(server.id)}
-              >
-                {server.name}
-                <ProblemPill state={error ? 'stale' : server.state} />
-              </button>
-            ))}
-          </div>
-          <div
-            id="server-telemetry"
-            role="tabpanel"
-            aria-labelledby={'server-tab-' + selected.id}
-          >
+          {servers.length > 1 && (
+            <ServerOverview
+              servers={matching}
+              selected={selected.id}
+              stale={!!error}
+              select={selectServer}
+              search={
+                servers.length > 4 ? (
+                  <Input
+                    aria-label="Find server"
+                    placeholder="Find server"
+                    value={search}
+                    onChange={(e) => find(e.target.value)}
+                  />
+                ) : null
+              }
+            />
+          )}
+          <div id="server-telemetry">
             <div className="server-heading flex items-center flex-wrap gap-[.5rem_1rem] [&_h2]:text-[1.65rem] [&_h2]:tracking-[-.04em] [&_h2]:[overflow-wrap:anywhere] [&_.button]:ml-auto">
               <div className="min-w-0 [overflow-wrap:anywhere]">
                 <h2 className="selected-server">{selected.name}</h2>
@@ -384,8 +366,7 @@ export default function Infrastructure({
                 )}
               </div>
             </div>
-            {sample && <LatestMetrics sample={sample} />}
-            <div className="actions">
+            <div className="actions items-start">
               {sample && (
                 <a
                   className="button secondary compact"
@@ -394,16 +375,7 @@ export default function Infrastructure({
                   Review alerts
                 </a>
               )}
-              {sample && (
-                <button
-                  className="button secondary compact"
-                  disabled={!!error}
-                  onClick={() => embed(selected.id)}
-                >
-                  Embed
-                </button>
-              )}
-              {(sample || selected.agent) && (
+              {agentAttention && (
                 <button
                   className="button secondary compact"
                   disabled={!!error}
@@ -411,27 +383,50 @@ export default function Infrastructure({
                     manage({ workspace, id: selected.id, name: selected.name })
                   }
                 >
-                  Agent updates
-                  {selected.agent?.state === 'available'
-                    ? ' · Available'
-                    : selected.agent?.state === 'failed'
-                      ? ' · Failed'
-                      : selected.agent?.state === 'rolled_back'
-                        ? ' · Rolled back'
-                        : ''}
+                  {agentLabel}
                 </button>
               )}
-              <details>
+              <details className="min-w-0">
                 <summary>Manage server</summary>
+                <div className="actions">
+                  {sample && (
+                    <button
+                      className="button secondary compact"
+                      disabled={!!error}
+                      onClick={() => embed(selected.id)}
+                    >
+                      Embed
+                    </button>
+                  )}
+                  {(sample || selected.agent) && !agentAttention && (
+                    <button
+                      className="button secondary compact"
+                      disabled={!!error}
+                      onClick={() =>
+                        manage({
+                          workspace,
+                          id: selected.id,
+                          name: selected.name,
+                        })
+                      }
+                    >
+                      {agentLabel}
+                    </button>
+                  )}
+                  <button
+                    className="button quiet compact"
+                    onClick={() =>
+                      confirm({
+                        workspace,
+                        id: selected.id,
+                        name: selected.name,
+                      })
+                    }
+                  >
+                    Remove server
+                  </button>
+                </div>
                 <DiagnosticCopy report={serverReport(selected)} />
-                <button
-                  className="button quiet compact"
-                  onClick={() =>
-                    confirm({ workspace, id: selected.id, name: selected.name })
-                  }
-                >
-                  Remove server
-                </button>
               </details>
             </div>
             {!sample && (
@@ -447,18 +442,8 @@ export default function Infrastructure({
                 }}
               />
             )}
-            <Linked
-              initial={initial}
-              workspace={workspace}
-              key={workspace + ':' + selected.id}
-              servers={servers}
-              api={api}
-              revision={revision}
-              source={selected}
-              demo={demo}
-              pilot={pilot}
-              disabled={!!error}
-            />
+            {/* Opened for setup, the uptime form leads; otherwise it follows the telemetry. */}
+            {initial && uptime}
             {sample && (
               <ServerMetrics
                 api={demo ? undefined : api}
@@ -468,6 +453,7 @@ export default function Infrastructure({
                 live={!error && selected.state !== 'offline'}
               />
             )}
+            {!initial && uptime}
           </div>
         </section>
       )}
@@ -781,5 +767,91 @@ export default function Infrastructure({
         </Modal>
       )}
     </>
+  );
+}
+
+const serverOrder = ['offline', 'attention', 'warning', 'online'];
+function serverRank(state: string) {
+  const rank = serverOrder.indexOf(state);
+  // Setup and other states sit between problems and healthy machines.
+  return rank < 0 ? serverOrder.length - 1.5 : rank;
+}
+const usageText: Record<string, string> = {
+  degraded: 'text-(--console-purple) font-[600]',
+  down: 'text-(--signal-down) font-[600]',
+};
+
+// Every machine at a glance; choosing a row opens its telemetry below.
+function ServerOverview({
+  servers,
+  selected,
+  stale,
+  select,
+  search,
+}: {
+  servers: Server[];
+  selected: string;
+  stale: boolean;
+  select(id: string): void;
+  search: ReactNode;
+}) {
+  const columns =
+    'grid grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(3.5rem,.5fr))_minmax(0,.8fr)] @max-[34rem]:grid-cols-[minmax(0,1fr)_repeat(3,minmax(2.5rem,auto))] @max-[34rem]:gap-2 items-center gap-3';
+  return (
+    <section
+      className="card card-body grid gap-1 mb-4 [container-type:inline-size]"
+      aria-label="All servers"
+    >
+      {search}
+      <div
+        className={columns + ' px-3 py-1 text-[.72rem] text-muted'}
+        aria-hidden="true"
+      >
+        <span>Server</span>
+        <span className="text-right">CPU</span>
+        <span className="text-right">Memory</span>
+        <span className="text-right">Disk</span>
+        <span className="text-right @max-[34rem]:hidden">Last report</span>
+      </div>
+      {servers.map((server) => {
+        const sample = server.history.at(-1);
+        const usage = sample ? latestUsage(sample) : [];
+        return (
+          <button
+            key={server.id}
+            type="button"
+            className={
+              columns +
+              ' w-full min-h-11 px-3 @max-[34rem]:px-2 py-2 text-left border border-transparent border-t-line bg-transparent text-text cursor-pointer hover:bg-surface aria-current:bg-(--console-purple-panel) aria-current:border-(--console-purple) focus-visible:[outline:2px_solid_var(--focus)]'
+            }
+            aria-current={server.id === selected ? 'true' : undefined}
+            onClick={() => select(server.id)}
+          >
+            <span className="flex flex-wrap items-center gap-2 min-w-0 font-[600] [overflow-wrap:anywhere]">
+              {server.name}
+              <ProblemPill state={stale ? 'stale' : server.state} />
+            </span>
+            {[0, 1, 2].map((k) => {
+              const n = usage[k] ?? NaN;
+              return (
+                <span
+                  key={k}
+                  className={
+                    'text-right tabular-nums ' +
+                    (Number.isFinite(n) ? (usageText[usageTone(n)] ?? '') : '')
+                  }
+                >
+                  {Number.isFinite(n) ? Math.round(n) + '%' : ''}
+                </span>
+              );
+            })}
+            <small className="text-right text-muted @max-[34rem]:hidden">
+              {sample ? <ObservedAt at={sample.time} /> : 'No report yet'}
+            </small>
+          </button>
+        );
+      })}
+      {!servers.length && <small>No matching servers</small>}
+    </section>
   );
 }

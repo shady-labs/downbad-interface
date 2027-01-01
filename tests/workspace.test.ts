@@ -1018,7 +1018,58 @@ test('email tests follow only the requested delivery IDs even with out-of-order 
   assert.doesNotMatch(testOutcome('a', [], list), /accepted|queued|failed/);
 });
 
+test('a failing monitor counts as covered only by an enabled outage rule', async () => {
+  const { alertCovers } = await importBundle<
+    typeof import('../src/pages/dashboard/monitors/Monitors.tsx')
+  >(
+    `export { alertCovers } from './src/pages/dashboard/monitors/Monitors.tsx';`,
+    {
+      external: true,
+    },
+  );
+  const hook = (event: string, monitor?: string, enabled = true) => ({
+    id: event,
+    name: event,
+    event,
+    enabled,
+    ...(monitor ? { monitor } : {}),
+  });
+  for (const event of [
+    'recovery',
+    'test',
+    'infrastructure',
+    'infrastructure_recovery',
+  ])
+    assert.equal(alertCovers([hook(event)], [], 'm1'), false, event);
+  assert.equal(alertCovers([hook('down', 'm2')], [], 'm1'), false);
+  assert.equal(alertCovers([hook('both', undefined, false)], [], 'm1'), false);
+  assert.equal(alertCovers([hook('down')], [], 'm1'), true);
+  assert.equal(alertCovers([hook('both', 'm1')], [], 'm1'), true);
+});
+
 // ── Server telemetry ──────────────────────────────────────────────────────────
+
+test('rate charts scale to a rounded ceiling so a steady rate is not drawn as full', async () => {
+  const { ServerMetrics, rateCeiling } = await importBundle<
+    typeof import('../src/pages/dashboard/infrastructure/ServerMetrics.tsx')
+  >(`export * from './src/pages/dashboard/infrastructure/ServerMetrics.tsx';`, {
+    external: true,
+  });
+  assert.deepEqual(
+    [0, 1, 1.5, 3, 600, 1000, 1001].map(rateCeiling),
+    [1, 1, 2, 5, 1000, 1000, 2000],
+  );
+  const sample = fixtures.serverSample({ time: 400000, rx: 600000, tx: 0 });
+  const html = renderToStaticMarkup(
+    createElement(ServerMetrics, { sample, history: [sample], live: true }),
+  );
+  const latest = [
+    ...html.matchAll(/class="is-latest[^"]*"[^>]*>(.*?)<\/g>/g),
+  ].map(([, group = '']) => (group.match(/h6v4/g) ?? []).length - 10);
+  // 600 kB/s on a 0–1000 scale lights 6 of 10 blocks; the last two charts are rates.
+  assert.deepEqual(latest.slice(-2), [6, 0]);
+  assert.match(html, /Scale 0–1000 kB\/s/);
+});
 
 test('telemetry defaults to 24 ten-block stacks with the final sample highlighted once', async () => {
   const { ServerMetrics } = await importBundle<

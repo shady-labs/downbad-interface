@@ -52,18 +52,53 @@ export function ThemeButton({ iconOnly = false }: { iconOnly?: boolean } = {}) {
   );
 }
 
+// The account menu shows the current theme and switches it in one press.
+export function ThemeSwitch() {
+  const theme = usePreferences((state) => state.theme);
+  const setTheme = usePreferences((state) => state.setTheme);
+  return (
+    <div
+      className={switchGroup}
+      role="group"
+      aria-labelledby="theme-switch-label"
+    >
+      <span id="theme-switch-label" className="text-muted mr-1 min-w-14">
+        Theme
+      </span>
+      <button
+        type="button"
+        className="button compact"
+        aria-pressed={theme === 'graphite'}
+        onClick={() => setTheme('graphite')}
+      >
+        Graphite
+      </button>
+      <button
+        type="button"
+        className="button compact"
+        aria-pressed={theme === 'light'}
+        onClick={() => setTheme('light')}
+      >
+        Light
+      </button>
+    </div>
+  );
+}
+
+const switchGroup = `flex flex-wrap items-center gap-[.3rem] [&_button]:[border:1px_solid_var(--line)] [&_button]:bg-panel [&_button]:text-muted
+        [&_button[aria-pressed="true"]]:border-(--console-purple) [&_button[aria-pressed="true"]]:bg-(--console-purple-panel) [&_button[aria-pressed="true"]]:text-text`;
+
 // Dates and exact times in UTC (the default) or the browser's own zone.
 export function TimesSwitch() {
   const times = usePreferences((state) => state.times);
   const setTimes = usePreferences((state) => state.setTimes);
   return (
     <div
-      className={`flex flex-wrap items-center gap-[.3rem] [&_button]:[border:1px_solid_var(--line)] [&_button]:bg-panel [&_button]:text-muted
-        [&_button[aria-pressed="true"]]:border-(--console-purple) [&_button[aria-pressed="true"]]:bg-(--console-purple-panel) [&_button[aria-pressed="true"]]:text-text`}
+      className={switchGroup}
       role="group"
       aria-labelledby="times-switch-label"
     >
-      <span id="times-switch-label" className="text-muted mr-1">
+      <span id="times-switch-label" className="text-muted mr-1 min-w-14">
         Times
       </span>
       <button

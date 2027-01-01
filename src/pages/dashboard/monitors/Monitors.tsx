@@ -21,6 +21,7 @@ import { stateNames } from '../../../shared/statusSummary.ts';
 import { Linked } from './Linked.tsx';
 import { unchanged } from '../../../shared/monitoring.ts';
 import { FirstSteps } from './FirstSteps.tsx';
+import { emailAlertsPath } from '../alerts/emailRule.ts';
 import { HttpError, type Request } from '../../../shared/http.ts';
 import {
   targetIdentity,
@@ -32,16 +33,19 @@ import {
 } from '../../../shared/monitoring.ts';
 import { CheckHistory, CheckStrip } from './MonitorAnalytics.tsx';
 import { Dropdown, Option, Input } from '../../../ui/controls.tsx';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
 import { Heading } from '../../../components/layout.tsx';
 import { Loading, Modal, Pill } from '../../../ui/feedback.tsx';
 import type {
   DelhiBeta,
+  EmailAlerts,
+  EmailRule,
   List,
   Monitor,
   Server,
   Region,
+  Webhook,
 } from '../../../shared/contracts.ts';
 import type { FeatureProps } from '../contracts.ts';
 import { useResource } from '../../../shared/useResource.ts';
@@ -52,6 +56,14 @@ const visibilityLabels = {
   status: 'Status page',
   both: 'Status page + public radar',
 };
+// The list names visibility only when it differs from the private default.
+function listVisibility(item: Monitor) {
+  if (item.visibility)
+    return item.visibility === 'private'
+      ? null
+      : visibilityLabels[item.visibility];
+  return item.published ? 'Listed on status page' : null;
+}
 function visibilityLabel(item: Monitor) {
   if (item.visibility) return visibilityLabels[item.visibility];
   // Older APIs only report the status-page setting.
@@ -59,6 +71,39 @@ function visibilityLabel(item: Monitor) {
 }
 // What needs attention first: down, then slow, then overdue.
 const problemOrder = ['down', 'degraded', 'stale'];
+// The list and its summary read worst first; anything unlisted sorts before healthy.
+const listOrder = [
+  'down',
+  'degraded',
+  'stale',
+  'pending',
+  'paused',
+  'operational',
+];
+const listRank = (state: string) => {
+  const rank = listOrder.indexOf(state);
+  return rank < 0 ? listOrder.length - 1.5 : rank;
+};
+const summaryWords: Record<string, string> = { stale: 'overdue' };
+function monitorSummary(monitors: Monitor[]) {
+  const counts = new Map<string, number>();
+  for (const m of monitors) {
+    const state = checkState(m);
+    counts.set(state, (counts.get(state) ?? 0) + 1);
+  }
+  const parts = [...counts]
+    .sort(([a], [b]) => listRank(a) - listRank(b))
+    .map(
+      ([state, n]) =>
+        n +
+        ' ' +
+        (summaryWords[state] ?? (stateNames[state] ?? state).toLowerCase()),
+    );
+  return [
+    monitors.length + (monitors.length === 1 ? ' monitor' : ' monitors'),
+    ...parts,
+  ].join(' · ');
+}
 const problemWords: Record<string, string> = {
   down: 'is down',
   degraded: 'is slow',
@@ -70,7 +115,13 @@ const problemTones: Record<string, string> = {
   stale: 'neutral',
 };
 
-function ProblemCallout({ monitors }: { monitors: Monitor[] }) {
+function ProblemCallout({
+  monitors,
+  api,
+}: {
+  monitors: Monitor[];
+  api: Request;
+}) {
   const problems = monitors
     .filter((m) => problemOrder.includes(checkState(m)))
     .sort(
@@ -87,7 +138,9 @@ function ProblemCallout({ monitors }: { monitors: Monitor[] }) {
     first.type !== 'heartbeat' && latest?.latency != null
       ? latest.latency + ' ms'
       : null,
-    checkLocationLabel(first, latest),
+    checkLocationLabel(first, latest) === 'Location unavailable'
+      ? null
+      : checkLocationLabel(first, latest),
     latest?.detail ?? null,
   ].filter((fact, i, all) => fact !== null && all.indexOf(fact) === i);
   return (
@@ -111,10 +164,67 @@ function ProblemCallout({ monitors }: { monitors: Monitor[] }) {
             .join(' · ') || stateNames[state]}
         </small>
       </div>
-      <a className="button secondary compact" href={monitorRoute(first.id)}>
-        Inspect check
-      </a>
+      <div className="flex flex-wrap items-center gap-3">
+        <AlertCoverage api={api} monitor={first.id} />
+        <a className="button secondary compact" href={monitorRoute(first.id)}>
+          Inspect check
+        </a>
+      </div>
     </section>
+  );
+}
+
+// Whether an enabled rule tells someone when this monitor goes down.
+export function alertCovers(
+  hooks: Webhook[],
+  email: EmailRule[],
+  monitor: string,
+) {
+  return (
+    hooks.some(
+      (rule) =>
+        rule.enabled &&
+        (rule.event === 'down' || rule.event === 'both') &&
+        (!rule.monitor || rule.monitor === monitor),
+    ) ||
+    email.some(
+      (rule) =>
+        rule.enabled &&
+        rule.source === 'monitors' &&
+        (!rule.targetId || rule.targetId === monitor),
+    )
+  );
+}
+
+// Mounted only while a monitor needs attention, so the alert read is skipped otherwise.
+function AlertCoverage({ api, monitor }: { api: Request; monitor: string }) {
+  const load = useCallback(
+    async (signal: AbortSignal) => {
+      const [hooks, email] = await Promise.all([
+        api<List<Webhook>>('/webhooks', 'GET', undefined, signal),
+        api<EmailAlerts>(emailAlertsPath, 'GET', undefined, signal),
+      ]);
+      return { hooks: hooks.items, email: email.rules };
+    },
+    [api],
+  );
+  const { data } = useResource(load, 0);
+  if (!data || !Array.isArray(data.hooks) || !Array.isArray(data.email))
+    return null;
+  const covered = alertCovers(data.hooks, data.email, monitor);
+  if (covered) return null;
+  return (
+    <>
+      <small className="text-muted">
+        No alert rule covers it, so no one is notified.
+      </small>
+      <a
+        className="button secondary compact"
+        href={'#alerts?monitor=' + encodeURIComponent(monitor) + '&new=1'}
+      >
+        Create alert
+      </a>
+    </>
   );
 }
 
@@ -748,6 +858,8 @@ export default function Monitors({
   );
   const [mode, setMode] = useState<Mode>();
   const [notice, notify] = useState('');
+  // The monitor just created, so its page can name the first check and the next step.
+  const [created, setCreated] = useState<string | null>(null);
   const dirty = useRef(false);
   const seed = useRef<Monitor>(undefined);
   const [editID, edit] = useState('');
@@ -844,7 +956,15 @@ export default function Monitors({
     } else if (mode?.kind === 'heartbeat') leave(monitorRoute(mode.id));
     else setMode(undefined);
   };
-  const monitors = data?.items ?? [];
+  const monitors = useMemo(
+    () =>
+      [...(data?.items ?? [])].sort(
+        (a, b) =>
+          listRank(checkState(a)) - listRank(checkState(b)) ||
+          a.name.localeCompare(b.name),
+      ),
+    [data],
+  );
   const [filter, setFilter] = useState('all');
   const counts = monitors.reduce<Record<string, number>>((all, m) => {
     const state = checkState(m);
@@ -1007,6 +1127,7 @@ export default function Monitors({
           }
           markClean();
           edit('');
+          if (mode.kind === 'new') setCreated(saved.id);
           if (saved.heartbeatPath)
             setMode({
               kind: 'heartbeat',
@@ -1097,6 +1218,33 @@ export default function Monitors({
                   monitorTypes[selected.type]
                 }
               />
+              {created === selected.id && (
+                <section
+                  className="card card-body flex flex-wrap items-center justify-between gap-3 border-l-(color:--action-fill)!"
+                  aria-label="Monitor created"
+                >
+                  <p className="m-0" role="status">
+                    <strong>Monitor created.</strong>{' '}
+                    {selected.type === 'heartbeat'
+                      ? 'It turns down when no heartbeat arrives within ' +
+                        selected.intervalSeconds +
+                        ' seconds.'
+                      : 'The first check runs within ' +
+                        selected.intervalSeconds +
+                        ' seconds.'}
+                  </p>
+                  <a
+                    className="button primary compact"
+                    href={
+                      '#alerts?monitor=' +
+                      encodeURIComponent(selected.id) +
+                      '&new=1'
+                    }
+                  >
+                    Create alert
+                  </a>
+                </section>
+              )}
               <CheckHistory
                 key={selected.id}
                 api={api}
@@ -1174,16 +1322,7 @@ export default function Monitors({
                   ? error
                     ? 'Couldn’t load monitors'
                     : ''
-                  : monitors.length +
-                    (monitors.length === 1 ? ' check · ' : ' checks · ') +
-                    // Say what is down in words, ahead of the healthy count.
-                    (monitors.some((m) => checkState(m) === 'down')
-                      ? monitors.filter((m) => checkState(m) === 'down')
-                          .length + ' down · '
-                      : '') +
-                    monitors.filter((m) => checkState(m) === 'operational')
-                      .length +
-                    ' operational'
+                  : monitorSummary(monitors)
               }
             >
               <button
@@ -1234,7 +1373,9 @@ export default function Monitors({
           {data && !monitors.length && (
             <FirstSteps start={() => (location.hash = createRoute())} />
           )}
-          {!!monitors.length && <ProblemCallout monitors={monitors} />}
+          {!!monitors.length && (
+            <ProblemCallout monitors={monitors} api={api} />
+          )}
           {!!monitors.length && (
             <section
               className="card card-body grid grid-cols-[minmax(0,1fr)] gap-2 [container-type:inline-size]"
@@ -1244,11 +1385,16 @@ export default function Monitors({
                 <div className="actions [@container(max-width:16rem)]:[overflow-wrap:anywhere] [@container(max-width:16rem)]:min-w-0">
                   {Object.keys(counts).length > 1 && (
                     <div
-                      className="flex flex-wrap gap-2"
+                      className="flex flex-wrap gap-2 below-600px:flex-nowrap below-600px:overflow-x-auto below-600px:max-w-full below-600px:pb-1 below-600px:*:flex-none"
                       role="group"
                       aria-label="Show checks by status"
                     >
-                      {['all', ...Object.keys(counts)].map((state) => (
+                      {[
+                        'all',
+                        ...Object.keys(counts).sort(
+                          (a, b) => listRank(a) - listRank(b),
+                        ),
+                      ].map((state) => (
                         <button
                           key={state}
                           type="button"
@@ -1266,9 +1412,10 @@ export default function Monitors({
                     </div>
                   )}
                   {!demo && (
-                    <small>
-                      Latest checks ·{' '}
-                      {error ? 'Last snapshot' : 'Auto-refreshing'}
+                    <small className="ml-auto text-muted">
+                      {error
+                        ? 'Showing the last snapshot'
+                        : 'Refreshes automatically'}
                     </small>
                   )}
                 </div>
@@ -1294,26 +1441,31 @@ export default function Monitors({
                 const retry = retryLabel(item);
                 const sample = item.recentChecks?.[0];
                 const latency = sample?.latency;
-                const from = checkLocationLabel(item, sample);
+                const location = checkLocationLabel(item, sample);
+                const from =
+                  location === 'Location unavailable' ? null : location;
+                const audience = listVisibility(item);
                 return (
                   <article
                     className="monitor-line group relative"
                     key={item.id}
                   >
                     <div>
-                      <a
-                        className="text-left font-mono font-[700] text-[1rem] leading-[normal] text-text [overflow-wrap:anywhere] cursor-pointer [border:0] p-0 [background:none] group-hover:text-(--console-purple) after:absolute after:inset-0 after:content-['']"
-                        id={'open-' + item.id}
-                        aria-label={item.name + suffix}
-                        onClick={(e) => {
-                          trigger.current = e.currentTarget.id;
-                        }}
-                        href={
-                          '#monitors?monitor=' + encodeURIComponent(item.id)
-                        }
-                      >
-                        {item.name}
-                      </a>
+                      <h3 className="m-0 text-[1rem] leading-[normal]">
+                        <a
+                          className="text-left font-mono font-[600] text-[1rem] leading-[normal] text-text [overflow-wrap:anywhere] cursor-pointer [border:0] p-0 [background:none] group-hover:text-(--console-purple) after:absolute after:inset-0 after:content-['']"
+                          id={'open-' + item.id}
+                          aria-label={item.name + suffix}
+                          onClick={(e) => {
+                            trigger.current = e.currentTarget.id;
+                          }}
+                          href={
+                            '#monitors?monitor=' + encodeURIComponent(item.id)
+                          }
+                        >
+                          {item.name}
+                        </a>
+                      </h3>
                       <small>
                         <span
                           className={
@@ -1327,7 +1479,7 @@ export default function Monitors({
                             : safeTarget(item.target, item.type) ||
                               monitorTypes[item.type]}
                         </span>
-                        {visibilityLabel(item)}
+                        {audience}
                       </small>
                     </div>
                     <CheckStrip
@@ -1367,14 +1519,6 @@ export default function Monitors({
                   </article>
                 );
               })}
-              <div className="actions [@container(max-width:16rem)]:[overflow-wrap:anywhere] [@container(max-width:16rem)]:min-w-0">
-                <a className="button secondary compact" href="#alerts">
-                  Set up alerts
-                </a>
-                <a className="button secondary compact" href="#infrastructure">
-                  View Infrastructure
-                </a>
-              </div>
             </section>
           )}
         </>

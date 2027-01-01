@@ -216,7 +216,7 @@ function HttpTimings({ check }: { check: Check }) {
         {fields.map(([label, value]) => (
           <div key={label}>
             <dt className="text-muted">{label}</dt>
-            <dd className="m-0 font-[700]">
+            <dd className="m-0 font-[600]">
               {value === null ? 'Unavailable' : ms(value)}
             </dd>
           </div>
@@ -547,6 +547,7 @@ export function CheckHistory({
         ? 'Slow warning disabled'
         : 'Slow at ' + ms(last.slowMs) + ' or more';
   const failure = checks.find((c) => c.state === 'down');
+  const location = checkLocationLabel(item, latest);
   const stale =
     !item.paused &&
     !delhi &&
@@ -598,7 +599,13 @@ export function CheckHistory({
             <div>
               <small>{tcp ? 'TCP connection time' : 'Response time'}</small>
               <strong>
-                {ms(last.durationMs)}{' '}
+                {last.durationMs != null
+                  ? ms(last.durationMs)
+                  : !latest
+                    ? 'Waiting for first check'
+                    : latest.state === 'down'
+                      ? 'No response'
+                      : 'Not measured'}{' '}
                 {latest && <ObservedAt at={latest.time} />}
               </strong>
             </div>
@@ -607,9 +614,13 @@ export function CheckHistory({
               <strong>
                 {tcp
                   ? 'TCP probe'
-                  : (checkLocationLabel(item, latest) ??
-                    'Waiting for first check')}
+                  : location === 'Location unavailable'
+                    ? probeRegionName(configured)
+                    : (location ?? 'Waiting for first check')}
               </strong>
+              {location === 'Location unavailable' && (
+                <small>Configured · the latest check did not report one</small>
+              )}
               {!tcp && regionalHistory && (
                 <small>
                   Primary · {probeRegionName(configured)}
@@ -631,9 +642,6 @@ export function CheckHistory({
             : last.reason}{' '}
           · {threshold}
         </p>
-      )}
-      {(outdated || stale) && data && checkState(item) !== 'stale' && (
-        <p role="status">History may be out of date.</p>
       )}
       {checkState(item) === 'stale' && !!item.checkedAt && (
         <p role="status">Overdue · Showing the last available observation.</p>
@@ -665,11 +673,16 @@ export function CheckHistory({
                       checks.length +
                       (checks.length === 1 ? ' check' : ' checks')}
             </small>
+            {(outdated || stale) && data && checkState(item) !== 'stale' && (
+              <small className="block" role="status">
+                May be out of date
+              </small>
+            )}
           </div>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             {regionalHistory && sources.length > 1 && (
               <select
-                className="console-input max-w-full w-auto appearance-auto! px-2"
+                className="console-input max-w-full w-auto"
                 aria-label="History location"
                 value={view}
                 onChange={(event) => {
@@ -811,7 +824,7 @@ export function CheckHistory({
                 }).map(([label, value]) => (
                   <div key={label} className="p-[.55rem] bg-panel">
                     <dt className="text-[.72rem] text-muted">{label}</dt>
-                    <dd className="m-0 font-[700]">{value}</dd>
+                    <dd className="m-0 font-[600]">{value}</dd>
                   </div>
                 ))}
               </dl>

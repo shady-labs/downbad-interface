@@ -77,7 +77,8 @@
   --red: #8f3027;
   --red-surface: #f9dfd8;
   --signal-idle: #8e8399;
-  --signal-empty: #e6dec6;
+  /* Empty slots stay quieter than any reading. */
+  --signal-empty: #ece5d1;
   --signal-up: #688b3d;
   --signal-degraded: #a36924;
   --signal-down: #bb5144;
@@ -237,6 +238,9 @@
 }
 [data-theme='light'] .metric-line line {
   stroke: var(--plot-ink);
+}
+[data-theme='light'] .metric-line circle {
+  fill: var(--plot-ink);
 }
 .block-graph [data-tone='down'] .block-lit,
 .metric-line [data-tone='down'] {
