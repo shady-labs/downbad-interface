@@ -4,7 +4,7 @@ label {
   display: grid;
   gap: 0.5rem;
   font-size: 0.875rem;
-  font-weight: 610;
+  font-weight: 600;
 }
 
 input,
@@ -49,7 +49,7 @@ form {
   border: 1px solid transparent;
   border-radius: 999px;
   font-size: 0.8125rem;
-  font-weight: 650;
+  font-weight: 600;
   white-space: nowrap;
   transition:
     background-color var(--fast),
@@ -230,7 +230,7 @@ tbody tr:last-child td {
   border-bottom: 0;
 }
 td strong {
-  font-weight: 650;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 td small {
@@ -530,7 +530,7 @@ body:has(dialog[open]) .shell .button.primary {
 .empty h2,
 .dialog-header h2 {
   letter-spacing: -0.035em;
-  font-weight: 700;
+  font-weight: 600;
 }
 @media (prefers-reduced-motion: no-preference) {
   .button:active {

@@ -772,8 +772,8 @@ function serverRank(state: string) {
   return rank < 0 ? serverOrder.length - 1.5 : rank;
 }
 const usageText: Record<string, string> = {
-  degraded: 'text-(--console-purple) font-[700]',
-  down: 'text-(--signal-down) font-[700]',
+  degraded: 'text-(--console-purple) font-[600]',
+  down: 'text-(--signal-down) font-[600]',
 };
 
 // Every machine at a glance; choosing a row opens its telemetry below.
@@ -822,7 +822,7 @@ function ServerOverview({
             aria-current={server.id === selected ? 'true' : undefined}
             onClick={() => select(server.id)}
           >
-            <span className="flex flex-wrap items-center gap-2 min-w-0 font-[650] [overflow-wrap:anywhere]">
+            <span className="flex flex-wrap items-center gap-2 min-w-0 font-[600] [overflow-wrap:anywhere]">
               {server.name}
               <ProblemPill state={stale ? 'stale' : server.state} />
             </span>

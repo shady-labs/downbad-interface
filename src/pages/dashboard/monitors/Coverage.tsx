@@ -100,7 +100,7 @@ export function CoverageResult({
         }
       >
         {!review
-          ? 'View uptime check →'
+          ? 'View uptime check'
           : coverage.status === 'down'
             ? 'Review failed check'
             : 'Review uptime check'}
@@ -435,7 +435,7 @@ function ExternalCheck({
         disabled={blocked || disabled || ((tcp || !!host) && !valid)}
         onClick={() => advanced(workspace, server, valid ? endpoint : '')}
       >
-        {tcp ? 'Timing & visibility' : 'Location, timing & visibility'} →
+        {tcp ? 'Timing & visibility' : 'Location, timing & visibility'}
       </button>
       {error && <p role="alert">{error}</p>}
       <div className="actions">

@@ -554,7 +554,7 @@ export function Linked({
                     '#monitors?new=1&server=' + encodeURIComponent(source.id)
                   }
                 >
-                  Create a monitor for {source.name} →
+                  Create a monitor for {source.name}
                 </a>
               )}
             </div>

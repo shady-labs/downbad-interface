@@ -208,7 +208,7 @@ function AlertCoverage({ api, monitor }: { api: Request; monitor: string }) {
         No alert rule covers it, so no one is notified.
       </small>
       <a
-        className="button primary compact"
+        className="button secondary compact"
         href={'#alerts?monitor=' + encodeURIComponent(monitor) + '&new=1'}
       >
         Create alert
@@ -1442,7 +1442,7 @@ export default function Monitors({
                     <div>
                       <h3 className="m-0 text-[1rem] leading-[normal]">
                         <a
-                          className="text-left font-mono font-[700] text-[1rem] leading-[normal] text-text [overflow-wrap:anywhere] cursor-pointer [border:0] p-0 [background:none] group-hover:text-(--console-purple) after:absolute after:inset-0 after:content-['']"
+                          className="text-left font-mono font-[600] text-[1rem] leading-[normal] text-text [overflow-wrap:anywhere] cursor-pointer [border:0] p-0 [background:none] group-hover:text-(--console-purple) after:absolute after:inset-0 after:content-['']"
                           id={'open-' + item.id}
                           aria-label={item.name + suffix}
                           onClick={(e) => {

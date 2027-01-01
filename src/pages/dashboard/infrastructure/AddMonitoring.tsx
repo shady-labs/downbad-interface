@@ -189,7 +189,7 @@ export default function AddMonitoring({
           <li
             key={key}
             aria-current={key === step ? 'step' : undefined}
-            className="aria-[current=step]:text-text aria-[current=step]:font-[650]"
+            className="aria-[current=step]:text-text aria-[current=step]:font-[600]"
           >
             {index + 1}. {label}
           </li>

@@ -324,7 +324,7 @@ export default function StatusPages({
                   tabIndex={-1}
                   key={item.id}
                 >
-                  <div className="grid justify-items-start gap-2 [&_h3]:text-[.9375rem] [&_h3]:font-[650] [&_h3]:[overflow-wrap:anywhere]">
+                  <div className="grid justify-items-start gap-2 [&_h3]:text-[.9375rem] [&_h3]:font-[600] [&_h3]:[overflow-wrap:anywhere]">
                     <Pill state={item.state} />
                     <h3>{item.title}</h3>
                   </div>

@@ -608,7 +608,7 @@ function DashboardLayout({
         <h3 tabIndex={-1} ref={menuHeading} className="m-0 min-w-0">
           {account.user.name}
           {account.user.handle && (
-            <small className="block text-muted font-[450]">
+            <small className="block text-muted font-[400]">
               @{account.user.handle}
             </small>
           )}

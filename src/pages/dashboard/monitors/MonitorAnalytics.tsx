@@ -216,7 +216,7 @@ function HttpTimings({ check }: { check: Check }) {
         {fields.map(([label, value]) => (
           <div key={label}>
             <dt className="text-muted">{label}</dt>
-            <dd className="m-0 font-[700]">
+            <dd className="m-0 font-[600]">
               {value === null ? 'Unavailable' : ms(value)}
             </dd>
           </div>
@@ -824,7 +824,7 @@ export function CheckHistory({
                 }).map(([label, value]) => (
                   <div key={label} className="p-[.55rem] bg-panel">
                     <dt className="text-[.72rem] text-muted">{label}</dt>
-                    <dd className="m-0 font-[700]">{value}</dd>
+                    <dd className="m-0 font-[600]">{value}</dd>
                   </div>
                 ))}
               </dl>

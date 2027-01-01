@@ -318,7 +318,7 @@ function MilestoneBar({ job, paused }: { job: GitHubJob; paused: boolean }) {
                   (current
                     ? stopped
                       ? 'text-red'
-                      : 'text-(--console-purple) font-[700]'
+                      : 'text-(--console-purple) font-[600]'
                     : 'text-muted')
                 }
               >

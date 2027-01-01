@@ -247,7 +247,7 @@ export default function Alerts({
             </strong>
           )}
           <a className="link-inline" href="#alerts">
-            All alert rules →
+            All alert rules
           </a>
         </section>
       )}
