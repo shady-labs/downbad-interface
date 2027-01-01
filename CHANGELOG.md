@@ -29,6 +29,11 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- Public status page pass: cards drop their outlines and shaded title bands for
+  the dashboard's pixel shadow, and the overall status banner takes a shadow in
+  its own colour. The range switch sits inside the card's padding, the header
+  label reads "Service status" in sentence case, and service histories say "1
+  interval" instead of "1 intervals".
 - Sign-in pass: the Sign in and Create account tabs mark the open one with a
   teal underline and bold text, without the stray pixel shadow beside it. "Just
   looking? Try the demo" is a tertiary teal link instead of a boxed purple

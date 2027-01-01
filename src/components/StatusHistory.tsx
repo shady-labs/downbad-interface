@@ -133,8 +133,18 @@ export function History({
       {item.monitoringSince != null && (
         <small className="block">
           Monitoring started {utc(item.monitoringSince)}
-          {before > 0 ? ' · ' + before + ' intervals before monitoring' : ''}
-          {missing > 0 ? ' · ' + missing + ' intervals without checks' : ''}
+          {before > 0
+            ? ' · ' +
+              before +
+              (before === 1 ? ' interval' : ' intervals') +
+              ' before monitoring'
+            : ''}
+          {missing > 0
+            ? ' · ' +
+              missing +
+              (missing === 1 ? ' interval' : ' intervals') +
+              ' without checks'
+            : ''}
         </small>
       )}
       <div className="history-scale">
