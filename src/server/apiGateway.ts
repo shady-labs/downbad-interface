@@ -92,9 +92,15 @@ export function gateway(origin: string, appOrigin: string | null): Forward {
       req.headers.host === new URL(publicOrigin).host &&
       process.env.VERCEL_ENV === 'production';
     const community = target.pathname.startsWith('/v1/community/');
+    const offer = target.pathname === '/app/api/community-offers';
+    const adminOffers = target.pathname === '/admin/community-offers';
+    if (offer || adminOffers) res.set('Cache-Control', 'private, no-store');
     if (
-      target.pathname === '/app/api/community-probes' &&
+      (offer ||
+        adminOffers ||
+        target.pathname === '/app/api/community-probes') &&
       (path !== target.pathname ||
+        (offer && req.method !== 'POST') ||
         !['GET', 'POST'].includes(req.method) ||
         req.headers.authorization !== undefined ||
         req.headers['x-downbad-workspace'] !== undefined)
@@ -212,8 +218,22 @@ export function gateway(origin: string, appOrigin: string | null): Forward {
     const cookies = (req.headers.cookie || '')
       .split(/;\s*/)
       .filter((pair) =>
-        /^(?:__Host-)?overline-(session|challenge)=/.test(pair),
+        offer
+          ? /^(?:(?:__Host-)?overline-session|__Host-p95pilot-review)=/.test(
+              pair,
+            )
+          : /^(?:__Host-)?overline-(session|challenge)=/.test(pair),
       );
+    if (
+      offer &&
+      (cookies.filter((c) => c.startsWith('__Host-p95pilot-review=')).length >
+        1 ||
+        cookies.filter((c) => !c.startsWith('__Host-p95pilot-review=')).length >
+          1)
+    ) {
+      res.sendStatus(400);
+      return;
+    }
     if (
       cookies.length &&
       target.pathname !== '/mcp' &&
@@ -287,6 +307,21 @@ export function gateway(origin: string, appOrigin: string | null): Forward {
       );
     }
     for (const cookie of response.headers.getSetCookie()) {
+      if (offer) {
+        // A successful account link consumes the review session. Never mint
+        // an identity or replace either active session from an offer response.
+        if (
+          response.status === 200 &&
+          cookie.startsWith('__Host-p95pilot-review=;') &&
+          cookie.split('; ').includes('Max-Age=0')
+        ) {
+          res.append(
+            'Set-Cookie',
+            '__Host-p95pilot-review=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict',
+          );
+        }
+        continue;
+      }
       if (
         community
           ? pilotBrowser && pilotCookie.test(cookie)

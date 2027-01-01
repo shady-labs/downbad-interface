@@ -16,6 +16,9 @@ import {
   type Control,
 } from './community.ts';
 import { CustomerProbes, type CustomerProbeChange } from './CustomerProbes.tsx';
+import { adminOffers } from '../../shared/probeOffers.ts';
+import { OfferPanel } from './OfferPanel.tsx';
+import { parseOffers } from './offers.ts';
 import { ProbeApplications } from './ProbeApplications.tsx';
 import { Button } from '../../ui/shadcn/button.tsx';
 import { Dialog } from '../../ui/shadcn/dialog.tsx';
@@ -79,7 +82,7 @@ function CreateInvite({
   const [confirmed, confirm] = useState(false);
   return (
     <form
-      className="grid gap-4 min-w-0 max-w-[42rem]"
+      className="grid grid-cols-1 gap-4 min-w-0 max-w-[42rem]"
       onSubmit={(event) => {
         event.preventDefault();
         if (confirmed && !busy) submit(skipTrial);
@@ -256,6 +259,19 @@ export default function CommunityProbes({ request }: { request: Request }) {
     15000,
     true,
   );
+  const loadOffers = useCallback(
+    async (signal: AbortSignal) =>
+      parseOffers(
+        await request<unknown>(
+          adminOffers,
+          'GET',
+          undefined,
+          AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+        ),
+      ),
+    [request],
+  );
+  const offers = useResource(loadOffers, version, 15000, true);
   const pilot = !error && data?.version === version ? data.pilot : undefined;
   const action =
     pilot &&
@@ -333,14 +349,7 @@ export default function CommunityProbes({ request }: { request: Request }) {
         });
       } else {
         snapshot(result);
-        notify(
-          control === 'offer-customer-scope' ||
-            control === 'email-customer-scope'
-            ? 'Review email queued.'
-            : control === 'delete'
-              ? 'Pilot data deleted.'
-              : 'Pilot updated.',
-        );
+        notify(control === 'delete' ? 'Pilot data deleted.' : 'Pilot updated.');
       }
     } catch (err) {
       notify(
@@ -359,16 +368,35 @@ export default function CommunityProbes({ request }: { request: Request }) {
   }
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 [overflow-wrap:anywhere] [&_[data-slot=button]]:whitespace-normal [&_.pill]:whitespace-normal">
+    <div className="community-probe-admin grid grid-cols-[minmax(0,1fr)] gap-4 [overflow-wrap:anywhere] [&_[data-slot=button]]:max-w-full [&_[data-slot=button]]:whitespace-normal [&_.pill]:whitespace-normal">
       <Heading
         title="Community probes"
         description="Review contributors and manage the New Delhi pilot."
       >
-        <Button variant="secondary" onClick={refresh} disabled={busy}>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            refresh();
+            offers.refresh();
+          }}
+          disabled={busy}
+        >
           Refresh
         </Button>
       </Heading>
       <ProbeApplications request={request} />
+      {offers.status === 'ready' ? (
+        <OfferPanel
+          request={request}
+          data={offers.data}
+          refresh={offers.refresh}
+        />
+      ) : offers.status === 'failed' ? (
+        <Alert role="status">
+          Customer check offers unavailable.{' '}
+          <button onClick={offers.refresh}>Retry</button>
+        </Alert>
+      ) : null}
       {notice && <Alert role="status">{notice}</Alert>}
       {linkNotice && <Alert role="status">{linkNotice}</Alert>}
       {error ? (

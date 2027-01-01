@@ -19,28 +19,56 @@ separate opt-in New Delhi beta.
 
 An admitted workspace owner can opt in under **Monitors**. Add New Delhi to the
 approved endpoint under **Additional locations**. Guard Mode manages DNS
-admission. Enter the host’s email and confirm to send the review link and
-instructions. An existing pending offer has a **Send review email** action. The
-paired host can review the offer from
-[pilot controls](https://pninefive.xyz/delhi/pilot). If the browser session has
-expired, **Review your probe offer** gives the paired host a copyable command.
-It downloads and checks a signed review binary for the selected Windows, Linux
-or macOS build before opening a fresh review link. Run it in the account that
-originally paired the probe. New hosts start from their private invitation.
+admission. Intake, account offers and actual customer dispatch have separate
+controls. Keep customer dispatch closed for this rollout.
 
-[Community probes](https://pninefive.xyz/community-probes) uses signed Windows,
-Linux and macOS workers to check pninefive's own health endpoint. Choose
-**Contribute a probe** on radar. Sign in and confirm the code from the worker,
-then wait for a maintainer to review the application. The trial lasts up to 24
-hours from pairing. Reopen the worker on the same computer if you close it
-during that time.
+### Community probes
 
-The probe page shows the review decision and accepted checks. Use it to
-withdraw, pause, resume or remove a pairing. Ongoing hosting needs volunteer and
-operator approval plus a local installation decision. Invited testers can sign
-in on the closed setup page. Public intake follows the
-[launch checklist](https://github.com/shady-labs/downbad-interface/issues/211).
-Customer checks stay off for this launch.
+When [intake](https://github.com/shady-labs/downbad-interface/issues/211) is
+available, choose **Contribute a probe** on
+[radar](https://pninefive.xyz/radar), sign in, choose Windows, Linux or macOS
+and verify the signed release for the computer running it. Match both codes
+before connecting. An invited tester can sign in even while public intake is
+closed.
+
+A verified pairing starts a 24-hour trial of pninefive health only. The optional
+checkbox records your choice to keep hosting if approved.
+[My probe](https://pninefive.xyz/community-probes/status) shows accepted
+readings, the last success and the cutoff. Pause, resume or remove the pairing
+there. Stop the local program separately. Restarting never extends a trial.
+
+At cutoff, checks pause for review. In **God Mode → Community probes**, compare
+attempts, failures, missing checks and latency, then approve, decline or request
+a retest. A retest needs the host’s confirmation. Approval allows ongoing
+hosting with prior consent or after the host confirms it. Reopen the latest
+signed probe on the same device for a retest or continued hosting. Older
+foreground builds can finish an existing trial but may stop at the cutoff. Keep
+the pairing and confirm any background installation locally. Only a fresh
+successful check shows Online.
+
+### Customer check offers
+
+An approved host can receive a unique link at their account’s verified email.
+Existing Delhi hosts can first open
+[pilot controls](https://pninefive.xyz/delhi/pilot), choose their paired
+computer’s platform and use the signed review command from the original
+operating system account. Open the private review link, choose **Review offer**,
+then **Link a verified account for future offers** and confirm the account. This
+one-time step preserves existing permissions and pairing. Never forward a
+pairing or proof link.
+
+In God Mode review the approved endpoint and hourly limit before sending. Check
+email delivery and host consent separately. Resending a pending offer keeps the
+same link. A changed scope requires a fresh offer. Hosts without a linked
+account must complete the one-time link first. Earlier pilot review links still
+work.
+
+Open the email in the intended account. If signing in elsewhere, return to the
+original tab. Review the endpoint, traffic and collected observations, then
+accept or decline. Reopen the same link to withdraw. Sign-in alone grants no
+permission. An expired or replaced offer needs a current link. Customer dispatch
+requires separate workspace, monitor and launch decisions under
+[#209](https://github.com/shady-labs/downbad-infra/issues/209).
 
 ## Run locally
 

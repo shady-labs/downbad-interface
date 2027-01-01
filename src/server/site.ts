@@ -165,7 +165,11 @@ export function createSite(
   app.get('/skills', (_req, res) => res.redirect('/docs#skills'));
   app.get('/community-probes', (_req, res) => res.send(communityLanding));
   app.get(
-    ['/community-probes/setup', '/community-probes/status'],
+    [
+      '/community-probes/setup',
+      '/community-probes/status',
+      '/community-probes/offers',
+    ],
     (_req, res) => {
       res.set('Cache-Control', 'private, no-store');
       res.send(communitySetup);

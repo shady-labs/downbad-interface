@@ -1,4 +1,8 @@
 /* Platform administration */
+.community-probe-admin .page-heading {
+  overflow-wrap: anywhere;
+}
+
 #overline-root[data-page='admin'] > header,
 #overline-root[data-page='admin'] > main {
   width: min(80rem, 94%);

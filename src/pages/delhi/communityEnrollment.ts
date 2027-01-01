@@ -8,6 +8,10 @@ export const setupPath = '/community-probes/setup';
 
 const states = [
   'connecting',
+  'trial',
+  'awaiting-review',
+  'retest',
+  'approved',
   'pending',
   'running',
   'paused',
@@ -21,8 +25,10 @@ export type Probe = {
   state: ProbeState;
   checks: number;
   lastCheck: number;
+  lastSuccess: number;
   trialEnds: number;
   ongoing: boolean;
+  paused: boolean;
   wantsOngoing: boolean;
 };
 type CommunityView = {
@@ -33,8 +39,12 @@ type CommunityView = {
 };
 
 export type Change =
-  | { action: 'connect'; locator: string }
-  | { action: 'pause' | 'resume' | 'remove' | 'request-ongoing'; id: string };
+  | { action: 'connect'; locator: string; wantsOngoing: boolean }
+  | {
+      action:
+        'pause' | 'resume' | 'remove' | 'request-ongoing' | 'start-retest';
+      id: string;
+    };
 
 export function readLocator(fragment: string): string | null {
   const value = fragment.slice(6);
@@ -72,6 +82,7 @@ export function parseProbe(value: unknown): CommunityView {
       count(value.checks) &&
       'lastCheck' in value &&
       seconds(value.lastCheck) &&
+      (!('lastSuccess' in value) || seconds(value.lastSuccess)) &&
       'trialEnds' in value &&
       seconds(value.trialEnds) &&
       (!('ongoing' in value) || typeof value.ongoing === 'boolean') &&
@@ -86,7 +97,13 @@ export function parseProbe(value: unknown): CommunityView {
           state,
           checks: value.checks,
           lastCheck: value.lastCheck,
+          lastSuccess:
+            'lastSuccess' in value && seconds(value.lastSuccess)
+              ? value.lastSuccess
+              : 0,
           trialEnds: value.trialEnds,
+          paused:
+            state === 'paused' || ('paused' in value && value.paused === true),
           ongoing: 'ongoing' in value && value.ongoing === true,
           wantsOngoing: 'wantsOngoing' in value && value.wantsOngoing === true,
         },
@@ -114,5 +131,15 @@ export async function changeProbe(change: Change, signal: AbortSignal) {
       change,
       AbortSignal.any([signal, AbortSignal.timeout(10000)]),
     ),
+  );
+}
+
+export function hasFreshSuccess(probe: Probe, now: number) {
+  return (
+    probe.state === 'running' &&
+    probe.lastSuccess > 0 &&
+    probe.lastSuccess === probe.lastCheck &&
+    now >= probe.lastSuccess &&
+    now - probe.lastSuccess <= 600
   );
 }

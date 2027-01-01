@@ -89,32 +89,32 @@ export const probePlatforms = {
   windows: {
     label: 'Windows x64',
     os: 'Windows',
-    tag: 'probe-v0.4.0',
-    sha256: '5c00c419596bd4152aaec9f936dbf6f2c04948aa74ed8d0af906801bf5ad90b0',
+    tag: 'probe-v0.5.0',
+    sha256: '5e5de7788a4bfcf3da45f9f882a7c6ca8b2618fb4e880a20a38cb006f1220659',
   },
   'linux-amd64': {
     label: 'Linux x64',
     os: 'Linux',
-    tag: 'probe-linux-v0.2.0',
-    sha256: '592b31332b29f057e9e8b227a7e7d9b214c2b31330d7f2e8126b8e7772491365',
+    tag: 'probe-linux-v0.3.0',
+    sha256: 'c0612a36492b900ba310a37bad233cdc9e858ef8c263b2ad80f64d972eedb439',
   },
   'linux-arm64': {
     label: 'Linux ARM64',
     os: 'Linux',
-    tag: 'probe-linux-v0.2.0',
-    sha256: '75a9df5740c5e258906b6dcd14ced78183636a55874f3c6c899e289be9b40fd1',
+    tag: 'probe-linux-v0.3.0',
+    sha256: '67a40cdac417fb5a75da1a063c526cd7e689c162de04961088bfdaa84cbea05d',
   },
   'darwin-amd64': {
     label: 'macOS Intel',
     os: 'macOS',
-    tag: 'probe-macos-v0.1.0',
-    sha256: '29ba511bb69801c617873fcd0a113148b5d08a54abaa67175f227a3101eb7440',
+    tag: 'probe-macos-v0.2.0',
+    sha256: 'fe98b8a23d3f49924e9040d74686bde6b0f90e1b0b194efd462d58f44ed1ec6d',
   },
   'darwin-arm64': {
     label: 'macOS Apple silicon',
     os: 'macOS',
-    tag: 'probe-macos-v0.1.0',
-    sha256: 'c84584a1a53d0ef9cabdabf59ddbb66483407d160ee5cda33949326931bffab8',
+    tag: 'probe-macos-v0.2.0',
+    sha256: 'e1955e980f573042ac7f166dc0b7ee647e6667bb4d28217f29bf542adf9d6141',
   },
 } as const;
 export type ProbePlatform = keyof typeof probePlatforms;

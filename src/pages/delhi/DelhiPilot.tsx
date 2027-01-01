@@ -292,7 +292,15 @@ export function DelhiPilot({
                   </button>
                 </div>
               ) : host && reviewOnly ? (
-                <Activity host={host} send={send} platform={platform} />
+                <div className="grid gap-4">
+                  <Activity host={host} send={send} platform={platform} />
+                  <a
+                    href="/community-probes/offers#link"
+                    className="w-fit underline"
+                  >
+                    Link a verified account for future offers
+                  </a>
+                </div>
               ) : (
                 <ReviewAccess />
               )}
