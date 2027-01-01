@@ -27,26 +27,6 @@
   margin-inline: auto;
   padding: clamp(1rem, 3vw, 2.5rem);
 }
-.react-dashboard .workspace-control select {
-  width: 100%;
-}
-.react-nav,
-.react-rail-actions {
-  display: grid;
-  gap: 0.35rem;
-}
-.react-nav a,
-.react-rail-actions > a:not(.button) {
-  padding: 0.55rem 0.65rem;
-  border-radius: 0.4rem;
-}
-.react-nav a[aria-current='page'] {
-  background: var(--surface);
-  font-weight: 650;
-}
-.react-rail-actions {
-  margin-top: auto;
-}
 .react-dashboard .actions {
   flex-wrap: wrap;
 }
@@ -72,12 +52,6 @@
     border-inline-end: 0;
     border-bottom: 1px solid var(--line);
   }
-  .react-nav,
-  .react-rail-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-  }
   .react-dashboard .fleet {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -86,11 +60,6 @@
 .dialog-body form > * {
   margin-block-end: 0.75rem;
 }
-.react-nav a:focus-visible,
-.react-rail-actions a:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
 .react-dashboard .table-wrap {
   max-width: 100%;
 }
@@ -98,37 +67,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-.react-dashboard > .rail {
-  gap: 1.15rem;
-  padding: 1.4rem 1rem 1rem;
-}
 .react-dashboard > main {
   padding-top: clamp(1.2rem, 3vw, 2.5rem);
 }
 .react-dashboard .page-title {
   padding-block-end: 1.15rem;
   border-bottom: 1px solid var(--line);
-}
-.react-nav a {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 2.45rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-.react-nav a:hover {
-  background: var(--surface);
-  color: var(--text);
-}
-.react-nav a[aria-current='page'] {
-  background: var(--surface);
-  color: var(--text);
-  border-color: var(--line);
-  border-inline-start: 3px solid var(--action-fill);
-  padding-inline-start: calc(0.65rem - 2px);
 }
 .console-icon {
   width: 0.95rem;
@@ -137,17 +81,6 @@
   fill: none;
   stroke: currentColor;
   stroke-width: 1.25;
-}
-.react-nav a[aria-current='page'] .console-icon {
-  color: var(--healthy);
-}
-.react-rail-actions {
-  border-top: 1px solid var(--line);
-  padding-top: 0.75rem;
-}
-.react-rail-actions > a:not(.button) {
-  color: var(--muted);
-  font-size: 0.75rem;
 }
 .react-dashboard .resource svg {
   color: var(--signal-up);
@@ -159,29 +92,6 @@
 .react-dashboard .demo-tools {
   border-inline-start: 3px solid var(--signal-up);
   background: var(--panel);
-}
-
-@media (max-width: 60rem) {
-  .react-dashboard > .rail {
-    gap: 0.65rem;
-    padding: 0.85rem 1rem;
-  }
-  .react-nav {
-    gap: 0.2rem;
-  }
-  .react-nav a {
-    padding: 0.35rem;
-    font-size: 0.74rem;
-  }
-  .react-nav a[aria-current='page'] {
-    padding-inline-start: calc(0.35rem - 2px);
-  }
-  .react-rail-actions {
-    padding-top: 0.35rem;
-  }
-  .react-rail-actions .button {
-    font-size: 0.7rem;
-  }
 }
 
 .service-stack summary {
@@ -372,73 +282,12 @@
   border-radius: var(--radius-control);
 }
 
-.workspace-control .console-select > span:first-child {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.workspace-control .console-option,
 .rail-menu-body .button {
   overflow-wrap: anywhere;
   white-space: normal;
 }
 .rail-menu-body .button:disabled {
   cursor: default;
-}
-.react-rail-actions > .button .console-icon {
-  display: none;
-}
-
-@media (min-width: 60.001rem) {
-  .react-dashboard.compact-rail {
-    grid-template-columns: 4.5rem minmax(0, 1fr);
-  }
-  .compact-rail > .rail {
-    padding: 1rem 0.5rem;
-    gap: 1rem;
-    align-items: center;
-  }
-  .compact-rail .rail-header {
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-  .compact-rail .brand-full {
-    display: none;
-  }
-  .compact-rail .brand-short {
-    display: block;
-    height: 1rem;
-  }
-  .compact-rail .workspace-control,
-  .compact-rail .react-nav a span,
-  .compact-rail .react-rail-actions > .button span {
-    display: none;
-  }
-  .compact-rail .rail-shortcut,
-  .compact-rail .react-rail-actions > .button .console-icon {
-    display: grid;
-  }
-  .compact-rail .react-nav a,
-  .compact-rail .react-rail-actions > .button,
-  .compact-rail .rail-shortcut,
-  .compact-rail .rail-toggle {
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    justify-content: center;
-    flex: none;
-  }
-  .compact-rail .rail > .rail-shortcut {
-    background: var(--surface);
-    border-color: var(--line-strong);
-    color: var(--text);
-    font-weight: 700;
-  }
-  .compact-rail .rail .console-icon {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
 }
 
 .machine-connect {
@@ -486,6 +335,227 @@
 .machine-details .console-option {
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+/* Sidebar: one row style for every item. The workspace, search and account
+   rows share .rail-item; sections are links of the same height. */
+.rail-tools,
+.react-nav {
+  display: grid;
+  gap: 0.25rem;
+}
+.react-rail-actions {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.rail-item,
+.react-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.82rem;
+  text-align: start;
+  cursor: pointer;
+}
+.rail-item:hover,
+.react-nav a:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+.rail-item:focus-visible,
+.react-nav a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.react-nav a[aria-current='page'] {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 650;
+  border-color: var(--line);
+  border-inline-start: 3px solid var(--action-fill);
+  padding-inline-start: calc(0.65rem - 2px);
+}
+.react-nav a[aria-current='page'] .console-icon {
+  color: var(--healthy);
+}
+.rail-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rail-item span.rail-label {
+  flex: 1;
+}
+.rail-item small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 450;
+}
+.workspace-picker,
+.rail-account {
+  color: var(--text);
+  font-weight: 650;
+}
+.workspace-picker {
+  border-color: var(--line-strong);
+  background: var(--background);
+}
+.rail-initial {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: var(--radius-control);
+  background: var(--console-purple-panel);
+  color: var(--console-purple);
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+.rail-search {
+  border-color: var(--line);
+  background: var(--background);
+}
+.rail-search kbd {
+  flex: none;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-size: 0.68rem;
+}
+.rail-add {
+  justify-content: flex-start;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+}
+
+/* Wide screens can collapse the rail to icons; names stay in aria-label and title. */
+@media (min-width: 60.001rem) {
+  .react-dashboard.compact-rail {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+  }
+  .compact-rail > .rail {
+    padding: 1rem 0.5rem;
+    align-items: center;
+  }
+  .compact-rail .rail-header {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .compact-rail .brand-full,
+  .compact-rail .rail-label,
+  .compact-rail .react-nav a span,
+  .compact-rail .approval-link span {
+    display: none;
+  }
+  .compact-rail .brand-short {
+    display: block;
+    height: 1rem;
+  }
+  .compact-rail :is(.rail-item, .react-nav a, .rail-add, .rail-toggle),
+  .compact-rail .rail > .approval-link {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    justify-content: center;
+    flex: none;
+  }
+  .compact-rail .react-nav a[aria-current='page'] {
+    padding-inline-start: 0;
+  }
+  .compact-rail .rail .console-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .compact-rail .rail > .approval-link {
+    position: relative;
+  }
+  .compact-rail .approval-link strong {
+    position: absolute;
+    right: -0.2rem;
+    top: -0.2rem;
+    font-size: 0.65rem;
+    padding: 0.1rem;
+  }
+}
+
+/* Phones and tablets: one top row (brand, workspace, approvals, menu); the menu
+   opens the rest of the rail over the page. */
+@media (max-width: 60rem) {
+  .react-dashboard > .rail {
+    position: relative;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: 0.45rem;
+    padding: 0.65rem 0.8rem;
+    align-items: center;
+    overflow: visible;
+  }
+  .rail .mobile-menu {
+    display: grid;
+    place-items: center;
+    grid-column: 4;
+    grid-row: 1;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding: 0.5rem;
+  }
+  .rail .workspace-control {
+    min-width: 0;
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .rail > .approval-link {
+    grid-column: 3;
+    grid-row: 1;
+    padding: 0.15rem;
+    border: 0;
+    min-height: 2.75rem;
+  }
+  .rail > .approval-link span,
+  .rail:not(.open-nav) :is(.rail-tools, .react-nav, .react-rail-actions) {
+    display: none;
+  }
+  /* The open menu covers the page instead of pushing it down. */
+  .open-nav::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 100svh;
+    background: color-mix(in srgb, var(--background) 70%, transparent);
+    pointer-events: none;
+  }
+  .open-nav :is(.rail-tools, .react-nav, .react-rail-actions) {
+    grid-column: 1 / -1;
+  }
+  .open-nav .react-nav a,
+  .open-nav .rail-item,
+  .open-nav .rail-add {
+    min-height: 2.75rem;
+  }
+  .open-nav .react-rail-actions {
+    margin: 0;
+    padding-top: 0.5rem;
+  }
+}
+@media (max-width: 60rem) and (min-width: 30rem) {
+  .open-nav .react-nav {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 /* One row on compact screens. Keep outstanding approvals reachable with the menu closed. */
@@ -536,79 +606,7 @@
   color: var(--muted);
   font-weight: 450;
 }
-@media (min-width: 60.001rem) {
-  .compact-rail .account-menu,
-  .compact-rail .approval-link span {
-    display: none;
-  }
-  .compact-rail .rail > .approval-link {
-    justify-content: center;
-    min-height: 2.75rem;
-    width: 2.75rem;
-  }
-  .compact-rail .rail .react-nav a:focus-visible span {
-    display: block;
-    position: fixed;
-    left: 4.5rem;
-    padding: 0.5rem 0.8rem;
-    background: var(--panel);
-    border: 1px solid var(--line-strong);
-    z-index: 10;
-  }
-}
 @media (max-width: 60rem) {
-  .react-dashboard > .rail {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    gap: 0.45rem;
-    padding: 0.65rem 0.8rem;
-    align-items: center;
-    overflow-y: auto;
-    max-height: 60svh;
-  }
-  .rail .mobile-menu {
-    display: grid;
-    place-items: center;
-    grid-column: 4;
-    grid-row: 1;
-    min-height: 2.6rem;
-    min-width: 2.6rem;
-    padding: 0.5rem;
-  }
-  .rail .workspace-control {
-    min-width: 0;
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .rail .workspace-control .console-select {
-    font-size: 0.8rem;
-    padding: 0.55rem;
-  }
-  .rail > .approval-link {
-    grid-column: 3;
-    grid-row: 1;
-    padding: 0.15rem;
-    border: 0;
-    min-height: 2.6rem;
-  }
-  .rail > .approval-link span,
-  .rail:not(.open-nav) :is(.react-nav, .react-rail-actions) {
-    display: none;
-  }
-  .open-nav :is(.react-nav, .react-rail-actions) {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.45rem;
-  }
-  .open-nav .react-nav a,
-  .open-nav .react-rail-actions .button {
-    min-height: 2.75rem;
-    white-space: normal;
-  }
-  .open-nav .react-rail-actions .account-menu {
-    text-align: center;
-  }
   .react-dashboard .demo-tools {
     gap: 0.25rem;
     font-size: 0.7rem;
@@ -637,24 +635,7 @@
     white-space: normal;
   }
 }
-@media (max-width: 26rem) {
-  .open-nav .react-nav {
-    grid-template-columns: 1fr;
-  }
-}
 
-.rail .workspace-picker {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  min-width: 0;
-  gap: 0.4rem;
-}
-.rail .workspace-picker span {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
 .rail .approval-link .console-icon {
   display: block;
   width: 1rem;
@@ -673,43 +654,12 @@
   gap: 0.25rem;
   width: 100%;
 }
-@media (min-width: 60.001rem) {
-  .compact-rail .rail > .approval-link {
-    position: relative;
-    padding: 0;
-  }
-  .compact-rail .approval-link strong {
-    position: absolute;
-    right: -0.2rem;
-    top: -0.2rem;
-    font-size: 0.65rem;
-    padding: 0.1rem;
-  }
-}
-
-/* At high text zoom the workspace picker needs a row of its own. */
+/* At high text zoom a very narrow dashboard stacks its readings. */
 @media (max-width: 60rem) {
   .react-dashboard {
     container-type: inline-size;
   }
   @container (max-width:18rem) {
-    .react-dashboard > .rail {
-      grid-template-columns: minmax(0, 1fr) auto auto;
-      padding-inline: 0.5rem;
-    }
-    .rail .mobile-menu {
-      grid-column: 3;
-    }
-    .rail > .approval-link {
-      grid-column: 2;
-    }
-    .rail .workspace-control {
-      grid-column: 1/-1;
-      grid-row: 2;
-    }
-    .open-nav .react-rail-actions {
-      grid-template-columns: minmax(0, 1fr);
-    }
     .react-dashboard .observation {
       grid-template-columns: minmax(0, 1fr);
     }
