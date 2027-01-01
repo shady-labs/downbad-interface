@@ -29,6 +29,8 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- Changelog page: entries for email sign-in (1 Jan) and this branch's clearer
+  pages and controls; team invitations no longer say a passkey is needed.
 - Docs: Set up your workspace now follows the current sign-in order: Email me a
   link first, Continue with GitHub when offered, then a passkey. It names
   Settings → Account → Sign-in methods where the email address lives.
