@@ -10,7 +10,7 @@ import {
 import { useDocumentTheme } from '../../shared/preferences.ts';
 import { useResource } from '../../shared/useResource.ts';
 import { errorMessage, HttpError } from '../../shared/http.ts';
-import { CommunityHeader } from './CommunityLanding.tsx';
+import { CommunityHeader, probeSupport } from './CommunityLanding.tsx';
 import {
   changeProbe,
   communityRequest,
@@ -52,7 +52,11 @@ export function CommunityProbe({
     signal.throwIfAborted();
     const state = view.probe?.state;
     setPoll(
-      state === 'connecting' ? 5000 : state && state !== 'expired' ? 30000 : 0,
+      state === 'connecting'
+        ? 5000
+        : state && state !== 'expired' && state !== 'declined'
+          ? 30000
+          : 0,
     );
     return view;
   }, []);
@@ -65,6 +69,7 @@ export function CommunityProbe({
     change.current = controller;
     setBusy(true);
     setMessage('');
+    const state = resource.data?.probe?.state;
     try {
       await changeProbe(command, controller.signal);
       if (controller.signal.aborted) return;
@@ -73,10 +78,18 @@ export function CommunityProbe({
         setViewStatus(true);
         history.replaceState(null, '', statusPath);
       }
-      if (command.action === 'remove')
+      if (command.action === 'remove') {
+        setLocator(null);
+        setViewStatus(true);
+        history.replaceState(null, '', statusPath);
         setMessage(
-          'Pairing removed. Stop or uninstall the probe on the computer.',
+          state === 'pending' || state === 'connecting'
+            ? 'Application withdrawn. Stop the probe on the computer.'
+            : state === 'declined'
+              ? 'Decision cleared.'
+              : 'Pairing removed. Stop or uninstall the probe on the computer.',
         );
+      }
       resource.refresh();
     } catch (error) {
       if (controller.signal.aborted) return;
@@ -111,6 +124,7 @@ export function CommunityProbe({
           complete={() => setSignIn(false)}
           admin={false}
           initialLogin
+          passkeyOnly
         />
       </Suspense>
     );
@@ -130,31 +144,53 @@ export function CommunityProbe({
       </ProbePage>
     );
 
-  const { applicationsOpen, signedIn, probe } = resource.data;
+  const { applicationsOpen, atCapacity, signedIn, probe } = resource.data;
   if (probe)
     return (
-      <ProbeStatus probe={probe} send={send} busy={busy} message={message} />
+      <ProbeStatus
+        probe={probe}
+        atCapacity={atCapacity}
+        send={send}
+        busy={busy}
+        message={message}
+      />
     );
   if (!applicationsOpen && !viewStatus)
     return (
       <ProbePage title="applications are closed">
-        <p>You can still run a quick test from your connection.</p>
+        {!signedIn && (
+          <ProbeSignIn
+            label="Sign in to check pilot access"
+            signIn={() => setSignIn(true)}
+            refresh={resource.refresh}
+          />
+        )}
         <a className="w-fit underline" href="/delhi#p1">
           Try a quick test
         </a>
+      </ProbePage>
+    );
+  if (atCapacity)
+    return (
+      <ProbePage title="review queue is full">
+        <p>
+          Try again later. If your pairing window has ended, reopen the probe
+          for a fresh code.
+        </p>
+        <button className="w-fit" type="button" onClick={resource.refresh}>
+          Check availability
+        </button>
       </ProbePage>
     );
   if ((locator || viewStatus) && !signedIn)
     return (
       <ProbePage title={locator ? 'confirm this machine' : 'your probe'}>
         <p>Sign in or create an account to continue.</p>
-        <button
-          type="button"
-          className="primary w-fit"
-          onClick={() => setSignIn(true)}
-        >
-          Continue with a passkey
-        </button>
+        <ProbeSignIn
+          label="Continue with a passkey"
+          signIn={() => setSignIn(true)}
+          refresh={resource.refresh}
+        />
       </ProbePage>
     );
   if (locator)
@@ -167,8 +203,9 @@ export function CommunityProbe({
           {locator.slice(0, 8)}
         </code>
         <p>
-          Checks go to pninefive’s health endpoint from your public IP. The
-          trial lasts up to 24 hours from pairing.
+          A maintainer reviews your application first. Your probe will only
+          check <code>pninefive.xyz/health</code> from your public IP. The trial
+          lasts up to 24 hours from pairing.
         </p>
         <button
           type="button"
@@ -184,7 +221,10 @@ export function CommunityProbe({
   if (viewStatus)
     return (
       <ProbePage title="your probe">
-        <p role="status">{message || 'No probe connected.'}</p>
+        <p role="status">
+          {message ||
+            'No probe connected. If your pairing window ended, reopen the probe for a fresh code.'}
+        </p>
         {applicationsOpen && (
           <a className="w-fit underline" href={setupPath}>
             Connect a probe
@@ -193,6 +233,41 @@ export function CommunityProbe({
       </ProbePage>
     );
   return <Download expired={invalidLink} message={message} />;
+}
+
+function ProbeSignIn({
+  label,
+  signIn,
+  refresh,
+}: {
+  label: string;
+  signIn(): void;
+  refresh(): void;
+}) {
+  return (
+    <div className="grid gap-4">
+      <button type="button" className="primary w-fit" onClick={signIn}>
+        {label}
+      </button>
+      <details>
+        <summary>Sign in with email or GitHub</summary>
+        <div className="mt-3 grid gap-3">
+          <p>Return here once you’re signed in.</p>
+          <a
+            className="w-fit underline"
+            href="/app?login"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open sign-in in a new tab
+          </a>
+          <button type="button" className="w-fit" onClick={refresh}>
+            Check sign-in
+          </button>
+        </div>
+      </details>
+    </div>
+  );
 }
 
 function ProbePage({
@@ -217,7 +292,7 @@ function ProbePage({
           <h1
             ref={heading}
             tabIndex={-1}
-            className="break-words font-[850] text-[length:clamp(2.4rem,5.2vw,5.4rem)] focus:outline-none"
+            className="[overflow-wrap:anywhere] font-[850] text-[length:clamp(2.4rem,5.2vw,5.4rem)] focus:outline-none"
           >
             {title}
             <b>.</b>
@@ -226,7 +301,7 @@ function ProbePage({
             <p className="max-w-[33em] text-base">{description}</p>
           )}
         </div>
-        <section className="panel grid min-w-0 gap-4 p-[clamp(1rem,3vw,2.4rem)]">
+        <section className="panel grid min-w-0 gap-4 break-words p-[clamp(1rem,3vw,2.4rem)]">
           {children}
         </section>
       </main>
@@ -299,7 +374,7 @@ function Download({ expired, message }: { expired: boolean; message: string }) {
             href={release.guide}
             rel="noreferrer"
           >
-            Verify the signed release
+            Verify the signature before opening
           </a>
           {platform !== 'windows' && (
             <details className="border-t pt-3">
@@ -322,20 +397,46 @@ function Download({ expired, message }: { expired: boolean; message: string }) {
 
 function ProbeStatus({
   probe,
+  atCapacity,
   busy,
   message,
   send,
 }: {
   probe: Probe;
+  atCapacity: boolean;
   busy: boolean;
   message: string;
   send: (change: Change) => Promise<void>;
 }) {
   const { id, state, checks, lastCheck, trialEnds, ongoing, wantsOngoing } =
     probe;
+  if (state === 'declined')
+    return (
+      <ProbePage title="application declined">
+        <p>
+          For help or an appeal,{' '}
+          <a className="underline" href={probeSupport}>
+            contact a maintainer privately
+          </a>
+          .
+        </p>
+        <button
+          className="w-fit"
+          type="button"
+          disabled={busy}
+          onClick={() => void send({ action: 'remove', id })}
+        >
+          Clear decision
+        </button>
+        {message && <p role="alert">{message}</p>}
+      </ProbePage>
+    );
+
   const title =
     state === 'connecting'
-      ? 'connecting your probe'
+      ? atCapacity
+        ? 'review queue is full'
+        : 'connecting your probe'
       : state === 'pending'
         ? 'waiting for review'
         : 'your probe';
@@ -353,10 +454,14 @@ function ProbeStatus({
       title={title}
       description={
         state === 'connecting'
-          ? 'Keep the probe open to finish pairing.'
+          ? atCapacity
+            ? 'Keep the probe open while your code is valid. If it expires, reopen the probe for a fresh code.'
+            : 'Keep the probe open to finish pairing.'
           : state === 'pending'
-            ? 'Keep the probe open. Checks start after review.'
-            : 'See what your probe has reported and manage its access.'
+            ? 'Checks start after review. If you close the probe, reopen it on the same computer before the trial ends.'
+            : state === 'expired'
+              ? 'Remove this pairing to start over. On the computer, stop the verified worker, run it with the remove command, then reopen it.'
+              : 'See what your probe has reported and manage its access.'
       }
     >
       <div className="flex flex-wrap items-start justify-between gap-2">

@@ -22,14 +22,19 @@ approved endpoint under **Additional locations**. Guard Mode manages the DNS
 admission and scope offer. The paired host can review the offer from
 [pilot controls](https://pninefive.xyz/delhi/pilot).
 
-[Community probes](https://pninefive.xyz/community-probes) uses the signed
-Windows, Linux and macOS workers for first-party health checks. When
-applications are open, sign in with a passkey and match the code from the
-worker. After operator review, keep the window open for the trial. The probe
-page shows accepted checks and lets you pause, resume or remove your pairing.
-Ongoing hosting needs volunteer and operator approval and a local installation
-decision. This flow is separate from the existing Delhi invitation and customer
-comparisons.
+[Community probes](https://pninefive.xyz/community-probes) uses signed Windows,
+Linux and macOS workers to check pninefive's own health endpoint. Choose
+**Contribute a probe** on radar. Sign in and confirm the code from the worker,
+then wait for a maintainer to review the application. The trial lasts up to 24
+hours from pairing. Reopen the worker on the same computer if you close it
+during that time.
+
+The probe page shows the review decision and accepted checks. Use it to
+withdraw, pause, resume or remove a pairing. Ongoing hosting needs volunteer and
+operator approval plus a local installation decision. Invited testers can sign
+in on the closed setup page. Public intake follows the
+[launch checklist](https://github.com/shady-labs/downbad-interface/issues/211).
+Customer checks stay off for this launch.
 
 ## Run locally
 
