@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The sign-in page leads with email and GitHub; passkeys are the second option.
+  Passkey help appears after a passkey attempt fails, and passkey signup opens
+  on request. The demo link is easier to spot, and browser tabs show the p95
+  icon.
 - Sign in or create an account with GitHub. Existing accounts connect GitHub
   under Workspace & account → Passkeys & email; accounts are never matched by
   email. pninefive reads only your public GitHub ID and username. Administrator
