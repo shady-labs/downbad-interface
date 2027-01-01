@@ -8,6 +8,7 @@ import {
 } from './passkeySave.ts';
 import type { Request } from '../../shared/http.ts';
 import { requirePasskeys } from './Passkeys.tsx';
+import { Button } from '../../ui/shadcn/button.tsx';
 
 export default function PasskeyUpgrade({
   options,
@@ -91,7 +92,7 @@ export default function PasskeyUpgrade({
       </p>
       <div className="grid gap-3">
         {(canSave || busy || renew) && (
-          <button className="button primary" disabled={busy} onClick={save}>
+          <Button variant="primary" disabled={busy} onClick={save}>
             {busy
               ? 'Waiting…'
               : renew
@@ -99,17 +100,15 @@ export default function PasskeyUpgrade({
                 : status === 'retry'
                   ? 'Try again'
                   : 'Save passkey'}
-          </button>
+          </Button>
         )}
-        <button
-          className={
-            canSave || busy || renew ? 'button quiet' : 'button primary'
-          }
+        <Button
+          variant={canSave || busy || renew ? 'ghost' : 'primary'}
           disabled={busy}
           onClick={finish}
         >
           {status === 'ready' || busy ? 'Not now' : 'Continue'}
-        </button>
+        </Button>
       </div>
     </>
   );

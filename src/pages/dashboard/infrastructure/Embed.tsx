@@ -22,8 +22,10 @@ import {
 } from '../../../shared/widget.ts';
 import { ActionForm, CodeSnippet } from '../../../components/forms.tsx';
 import { WidgetCard } from '../../../components/WidgetCard.tsx';
-import { Input, Textarea } from '../../../ui/controls.tsx';
-import { Loading, Modal } from '../../../ui/feedback.tsx';
+import { Loading } from '../../../ui/feedback.tsx';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { Dialog } from '../../../ui/shadcn/dialog.tsx';
+import { Input, Textarea } from '../../../ui/shadcn/input.tsx';
 
 type Editing =
   | { kind: 'list' }
@@ -95,7 +97,7 @@ export default function Embed({
   if (editing.kind === 'new' || editing.kind === 'edit') {
     const existing = editing.kind === 'edit' ? editing.widget : null;
     return (
-      <Modal
+      <Dialog
         title={existing ? 'Edit ' + existing.name : 'New widget'}
         close={close}
       >
@@ -123,30 +125,30 @@ export default function Embed({
             }
           }}
         />
-      </Modal>
+      </Dialog>
     );
   }
 
   if (editing.kind === 'code')
     return (
-      <Modal title={'Embed ' + editing.widget.name} close={close}>
+      <Dialog title={'Embed ' + editing.widget.name} close={close}>
         <EmbedCode origin={origin} widget={editing.widget} demo={demo} />
         <div className="actions end">
-          <button
+          <Button
             type="button"
-            className="button quiet"
+            variant="ghost"
             onClick={() => edit({ kind: 'list' })}
           >
             All widgets
-          </button>
+          </Button>
         </div>
-      </Modal>
+      </Dialog>
     );
 
   if (editing.kind === 'delete') {
     const { widget } = editing;
     return (
-      <Modal title={'Delete ' + widget.name + '?'} close={close}>
+      <Dialog title={'Delete ' + widget.name + '?'} close={close}>
         <ActionForm
           label="Delete widget"
           close={() => edit({ kind: 'list' })}
@@ -161,12 +163,12 @@ export default function Embed({
             new code.
           </p>
         </ActionForm>
-      </Modal>
+      </Dialog>
     );
   }
 
   return (
-    <Modal title={'Embed ' + server.name} close={close}>
+    <Dialog title={'Embed ' + server.name} close={close}>
       <p>
         Show this server’s readings on your own website. Anyone who can see that
         page can see the readings you choose, but never the host name, IP
@@ -202,36 +204,39 @@ export default function Embed({
                         : 'No sites allowed yet'}
                   </small>
                   <div className="actions">
-                    <button
+                    <Button
                       type="button"
-                      className="button secondary compact"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => edit({ kind: 'code', widget })}
                     >
                       Embed code
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
-                      className="button quiet compact"
+                      variant="ghost"
+                      size="sm"
                       onClick={() => edit({ kind: 'edit', widget })}
                     >
                       Edit
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
-                      className="button quiet compact"
+                      variant="ghost"
+                      size="sm"
                       onClick={() => edit({ kind: 'delete', widget })}
                     >
                       Delete
-                    </button>
+                    </Button>
                   </div>
                 </li>
               ))}
             </ul>
           )}
           <div className="actions end">
-            <button
+            <Button
               type="button"
-              className="button primary"
+              variant="primary"
               data-initial-focus
               onClick={() => {
                 setNotice('');
@@ -239,11 +244,11 @@ export default function Embed({
               }}
             >
               New widget
-            </button>
+            </Button>
           </div>
         </>
       )}
-    </Modal>
+    </Dialog>
   );
 }
 

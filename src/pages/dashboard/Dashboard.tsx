@@ -13,8 +13,6 @@ import {
   useAccess,
   useAccessChanges,
 } from '../../shared/access.ts';
-import { AccessState } from '../../ui/feedback.tsx';
-import { Input } from '../../ui/controls.tsx';
 import {
   Suspense,
   lazy,
@@ -28,12 +26,11 @@ import {
 } from 'react';
 import { ActionForm, field } from '../../components/forms.tsx';
 import { Brand } from '../../components/Brand.tsx';
-import { Loading, Modal } from '../../ui/feedback.tsx';
+import { Loading } from '../../ui/feedback.tsx';
 import type { Account, Session } from '../../shared/contracts.ts';
 import { HttpError, errorMessage, makeRequest } from '../../shared/http.ts';
 import type { Request } from '../../shared/http.ts';
 import { usePreferences } from '../../shared/preferences.ts';
-import { TimesSwitch } from '../../components/ThemeToggle.tsx';
 import { Button } from '../../ui/shadcn/button.tsx';
 import {
   Collapsible,
@@ -57,6 +54,9 @@ import {
   roleNames,
   workspaceActions,
 } from './members/model.ts';
+import { Dialog } from '../../ui/shadcn/dialog.tsx';
+import { AccessState } from '../../components/AccessState.tsx';
+import { Input } from '../../ui/shadcn/input.tsx';
 const Invitation = lazy(() => import('./members/Invitation.tsx'));
 // An invitation link carries its token in the fragment. Take it out of the
 // address bar once, as this module loads and before anything renders, and keep
@@ -645,15 +645,16 @@ function DashboardLayout({
               workspaceActions(org.role).manageProjects &&
               !demo &&
               !visit && (
-                <button
+                <Button
                   type="button"
-                  className="button quiet compact"
+                  variant="ghost"
+                  size="sm"
                   onClick={() =>
                     dispatch({ type: 'dialog-opened', dialog: 'new-project' })
                   }
                 >
                   New project
-                </button>
+                </Button>
               )}
           </div>
           {projects.length === 0 && (
@@ -686,9 +687,11 @@ function DashboardLayout({
         </div>
       ))}
       {organizations.length > 0 && !demo && !visit && (
-        <button
+        <Button
           type="button"
-          className="button quiet compact justify-self-start"
+          variant="ghost"
+          size="sm"
+          className="justify-self-start"
           disabled={!canCreateWorkspace(organizations)}
           title={
             canCreateWorkspace(organizations)
@@ -704,7 +707,7 @@ function DashboardLayout({
           }
         >
           New workspace
-        </button>
+        </Button>
       )}
       <div className="profile-links">
         {organization && !visit && (
@@ -735,17 +738,24 @@ function DashboardLayout({
       </div>
       <TimesSwitch />
       {demo ? (
-        <a className="button quiet compact justify-self-start" href="/">
-          Exit demo
-        </a>
+        <Button
+          asChild
+          variant="ghost"
+          size="sm"
+          className="justify-self-start"
+        >
+          <a href="/">Exit demo</a>
+        </Button>
       ) : (
-        <button
+        <Button
           type="button"
-          className="button quiet compact justify-self-start"
+          variant="ghost"
+          size="sm"
+          className="justify-self-start"
           onClick={() => void accountAction('/sign-out')}
         >
           Sign out
-        </button>
+        </Button>
       )}
     </section>
   );
@@ -897,8 +907,10 @@ function DashboardLayout({
             </svg>
           </button>
         </div>
-        <button
-          className="button secondary compact mobile-menu"
+        <Button
+          variant="secondary"
+          size="sm"
+          className="mobile-menu"
           ref={menuButton}
           aria-label="Menu"
           aria-expanded={menu}
@@ -908,7 +920,7 @@ function DashboardLayout({
           <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true">
             <path d="M1 3h14M1 8h14M1 13h14" />
           </svg>
-        </button>
+        </Button>
         {!visit && !demo && <ApprovalLink />}
         {/* One panel on phones; on wider screens its groups sit in the rail. */}
         <div className="rail-menu">
@@ -1067,31 +1079,34 @@ function DashboardLayout({
           <section className="admin-visit">
             <strong>God Mode · {account.workspace.name}</strong>
             <span>Changes are live and logged</span>
-            <button
-              className="button secondary compact"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => void exitVisit()}
             >
               Exit project
-            </button>
+            </Button>
           </section>
         )}
         {demo && (
           <section className="demo-tools" aria-label="Demo controls">
             <strong>Simulated data</strong>
             <small>Changes reset on reload.</small>
-            <button
-              className="button quiet compact"
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() =>
                 dispatch({ type: 'dialog-opened', dialog: 'demo' })
               }
             >
               Options
-            </button>
-            <a className="button secondary compact" href="/app?signup">
-              Create a workspace
-            </a>
-            <button
-              className="button secondary compact"
+            </Button>
+            <Button asChild variant="secondary" size="sm">
+              <a href="/app?signup">Create a workspace</a>
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 const failed = demo.toggle();
                 dispatch({
@@ -1104,7 +1119,7 @@ function DashboardLayout({
               }}
             >
               {demo.outage ? 'Restore API' : 'Simulate outage'}
-            </button>
+            </Button>
           </section>
         )}
         {notice && (
@@ -1254,31 +1269,31 @@ function DashboardLayout({
         </Suspense>
       )}
       {dialog === 'demo' && demo && (
-        <Modal
+        <Dialog
           title="Interactive demo"
           close={() => dispatch({ type: 'dialog-closed' })}
         >
           <p>All data is simulated. Your changes reset on reload.</p>
           <div className="actions">
-            <a href="/demo" className="button secondary">
-              Reset demo
-            </a>
-            <a href="/app?signup" className="button primary">
-              Create account
-            </a>
+            <Button asChild variant="secondary">
+              <a href="/demo">Reset demo</a>
+            </Button>
+            <Button asChild variant="primary">
+              <a href="/app?signup">Create account</a>
+            </Button>
           </div>
-        </Modal>
+        </Dialog>
       )}
       {(dialog === 'passkeys' || dialog === 'backup') && !demo && !visit && (
-        <Modal
+        <Dialog
           title="Passkeys &amp; email"
           close={() => dispatch({ type: 'dialog-closed' })}
         >
           <Passkeys request={request} backup={dialog === 'backup'} />
-        </Modal>
+        </Dialog>
       )}
       {dialog === 'new-project' && organization && (
-        <Modal
+        <Dialog
           title="New project"
           close={() => dispatch({ type: 'dialog-closed' })}
         >
@@ -1312,10 +1327,10 @@ function DashboardLayout({
               />
             </label>
           </ActionForm>
-        </Modal>
+        </Dialog>
       )}
       {dialog === 'new-workspace' && (
-        <Modal
+        <Dialog
           title="New workspace"
           close={() => dispatch({ type: 'dialog-closed' })}
         >
@@ -1348,10 +1363,10 @@ function DashboardLayout({
               />
             </label>
           </ActionForm>
-        </Modal>
+        </Dialog>
       )}
       {dialog === 'link' && (
-        <Modal
+        <Dialog
           title="Claim a project with a legacy key"
           close={() => dispatch({ type: 'dialog-closed' })}
         >
@@ -1398,10 +1413,10 @@ function DashboardLayout({
               />
             </label>
           </ActionForm>
-        </Modal>
+        </Dialog>
       )}
       {dialog === 'quick' && (
-        <Modal
+        <Dialog
           title="Quick actions"
           close={() => dispatch({ type: 'dialog-closed' })}
         >
@@ -1429,64 +1444,70 @@ function DashboardLayout({
           {!destinations.length && !matches.length && (
             <p role="status">
               No actions found.{' '}
-              <button
-                className="button secondary compact"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => dispatch({ type: 'search-changed', value: '' })}
               >
                 Clear search
-              </button>
+              </Button>
             </p>
           )}
           <div className="actions">
             {destinations.map((key) => (
-              <a
-                className="button secondary compact"
-                key={key}
-                href={'#' + key}
-                onClick={() => dispatch({ type: 'dialog-closed' })}
-              >
-                {sections[key].label}
-              </a>
+              <Button asChild key={key} variant="secondary" size="sm">
+                <a
+                  href={'#' + key}
+                  onClick={() => dispatch({ type: 'dialog-closed' })}
+                >
+                  {sections[key].label}
+                </a>
+              </Button>
             ))}
             {matches.map((item) => (
-              <a
+              <Button
+                asChild
                 key={item.label}
-                className="button secondary task-choice"
-                href={item.hash ?? '#' + item.section}
-                onClick={(event) => {
-                  if (
-                    event.ctrlKey ||
-                    event.metaKey ||
-                    event.shiftKey ||
-                    event.altKey
-                  )
-                    return;
-                  if (item.step) {
-                    event.preventDefault();
-                    dispatch({ type: 'monitoring-opened', step: item.step });
-                    return;
-                  }
-                  dispatch({
-                    type: 'command-selected',
-                    command: item.action
-                      ? {
-                          section: item.section,
-                          action: item.action,
-                          target: null,
-                          both: false,
-                        }
-                      : null,
-                  });
-                }}
+                variant="secondary"
+                className="task-choice"
               >
-                {item.label}
-                <small>
-                  {sections[item.section].label} · {item.detail}
-                </small>
-              </a>
+                <a
+                  href={item.hash ?? '#' + item.section}
+                  onClick={(event) => {
+                    if (
+                      event.ctrlKey ||
+                      event.metaKey ||
+                      event.shiftKey ||
+                      event.altKey
+                    )
+                      return;
+                    if (item.step) {
+                      event.preventDefault();
+                      dispatch({ type: 'monitoring-opened', step: item.step });
+                      return;
+                    }
+                    dispatch({
+                      type: 'command-selected',
+                      command: item.action
+                        ? {
+                            section: item.section,
+                            action: item.action,
+                            target: null,
+                            both: false,
+                          }
+                        : null,
+                    });
+                  }}
+                >
+                  {item.label}
+                  <small>
+                    {sections[item.section].label} · {item.detail}
+                  </small>
+                </a>
+              </Button>
             ))}
           </div>
-        </Modal>
+        </Dialog>
       )}
     </div>
   );
@@ -1496,5 +1517,34 @@ function DashboardLayout({
     <ActivityFeed api={api} demo={Boolean(demo)}>
       {dashboard}
     </ActivityFeed>
+  );
+}
+
+// Dates and exact times in UTC (the default) or the browser's own zone.
+function TimesSwitch() {
+  const times = usePreferences((state) => state.times);
+  const setTimes = usePreferences((state) => state.setTimes);
+  return (
+    <div
+      className="flex items-center gap-1"
+      role="group"
+      aria-labelledby="times-switch-label"
+    >
+      <span id="times-switch-label" className="text-muted mr-1 min-w-14">
+        Times
+      </span>
+      {(['utc', 'local'] as const).map((value) => (
+        <Button
+          key={value}
+          type="button"
+          size="sm"
+          aria-pressed={times === value}
+          className="flex-1 bg-card text-muted aria-pressed:border-accent-edge aria-pressed:bg-accent aria-pressed:text-text"
+          onClick={() => setTimes(value)}
+        >
+          {value === 'utc' ? 'UTC' : 'Local'}
+        </Button>
+      ))}
+    </div>
   );
 }

@@ -3,6 +3,7 @@ import { ActionForm, CopyValue } from '../../../components/forms.tsx';
 import type { Server } from '../../../shared/contracts.ts';
 import type { Request } from '../../../shared/http.ts';
 import { machinePrompt } from '../../../shared/machine.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
 
 export function MachineSetup({
   demo,
@@ -42,22 +43,22 @@ export function MachineSetup({
         Signed updates are on by default.
       </p>
       <div className="actions">
-        <button
+        <Button
           type="button"
-          className="button secondary"
+          variant="secondary"
           aria-pressed={path === 'assistant'}
           onClick={() => setPath('assistant')}
         >
           Set up with AI
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className="button secondary"
+          variant="secondary"
           aria-pressed={path === 'manual'}
           onClick={() => setPath('manual')}
         >
           Install manually
-        </button>
+        </Button>
       </div>
       {path === 'assistant' && (
         <div className="dev-tools">

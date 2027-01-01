@@ -9,6 +9,10 @@
   switch is always at the bottom, and your profile opens in place with
   workspaces, projects, invitations and sign out. Infrastructure is now called
   Servers.
+- Signed-in screens use one set of shadcn controls: buttons, dialogs and form
+  fields share the cartridge styles, disabled buttons dim, and selects show the
+  browser's arrow. On narrow phones with large text the page action moves under
+  the title instead of covering it.
 
 - A workspace now holds several projects. Switch between your own and shared
   workspaces from the top of the sidebar, create a project or a new workspace

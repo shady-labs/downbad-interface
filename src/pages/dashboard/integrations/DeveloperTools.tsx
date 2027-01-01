@@ -6,19 +6,21 @@ import { LastTool } from './Connections.tsx';
 import { machinePrompt } from '../../../shared/machine.ts';
 import { useEffect, useRef, useState } from 'react';
 import { ActionForm, field } from '../../../components/forms.tsx';
-import { Dropdown, Input, Option } from '../../../ui/controls.tsx';
+import { Dropdown, Option } from '../../../ui/controls.tsx';
 import {
   explorerPaths,
   inspectDeveloperApi,
   type Request,
 } from '../../../shared/http.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { Input } from '../../../ui/shadcn/input.tsx';
 
 // Segmented tab buttons shared by the Integrations groups and the MCP connection method.
 export const tabGroup = `flex flex-wrap gap-[.3rem] my-4 [&_button]:[background:var(--panel)] [&_button]:border-line [&_button]:text-muted
   [&_button:hover]:text-text [&_button:hover]:border-line-strong [&_button[aria-pressed=true]]:text-text
   [&_button[aria-pressed=true]]:border-(--console-purple) [&_button[aria-pressed=true]]:[box-shadow:inset_0_-2px_var(--action-fill)]
   [&_button[aria-pressed=true]]:[background:color-mix(in_srgb,var(--console-purple)_12%,var(--panel))]
-  below-34rem:[&_.button]:text-[.75rem] below-34rem:[&_.button]:p-[.35rem]`;
+  below-34rem:[&_[data-slot=button]]:text-[.75rem] below-34rem:[&_[data-slot=button]]:p-[.35rem]`;
 
 function ReadTest({
   api,
@@ -221,15 +223,12 @@ export function MCP({
         </label>
         {!expanded ? (
           <div className="actions">
-            <button
-              className="button primary"
-              onClick={() => setExpanded(true)}
-            >
+            <Button variant="primary" onClick={() => setExpanded(true)}>
               Show {client} setup
-            </button>
-            <a className="button quiet" href="#infrastructure">
-              View servers
-            </a>
+            </Button>
+            <Button asChild variant="ghost">
+              <a href="#infrastructure">View servers</a>
+            </Button>
           </div>
         ) : (
           <>
@@ -238,22 +237,24 @@ export function MCP({
               role="group"
               aria-label="Connection method"
             >
-              <button
+              <Button
                 type="button"
-                className="button compact"
+                variant="plain"
+                size="sm"
                 aria-pressed={!hosted}
                 onClick={() => setHosted(false)}
               >
                 Local CLI
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className="button compact"
+                variant="plain"
+                size="sm"
                 aria-pressed={hosted}
                 onClick={() => setHosted(true)}
               >
                 Hosted HTTP
-              </button>
+              </Button>
             </div>
             {hosted ? (
               <div className="dev-tools" key={client}>
@@ -316,13 +317,14 @@ export function MCP({
             <p>Demo · No client connected.</p>
           ) : (
             <>
-              <button
+              <Button
                 type="button"
-                className="button secondary compact"
+                variant="secondary"
+                size="sm"
                 onClick={refresh}
               >
                 Refresh tool use
-              </button>
+              </Button>
               {calls.length ? (
                 calls.map((k) => (
                   <div key={k.id}>

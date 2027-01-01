@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { time } from '../../../shared/time.ts';
-import { Input } from '../../../ui/controls.tsx';
 import type {
   Coverage,
   Server,
@@ -12,6 +11,8 @@ import { validEndpoint } from '../../../shared/connection.ts';
 
 import { useResource } from '../../../shared/useResource.ts';
 import { advanced, matching } from '../../../shared/monitoring.ts';
+import { Button, buttonVariants } from '../../../ui/shadcn/button.tsx';
+import { Input, NativeSelect } from '../../../ui/shadcn/input.tsx';
 
 interface EndpointProps {
   value: string;
@@ -94,7 +95,9 @@ export function CoverageResult({
         <p>Waiting for the first uptime result…</p>
       )}
       <a
-        className={review ? 'button primary' : 'link-inline'}
+        className={
+          review ? buttonVariants({ variant: 'primary' }) : 'link-inline'
+        }
         href={
           '/app#monitors?monitor=' + encodeURIComponent(coverage.monitorId!)
         }
@@ -140,10 +143,11 @@ export function AddCoverage(props: CoverageProps) {
         aria-label="External uptime check"
       >
         {(['website', 'port'] as const).map((kind) => (
-          <button
+          <Button
             key={kind}
             type="button"
-            className="button secondary compact"
+            variant="secondary"
+            size="sm"
             disabled={props.locked || props.busy}
             aria-pressed={mode === kind}
             onClick={() => {
@@ -154,7 +158,7 @@ export function AddCoverage(props: CoverageProps) {
             }}
           >
             {kind === 'website' ? 'Website uptime' : 'Port uptime'}
-          </button>
+          </Button>
         ))}
       </div>
       {mode && (
@@ -363,15 +367,14 @@ function ExternalCheck({
         {!tcp && (
           <label>
             Protocol
-            <select
-              className="console-input"
+            <NativeSelect
               value={protocol}
               disabled={blocked}
               onChange={(e) => update({ ...draft, protocol: e.target.value })}
             >
               <option value="https">HTTPS</option>
               <option value="http">HTTP</option>
-            </select>
+            </NativeSelect>
           </label>
         )}
         <label>
@@ -439,12 +442,13 @@ function ExternalCheck({
       </button>
       {error && <p role="alert">{error}</p>}
       <div className="actions">
-        <button
-          className="button primary compact"
+        <Button
+          variant="primary"
+          size="sm"
           disabled={blocked || disabled || !valid}
         >
           {busy ? 'Checking…' : 'Create & link to ' + server.name}
-        </button>
+        </Button>
         <small>
           {demo ? 'Simulation' : 'Project only'} · {server.name} ·{' '}
           {valid ? endpoint + ' · ' : ''}Every {pilot ? '120' : '60'}s

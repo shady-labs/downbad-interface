@@ -36,6 +36,8 @@ import type { Request } from '../../../shared/http.ts';
 import { useResource } from '../../../shared/useResource.ts';
 import { Loading, Pill } from '../../../ui/feedback.tsx';
 import { Table } from '../../../components/layout.tsx';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { NativeSelect } from '../../../ui/shadcn/input.tsx';
 
 const spans = ['Live', '1h', '6h', '24h', '7d', '30d', '90d'];
 const ms = (n?: number | null) => (n == null ? '—' : n + ' ms');
@@ -681,8 +683,8 @@ export function CheckHistory({
           </div>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             {regionalHistory && sources.length > 1 && (
-              <select
-                className="console-input max-w-full w-auto"
+              <NativeSelect
+                className="max-w-full w-auto"
                 aria-label="History location"
                 value={view}
                 onChange={(event) => {
@@ -704,7 +706,7 @@ export function CheckHistory({
                   </option>
                 ))}
                 <option value="all">All enabled</option>
-              </select>
+              </NativeSelect>
             )}
             <Ranges
               options={spans.map((s) => [s, s] as const)}
@@ -718,9 +720,9 @@ export function CheckHistory({
             {data
               ? 'Showing previous history. Refresh failed.'
               : 'History unavailable.'}{' '}
-            <button className="button secondary compact" onClick={refresh}>
+            <Button variant="secondary" size="sm" onClick={refresh}>
               Retry history
-            </button>
+            </Button>
           </p>
         )}
         {!error && data?.span !== span && (
@@ -862,9 +864,9 @@ export function CheckHistory({
               />
             )}
             {checks.length > 3 && (
-              <button className="button quiet" onClick={() => showAll(!all)}>
+              <Button variant="ghost" onClick={() => showAll(!all)}>
                 {all ? 'Show fewer' : 'Show all ' + checks.length + ' checks'}
-              </button>
+              </Button>
             )}
           </div>
         )}

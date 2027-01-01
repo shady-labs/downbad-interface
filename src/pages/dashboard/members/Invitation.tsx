@@ -10,6 +10,7 @@ import { dayLabel } from '../../../shared/time.ts';
 import { Brand } from '../../../components/Brand.tsx';
 import { Loading } from '../../../ui/feedback.tsx';
 import { roleNames, roleScope } from './model.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
 
 /**
  * Review an invitation before anything is shared. The token lives only in
@@ -76,13 +77,9 @@ export default function Invitation({
             <p role="alert" className="m-0">
               {error} Ask the person who invited you for a new link.
             </p>
-            <button
-              type="button"
-              className="button secondary"
-              onClick={dismiss}
-            >
+            <Button type="button" variant="secondary" onClick={dismiss}>
               Continue to pninefive
-            </button>
+            </Button>
           </>
         )}
         {data && (
@@ -117,35 +114,35 @@ export default function Invitation({
             )}
             <div className="actions">
               {signedIn ? (
-                <button
+                <Button
                   type="button"
-                  className="button primary"
+                  variant="primary"
                   disabled={working}
                   onClick={() => void accept()}
                 >
                   {working ? 'Joining…' : 'Accept and join'}
-                </button>
+                </Button>
               ) : (
                 <>
-                  <button
+                  <Button
                     type="button"
-                    className="button primary"
+                    variant="primary"
                     onClick={() => signIn(false)}
                   >
                     Sign in to accept
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
-                    className="button secondary"
+                    variant="secondary"
                     onClick={() => signIn(true)}
                   >
                     Create account
-                  </button>
+                  </Button>
                 </>
               )}
-              <button type="button" className="button quiet" onClick={dismiss}>
+              <Button type="button" variant="ghost" onClick={dismiss}>
                 Not now
-              </button>
+              </Button>
             </div>
           </>
         )}

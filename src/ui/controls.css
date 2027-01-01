@@ -40,8 +40,7 @@ body[data-surface='status'] > main {
   overflow-wrap: anywhere;
 }
 
-/* Shared console form controls */
-.console-input:not([type='checkbox']),
+/* The Dropdown trigger (controls.tsx) shares the fields' inset look in input.tsx. */
 .console-select {
   appearance: none;
   border: 1px solid var(--line-strong);
@@ -51,30 +50,6 @@ body[data-surface='status'] > main {
   min-height: 2.75rem;
   box-shadow: inset 2px 2px 0 var(--surface);
 }
-.console-input[type='number'] {
-  appearance: textfield;
-}
-.console-input::-webkit-inner-spin-button,
-.console-input::-webkit-outer-spin-button {
-  appearance: none;
-}
-.console-input[type='checkbox'] {
-  appearance: none;
-  display: inline-grid;
-  flex: none;
-  place-content: center;
-  border-radius: 1px;
-  padding: 0;
-  background: var(--background);
-}
-.console-input[type='checkbox']:checked::before {
-  content: '';
-  width: 0.55rem;
-  height: 0.55rem;
-  background: var(--action-fill);
-  clip-path: polygon(0 48%, 35% 76%, 100% 0, 100% 34%, 36% 100%, 0 75%);
-}
-.console-input:focus-visible,
 .console-select:focus-visible {
   outline-color: var(--console-purple);
 }

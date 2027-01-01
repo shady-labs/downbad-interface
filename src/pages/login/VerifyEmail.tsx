@@ -7,6 +7,7 @@ import {
   verifyEmail,
   type RecipientPreview,
 } from '../../shared/http.ts';
+import { Button } from '../../ui/shadcn/button.tsx';
 
 export default function VerifyEmail({
   token,
@@ -103,9 +104,9 @@ export default function VerifyEmail({
                     We couldn’t confirm the result. Try again with this link.
                   </p>
                 )}
-                <button
+                <Button
                   type="button"
-                  className="button primary"
+                  variant="primary"
                   disabled={state === 'busy'}
                   onClick={() =>
                     preview ? void decide() : retry((n) => n + 1)
@@ -120,7 +121,7 @@ export default function VerifyEmail({
                         : state === 'error'
                           ? 'Retry verification'
                           : 'Verify email'}
-                </button>
+                </Button>
                 <p className="hint">
                   Close this tab to leave without making changes.
                 </p>

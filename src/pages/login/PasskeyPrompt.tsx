@@ -3,6 +3,7 @@ import { passkeyOrigin, publicOrigin } from '../../shared/brand.ts';
 import { fromWindow, prompt, ready, result } from './passkeyWindow.ts';
 import { friendlyPasskeyError, requirePasskeys } from './Passkeys.tsx';
 import { ActionForm } from '../../components/forms.tsx';
+import { Button } from '../../ui/shadcn/button.tsx';
 
 export default function PasskeyPrompt() {
   const [options, setOptions] =
@@ -78,9 +79,9 @@ export default function PasskeyPrompt() {
           </ActionForm>
         </>
       )}
-      <button className="button quiet mt-4" onClick={() => window.close()}>
+      <Button variant="ghost" className="mt-4" onClick={() => window.close()}>
         Cancel
-      </button>
+      </Button>
     </main>
   );
 }

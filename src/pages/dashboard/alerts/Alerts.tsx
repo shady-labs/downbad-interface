@@ -6,7 +6,7 @@ import { RuleReceipt } from './EmailRuleForm.tsx';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionForm } from '../../../components/forms.tsx';
 import { Heading, Table } from '../../../components/layout.tsx';
-import { Loading, Modal, Pill, ProblemPill } from '../../../ui/feedback.tsx';
+import { Loading, Pill, ProblemPill } from '../../../ui/feedback.tsx';
 import { time } from '../../../shared/time.ts';
 import type {
   Delivery,
@@ -18,6 +18,8 @@ import type {
 import { errorMessage } from '../../../shared/http.ts';
 import { useResource } from '../../../shared/useResource.ts';
 import type { FeatureProps } from '../contracts.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { Dialog } from '../../../ui/shadcn/dialog.tsx';
 
 const events: Record<string, string> = {
   both: 'Outage and recovery',
@@ -224,13 +226,13 @@ export default function Alerts({
         title="Alerts"
         description="Choose what notifies you and where it goes."
       >
-        <button
-          className="button primary"
+        <Button
+          variant="primary"
           disabled={unavailable || !data || !!error}
           onClick={create}
         >
           Create alert
-        </button>
+        </Button>
       </Heading>
       {origin && (
         <section className="card card-body history-heading">
@@ -269,12 +271,11 @@ export default function Alerts({
                 monitor, then choose where it goes.
               </p>
               <div className="actions">
-                <a
-                  className="button secondary compact"
-                  href="#alerts?all=monitors&new=1"
-                >
-                  Alert when any monitor goes down
-                </a>
+                <Button asChild variant="secondary" size="sm">
+                  <a href="#alerts?all=monitors&new=1">
+                    Alert when any monitor goes down
+                  </a>
+                </Button>
               </div>
             </>
           )}
@@ -350,26 +351,29 @@ export default function Alerts({
                   </ProblemPill>,
                   <div
                     className={`flex flex-wrap items-start gap-2 [&_details]:text-left [&_summary]:min-h-11 [&_summary]:p-2.5 [&_summary]:cursor-pointer
-            [&_.button.compact]:min-h-11 [&_.button.compact]:whitespace-normal [&_details_button]:block`}
+            [&_[data-size=sm]]:min-h-11 [&_[data-size=sm]]:whitespace-normal [&_details_button]:block`}
                   >
-                    <button
-                      className="button secondary compact"
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       disabled={Boolean(pending)}
                       onClick={() => void update(rule, true)}
                     >
                       Send test
-                    </button>
+                    </Button>
                     <details>
                       <summary>More</summary>
-                      <button
-                        className="button quiet compact"
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         disabled={Boolean(pending)}
                         onClick={() => void update(rule, false)}
                       >
                         {rule.enabled ? 'Pause' : 'Resume'}
-                      </button>
-                      <button
-                        className="button quiet compact"
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() =>
                           edit({
                             initial: {
@@ -385,13 +389,14 @@ export default function Alerts({
                         }
                       >
                         Edit
-                      </button>
-                      <button
-                        className="button quiet compact"
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() => setDialog(rule)}
                       >
                         Delete
-                      </button>
+                      </Button>
                     </details>
                   </div>,
                 ],
@@ -418,14 +423,14 @@ export default function Alerts({
             />
           )}
           {deliveries.length > 3 && (
-            <button className="button quiet" onClick={() => expand(!all)}>
+            <Button variant="ghost" onClick={() => expand(!all)}>
               {all ? 'Show fewer' : 'View all deliveries'}
-            </button>
+            </Button>
           )}
         </>
       )}
       {typeof dialog === 'object' && (
-        <Modal title="Delete alert?" close={close}>
+        <Dialog title="Delete alert?" close={close}>
           <ActionForm
             label="Delete alert"
             close={close}
@@ -437,7 +442,7 @@ export default function Alerts({
           >
             <p>This removes {dialog.name} from this project.</p>
           </ActionForm>
-        </Modal>
+        </Dialog>
       )}
     </>
   );

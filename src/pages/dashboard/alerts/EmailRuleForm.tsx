@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { ActionForm, field } from '../../../components/forms.tsx';
-import { Input } from '../../../ui/controls.tsx';
 import type { EmailRecipient, EmailRule } from '../../../shared/contracts.ts';
 import type { Request } from '../../../shared/http.ts';
 import {
@@ -10,6 +9,8 @@ import {
   type Source,
   type SavedRule,
 } from './emailRule.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { Input } from '../../../ui/shadcn/input.tsx';
 export function RecipientForm({
   api,
   demo,
@@ -122,13 +123,9 @@ export function EmailRuleForm({
         <p className="hint" role="status">
           Waiting for verification · {pending.map((r) => r.email).join(', ')} ·
           Ask them to open the email and select Verify email.
-          <button
-            type="button"
-            className="button quiet compact"
-            onClick={refresh}
-          >
+          <Button type="button" variant="ghost" size="sm" onClick={refresh}>
             Refresh
-          </button>
+          </Button>
         </p>
       )}
       {!!verified.length && choice && (

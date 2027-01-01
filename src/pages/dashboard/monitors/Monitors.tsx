@@ -33,11 +33,11 @@ import {
   firstCheckLabel,
 } from '../../../shared/monitoring.ts';
 import { CheckHistory, CheckStrip } from './MonitorAnalytics.tsx';
-import { Dropdown, Option, Input } from '../../../ui/controls.tsx';
+import { Dropdown, Option } from '../../../ui/controls.tsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
 import { Heading } from '../../../components/layout.tsx';
-import { Loading, Modal, Pill } from '../../../ui/feedback.tsx';
+import { Loading, Pill } from '../../../ui/feedback.tsx';
 import type {
   DelhiBeta,
   EmailAlerts,
@@ -50,6 +50,9 @@ import type {
 } from '../../../shared/contracts.ts';
 import type { FeatureProps } from '../contracts.ts';
 import { useResource } from '../../../shared/useResource.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { Dialog } from '../../../ui/shadcn/dialog.tsx';
+import { Input, NativeSelect } from '../../../ui/shadcn/input.tsx';
 
 const visibilityLabels = {
   private: 'Project only',
@@ -169,9 +172,9 @@ function ProblemCallout({
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <AlertCoverage api={api} monitor={first.id} />
-        <a className="button secondary compact" href={monitorRoute(first.id)}>
-          Inspect check
-        </a>
+        <Button asChild variant="secondary" size="sm">
+          <a href={monitorRoute(first.id)}>Inspect check</a>
+        </Button>
       </div>
     </section>
   );
@@ -221,12 +224,11 @@ function AlertCoverage({ api, monitor }: { api: Request; monitor: string }) {
       <small className="text-muted">
         No alert rule covers it, so no one is notified.
       </small>
-      <a
-        className="button secondary compact"
-        href={'#alerts?monitor=' + encodeURIComponent(monitor) + '&new=1'}
-      >
-        Create alert
-      </a>
+      <Button asChild variant="secondary" size="sm">
+        <a href={'#alerts?monitor=' + encodeURIComponent(monitor) + '&new=1'}>
+          Create alert
+        </a>
+      </Button>
     </>
   );
 }
@@ -533,8 +535,7 @@ function MonitorForm({
         {!item && (serverId || !!data?.items.length) && (
           <label>
             Link to server
-            <select
-              className="console-input"
+            <NativeSelect
               value={serverId}
               onChange={(e) => setServerId(e.target.value)}
             >
@@ -549,7 +550,7 @@ function MonitorForm({
                   {s.name} · {s.id.slice(-8)}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
             {host && (
               <small>
                 Only use an externally reachable endpoint for a public probe.
@@ -567,13 +568,9 @@ function MonitorForm({
         {!item && error && (
           <p role="alert">
             Servers unavailable.{' '}
-            <button
-              type="button"
-              className="button quiet compact"
-              onClick={refresh}
-            >
+            <Button type="button" variant="ghost" size="sm" onClick={refresh}>
               Retry
-            </button>
+            </Button>
           </p>
         )}
         {changed && (
@@ -593,13 +590,13 @@ function MonitorForm({
               recovery if there’s an active automatic incident, or keep its
               history by creating another monitor.
             </p>
-            <button
+            <Button
               type="button"
-              className="button secondary"
+              variant="secondary"
               onClick={() => separate({ ...item, target })}
             >
               Create separate monitor
-            </button>
+            </Button>
             <label className="checkbox">
               <Input type="checkbox" required />I understand the history will be
               lost
@@ -617,8 +614,7 @@ function MonitorForm({
             <>
               <label>
                 {regional ? 'Primary location' : 'Check from'}
-                <select
-                  className="console-input"
+                <NativeSelect
                   value={primary}
                   onChange={(e) => {
                     const next = e.target.value;
@@ -641,7 +637,7 @@ function MonitorForm({
                       </option>
                     ) : null,
                   )}
-                </select>
+                </NativeSelect>
                 {regional && primary === 'auto' && (
                   <small>
                     pninefive chooses a managed primary based on probe
@@ -1160,8 +1156,10 @@ export default function Monitors({
       )}
       {mode?.kind === 'new' ? (
         <section className="detail-view">
-          <button
-            className="button quiet compact [justify-self:start]"
+          <Button
+            variant="ghost"
+            size="sm"
+            className="[justify-self:start]"
             onClick={close}
           >
             ←{' '}
@@ -1170,7 +1168,7 @@ export default function Monitors({
               : mode.seed
                 ? 'Back to monitor'
                 : 'Back to Monitors'}
-          </button>
+          </Button>
           <Heading
             title="New monitor"
             description={
@@ -1240,16 +1238,17 @@ export default function Monitors({
                         selected.intervalSeconds +
                         ' seconds.'}
                   </p>
-                  <a
-                    className="button primary compact"
-                    href={
-                      '#alerts?monitor=' +
-                      encodeURIComponent(selected.id) +
-                      '&new=1'
-                    }
-                  >
-                    Create alert
-                  </a>
+                  <Button asChild variant="primary" size="sm">
+                    <a
+                      href={
+                        '#alerts?monitor=' +
+                        encodeURIComponent(selected.id) +
+                        '&new=1'
+                      }
+                    >
+                      Create alert
+                    </a>
+                  </Button>
                 </section>
               )}
               <CheckHistory
@@ -1282,8 +1281,9 @@ export default function Monitors({
                   </summary>
                   <div className="actions">
                     {mode?.kind !== 'edit' && (
-                      <button
-                        className="button secondary compact"
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         disabled={!!error}
                         onClick={() =>
                           (location.hash =
@@ -1291,7 +1291,7 @@ export default function Monitors({
                         }
                       >
                         Edit monitor
-                      </button>
+                      </Button>
                     )}
                     <a
                       className="link-inline"
@@ -1302,15 +1302,16 @@ export default function Monitors({
                       Review alerts
                     </a>
                     {mode?.kind !== 'edit' && (
-                      <button
-                        className="button danger compact"
+                      <Button
+                        variant="danger"
+                        size="sm"
                         disabled={!!error}
                         onClick={() =>
                           setMode({ kind: 'delete', item: { ...selected } })
                         }
                       >
                         Delete monitor
-                      </button>
+                      </Button>
                     )}
                   </div>
                   {editor}
@@ -1332,8 +1333,8 @@ export default function Monitors({
                   : monitorSummary(monitors, jobs)
               }
             >
-              <button
-                className="button primary"
+              <Button
+                variant="primary"
                 id="new-monitor"
                 onClick={() => {
                   trigger.current = 'new-monitor';
@@ -1343,7 +1344,7 @@ export default function Monitors({
                 }}
               >
                 {jobs ? 'New scheduled job' : 'New monitor'}
-              </button>
+              </Button>
             </Heading>
           )}
           {!data && !error && <Loading inline label="Loading monitors…" />}
@@ -1533,12 +1534,12 @@ export default function Monitors({
         </>
       )}
       {stale && mode?.kind === 'delete' && (
-        <Modal title="Monitor unavailable" close={close}>
+        <Dialog title="Monitor unavailable" close={close}>
           <p>Review the latest monitor list before continuing.</p>
-        </Modal>
+        </Dialog>
       )}
       {!stale && mode?.kind === 'delete' && (
-        <Modal title="Delete monitor?" close={close}>
+        <Dialog title="Delete monitor?" close={close}>
           <ActionForm
             label="Delete monitor"
             close={close}
@@ -1570,16 +1571,16 @@ export default function Monitors({
               keep reporting.
             </p>
           </ActionForm>
-        </Modal>
+        </Dialog>
       )}
       {mode?.kind === 'heartbeat' && (
-        <Modal title="Heartbeat endpoint" close={close}>
+        <Dialog title="Heartbeat endpoint" close={close}>
           <p>
             Keep this URL private. Send a POST when your scheduled job
             completes.
           </p>
           <CopyValue label="Heartbeat URL" value={mode.url} />
-        </Modal>
+        </Dialog>
       )}
     </>
   );
@@ -1607,9 +1608,9 @@ function DuplicateReview({
   return (
     <div className="link-review" ref={box} tabIndex={-1}>
       <h3>Already monitored</h3>
-      <button className="button secondary compact" onClick={change}>
+      <Button variant="secondary" size="sm" onClick={change}>
         Change address
-      </button>
+      </Button>
       <p>
         Review the existing check. Reusing it keeps its settings, endpoint,
         history and all existing connections.

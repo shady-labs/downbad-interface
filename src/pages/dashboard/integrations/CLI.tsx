@@ -3,6 +3,7 @@ import { cliCommands } from '../../../shared/cli.ts';
 import { cliAvailable } from '../../../shared/http.ts';
 import { useResource } from '../../../shared/useResource.ts';
 import { CodeSnippet } from '../../../components/forms.tsx';
+import { Button } from '../../../ui/shadcn/button.tsx';
 
 function Installer({ demo, windows }: { demo: boolean; windows: boolean }) {
   const load = useCallback(
@@ -22,9 +23,9 @@ function Installer({ demo, windows }: { demo: boolean; windows: boolean }) {
   return (
     <p role="status">
       Signed installer unavailable. Use the manual build below.{' '}
-      <button className="button compact secondary" onClick={refresh}>
+      <Button variant="secondary" size="sm" onClick={refresh}>
         Check again
-      </button>
+      </Button>
     </p>
   );
 }
@@ -43,18 +44,15 @@ export function CLI({
     <>
       <div className="actions" role="group" aria-label="Operating system">
         {['macOS / Linux', 'Windows'].map((os, i) => (
-          <button
+          <Button
             key={os}
             aria-pressed={windows === Boolean(i)}
-            className={
-              windows === Boolean(i)
-                ? 'button primary compact'
-                : 'button secondary compact'
-            }
+            variant={windows === Boolean(i) ? 'primary' : 'secondary'}
+            size="sm"
             onClick={() => setWindows(Boolean(i))}
           >
             {os}
-          </button>
+          </Button>
         ))}
       </div>
       <p>

@@ -137,7 +137,9 @@ form {
 }
 
 /* A card may be narrower than a single action at larger text sizes. */
-.card :is(.actions, .action-col .cell-value) > .button {
+.card
+  :is(.actions, .action-col .cell-value)
+  > :is(.button, [data-slot='button']) {
   max-width: 100%;
   min-width: 0;
   white-space: normal;
@@ -302,7 +304,7 @@ td small {
 }
 /* A form's own buttons may wrap: at 320px with 200% text a label such as
    Create project is wider than a dialog, and the row already wraps. */
-.actions > .button {
+.actions > :is(.button, [data-slot='button']) {
   max-width: 100%;
   white-space: normal;
   text-align: center;
@@ -331,7 +333,9 @@ dialog::backdrop {
   background: oklch(10% 0.006 97 / 0.6);
 }
 
-body:has(dialog[open]) .shell .button.primary {
+body:has(dialog[open])
+  .shell
+  :is(.button.primary, [data-slot='button'][data-variant='primary']) {
   background: var(--surface);
   color: var(--muted);
   box-shadow: none;
@@ -343,7 +347,8 @@ body:has(dialog[open]) .shell .button.primary {
     backdrop-filter: blur(1.625rem) saturate(125%);
   }
 
-  .main-content .button.secondary {
+  .main-content
+    :is(.button.secondary, [data-slot='button'][data-variant='secondary']) {
     backdrop-filter: blur(0.625rem);
   }
   dialog::backdrop {
@@ -466,7 +471,9 @@ body:has(dialog[open]) .shell .button.primary {
   .data-table td:has(> .cell-value > .sr-only:only-child) .cell-label {
     display: none;
   }
-  .data-table .action-col .button.compact {
+  .data-table
+    .action-col
+    :is(.button.compact, [data-slot='button'][data-size='sm']) {
     min-height: 2.75rem;
   }
   .data-table .pill {
@@ -483,8 +490,8 @@ body:has(dialog[open]) .shell .button.primary {
 }
 
 @media (max-width: 48rem) {
-  .table-header .button.compact,
-  .action-col .button.compact {
+  .table-header :is(.button.compact, [data-slot='button'][data-size='sm']),
+  .action-col :is(.button.compact, [data-slot='button'][data-size='sm']) {
     min-height: 2.75rem;
   }
 }
@@ -495,23 +502,22 @@ body:has(dialog[open]) .shell .button.primary {
   }
 }
 
-/* Phones keep the title and its action on one row, the description below. */
+/* Phones keep the title and its action on one row when they fit, the
+   description below; at large text the action drops under the title. */
 @media (max-width: 28rem) {
   .page-title {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    column-gap: 0.75rem;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
   }
   .page-title > div {
     display: contents;
   }
   .page-title > div > p {
-    grid-column: 1 / -1;
-  }
-  .page-title > :not(div) {
-    grid-row: 1;
-    grid-column: 2;
+    order: 1;
+    flex-basis: 100%;
   }
   .page-title h1 {
     overflow-wrap: normal;
@@ -531,7 +537,7 @@ body:has(dialog[open]) .shell .button.primary {
   text-align: center;
   padding: clamp(2rem, 5vw, 4rem) 1rem;
 }
-.empty .button {
+.empty :is(.button, [data-slot='button']) {
   margin-top: 0.75rem;
 }
 .empty h2,

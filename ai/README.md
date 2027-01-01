@@ -284,13 +284,20 @@ surface: it stays put while rows scroll beneath it.
 
 UI parts come from shadcn: owned source in `src/ui/shadcn/` on Radix, restyled
 through shadcn's token names in `tailwind.css`, which point at the cartridge
-tokens. Fetch a component with the shadcn CLI in a scratch folder, then adapt
+tokens. Signed-in screens (dashboard, sign-in, God Mode) use Button, Dialog,
+Input, Textarea and NativeSelect; CSS that places a button targets
+`[data-slot='button']`, with `data-variant` and `data-size`. Dialog keeps the
+native `<dialog>`, and the fields stay native inputs. Public pages keep the
+`.button` classes because the home page is at 93.5 KB of its 100 KB budget, so
+shared modules they import (ThemeToggle, feedback.tsx, layout.tsx) never import
+Button. Fetch a component with the shadcn CLI in a scratch folder, then adapt
 it: relative `.ts` imports, cartridge tokens, no `dark:` or animation utilities.
 Measure before adding one: Radix Tooltip and ToggleGroup cost about 24 KB gzip
-together, so the rail uses titles and pressed buttons. The first parts add 25.6
-KB gzip to the dashboard (134 KB of the 200 KB budget) and nothing to public
-pages. Notifications, toasts, command palette icons and a fuller organization
-page are the next changes. No API change. Rollback: revert the PR.
+together. First-load JS: dashboard 133 KB (was about 108 KB), God Mode 116 KB
+(was 100 KB), home unchanged.
+
+Notifications, toasts, command palette icons and a fuller organization page are
+the next changes. No API change. Rollback: revert the PR.
 
 ## Current work · Workspaces and projects · 1 Jan 2027
 
@@ -513,8 +520,11 @@ Rollback: revert this PR; GitHub sessions keep working until they expire.
 | `src/pages/login/SuggestPasskey.tsx`           | One skippable first-passkey offer after email or GitHub sign-in  | Reused by both return pages; neither owns the other                          |
 | `src/ui/shadcn/`                               | Owned shadcn components in the cartridge palette                 | Radix behaviour with our tokens; copied source we edit, not a styled package |
 | `src/ui/shadcn/cn.ts`                          | shadcn class joiner (clsx and tailwind-merge)                    | Every shadcn component merges caller classes the same way                    |
-| `src/ui/shadcn/button.tsx`                     | Button variants: primary, secondary, ghost, danger               | Shared by every screen moving off the hand-written .button classes           |
+| `src/ui/shadcn/button.tsx`                     | Button variants: primary, secondary, ghost, danger, plain        | Every signed-in screen; public pages keep .button for their JS budget        |
 | `src/ui/shadcn/collapsible.tsx`                | Open and closed regions, such as sidebar groups                  | Radix handles aria-expanded and focus; reused by later accordions            |
+| `src/ui/shadcn/dialog.tsx`                     | Dialog: shadcn's API on the native dialog element                | Every signed-in dialog; public pages never load it                           |
+| `src/ui/shadcn/input.tsx`                      | Input, Textarea, checkbox and NativeSelect fields                | Native fields with one inset style for every signed-in form                  |
+| `src/components/AccessState.tsx`               | Signed-in access failure screen with a way back to sign-in       | Dashboard, setup and God Mode share it; feedback.tsx stays free of Button    |
 | `src/assets/pninefive.svg`                     | Tab icon and status-page mark: the short p95 wordmark            | `down-bad.svg` keeps its fixed URL for mail clients and other sites          |
 
 ## Current work · Linux signed probe updates · 30 Dec 2026

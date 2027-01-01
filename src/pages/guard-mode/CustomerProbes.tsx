@@ -2,8 +2,9 @@ import { useState } from 'react';
 import type { AdminPilot } from '../../shared/contracts.ts';
 import { communityEndpoint } from '../../shared/community.ts';
 import { CopyValue } from '../../components/forms.tsx';
-import { Input } from '../../ui/controls.tsx';
 import { customerProof } from './community.ts';
+import { Button } from '../../ui/shadcn/button.tsx';
+import { Input } from '../../ui/shadcn/input.tsx';
 
 export type CustomerProbeChange =
   | {
@@ -77,8 +78,8 @@ export function CustomerProbes({
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            <button
-              className="button secondary"
+            <Button
+              variant="secondary"
               disabled={busy}
               onClick={() =>
                 send({
@@ -90,31 +91,31 @@ export function CustomerProbes({
               }
             >
               Renew DNS approval
-            </button>
+            </Button>
             {scope !== 'pending' && scope !== 'accepted' && (
-              <button
-                className="button secondary"
+              <Button
+                variant="secondary"
                 disabled={busy || !ready}
                 onClick={() =>
                   send({ ...base, action: 'offer-customer-scope' })
                 }
               >
                 Offer customer checks
-              </button>
+              </Button>
             )}
             {(scope === 'pending' || scope === 'accepted') && (
-              <button
-                className="button secondary"
+              <Button
+                variant="secondary"
                 disabled={busy}
                 onClick={() =>
                   send({ ...base, action: 'disable-customer-scope' })
                 }
               >
                 Disable customer check access
-              </button>
+              </Button>
             )}
-            <button
-              className="button danger"
+            <Button
+              variant="danger"
               disabled={busy}
               onClick={() =>
                 send({
@@ -125,7 +126,7 @@ export function CustomerProbes({
               }
             >
               Remove admission and stop checks
-            </button>
+            </Button>
           </div>
         </>
       ) : (
@@ -222,9 +223,13 @@ function AdmitEndpoint({
           <CopyValue label="TXT value" value={exact.value} />
         </>
       )}
-      <button className="button secondary justify-self-start" disabled={busy}>
+      <Button
+        variant="secondary"
+        className="justify-self-start"
+        disabled={busy}
+      >
         {exact ? 'Verify and admit' : 'Prepare DNS proof'}
-      </button>
+      </Button>
     </form>
   );
 }

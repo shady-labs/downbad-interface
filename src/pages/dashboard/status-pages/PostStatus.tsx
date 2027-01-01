@@ -14,10 +14,11 @@ import type {
   List,
   Monitor,
 } from '../../../shared/contracts.ts';
-import { Input, Textarea } from '../../../ui/controls.tsx';
 import type { Request } from '../../../shared/http.ts';
 import { DiagnosticCopy } from '../../../components/DiagnosticCopy.tsx';
 import { incidentReport } from '../../../shared/diagnostics.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { Input, NativeSelect, Textarea } from '../../../ui/shadcn/input.tsx';
 
 export type StatusData = {
   page: Page;
@@ -348,8 +349,7 @@ export function PostStatus({
               !readOnly && (
                 <label>
                   Incident
-                  <select
-                    className="console-input"
+                  <NativeSelect
                     value={current?.id ?? ''}
                     onChange={(e) =>
                       (location.hash =
@@ -367,7 +367,7 @@ export function PostStatus({
                           {i.title}
                         </option>
                       ))}
-                  </select>
+                  </NativeSelect>
                 </label>
               )
             ) : (
@@ -384,9 +384,9 @@ export function PostStatus({
                 </label>
                 <label>
                   Affected service
-                  <select
+                  <NativeSelect
                     required
-                    className="console-input"
+
                     name="affected"
                     value={scope.value}
                     onChange={(e) => {
@@ -412,7 +412,7 @@ export function PostStatus({
                         {scopeLabel(o)}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </label>
                 {scope.value === 'page' && (
                   <small>
@@ -425,8 +425,7 @@ export function PostStatus({
             {component && canWrite && (
               <label>
                 Manual service status after this post
-                <select
-                  className="console-input"
+                <NativeSelect
                   name="manual"
                   value={manual}
                   onChange={(e) => setManual(e.target.value)}
@@ -441,7 +440,7 @@ export function PostStatus({
                         {stateNames[v]}
                       </option>
                     ))}
-                </select>
+                </NativeSelect>
               </label>
             )}
             {item && (
@@ -453,8 +452,9 @@ export function PostStatus({
               <p role="alert">
                 The selection or audience changed. Review before publishing.
                 {(update ? current : selected) && (
-                  <button
-                    className="button secondary compact"
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     type="button"
                     onClick={() => {
                       setPage(data.page);
@@ -469,7 +469,7 @@ export function PostStatus({
                     }}
                   >
                     Review latest
-                  </button>
+                  </Button>
                 )}
               </p>
             )}
@@ -491,8 +491,7 @@ export function PostStatus({
                   {!update && (
                     <label>
                       Impact on customers
-                      <select
-                        className="console-input"
+                      <NativeSelect
                         name="impact"
                         required
                         value={impact}
@@ -506,13 +505,12 @@ export function PostStatus({
                             {i.charAt(0).toUpperCase() + i.slice(1)}
                           </option>
                         ))}
-                      </select>
+                      </NativeSelect>
                     </label>
                   )}
                   <label>
                     Investigation progress
-                    <select
-                      className="console-input"
+                    <NativeSelect
                       name="state"
                       value={state}
                       onChange={(e) => setState(e.target.value)}
@@ -522,7 +520,7 @@ export function PostStatus({
                           {stateNames[s]}
                         </option>
                       ))}
-                    </select>
+                    </NativeSelect>
                   </label>
                 </div>
                 <label>
@@ -542,9 +540,10 @@ export function PostStatus({
                 <small className="post-audience">{audience}</small>
                 {dirty && (
                   <div className="actions">
-                    <button
+                    <Button
                       type="button"
-                      className="button quiet compact"
+                      variant="ghost"
+                      size="sm"
                       onClick={() => {
                         completed.current = true;
                         drafts.delete(key);
@@ -552,19 +551,20 @@ export function PostStatus({
                       }}
                     >
                       Discard draft
-                    </button>
+                    </Button>
                   </div>
                 )}
-                <button
+                <Button
                   type="button"
-                  className="button secondary hidden below-1050px:inline-flex"
+                  variant="secondary"
+                  className="hidden below-1050px:inline-flex"
                   onClick={() => {
                     preview.current?.focus();
                     preview.current?.scrollIntoView();
                   }}
                 >
                   Preview
-                </button>
+                </Button>
               </>
             )}
           </div>
@@ -605,13 +605,14 @@ export function PostStatus({
                   <small>{name}</small>
                   <p>{message || 'Your message will appear here.'}</p>
                 </article>
-                <button
+                <Button
                   type="button"
-                  className="button quiet hidden below-1050px:inline-flex"
+                  variant="ghost"
+                  className="hidden below-1050px:inline-flex"
                   onClick={() => field.current?.focus()}
                 >
                   Back to message
-                </button>
+                </Button>
               </div>
             </section>
           )}

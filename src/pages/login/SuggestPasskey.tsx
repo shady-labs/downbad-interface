@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Request } from '../../shared/http.ts';
 import { saveFirstPasskey, type SaveState } from './passkeySave.ts';
+import { Button } from '../../ui/shadcn/button.tsx';
 
 const notes: Partial<Record<SaveState, string>> = {
   retry: 'No passkey received. Try again or continue without one.',
@@ -54,23 +55,18 @@ export function SuggestPasskey({
       {outcome && !saving && <p role="alert">{notes[outcome]}</p>}
       <div className="grid gap-3">
         {outcome !== 'signedOut' && outcome !== 'conflict' && (
-          <button
+          <Button
             type="button"
-            className="button primary"
+            variant="primary"
             disabled={saving}
             onClick={() => void save()}
           >
             {saving ? 'Confirm on your device…' : 'Save a passkey'}
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
-          className="button quiet"
-          disabled={saving}
-          onClick={done}
-        >
+        <Button type="button" variant="ghost" disabled={saving} onClick={done}>
           {outcome === null ? 'Not now' : 'Continue to dashboard'}
-        </button>
+        </Button>
       </div>
     </>
   );

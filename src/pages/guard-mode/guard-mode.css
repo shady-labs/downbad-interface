@@ -99,16 +99,16 @@
   grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
 }
-.god .reports .console-input {
+.god .reports :is([data-slot='input'], [data-slot='select']) {
   width: min(100%, 19rem);
 }
-.god .reports select.console-input {
+.god .reports [data-slot='select'] {
   width: auto;
 }
 .reports dialog:has(.capture-view) {
   width: min(94vw, 78rem);
 }
-.reports .button[aria-pressed='true'] {
+.reports [data-slot='button'][aria-pressed='true'] {
   border-color: var(--console-purple);
   background: var(--console-purple-panel);
   box-shadow: inset 0 -2px var(--action-fill);

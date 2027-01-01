@@ -6,26 +6,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { ComponentPropsWithRef, KeyboardEvent, ReactNode } from 'react';
-
-export function Input({
-  className = '',
-  ...props
-}: ComponentPropsWithRef<'input'>) {
-  return <input {...props} className={'console-input ' + className} />;
-}
-
-export function Textarea({
-  className = '',
-  ...props
-}: ComponentPropsWithRef<'textarea'>) {
-  return (
-    <textarea
-      {...props}
-      className={'console-input console-textarea ' + className}
-    />
-  );
-}
+import type { KeyboardEvent, ReactNode } from 'react';
 
 type Selection = {
   value: string;

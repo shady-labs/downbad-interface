@@ -14,7 +14,6 @@ import { AgentUpdates } from './AgentUpdates.tsx';
 import { MachineSetup, ServerProgress } from './MachineSetup.tsx';
 import { DiagnosticCopy } from '../../../components/DiagnosticCopy.tsx';
 import { serverReport } from '../../../shared/diagnostics.ts';
-import { Input, Textarea } from '../../../ui/controls.tsx';
 import {
   Suspense,
   lazy,
@@ -26,7 +25,7 @@ import {
 } from 'react';
 import { ActionForm, CopyValue, field } from '../../../components/forms.tsx';
 import { Heading } from '../../../components/layout.tsx';
-import { Loading, Modal, ProblemPill } from '../../../ui/feedback.tsx';
+import { Loading, ProblemPill } from '../../../ui/feedback.tsx';
 import type { List, Server, Monitor } from '../../../shared/contracts.ts';
 import { ServerMetrics, latestUsage } from './ServerMetrics.tsx';
 import { usageTone } from '../../../ui/BlockGraph.tsx';
@@ -40,6 +39,9 @@ import {
 } from './installation.ts';
 import { useResource } from '../../../shared/useResource.ts';
 import type { FeatureProps } from '../contracts.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { Dialog } from '../../../ui/shadcn/dialog.tsx';
+import { Input, Textarea } from '../../../ui/shadcn/input.tsx';
 
 type Dialog = 'add' | { name: string; command: string; system: System };
 // The embed builder is off the first screen, so it loads when opened.
@@ -275,9 +277,9 @@ export default function Infrastructure({
             : 'Connect a Windows, macOS or Linux machine.'
         }
       >
-        <button className="button primary" onClick={() => setupServer()}>
+        <Button variant="primary" onClick={() => setupServer()}>
           Add server
-        </button>
+        </Button>
       </Heading>
       {error && (
         <p role="alert">
@@ -300,14 +302,14 @@ export default function Infrastructure({
           )}
           <div className="actions">
             {servers.map((s) => (
-              <button
+              <Button
                 type="button"
                 key={s.id}
-                className="button secondary"
+                variant="secondary"
                 onClick={() => selectServer(s.id, true)}
               >
                 {s.name} · {s.id.slice(-8)}
-              </button>
+              </Button>
             ))}
           </div>
         </section>
@@ -316,15 +318,16 @@ export default function Infrastructure({
         <p role="alert">
           That server is unavailable in this project. Check your project before
           installing again.
-          <button
+          <Button
             type="button"
-            className="button secondary compact"
+            variant="secondary"
+            size="sm"
             onClick={() => {
               location.hash = 'infrastructure';
             }}
           >
             View current servers
-          </button>
+          </Button>
         </p>
       )}
       {data && !selected && !choosing && selection === null && (
@@ -354,7 +357,7 @@ export default function Infrastructure({
             />
           )}
           <div id="server-telemetry">
-            <div className="server-heading flex items-center flex-wrap gap-[.5rem_1rem] [&_h2]:text-[1.65rem] [&_h2]:tracking-[-.04em] [&_h2]:[overflow-wrap:anywhere] [&_.button]:ml-auto">
+            <div className="server-heading flex items-center flex-wrap gap-[.5rem_1rem] [&_h2]:text-[1.65rem] [&_h2]:tracking-[-.04em] [&_h2]:[overflow-wrap:anywhere] [&_[data-slot=button]]:ml-auto">
               <div className="min-w-0 [overflow-wrap:anywhere]">
                 <h2 className="selected-server">{selected.name}</h2>
                 {sample && (
@@ -368,39 +371,41 @@ export default function Infrastructure({
             </div>
             <div className="actions items-start">
               {sample && (
-                <a
-                  className="button secondary compact"
-                  href={'#alerts?server=' + encodeURIComponent(selected.id)}
-                >
-                  Review alerts
-                </a>
+                <Button asChild variant="secondary" size="sm">
+                  <a href={'#alerts?server=' + encodeURIComponent(selected.id)}>
+                    Review alerts
+                  </a>
+                </Button>
               )}
               {agentAttention && (
-                <button
-                  className="button secondary compact"
+                <Button
+                  variant="secondary"
+                  size="sm"
                   disabled={!!error}
                   onClick={() =>
                     manage({ workspace, id: selected.id, name: selected.name })
                   }
                 >
                   {agentLabel}
-                </button>
+                </Button>
               )}
               <details className="min-w-0">
                 <summary>Manage server</summary>
                 <div className="actions">
                   {sample && (
-                    <button
-                      className="button secondary compact"
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       disabled={!!error}
                       onClick={() => embed(selected.id)}
                     >
                       Embed
-                    </button>
+                    </Button>
                   )}
                   {(sample || selected.agent) && !agentAttention && (
-                    <button
-                      className="button secondary compact"
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       disabled={!!error}
                       onClick={() =>
                         manage({
@@ -411,10 +416,11 @@ export default function Infrastructure({
                       }
                     >
                       {agentLabel}
-                    </button>
+                    </Button>
                   )}
-                  <button
-                    className="button quiet compact"
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={() =>
                       confirm({
                         workspace,
@@ -424,7 +430,7 @@ export default function Infrastructure({
                     }
                   >
                     Remove server
-                  </button>
+                  </Button>
                 </div>
                 <DiagnosticCopy report={serverReport(selected)} />
               </details>
@@ -458,7 +464,7 @@ export default function Infrastructure({
         </section>
       )}
       {dialog === 'add' && (
-        <Modal
+        <Dialog
           title={demo ? 'Add simulated server' : 'Add server'}
           close={close}
         >
@@ -482,12 +488,9 @@ export default function Infrastructure({
           )}
           {setup.inventory && (
             <>
-              <button
-                className="button quiet compact"
-                onClick={() => setupServer()}
-              >
+              <Button variant="ghost" size="sm" onClick={() => setupServer()}>
                 ← Back
-              </button>
+              </Button>
               <CloudVM
                 demo={demo}
                 start={(_, target) => setupServer(false, true, target)}
@@ -690,10 +693,10 @@ export default function Infrastructure({
                 </ActionForm>
               </MachineSetup>
             )}
-        </Modal>
+        </Dialog>
       )}
       {typeof dialog === 'object' && (
-        <Modal title={'Connect ' + dialog.name} close={close}>
+        <Dialog title={'Connect ' + dialog.name} close={close}>
           <p>
             Run in <strong>{systems[dialog.system].shell}</strong> on the target{' '}
             {systems[dialog.system].label} machine. This private command works
@@ -713,7 +716,7 @@ export default function Infrastructure({
               Setup and removal guide ↗
             </a>
           </p>
-        </Modal>
+        </Dialog>
       )}
       {selected && embedding === selected.id && (
         <Suspense fallback={<Loading inline label="Loading widgets…" />}>
@@ -730,7 +733,7 @@ export default function Infrastructure({
         />
       )}
       {remove && valid && (
-        <Modal title={'Remove ' + remove.name + '?'} close={close}>
+        <Dialog title={'Remove ' + remove.name + '?'} close={close}>
           <ActionForm
             label="Remove server"
             close={close}
@@ -764,7 +767,7 @@ export default function Infrastructure({
               </a>
             </p>
           </ActionForm>
-        </Modal>
+        </Dialog>
       )}
     </>
   );

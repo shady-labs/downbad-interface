@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { Textarea } from '../ui/controls.tsx';
 import { errorMessage } from '../shared/http.ts';
+import { Button } from '../ui/shadcn/button.tsx';
+import { Textarea } from '../ui/shadcn/input.tsx';
 export function ActionForm({
   submit,
   label,
@@ -49,17 +50,17 @@ export function ActionForm({
       )}
       <div className="actions end">
         {close && (
-          <button type="button" className="button quiet" onClick={close}>
+          <Button type="button" variant="ghost" onClick={close}>
             {cancelLabel ?? 'Cancel'}
-          </button>
+          </Button>
         )}
         {label && (
-          <button
-            className={secondary ? 'button secondary' : 'button primary'}
+          <Button
+            variant={secondary ? 'secondary' : 'primary'}
             disabled={pending || disabled}
           >
             {pending ? 'Working…' : label}
-          </button>
+          </Button>
         )}
       </div>
     </form>
@@ -77,8 +78,8 @@ export function CopyValue({ label, value }: { label: string; value: string }) {
         {label}
         <Textarea ref={ref} readOnly value={value} rows={3} />
       </label>
-      <button
-        className="button secondary"
+      <Button
+        variant="secondary"
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(value);
@@ -90,7 +91,7 @@ export function CopyValue({ label, value }: { label: string; value: string }) {
         }}
       >
         Copy
-      </button>{' '}
+      </Button>{' '}
       <span role="status">{notice}</span>
     </>
   );
@@ -103,8 +104,9 @@ export function CodeSnippet({ code }: { code: string }) {
       <pre>
         <code>{code}</code>
       </pre>
-      <button
-        className="button secondary compact"
+      <Button
+        variant="secondary"
+        size="sm"
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(code);
@@ -115,7 +117,7 @@ export function CodeSnippet({ code }: { code: string }) {
         }}
       >
         Copy
-      </button>
+      </Button>
       <small role="status">{notice}</small>
     </div>
   );

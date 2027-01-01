@@ -6,10 +6,11 @@ import type {
   ConnectionRequest,
   DeveloperKey,
 } from '../../../shared/contracts.ts';
-import { Input } from '../../../ui/controls.tsx';
 import { HttpError, type Request } from '../../../shared/http.ts';
 import { useResource } from '../../../shared/useResource.ts';
 import { checkGrant, validID } from '../../../shared/connection.ts';
+import { Button } from '../../../ui/shadcn/button.tsx';
+import { Input } from '../../../ui/shadcn/input.tsx';
 
 export const scopeList =
   'flex flex-wrap gap-1 [&_code]:[font:500_.75rem_var(--mono)] [&_code]:bg-surface [&_code]:border [&_code]:border-line [&_code]:p-[.15rem_.35rem]';
@@ -53,13 +54,14 @@ export function Connections({
         your own terminal.
       </p>
       {clients.some((k) => !active(k)) && (
-        <button
-          className="button compact quiet"
+        <Button
+          variant="ghost"
+          size="sm"
           aria-pressed={history}
           onClick={() => showHistory(!history)}
         >
           {history ? 'Active only' : 'Show inactive clients'}
-        </button>
+        </Button>
       )}
       <Table
         title="Connected clients"
@@ -88,12 +90,9 @@ export function Connections({
               k.revoked || k.expires <= Date.now() ? (
                 <Pill state="paused">{k.revoked ? 'Revoked' : 'Expired'}</Pill>
               ) : (
-                <button
-                  className="button danger compact"
-                  onClick={() => revoke(k)}
-                >
+                <Button variant="danger" size="sm" onClick={() => revoke(k)}>
                   Revoke grant
-                </button>
+                </Button>
               ),
             ],
           }))}
@@ -194,17 +193,17 @@ export function Consent({
     return (
       <p role="alert">
         Couldn’t load this request.{' '}
-        <button className="button compact" onClick={retry}>
+        <Button variant="plain" size="sm" onClick={retry}>
           Retry
-        </button>
+        </Button>
       </p>
     );
   if (!data) return <Loading inline label="Checking connection request…" />;
   if (data.client === 'machine' && data.monitorTarget)
     return (
-      <a className="button primary" href={'/connect#request=' + id}>
-        Review server and uptime check
-      </a>
+      <Button asChild variant="primary">
+        <a href={'/connect#request=' + id}>Review server and uptime check</a>
+      </Button>
     );
   const elevated = data.scopes.filter((s) => !s.endsWith(':read'));
   return (
@@ -306,19 +305,19 @@ export function Consent({
         </label>
         {failure && <p role="alert">{failure}</p>}
         <div className="actions">
-          <button className="button primary" disabled={busy}>
+          <Button variant="primary" disabled={busy}>
             {data.client === 'machine'
               ? 'Approve installation'
               : 'Approve connection'}
-          </button>
-          <button
-            className="button secondary"
+          </Button>
+          <Button
+            variant="secondary"
             type="button"
             disabled={busy}
             onClick={() => void decide('deny')}
           >
             Deny
-          </button>
+          </Button>
         </div>
       </form>
     </section>

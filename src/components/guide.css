@@ -80,7 +80,7 @@
   .demo-tools div {
     width: 100%;
   }
-  .demo-tools .button {
+  .demo-tools :is(.button, [data-slot='button']) {
     font-size: 0.75rem;
     padding-inline: 0.48rem;
   }

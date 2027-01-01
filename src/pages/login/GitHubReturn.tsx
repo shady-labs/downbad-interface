@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Brand } from '../../components/Brand.tsx';
 import { ThemeButton } from '../../components/ThemeToggle.tsx';
 import { ActionForm, field } from '../../components/forms.tsx';
-import { Input } from '../../ui/controls.tsx';
 import { useDocumentTheme } from '../../shared/preferences.ts';
 import { errorMessage, makeRequest } from '../../shared/http.ts';
 import {
@@ -12,6 +11,8 @@ import {
   type GitHubResult,
 } from './githubSignIn.ts';
 import { SuggestPasskey } from './SuggestPasskey.tsx';
+import { Button } from '../../ui/shadcn/button.tsx';
+import { Input } from '../../ui/shadcn/input.tsx';
 
 type View =
   | { step: 'working' }
@@ -84,9 +85,9 @@ export default function GitHubReturn({
                 ? 'Nothing changed. Choose another way to sign in, or try GitHub again.'
                 : view.message}
             </p>
-            <a className="button primary" href="/app?login">
-              Back to sign-in
-            </a>
+            <Button asChild variant="primary">
+              <a href="/app?login">Back to sign-in</a>
+            </Button>
           </>
         ) : view.step === 'connected' ? (
           <>
@@ -96,13 +97,9 @@ export default function GitHubReturn({
             <p role="status">
               You can now sign in with GitHub as <bdi>@{view.login}</bdi>.
             </p>
-            <button
-              type="button"
-              className="button primary"
-              onClick={openDashboard}
-            >
+            <Button type="button" variant="primary" onClick={openDashboard}>
               Continue to dashboard
-            </button>
+            </Button>
           </>
         ) : (
           <>

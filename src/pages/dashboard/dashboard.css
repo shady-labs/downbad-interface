@@ -579,6 +579,14 @@
     align-items: center;
     overflow: visible;
   }
+  /* At 200% text the logo is wider than a 320px phone: it shrinks to keep
+     the menu button on screen. */
+  .react-dashboard > .rail > .rail-header,
+  .react-dashboard > .rail .brand,
+  .react-dashboard > .rail .brand svg {
+    min-width: 0;
+    max-width: 100%;
+  }
   .react-dashboard > .rail > .mobile-menu {
     display: grid;
     place-items: center;
@@ -689,7 +697,7 @@
     font-size: 0.7rem;
     padding: 0.4rem;
   }
-  .react-dashboard .demo-tools .button {
+  .react-dashboard .demo-tools [data-slot='button'] {
     font-size: 0.7rem;
     padding: 0.45rem;
   }
@@ -707,7 +715,7 @@
   .react-dashboard .demo-tools .quiet {
     justify-self: end;
   }
-  .react-dashboard .demo-tools .button {
+  .react-dashboard .demo-tools [data-slot='button'] {
     justify-content: center;
     white-space: normal;
   }
@@ -740,7 +748,7 @@
       border: 0;
       border-top: 1px solid var(--line);
     }
-    .react-dashboard main :is(.button, .pill) {
+    .react-dashboard main :is([data-slot='button'], .pill) {
       max-width: 100%;
       white-space: normal;
       overflow-wrap: anywhere;
@@ -750,7 +758,9 @@
 
 /* Phones: compact controls, filter chips and disclosures keep a 44px target. */
 @media (max-width: 48rem) {
-  .react-dashboard main :is(.button.compact, [role='group'] > button) {
+  .react-dashboard
+    main
+    :is([data-slot='button'][data-size='sm'], [role='group'] > button) {
     min-height: 2.75rem;
   }
   /* Padding, not flex, so the disclosure marker stays. */

@@ -15,7 +15,6 @@ import type {
   GitHubStatus,
 } from '../../../shared/contracts.ts';
 import type { Request } from '../../../shared/http.ts';
-import { Input } from '../../../ui/controls.tsx';
 import { useResource } from '../../../shared/useResource.ts';
 import { importHash, takeCallback } from './callback.ts';
 import {
@@ -30,6 +29,8 @@ import {
   steps,
 } from './model.ts';
 import { Progress, Review, Target } from './Setup.tsx';
+import { Button, buttonVariants } from '../../../ui/shadcn/button.tsx';
+import { Input, NativeSelect } from '../../../ui/shadcn/input.tsx';
 
 type PickerData = {
   status: GitHubStatus;
@@ -334,7 +335,7 @@ export default function GitHubImport({
   return (
     <section
       aria-label="GitHub setup"
-      className="grid grid-cols-[minmax(0,1fr)] max-w-[52rem] mx-auto gap-4 [overflow-wrap:anywhere] [&_*]:min-w-0 [&_.button]:whitespace-normal! [&_.button]:max-w-full [&_.button]:text-center [&_p]:m-0 [&_h3]:m-0"
+      className="grid grid-cols-[minmax(0,1fr)] max-w-[52rem] mx-auto gap-4 [overflow-wrap:anywhere] [&_*]:min-w-0 [&_[data-slot=button]]:whitespace-normal! [&_[data-slot=button]]:max-w-full [&_[data-slot=button]]:text-center [&_p]:m-0 [&_h3]:m-0"
     >
       <div className="actions">
         {picker ? (
@@ -342,13 +343,14 @@ export default function GitHubImport({
             ← Monitors
           </a>
         ) : (
-          <button
-            className="button quiet compact"
+          <Button
+            variant="ghost"
+            size="sm"
             disabled={!!busy}
             onClick={previous}
           >
             ← Back
-          </button>
+          </Button>
         )}
         <small>Workspace · {workspace}</small>
       </div>
@@ -376,18 +378,19 @@ export default function GitHubImport({
           <p>{error.message}</p>
           <div className="actions">
             {['expired', 'access'].includes(error.kind) && (
-              <button
-                className="button secondary compact"
+              <Button
+                variant="secondary"
+                size="sm"
                 disabled={!!busy}
                 onClick={connect}
               >
                 Reconnect GitHub
-              </button>
+              </Button>
             )}
             {picker && lists?.issue && (
-              <button className="button secondary compact" onClick={back}>
+              <Button variant="secondary" size="sm" onClick={back}>
                 Refresh
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -413,13 +416,9 @@ export default function GitHubImport({
               You control merging and deployment.
             </p>
             <div>
-              <button
-                className="button primary"
-                onClick={connect}
-                disabled={!!busy}
-              >
+              <Button variant="primary" onClick={connect} disabled={!!busy}>
                 Connect GitHub
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
@@ -429,8 +428,7 @@ export default function GitHubImport({
                 <div className="grid gap-3 above-38rem:grid-cols-2">
                   <label>
                     GitHub account
-                    <select
-                      className="console-input"
+                    <NativeSelect
                       disabled={!!busy}
                       value={lists.installation ?? ''}
                       onChange={(event) => {
@@ -451,7 +449,7 @@ export default function GitHubImport({
                           {item.login}
                         </option>
                       ))}
-                    </select>
+                    </NativeSelect>
                   </label>
                   <label>
                     Search repositories
@@ -500,8 +498,9 @@ export default function GitHubImport({
                           </div>
                           <div className="actions">
                             {pending && (
-                              <button
-                                className="button secondary compact"
+                              <Button
+                                variant="secondary"
+                                size="sm"
                                 disabled={!!busy}
                                 onClick={() => {
                                   remember('repo-' + repo.id);
@@ -511,7 +510,7 @@ export default function GitHubImport({
                                 {pending.state === 'failed'
                                   ? 'View stopped setup'
                                   : 'Resume setup'}
-                              </button>
+                              </Button>
                             )}
                             {repo.jobs?.map(
                               (job) =>
@@ -528,8 +527,9 @@ export default function GitHubImport({
                                         : job.root}
                                     </a>
                                     {job.result && (
-                                      <button
-                                        className="button secondary compact"
+                                      <Button
+                                        variant="secondary"
+                                        size="sm"
                                         disabled={!!busy}
                                         onClick={() => {
                                           remember('repo-' + repo.id);
@@ -540,19 +540,20 @@ export default function GitHubImport({
                                         {job.root === '.'
                                           ? 'Root service'
                                           : job.root}
-                                      </button>
+                                      </Button>
                                     )}
                                   </div>
                                 ),
                             )}
-                            <button
-                              className="button secondary compact"
+                            <Button
+                              variant="secondary"
+                              size="sm"
                               id={'repo-' + repo.id}
                               disabled={!!busy}
                               onClick={() => discover(repo)}
                             >
                               {repo.jobs?.length ? 'Choose service' : 'Monitor'}
-                            </button>
+                            </Button>
                           </div>
                         </article>
                       );
@@ -570,7 +571,9 @@ export default function GitHubImport({
               {manage && (
                 <a
                   className={
-                    lists?.accounts?.length ? 'link-inline' : 'button primary'
+                    lists?.accounts?.length
+                      ? 'link-inline'
+                      : buttonVariants({ variant: 'primary' })
                   }
                   href={manage}
                   target="_blank"
@@ -581,13 +584,14 @@ export default function GitHubImport({
                     : 'Install GitHub App ↗'}
                 </a>
               )}
-              <button
-                className="button secondary compact"
+              <Button
+                variant="secondary"
+                size="sm"
                 disabled={!!busy}
                 onClick={back}
               >
                 Refresh
-              </button>
+              </Button>
             </div>
           </>
         ))}
@@ -598,8 +602,9 @@ export default function GitHubImport({
             Stop pending setup in this project. To revoke access or close a PR,
             use GitHub. Existing checks keep running until paused in Monitors.
           </p>
-          <button
-            className="button danger compact"
+          <Button
+            variant="danger"
+            size="sm"
             disabled={!!busy}
             onClick={() =>
               void run('Disconnecting…', { action: 'disconnect' }, () => {
@@ -611,7 +616,7 @@ export default function GitHubImport({
             }
           >
             Confirm disconnect
-          </button>
+          </Button>
         </details>
       )}
       {screen.step === 'services' && (
@@ -642,24 +647,18 @@ export default function GitHubImport({
                 </small>
                 <div className="actions">
                   {job?.monitor ? (
-                    <a
-                      href={monitorHref(job.monitor)}
-                      className="button secondary"
-                    >
-                      View monitor
-                    </a>
+                    <Button asChild variant="secondary">
+                      <a href={monitorHref(job.monitor)}>View monitor</a>
+                    </Button>
                   ) : job ? (
-                    <button
-                      className="button secondary"
-                      onClick={() => progress(job)}
-                    >
+                    <Button variant="secondary" onClick={() => progress(job)}>
                       {job.state === 'failed'
                         ? 'View stopped setup'
                         : 'Resume setup'}
-                    </button>
+                    </Button>
                   ) : (
-                    <button
-                      className="button secondary"
+                    <Button
+                      variant="secondary"
                       aria-pressed={selectedRoot === service.root}
                       onClick={() => choose(screen.project, service)}
                     >
@@ -669,7 +668,7 @@ export default function GitHubImport({
                           (service.root === '.'
                             ? 'root service'
                             : service.root)}
-                    </button>
+                    </Button>
                   )}
                 </div>
               </article>
