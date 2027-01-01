@@ -10,7 +10,11 @@ export function CommunityHeader() {
     <header>
       <div className="wrap flex min-h-[4.4rem] flex-wrap items-center justify-between gap-2 py-3">
         <Brand />
-        <ThemeButton iconOnly />
+        {/* This page loads the Delhi bundle, not layout.css, so the shared
+            theme button gets its size and pixel shadow here. */}
+        <span className="contents [&_button]:grid [&_button]:size-9 [&_button]:place-items-center [&_button]:rounded-[2px] [&_button]:border-0 [&_button]:bg-surface [&_button]:p-0 [&_button]:text-text [&_button]:shadow-pixel-sm [&_svg]:size-4">
+          <ThemeButton iconOnly />
+        </span>
       </div>
     </header>
   );
@@ -32,7 +36,7 @@ export function CommunityLanding() {
                 trial after a maintainer reviews your application.
               </p>
               <a
-                className="button primary mt-6 inline-flex"
+                className="button primary mt-6 w-fit"
                 href="/community-probes/setup"
               >
                 Contribute a probe <span aria-hidden="true">→</span>
@@ -44,7 +48,7 @@ export function CommunityLanding() {
         <div className="wrap grid gap-5 py-7">
           <details className="panel min-w-0 max-w-[46rem] break-words p-4">
             <summary>What the probe does</summary>
-            <ul className="mt-3 grid gap-2 pl-5 list-disc text-muted">
+            <ul className="mt-3 grid gap-2 pl-5 list-disc text-muted [&>li]:list-item! [&>li]:mt-0!">
               <li>
                 Checks <code>pninefive.xyz/health</code> at most once every five
                 minutes. The trial lasts up to 24 hours from pairing.

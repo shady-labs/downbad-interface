@@ -33,6 +33,11 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- Community probes: Contribute a probe and the probe download show as the yellow
+  button again (the page loads the Delhi styles, which had no rule for a link
+  styled as a button), and the theme button shows its icon. Panels drop their
+  outline, primary buttons get the pixel shadow, and the probe facts read as a
+  bulleted list.
 - Members: the selected radio shows a round dot again (a global button padding
   squeezed it into a bar, also in the widget builder). Choice group titles such
   as Access and Projects match field labels instead of the browser's larger
