@@ -60,14 +60,19 @@ export function Widgets({
   if (!data) return <Loading inline label="Loading widgets…" />;
   return (
     <>
-      <p className="hint">
-        A widget never carries an API key, host name or address.{' '}
-        {data.widgets.length} of 20 used.
-      </p>
       {data.servers.length ? (
         <DataTable
           title="Servers"
-          columns={['Server', 'Widgets', '']}
+          description={
+            <p>
+              A widget never carries an API key, host name or address.{' '}
+              <span className="text-text tabular-nums">
+                {data.widgets.length} of 20
+              </span>{' '}
+              used.
+            </p>
+          }
+          columns={['Server', 'Widgets', 'Actions']}
           rows={data.servers.map((server) => {
             const widgets = byServer.get(server.id) ?? [];
             return {
@@ -89,10 +94,10 @@ export function Widgets({
                     ))}
                   </>
                 ) : (
-                  <span className="text-muted">None</span>
+                  <span className="text-muted">No widget yet</span>
                 ),
                 <Button
-                  variant={widgets.length ? 'ghost' : 'secondary'}
+                  variant="secondary"
                   size="sm"
                   onClick={() => setOpen(server)}
                 >
@@ -105,7 +110,9 @@ export function Widgets({
       ) : (
         <p>
           Add a server first: widgets show its readings.{' '}
-          <a href="#infrastructure">Go to Servers</a>
+          <a className="link-inline" href="#infrastructure">
+            Go to Servers
+          </a>
         </p>
       )}
       {open && (

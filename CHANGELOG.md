@@ -29,6 +29,11 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- Widgets pass: New widget opens straight into the form when a server has no
+  widget, and Cancel closes it, instead of a dialog holding a second New widget
+  button. New widget and Manage sit beside each server's name, the privacy note
+  and the 20-widget count sit under the list title, form groups lose their
+  boxes, and a widget with no allowed site says so in the attention colour.
 - API & CLI pass: Create API key, Record deployment and the audit Refresh sit on
   their list's title row with the notes that explain them, instead of loose rows
   above and below. Revoke sits beside each key's name, the deployment command

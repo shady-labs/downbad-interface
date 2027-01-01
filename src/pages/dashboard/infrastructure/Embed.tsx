@@ -33,6 +33,10 @@ import { Badge } from '../../../ui/shadcn/badge.tsx';
 import { RadioGroup, RadioGroupItem } from '../../../ui/shadcn/radio-group.tsx';
 import { Alert, AlertDescription } from '../../../ui/shadcn/alert.tsx';
 
+// Form groups read as a label over their choices, with no box around them.
+const choiceGroup =
+  'grid min-w-0 gap-2 border-0 p-0 m-0 [&>legend]:mb-2 [&>legend]:p-0 [&>legend]:text-sm [&>legend]:font-semibold';
+
 type Editing =
   | { kind: 'list' }
   | { kind: 'new' }
@@ -100,8 +104,13 @@ export default function Embed({
     refresh();
   }
 
-  if (editing.kind === 'new' || editing.kind === 'edit') {
-    const existing = editing.kind === 'edit' ? editing.widget : null;
+  // A server with no widget yet has nothing to list: open straight into the
+  // form, and let Cancel close the dialog instead of showing an empty list.
+  const firstWidget =
+    editing.kind === 'list' && data !== null && !widgets.length && !notice;
+  const view: Editing = firstWidget ? { kind: 'new' } : editing;
+  if (view.kind === 'new' || view.kind === 'edit') {
+    const existing = view.kind === 'edit' ? view.widget : null;
     return (
       <Dialog
         title={existing ? 'Edit ' + existing.name : 'New widget'}
@@ -112,7 +121,8 @@ export default function Embed({
           initial={existing ?? fresh(server)}
           existing={existing !== null}
           label={existing ? 'Save widget' : 'Create widget'}
-          cancel={() => edit({ kind: 'list' })}
+          cancel={() => (widgets.length ? edit({ kind: 'list' }) : close())}
+          cancelLabel={widgets.length ? 'Back' : 'Cancel'}
           submit={async (settings) => {
             if (existing) {
               await write<ServerWidget>('/widgets/' + existing.id, 'PATCH', {
@@ -201,7 +211,7 @@ export default function Embed({
               {widgets.map((widget) => (
                 <li
                   key={widget.id}
-                  className="grid gap-[.4rem] p-3 border border-line min-w-0 [overflow-wrap:anywhere]"
+                  className="grid gap-[.4rem] p-3 rounded-md bg-background min-w-0 [overflow-wrap:anywhere]"
                 >
                   <strong className="flex flex-wrap items-center gap-2">
                     {widget.name}
@@ -210,11 +220,16 @@ export default function Embed({
                   <small className="text-muted">
                     {widget.metrics.map((m) => widgetMetricNames[m]).join(', ')}
                     {widget.specs && ' + specs'} · {widget.range} ·{' '}
-                    {widget.anySite
-                      ? 'Any site'
-                      : widget.origins.length
-                        ? widget.origins.join(', ')
-                        : 'No sites allowed yet'}
+                    {widget.anySite ? (
+                      'Any site'
+                    ) : widget.origins.length ? (
+                      widget.origins.join(', ')
+                    ) : (
+                      // The widget shows nowhere until a site is added.
+                      <span className="text-attention">
+                        No sites allowed yet
+                      </span>
+                    )}
                   </small>
                   <div className="actions">
                     <Button
@@ -227,7 +242,7 @@ export default function Embed({
                     </Button>
                     <Button
                       type="button"
-                      variant="ghost"
+                      variant="tertiary"
                       size="sm"
                       onClick={() => edit({ kind: 'edit', widget })}
                     >
@@ -293,8 +308,8 @@ function EmbedCode({
           </AlertDescription>
         </Alert>
       )}
-      <fieldset className="m-[0_0_.6rem] border-0 p-0">
-        <legend className="mb-[.4rem]">Theme</legend>
+      <fieldset className={choiceGroup + ' mb-3'}>
+        <legend>Theme</legend>
         <RadioGroup
           name="embed-theme"
           value={theme}
@@ -335,6 +350,7 @@ function WidgetForm({
   existing,
   label,
   cancel,
+  cancelLabel,
   submit,
 }: {
   server: Server;
@@ -342,6 +358,7 @@ function WidgetForm({
   existing: boolean;
   label: string;
   cancel(): void;
+  cancelLabel: string;
   submit(settings: WidgetSettings): Promise<void>;
 }) {
   const [settings, update] = useState<WidgetSettings>(() => ({
@@ -379,7 +396,7 @@ function WidgetForm({
     <ActionForm
       label={label}
       close={cancel}
-      cancelLabel="Back"
+      cancelLabel={cancelLabel}
       submit={async () => {
         if (!next.name.trim()) throw new Error('Enter a widget name.');
         if (!next.metrics.length)
@@ -405,7 +422,7 @@ function WidgetForm({
           onChange={(e) => update((s) => ({ ...s, name: e.target.value }))}
         />
       </Label>
-      <fieldset className="grid gap-2 min-w-0 p-3 border border-line">
+      <fieldset className={choiceGroup}>
         <legend>Readings</legend>
         {widgetMetrics.map((metric) => (
           <Label key={metric}>
@@ -426,7 +443,7 @@ function WidgetForm({
           Machine specs · OS, CPU type, cores, total memory and disk
         </Label>
       </fieldset>
-      <fieldset className="min-w-0 border border-line p-3">
+      <fieldset className={choiceGroup}>
         <legend>Time range</legend>
         <RadioGroup
           name="range"
@@ -445,7 +462,7 @@ function WidgetForm({
           ))}
         </RadioGroup>
       </fieldset>
-      <fieldset className="grid min-w-0 gap-2 border border-line p-3">
+      <fieldset className={choiceGroup}>
         <legend>Where it can appear</legend>
         <RadioGroup
           name="where"
@@ -487,7 +504,9 @@ function WidgetForm({
           On · turn off to show “Widget unavailable” everywhere
         </Label>
       )}
-      <p className="mb-[.4rem]">Preview from the latest reports</p>
+      <p className="mb-2 text-sm font-semibold">
+        Preview from the latest reports
+      </p>
       <div className="max-w-[420px] mb-3">
         <WidgetCard snapshot={preview} linkOut={false} />
       </div>
