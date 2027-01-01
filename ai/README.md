@@ -277,13 +277,19 @@ The shared stylesheet applies the pixel track and thumb to document and panel
 scrolling in Light and Graphite. Browsers with standard scrollbar styling use
 the matching theme colors. Forced-colors mode keeps system scrollbars.
 
-Reconciled with the Delhi probe download changes in #207. Browser review covers
-12 routes at desktop and phone widths, keyboard scrolling and forced colors.
-Production rollout is pending review.
+The platform-wide styling shipped in #208. The auto-hide follow-up keeps the
+track width fixed and respects reduced motion. Browser review covers 12 routes
+at desktop and phone widths, keyboard scrolling and forced colors.
 
-| Path                       | Purpose                                     | Why this owner                                                                                |
-| -------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `src/shared/scrollbar.css` | Theme native scrollbars across web surfaces | The Delhi guide and pilot have an independent theme bundle and share the same scrollbar rules |
+| Path                        | Purpose                                               | Why this owner                                                                                |
+| --------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `src/shared/scrollbar.css`  | Theme native scrollbars across web surfaces           | The Delhi guide and pilot have an independent theme bundle and share the same scrollbar rules |
+| `src/entries/scrollbars.ts` | Reveals the native scrollbar on scroll and edge hover | Static pages, dashboard panels and widget frames share an independent browser entry           |
+
+Scroll and edge hover now reveal the scrollbar without changing its dimensions.
+Only the paint fades. Reduced-motion settings skip the fade. Local web checks
+passed all 192 tests. Chrome confirmed the visible fade, native drag and
+unchanged gutter width. Production rollout is pending CI and merge.
 
 ## Current work · Delhi customer beta · 1 Jan 2027
 

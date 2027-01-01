@@ -73,6 +73,7 @@ export function DelhiGuide() {
         <link rel="license" href="/assets/geist-mono-LICENSE.txt" />
         <link rel="stylesheet" href={asset('delhi-style.css')} />
         <script src={asset('theme-init.js')} />
+        <script type="module" src={asset('scrollbars.js')} />
         <script type="module" src={asset('delhi.js')} />
       </head>
       <body data-surface="guide">

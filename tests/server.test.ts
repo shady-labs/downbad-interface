@@ -432,6 +432,33 @@ const page: StatusSnapshot = {
   ],
 };
 
+test('every web shell loads the scrollbar controller independently of hydration', async (t) => {
+  const upstream = await listen(t, (req, res) => {
+    if (req.url === '/status/pilot') return res.end(JSON.stringify(page));
+    res.writeHead(404).end();
+  });
+  const site = await listen(t, createSite(upstream));
+  const asset = built('scrollbars.js');
+  for (const path of [
+    '/docs',
+    '/app',
+    '/demo',
+    '/status/pilot',
+    '/delhi',
+    '/delhi/pilot',
+    '/widget/' + 'a'.repeat(26),
+  ]) {
+    const response = await fetch(site + path);
+    assert.ok(
+      (await response.text()).includes(
+        '<script type="module" src="' + asset + '"',
+      ),
+      path,
+    );
+  }
+  assert.equal((await fetch(site + asset)).status, 200);
+});
+
 test('same-origin gateway preserves auth and API boundaries', async (t) => {
   assert.throws(() => createSite('https://user:secret@example.org'));
   const upstream = await listen(t, async (req, res) => {
