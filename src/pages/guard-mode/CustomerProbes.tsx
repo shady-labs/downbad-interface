@@ -51,8 +51,8 @@ export function CustomerProbes({
       <h2 className="card-title">Delhi customer beta</h2>
       <p>
         The paired host reviews the admitted endpoint. The workspace owner
-        controls whether to add Delhi as a comparison. Customer checks use the
-        signed Windows x64 beta worker.
+        controls whether to add Delhi as a comparison. Customer checks require a
+        compatible signed probe.
       </p>
       <p className="metric">
         {pilot.customerDispatchOpen

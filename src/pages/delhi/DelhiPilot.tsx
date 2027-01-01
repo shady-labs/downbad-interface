@@ -5,7 +5,14 @@ import { Brand } from '../../components/Brand.tsx';
 import { DelhiSkyline } from './DelhiSkyline.tsx';
 import { Consent, Invite } from './Consent.tsx';
 import { Setup } from './Setup.tsx';
-import { probeCommand, stage, type Link, type ProbePlatform } from './flow.ts';
+import {
+  isProbePlatform,
+  probeCommand,
+  probePlatforms,
+  stage,
+  type Link,
+  type ProbePlatform,
+} from './flow.ts';
 import { Activity } from './Activity.tsx';
 import { updatePilot, type Send } from './pilot.ts';
 
@@ -13,7 +20,7 @@ const unavailable =
   'The pilot is unavailable. No invitation can be accepted right now. If you expect access, check with the coordinator.';
 const done = {
   deleted:
-    'Device and active readings deleted. Uninstall any Windows service or stop the foreground probe and run its remove command on the paired computer.',
+    'Device and active readings deleted. Run the verified probe’s remove command on the paired computer to uninstall it locally.',
   signed_out: 'Signed out. Stop the probe locally if still running.',
   denied:
     'Invitation declined. No device was paired. Remove the local identity if you created one.',
@@ -205,7 +212,7 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
     'Quick test',
     'Accept invitation',
     'Download',
-    'Connect this PC',
+    'Connect this computer',
     'Contribute',
   ];
   return (
@@ -297,19 +304,14 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
                   value={platform}
                   onChange={(event) => {
                     const value = event.target.value;
-                    if (
-                      value === 'windows' ||
-                      value === 'linux-amd64' ||
-                      value === 'linux-arm64'
-                    )
-                      setPlatform(value);
+                    if (isProbePlatform(value)) setPlatform(value);
                   }}
                 >
-                  <option value="windows">Windows x64</option>
-                  <option value="linux-amd64">Linux x64 (including SSH)</option>
-                  <option value="linux-arm64">
-                    Linux ARM64 (including SSH)
-                  </option>
+                  {Object.entries(probePlatforms).map(([id, build]) => (
+                    <option key={id} value={id}>
+                      {build.label}
+                    </option>
+                  ))}
                 </select>
               </label>
               {screen.state === 'loading' ? (
@@ -355,14 +357,13 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
                 the coordinator to revoke access or delete data if you lose this
                 session.
               </p>
-              {platform === 'windows' && (
-                <p>
-                  To review a customer check offer, run the verified customer
-                  beta worker as your usual user on the paired Windows PC. Use{' '}
-                  <code>{probeCommand(platform)} review-customer-scope</code> to
-                  open a fresh review link.
-                </p>
-              )}
+              <p>
+                To review a customer check offer, use your usual account on the
+                paired computer. Run{' '}
+                <code>{probeCommand(platform)} review-customer-scope</code> in
+                an interactive terminal and open the private review link in your
+                trusted browser.
+              </p>
             </details>
           ) : (
             <p>

@@ -60,7 +60,7 @@ export async function windowsSupport(ua: string, hints?: ClientHints) {
 // Pin only after the signed draft was verified and an independent build matched.
 // Never upload a selected file or trust a digest supplied by its download link.
 const windowsDigest =
-  '299a9334af31a54faf8d8d34636090015b95e4ef121687236ef0d700f961d80f';
+  '5c00c419596bd4152aaec9f936dbf6f2c04948aa74ed8d0af906801bf5ad90b0';
 export async function matchesRelease(file: Blob) {
   if (file.size < 1 || file.size > 12 * 1024 * 1024) return false;
   const digest = await crypto.subtle.digest(
@@ -76,8 +76,46 @@ export async function matchesRelease(file: Blob) {
 
 // The browser may be on a different machine from the probe (for example SSH).
 // Keep the explicit target local to this screen; it never changes the wire grant.
-export type ProbePlatform = 'windows' | 'linux-amd64' | 'linux-arm64';
+export const probePlatforms = {
+  windows: { label: 'Windows x64', os: 'Windows', tag: 'probe-v0.4.0' },
+  'linux-amd64': { label: 'Linux x64', os: 'Linux', tag: 'probe-linux-v0.2.0' },
+  'linux-arm64': {
+    label: 'Linux ARM64',
+    os: 'Linux',
+    tag: 'probe-linux-v0.2.0',
+  },
+  'darwin-amd64': {
+    label: 'macOS Intel',
+    os: 'macOS',
+    tag: 'probe-macos-v0.1.0',
+  },
+  'darwin-arm64': {
+    label: 'macOS Apple silicon',
+    os: 'macOS',
+    tag: 'probe-macos-v0.1.0',
+  },
+} as const;
+export type ProbePlatform = keyof typeof probePlatforms;
+export const isProbePlatform = (value: string): value is ProbePlatform =>
+  Object.hasOwn(probePlatforms, value);
+const releases = 'https://github.com/shady-labs/downbad-agent/releases/';
+export function probeRelease(platform: ProbePlatform) {
+  const { tag, label, os } = probePlatforms[platform];
+  const filename =
+    platform === 'windows'
+      ? 'pninefive-probe-windows-amd64.exe'
+      : 'pninefive-probe-' + platform;
+  const directory = `${releases}download/${tag}/`;
+  return {
+    tag,
+    label,
+    os,
+    filename,
+    directory,
+    guide: `${releases}tag/${tag}`,
+  };
+}
 export const probeCommand = (platform: ProbePlatform) =>
   platform === 'windows'
-    ? '.\\pninefive-probe-windows-amd64.exe'
-    : './pninefive-probe-' + platform;
+    ? '.\\' + probeRelease(platform).filename
+    : './' + probeRelease(platform).filename;

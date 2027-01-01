@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { PilotSession } from '../../shared/contracts.ts';
 import { Promotion } from './Consent.tsx';
 import { Download } from './Setup.tsx';
-import { probeCommand, type ProbePlatform } from './flow.ts';
+import { probeCommand, probeRelease, type ProbePlatform } from './flow.ts';
 import { customerPolicy, validHours, localTime, type Send } from './pilot.ts';
 
 const labels = {
@@ -98,6 +98,7 @@ export function Activity({
   platform: ProbePlatform;
 }) {
   const command = probeCommand(platform);
+  const release = probeRelease(platform);
   const [confirm, setConfirm] = useState<'delete' | 'revoke' | 'logout'>();
   const stopped = !host.ongoing && Date.now() >= host.stop * 1000;
   const available =
@@ -188,12 +189,13 @@ export function Activity({
         (available || host.state === 'held') && (
           <div className="grid gap-2">
             <p>
-              If the service isn’t installed, leave v0.3.0 open for up to five
-              minutes. Choose <strong>Yes</strong> at “Install background
-              probe?” and approve Windows with the same administrator account.
+              If the service isn’t installed, leave the verified probe open for
+              up to five minutes. Choose <strong>Yes</strong> at “Install
+              background probe?” and approve Windows with the same administrator
+              account.
             </p>
             <details>
-              <summary>Still running the v0.2.0 trial?</summary>
+              <summary>Need the current Windows build?</summary>
               <div className="grid gap-3 mt-3">
                 <Download ongoing upgrade />
               </div>
@@ -204,11 +206,12 @@ export function Activity({
         host.ongoing &&
         (available || host.state === 'held') && (
           <p>
-            After pairing, type yes at the local Linux installation prompt. Use{' '}
-            <code>{command} status</code> to check the systemd user service. It
-            runs while your user manager is active. Use updates-on or
-            updates-off locally to control signed worker updates. A fresh
-            accepted reading confirms contribution.
+            After pairing, type yes at the local installation prompt. Use{' '}
+            <code>{command} status</code> to check the service.{' '}
+            {release.os === 'macOS'
+              ? 'It runs while your Mac account is signed in.'
+              : 'The systemd user service runs while your user manager is active.'}{' '}
+            A fresh accepted reading confirms contribution.
           </p>
         )}
       {host.guided && (
@@ -295,20 +298,20 @@ export function Activity({
       )}
       {available && (
         <details>
-          <summary>
-            Local controls on {platform === 'windows' ? 'Windows' : 'Linux'}
-          </summary>
+          <summary>Local controls on {release.os}</summary>
           {host.ongoing && platform !== 'windows' ? (
             <p>
-              Use <code>{command} status</code> to check the systemd user
-              service, <code>pause</code> to stop it persistently,{' '}
-              <code>resume</code> to start it, and <code>remove</code> to
-              disable and uninstall it locally. Revoke or delete the pairing
-              separately here. Configure quiet hours or the budget while
-              stopped. Use updates-on or updates-off locally to control signed
-              worker updates. Existing installations require a supervisor
-              upgrade and updates-on; new installations enable updates after
-              local approval. Updates preserve the identity, cadence and budget.
+              Use <code>{command} status</code> to check the service,{' '}
+              <code>pause</code> to stop it persistently, <code>resume</code> to
+              start it, and <code>remove</code> to disable and uninstall it
+              locally. Revoke or delete the pairing separately here.{' '}
+              {release.os === 'macOS'
+                ? 'To update, pause the service, verify the new download and run upgrade then resume with the new copy.'
+                : 'Use updates-on or updates-off locally to control signed worker updates. Existing manual installs require a supervisor upgrade before enabling updates.'}{' '}
+              <a href={release.guide} rel="noreferrer">
+                Get the signed {release.label} release
+              </a>
+              .
             </p>
           ) : host.ongoing ? (
             <>
@@ -327,13 +330,13 @@ export function Activity({
             </>
           ) : (
             <p>
-              In {platform === 'windows' ? 'PowerShell' : 'your Linux terminal'}
-              , from the verified build folder, use{' '}
-              <code>{command} status</code>. Use <code>pause</code> to stop the
-              foreground probe. Run <code>resume</code> then <code>run</code> to
-              restart it. Use <code>quiet 23 7</code> for 11 pm to 7 am device
-              time, <code>quiet off</code> to clear, or <code>limit 32</code>{' '}
-              for a 32 MiB budget.
+              In {platform === 'windows' ? 'PowerShell' : 'your terminal'}, from
+              the verified build folder, use <code>{command} status</code>. Use{' '}
+              <code>pause</code> to stop the foreground probe. Run{' '}
+              <code>resume</code> then <code>run</code> to restart it. Use{' '}
+              <code>quiet 23 7</code> for 11 pm to 7 am device time,{' '}
+              <code>quiet off</code> to clear, or <code>limit 32</code> for a 32
+              MiB budget.
             </p>
           )}
         </details>

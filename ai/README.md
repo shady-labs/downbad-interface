@@ -173,10 +173,9 @@ before and after a change that touches loading; do not guess.
 - Keep `/delhi` local and `/delhi/pilot` isolated: fixed first-party health
   target, separate consent and cookie, private single-use fragments stripped
   before requests, signed releases and a 24-hour default trial. Ongoing hosting
-  needs explicit terms acceptance and a separate local Windows installation
-  decision. Preserve legacy clients, pause ownership and withdrawal. No live
-  invitations or analytics during checks; pairing does not prove installation or
-  traffic.
+  needs explicit terms acceptance and a separate local installation decision.
+  Preserve legacy clients, pause ownership and withdrawal. No live invitations
+  or analytics during checks; pairing does not prove installation or traffic.
 - Delhi customer comparisons require DNS admission, separate host consent,
   workspace owner opt-in and per-monitor selection. A renewed signed review link
   has access only to customer scope and sign-out. Clear its fragment before
@@ -273,6 +272,13 @@ Build first (`node scripts/build.ts`) when the test reads built assets.
   private project data in public updates.
 
 ## Current work · Delhi customer beta · 1 Jan 2027
+
+The Delhi pilot links to signed Windows, Linux and macOS releases after
+verifying their assets and publisher signatures. The platform choice is local to
+the guide. Keep the existing pairing and first-party scope. macOS uses a login
+service with manual verified updates. The release owner verifies the deployed
+download URLs. Keep customer dispatch closed pending
+[#209](https://github.com/shady-labs/downbad-infra/issues/209).
 
 [Delhi #204](https://github.com/shady-labs/downbad-infra/issues/204) adds an
 invite-only comparison. Guard Mode verifies the workspace and endpoint DNS

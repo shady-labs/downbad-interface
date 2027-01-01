@@ -115,17 +115,16 @@ transitions; local controls keep transient React state. Server snapshots stay
 with the cancellable resource hook. Each flow has one owner rather than a second
 global copy of the same data.
 
-### Linux Delhi hosting
+### Delhi probe hosting
 
-The private Delhi pilot can select Windows x64 or Linux x64/ARM64 independently
-of the browser OS. Linux uses a coordinator-reviewed source build and an
-interactive terminal (`connect --headless` over SSH), matching the same browser
-consent and signed proof. Trials stay in the foreground for up to 24 hours.
-Explicit ongoing consent and a local confirmation can install a systemd user
-service; Linux signed worker updates use local updates-on/updates-off controls.
-Linux and Windows distribution use separate protected release workflows. The
-coordinator protocol and database do not change.
+The [private Delhi guide](https://pninefive.xyz/delhi/pilot) offers verified
+downloads for Windows x64, Linux x64/ARM64 and macOS Intel/Apple silicon. Choose
+the host architecture independently of the browser. Trials stay in the
+foreground for up to 24 hours. Ongoing hosting requires explicit consent and
+local approval for a Windows service, Linux systemd user service or macOS login
+service. Windows and Linux can receive signed worker updates. macOS updates are
+verified and installed locally.
 
-For an ongoing Linux probe, use `status`, `pause`, `resume` and `remove` on the
-paired host. Closing the enrollment terminal after installation leaves the user
-service running.
+Use `status`, `pause`, `resume` and `remove` on the paired host. An upgrade
+keeps the existing pairing. The first-party pilot continues while customer
+dispatch is closed.
