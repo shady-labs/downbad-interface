@@ -20,10 +20,10 @@
 - Integrations is its own sidebar group: AI agents, API & CLI, Widgets (every
   widget in one place) and Activity (assistant changes and API calls). Settings
   has its own page for Account (sign-in methods, times, claiming a legacy
-  project) and Organization. The profile menu only switches projects and
-  workspaces, with Documentation and a sign-out icon. The top right of every
-  page has God Mode for administrators and a Night theme switch. The sidebar has
-  a fine paper grain, yellow in Light, and cards carry a fainter one.
+  project) and Organization. The profile menu switches projects and workspaces
+  and holds God Mode, the Night theme, Documentation and sign out, so pages
+  start with their title. The sidebar has a fine paper grain, yellow in Light,
+  and cards carry a fainter one.
 - Page actions sit on the same row as the title, on the right. Buttons come in
   three roles: yellow primary, filled secondary and transparent teal tertiary.
   Selected filters, tabs, time ranges and rows are teal, and cards and controls

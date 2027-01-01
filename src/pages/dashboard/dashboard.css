@@ -1012,50 +1012,6 @@
   }
 }
 
-/* Page tools sit at the top right of every page, above the title: God Mode
-   for administrators, then the theme switch. */
-.page-tools {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-block: -0.5rem 1rem;
-}
-.god-mode-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  height: 1.75rem;
-  padding-inline: 0.55rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  color: var(--muted);
-  font-size: 0.75rem;
-  text-decoration: none;
-  transition:
-    border-color 150ms ease-out,
-    color 150ms ease-out;
-}
-.god-mode-link:hover {
-  border-color: var(--attention);
-  color: var(--text);
-}
-.god-mode-link:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-.god-mode-link svg {
-  color: var(--attention);
-}
-
-/* The theme switch pairs the shadcn Switch with a moon for its label. */
-.theme-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--muted);
-}
-
 /* Links inside sentences read as links: sea-glass teal with a soft underline
    that firms up on hover. Buttons, navigation and rows keep their own look. */
 .react-dashboard main :is(p, small, li, td, .hint) > a:not([data-slot]) {

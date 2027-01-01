@@ -28,7 +28,7 @@ import {
 import { ActionForm, field } from '../../components/forms.tsx';
 import { Brand } from '../../components/Brand.tsx';
 import { Loading } from '../../ui/feedback.tsx';
-import type { Account, Session, Theme } from '../../shared/contracts.ts';
+import type { Account, Session } from '../../shared/contracts.ts';
 import { HttpError, errorMessage, makeRequest } from '../../shared/http.ts';
 import type { Request } from '../../shared/http.ts';
 import {
@@ -36,7 +36,6 @@ import {
   usePreferences,
   useSavedRailWidth,
 } from '../../shared/preferences.ts';
-import { themeToggleLabel } from '../../shared/theme.ts';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -47,7 +46,7 @@ import {
   DropdownMenuTrigger,
 } from '../../ui/shadcn/dropdown-menu.tsx';
 import { CheckIcon } from '../../ui/shadcn/icons.tsx';
-import { Switch } from '../../ui/shadcn/switch.tsx';
+import { SwitchIndicator } from '../../ui/shadcn/switch.tsx';
 import { Button } from '../../ui/shadcn/button.tsx';
 import {
   Collapsible,
@@ -283,27 +282,9 @@ const integrationIcons: Record<IntegrationPage, string> = {
   activity:
     'M2 3.5h7M2 7h5M2 10.5h4M11.5 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM11.5 9.5V11l1 .7',
 };
-/** Night theme on or off, with a moon as its visible label. */
-function ThemeSwitch({
-  theme,
-  choose,
-}: {
-  theme: Theme;
-  choose(theme: Theme): void;
-}) {
-  return (
-    <span className="theme-switch" title={themeToggleLabel(theme)}>
-      <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z" />
-      </svg>
-      <Switch
-        aria-label="Night theme"
-        checked={theme === 'graphite'}
-        onCheckedChange={(night) => choose(night ? 'graphite' : 'light')}
-      />
-    </span>
-  );
-}
+// An open book.
+const docsIcon =
+  'M8 4C6.5 3 4.5 2.5 2 2.5v10c2.5 0 4.5.5 6 1.5 1.5-1 3.5-1.5 6-1.5v-10c-2.5 0-4.5.5-6 1.5zM8 4v10';
 // A door with an arrow leaving it.
 const signOutIcon = 'M6 2.5H2.5v11H6M10 5l3 3-3 3M13 8H6';
 // A shield: administrator tools.
@@ -710,8 +691,9 @@ function DashboardLayout({
       (other) => other.name === item.name && other.slug !== item.slug,
     );
   // Where you work, a shadcn menu from the profile row: switch project or
-  // workspace, then Documentation and sign out. Everything you manage lives in
-  // Settings, the row just above; God Mode sits at the page's top.
+  // workspace, then God Mode for administrators, the Night theme, Documentation
+  // and sign out. Everything you manage lives in Settings, the row just above.
+  // The theme item stays open on select so the change is seen in place.
   const profileMenu = (
     <DropdownMenuContent
       side={compact ? 'right' : 'top'}
@@ -787,8 +769,43 @@ function DashboardLayout({
         </DropdownMenuItem>
       )}
       <DropdownMenuSeparator />
+      {account.admin && !visit && (
+        <DropdownMenuItem asChild>
+          <a href="/admin">
+            <svg
+              className="console-icon text-(--attention)"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+            >
+              <path d={godModeIcon} />
+            </svg>
+            God Mode
+          </a>
+        </DropdownMenuItem>
+      )}
+      <DropdownMenuItem
+        role="menuitemcheckbox"
+        aria-checked={theme === 'graphite'}
+        onSelect={(event) => {
+          event.preventDefault();
+          setTheme(theme === 'graphite' ? 'light' : 'graphite');
+        }}
+      >
+        <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z" />
+        </svg>
+        Night theme
+        <span className="ml-auto">
+          <SwitchIndicator checked={theme === 'graphite'} />
+        </span>
+      </DropdownMenuItem>
       <DropdownMenuItem asChild>
-        <a href="/docs">Documentation</a>
+        <a href="/docs">
+          <svg className="console-icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path d={docsIcon} />
+          </svg>
+          Documentation
+        </a>
       </DropdownMenuItem>
       {demo ? (
         <DropdownMenuItem asChild>
@@ -1262,21 +1279,6 @@ function DashboardLayout({
         tabIndex={0}
         aria-label="Project content"
       >
-        <div className="page-tools">
-          {account.admin && !visit && (
-            <a className="god-mode-link" href="/admin">
-              <svg
-                className="console-icon"
-                viewBox="0 0 16 16"
-                aria-hidden="true"
-              >
-                <path d={godModeIcon} />
-              </svg>
-              God Mode
-            </a>
-          )}
-          <ThemeSwitch theme={theme} choose={setTheme} />
-        </div>
         {visit && (
           <section className="admin-visit">
             <strong>God Mode · {account.workspace.name}</strong>

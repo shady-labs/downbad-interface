@@ -287,22 +287,22 @@ code, deployments), Widgets (every widget, one row per server, opening the same
 builder as Servers → Embed) and Activity (assistant changes and API calls).
 `integrations/pages.ts` maps every existing `#developers?…` link to one page.
 Settings (`#settings`) is one row above the profile: Account (sign-in, times,
-the rare legacy claim) and Organization (`#members`). The profile row only
-switches projects and workspaces, links Documentation and signs out from an
-icon. The top right of every page holds the page tools: God Mode for
-administrators, then the shadcn Switch for Night, labelled by a moon. The
-sidebar and cards carry a fine random paper grain from a 256px grey tile behind
-their contents: soft light in Night, yellow fibres in Light, fainter on cards.
-The ⌘ in the search keycap is drawn at the K's cap height. The frosted search is
-the one glass surface. The rail never scrolls or shows a scrollbar: only the
-page list scrolls when the window is short, with a fade at the cut edge. It is
-16.5rem wide and can be dragged between 14rem and 24rem (arrow keys on the edge,
-double-click resets); the width is saved per browser. Open, the logo is static
-and the rail icon collapses it. Collapsed, the logo is the expand button and
-turns into the same rail icon after a short rest. Motion answers an action: the
-rail eases, groups unfold, a new page fades in and the theme cross-fades;
-reduced motion gets the end state. The dark theme is shown as Night; its stored
-value stays `graphite`.
+the rare legacy claim) and Organization (`#members`). The profile menu switches
+projects and workspaces, then holds God Mode for administrators, the Night theme
+(a `menuitemcheckbox` drawn with `SwitchIndicator`, which stays open so the
+change shows in place), Documentation and sign out. Pages carry no tool row
+above the title. The sidebar and cards carry a fine random paper grain from a
+256px grey tile behind their contents: soft light in Night, yellow fibres in
+Light, fainter on cards. The ⌘ in the search keycap is drawn at the K's cap
+height. The frosted search is the one glass surface. The rail never scrolls or
+shows a scrollbar: only the page list scrolls when the window is short, with a
+fade at the cut edge. It is 16.5rem wide and can be dragged between 14rem and
+24rem (arrow keys on the edge, double-click resets); the width is saved per
+browser. Open, the logo is static and the rail icon collapses it. Collapsed, the
+logo is the expand button and turns into the same rail icon after a short rest.
+Motion answers an action: the rail eases, groups unfold, a new page fades in and
+the theme cross-fades; reduced motion gets the end state. The dark theme is
+shown as Night; its stored value stays `graphite`.
 
 UI parts come from shadcn: owned source in `src/ui/shadcn/` on Radix, restyled
 through shadcn's token names in `tailwind.css`, which point at the cartridge
@@ -543,53 +543,53 @@ Rollback: revert this PR; GitHub sessions keep working until they expire.
 
 ## File additions for this change
 
-| Path                                           | Purpose                                                          | Why an existing owner cannot hold it                                         |
-| ---------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `IDEAS.md`                                     | Cross-repository security research and pilot decisions           | The short web roadmap omits source reviews and experiment details            |
-| `src/pages/dashboard/members/`                 | Organization members, invitations and history (#174)             | A new dashboard feature; no existing section owns people or roles            |
-| `src/pages/dashboard/members/Members.tsx`      | Members section: roles, projects, invitations, history           | Lazy section chunk at `#members`, off the first screen                       |
-| `src/pages/dashboard/members/Invitation.tsx`   | Invitation review and accept page                                | Shown before sign-in from `#invite=`; separate chunk from the dashboard      |
-| `src/pages/dashboard/members/model.ts`         | Pure role permissions, history lines and token parsing           | Shared by both views and tested without rendering                            |
-| `src/pages/widget/`                            | Framed system stats widget page (#202)                           | The only page other sites may frame; no existing screen is public and framed |
-| `src/pages/widget/Widget.tsx`                  | Widget page: refreshes one widget, shows unavailable             | Owns the framed page's polling and revoked state                             |
-| `src/entries/widget.tsx`                       | Standalone entry for the framed widget                           | Keeps main.js and the dashboard out of other sites' frames                   |
-| `src/components/WidgetCard.tsx`                | Renders a widget's readings and charts                           | Reused by the framed page and the dashboard builder preview                  |
-| `src/shared/widget.ts`                         | Widget validation, embed code and frame-ancestors                | Shared by the server route, the framed page and the builder                  |
-| `src/pages/dashboard/infrastructure/Embed.tsx` | Widget builder: create, edit, embed code, delete                 | Lazy dialog opened from a selected server, off the first screen              |
-| `src/pages/login/EmailLink.tsx`                | Email sign-in link page: check, then sign in, sign up or confirm | Shown from `#email-sign-in=` before the dashboard loads; its own lazy chunk  |
-| `src/pages/login/emailLink.ts`                 | Email link token, response validation and requests               | Shared by the sign-in form, the link page and the Passkeys & email dialog    |
-| `src/pages/login/GitHubReturn.tsx`             | GitHub sign-in return: finish, create account or connected       | Shown from `/app?sign-in=github` before the dashboard loads; own lazy chunk  |
-| `src/pages/login/githubSignIn.ts`              | GitHub sign-in requests and response validation                  | Shared by the sign-in form, the return page and the Passkeys & email dialog  |
-| `src/pages/login/SuggestPasskey.tsx`           | One skippable first-passkey offer after email or GitHub sign-in  | Reused by both return pages; neither owns the other                          |
-| `src/ui/shadcn/`                               | Owned shadcn components in the cartridge palette                 | Radix behaviour with our tokens; copied source we edit, not a styled package |
-| `src/ui/shadcn/cn.ts`                          | shadcn class joiner (clsx and tailwind-merge)                    | Every shadcn component merges caller classes the same way                    |
-| `src/ui/shadcn/button.tsx`                     | Button variants: primary, secondary, ghost, danger, plain        | Every signed-in screen; public pages keep .button for their JS budget        |
-| `src/ui/shadcn/collapsible.tsx`                | Open and closed regions, such as sidebar groups                  | Radix handles aria-expanded and focus; reused by later accordions            |
-| `src/ui/shadcn/dialog.tsx`                     | Dialog: shadcn's API on the native dialog element                | Every signed-in dialog; public pages never load it                           |
-| `src/ui/shadcn/switch.tsx`                     | shadcn Switch on Radix: an on/off control                        | The Night theme switch; reused by later on/off settings                      |
-| `src/ui/shadcn/input.tsx`                      | Input, Textarea, checkbox and NativeSelect fields                | Native fields with one inset style for every signed-in form                  |
-| `src/ui/shadcn/icons.tsx`                      | Check and chevron glyphs shadcn takes from lucide                | No icon package; every shadcn part draws the same strokes                    |
-| `src/ui/shadcn/checkbox.tsx`                   | shadcn Checkbox on Radix                                         | Every signed-in checkbox; submits with forms like a native one               |
-| `src/ui/shadcn/radio-group.tsx`                | shadcn RadioGroup on Radix                                       | Role and embed choices; arrow keys and form submission                       |
-| `src/ui/shadcn/label.tsx`                      | shadcn Label                                                     | Pairs every signed-in control with its text                                  |
-| `src/ui/shadcn/toggle-group.tsx`               | shadcn ToggleGroup for segmented choices                         | Filters, ranges and pickers that were aria-pressed button rows               |
-| `src/ui/shadcn/tabs.tsx`                       | shadcn Tabs                                                      | Choices that switch which panel shows                                        |
-| `src/ui/shadcn/accordion.tsx`                  | shadcn Accordion                                                 | Runs of sibling disclosures, such as God Mode reports                        |
-| `src/ui/shadcn/dropdown-menu.tsx`              | shadcn DropdownMenu, non-modal                                   | Profile menu and row actions; CSP-safe without scroll lock                   |
-| `src/ui/shadcn/tooltip.tsx`                    | shadcn Tooltip with a dialog container                           | Exact times on ages; works inside native dialogs                             |
-| `src/ui/shadcn/card.tsx`                       | shadcn Card parts                                                | Every signed-in panel; keeps the card class for the grain                    |
-| `src/ui/shadcn/alert.tsx`                      | shadcn Alert with signal variants                                | Notices, warnings and errors on signed-in screens                            |
-| `src/ui/shadcn/badge.tsx`                      | shadcn Badge with signal variants                                | Statuses and counts; StatusBadge maps states onto it                         |
-| `src/ui/shadcn/table.tsx`                      | shadcn Table parts                                               | Record lists; the container sizes the phone row layout                       |
-| `src/ui/shadcn/spinner.tsx`                    | shadcn Spinner, drawn inline                                     | Inline busy states beside their text                                         |
-| `src/components/StatusBadge.tsx`               | Monitoring state to Badge variant                                | Shared by every section that shows a status; feedback.tsx stays public-safe  |
-| `src/components/DataTable.tsx`                 | Titled record list from Card and Table                           | Shared by every section's lists; layout.tsx stays public-safe                |
-| `src/components/AccessState.tsx`               | Signed-in access failure screen with a way back to sign-in       | Dashboard, setup and God Mode share it; feedback.tsx stays free of Button    |
-| `src/pages/dashboard/Settings.tsx`             | Account settings: sign-in, times and the legacy project claim    | Lazy section at `#settings`; no existing section owns your own account       |
-| `src/pages/dashboard/grain.png`                | 256px random paper grain tile for the sidebar and cards          | Runtime artwork; CSP blocks `data:` images, so it ships as a hashed file     |
-| `src/pages/dashboard/integrations/pages.ts`    | Maps `#developers?…` links to the four Integrations pages        | Shared by the sidebar and the Integrations section; no view imports it back  |
-| `src/pages/dashboard/integrations/Widgets.tsx` | Widgets page: every widget, one row per server                   | Integrations owns the page; the builder stays with Servers and is reused     |
-| `src/assets/pninefive.svg`                     | Tab icon and status-page mark: the short p95 wordmark            | `down-bad.svg` keeps its fixed URL for mail clients and other sites          |
+| Path                                           | Purpose                                                          | Why an existing owner cannot hold it                                                         |
+| ---------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `IDEAS.md`                                     | Cross-repository security research and pilot decisions           | The short web roadmap omits source reviews and experiment details                            |
+| `src/pages/dashboard/members/`                 | Organization members, invitations and history (#174)             | A new dashboard feature; no existing section owns people or roles                            |
+| `src/pages/dashboard/members/Members.tsx`      | Members section: roles, projects, invitations, history           | Lazy section chunk at `#members`, off the first screen                                       |
+| `src/pages/dashboard/members/Invitation.tsx`   | Invitation review and accept page                                | Shown before sign-in from `#invite=`; separate chunk from the dashboard                      |
+| `src/pages/dashboard/members/model.ts`         | Pure role permissions, history lines and token parsing           | Shared by both views and tested without rendering                                            |
+| `src/pages/widget/`                            | Framed system stats widget page (#202)                           | The only page other sites may frame; no existing screen is public and framed                 |
+| `src/pages/widget/Widget.tsx`                  | Widget page: refreshes one widget, shows unavailable             | Owns the framed page's polling and revoked state                                             |
+| `src/entries/widget.tsx`                       | Standalone entry for the framed widget                           | Keeps main.js and the dashboard out of other sites' frames                                   |
+| `src/components/WidgetCard.tsx`                | Renders a widget's readings and charts                           | Reused by the framed page and the dashboard builder preview                                  |
+| `src/shared/widget.ts`                         | Widget validation, embed code and frame-ancestors                | Shared by the server route, the framed page and the builder                                  |
+| `src/pages/dashboard/infrastructure/Embed.tsx` | Widget builder: create, edit, embed code, delete                 | Lazy dialog opened from a selected server, off the first screen                              |
+| `src/pages/login/EmailLink.tsx`                | Email sign-in link page: check, then sign in, sign up or confirm | Shown from `#email-sign-in=` before the dashboard loads; its own lazy chunk                  |
+| `src/pages/login/emailLink.ts`                 | Email link token, response validation and requests               | Shared by the sign-in form, the link page and the Passkeys & email dialog                    |
+| `src/pages/login/GitHubReturn.tsx`             | GitHub sign-in return: finish, create account or connected       | Shown from `/app?sign-in=github` before the dashboard loads; own lazy chunk                  |
+| `src/pages/login/githubSignIn.ts`              | GitHub sign-in requests and response validation                  | Shared by the sign-in form, the return page and the Passkeys & email dialog                  |
+| `src/pages/login/SuggestPasskey.tsx`           | One skippable first-passkey offer after email or GitHub sign-in  | Reused by both return pages; neither owns the other                                          |
+| `src/ui/shadcn/`                               | Owned shadcn components in the cartridge palette                 | Radix behaviour with our tokens; copied source we edit, not a styled package                 |
+| `src/ui/shadcn/cn.ts`                          | shadcn class joiner (clsx and tailwind-merge)                    | Every shadcn component merges caller classes the same way                                    |
+| `src/ui/shadcn/button.tsx`                     | Button variants: primary, secondary, ghost, danger, plain        | Every signed-in screen; public pages keep .button for their JS budget                        |
+| `src/ui/shadcn/collapsible.tsx`                | Open and closed regions, such as sidebar groups                  | Radix handles aria-expanded and focus; reused by later accordions                            |
+| `src/ui/shadcn/dialog.tsx`                     | Dialog: shadcn's API on the native dialog element                | Every signed-in dialog; public pages never load it                                           |
+| `src/ui/shadcn/switch.tsx`                     | shadcn Switch on Radix: an on/off control                        | Settings switches; SwitchIndicator draws it inside the menu; reused by later on/off settings |
+| `src/ui/shadcn/input.tsx`                      | Input, Textarea, checkbox and NativeSelect fields                | Native fields with one inset style for every signed-in form                                  |
+| `src/ui/shadcn/icons.tsx`                      | Check and chevron glyphs shadcn takes from lucide                | No icon package; every shadcn part draws the same strokes                                    |
+| `src/ui/shadcn/checkbox.tsx`                   | shadcn Checkbox on Radix                                         | Every signed-in checkbox; submits with forms like a native one                               |
+| `src/ui/shadcn/radio-group.tsx`                | shadcn RadioGroup on Radix                                       | Role and embed choices; arrow keys and form submission                                       |
+| `src/ui/shadcn/label.tsx`                      | shadcn Label                                                     | Pairs every signed-in control with its text                                                  |
+| `src/ui/shadcn/toggle-group.tsx`               | shadcn ToggleGroup for segmented choices                         | Filters, ranges and pickers that were aria-pressed button rows                               |
+| `src/ui/shadcn/tabs.tsx`                       | shadcn Tabs                                                      | Choices that switch which panel shows                                                        |
+| `src/ui/shadcn/accordion.tsx`                  | shadcn Accordion                                                 | Runs of sibling disclosures, such as God Mode reports                                        |
+| `src/ui/shadcn/dropdown-menu.tsx`              | shadcn DropdownMenu, non-modal                                   | Profile menu and row actions; CSP-safe without scroll lock                                   |
+| `src/ui/shadcn/tooltip.tsx`                    | shadcn Tooltip with a dialog container                           | Exact times on ages; works inside native dialogs                                             |
+| `src/ui/shadcn/card.tsx`                       | shadcn Card parts                                                | Every signed-in panel; keeps the card class for the grain                                    |
+| `src/ui/shadcn/alert.tsx`                      | shadcn Alert with signal variants                                | Notices, warnings and errors on signed-in screens                                            |
+| `src/ui/shadcn/badge.tsx`                      | shadcn Badge with signal variants                                | Statuses and counts; StatusBadge maps states onto it                                         |
+| `src/ui/shadcn/table.tsx`                      | shadcn Table parts                                               | Record lists; the container sizes the phone row layout                                       |
+| `src/ui/shadcn/spinner.tsx`                    | shadcn Spinner, drawn inline                                     | Inline busy states beside their text                                                         |
+| `src/components/StatusBadge.tsx`               | Monitoring state to Badge variant                                | Shared by every section that shows a status; feedback.tsx stays public-safe                  |
+| `src/components/DataTable.tsx`                 | Titled record list from Card and Table                           | Shared by every section's lists; layout.tsx stays public-safe                                |
+| `src/components/AccessState.tsx`               | Signed-in access failure screen with a way back to sign-in       | Dashboard, setup and God Mode share it; feedback.tsx stays free of Button                    |
+| `src/pages/dashboard/Settings.tsx`             | Account settings: sign-in, times and the legacy project claim    | Lazy section at `#settings`; no existing section owns your own account                       |
+| `src/pages/dashboard/grain.png`                | 256px random paper grain tile for the sidebar and cards          | Runtime artwork; CSP blocks `data:` images, so it ships as a hashed file                     |
+| `src/pages/dashboard/integrations/pages.ts`    | Maps `#developers?…` links to the four Integrations pages        | Shared by the sidebar and the Integrations section; no view imports it back                  |
+| `src/pages/dashboard/integrations/Widgets.tsx` | Widgets page: every widget, one row per server                   | Integrations owns the page; the builder stays with Servers and is reused                     |
+| `src/assets/pninefive.svg`                     | Tab icon and status-page mark: the short p95 wordmark            | `down-bad.svg` keeps its fixed URL for mail clients and other sites                          |
 
 ## Current work · Linux signed probe updates · 30 Dec 2026
 
