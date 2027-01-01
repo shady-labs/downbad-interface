@@ -114,7 +114,7 @@ export function DelhiGuide() {
                     browser and choose Windows or Linux. The three timing checks
                     below are optional.
                   </p>
-                  <a className="pilot-link" href="/delhi/pilot">
+                  <a className="pilot-link" href="/delhi/pilot?invite">
                     Pilot information →
                   </a>
                   <a className="pilot-link" href="/community-probes">

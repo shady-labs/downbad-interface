@@ -28,23 +28,6 @@ export function Invite({
   const support = useWindowsSupport();
   const [confirmed, setConfirmed] = useState(false);
   const windows = platform === 'windows';
-  if (link.kind === 'review')
-    return (
-      <div className="grid gap-3">
-        <h2>Review customer checks</h2>
-        <p>
-          Continue only if you opened this address from your existing probe.
-          Reviewing the link restores this browser’s pilot access. You can
-          decide separately whether to take on the additional checks.
-        </p>
-        <button
-          className="primary justify-self-start"
-          onClick={() => send({ action: 'redeem-review', review: link.value })}
-        >
-          Review scope
-        </button>
-      </div>
-    );
   if (link.kind === 'pair')
     return (
       <div className="grid gap-3">

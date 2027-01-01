@@ -7,11 +7,17 @@ import { parseLink, type Link } from '../pages/delhi/flow.ts';
 let root: Root | undefined;
 function mount() {
   let link: Link = parseLink(location.hash);
-  history.replaceState(null, '', '/delhi/pilot');
+  const invitationEntry = new URLSearchParams(location.search).has('invite');
+  history.replaceState(
+    null,
+    '',
+    invitationEntry ? '/delhi/pilot?invite' : '/delhi/pilot',
+  );
   root?.unmount();
   root = createRoot(document.getElementById('pilot-root')!);
   root.render(
     <DelhiPilot
+      invitationEntry={invitationEntry}
       takeLink={() => {
         const value = link;
         link = { kind: 'plain' };
