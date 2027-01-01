@@ -1374,7 +1374,7 @@ export default function Monitors({
                 <div className="actions [@container(max-width:16rem)]:[overflow-wrap:anywhere] [@container(max-width:16rem)]:min-w-0">
                   {Object.keys(counts).length > 1 && (
                     <div
-                      className="flex flex-wrap gap-2"
+                      className="flex flex-wrap gap-2 below-600px:flex-nowrap below-600px:overflow-x-auto below-600px:max-w-full below-600px:pb-1 below-600px:*:flex-none"
                       role="group"
                       aria-label="Show checks by status"
                     >

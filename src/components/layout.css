@@ -488,9 +488,26 @@ body:has(dialog[open]) .shell .button.primary {
   }
 }
 
+/* Phones keep the title and its action on one row, the description below. */
 @media (max-width: 28rem) {
   .page-title {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+  }
+  .page-title > div {
+    display: contents;
+  }
+  .page-title > div > p {
+    grid-column: 1 / -1;
+  }
+  .page-title > :not(div) {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .page-title h1 {
+    overflow-wrap: normal;
   }
   .two-fields {
     grid-template-columns: 1fr;

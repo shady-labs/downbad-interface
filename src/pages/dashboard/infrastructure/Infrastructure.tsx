@@ -791,7 +791,7 @@ function ServerOverview({
   search: ReactNode;
 }) {
   const columns =
-    'grid grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(3.5rem,.5fr))_minmax(0,.8fr)] @max-[34rem]:grid-cols-[minmax(0,1fr)_repeat(3,minmax(2.75rem,auto))] items-center gap-3';
+    'grid grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(3.5rem,.5fr))_minmax(0,.8fr)] @max-[34rem]:grid-cols-[minmax(0,1fr)_repeat(3,minmax(2.5rem,auto))] @max-[34rem]:gap-2 items-center gap-3';
   return (
     <section
       className="card card-body grid gap-1 mb-4 [container-type:inline-size]"
@@ -817,12 +817,12 @@ function ServerOverview({
             type="button"
             className={
               columns +
-              ' w-full min-h-11 px-3 py-2 text-left border border-transparent border-t-line bg-transparent text-text cursor-pointer hover:bg-surface aria-current:bg-(--console-purple-panel) aria-current:border-(--console-purple) focus-visible:[outline:2px_solid_var(--focus)]'
+              ' w-full min-h-11 px-3 @max-[34rem]:px-2 py-2 text-left border border-transparent border-t-line bg-transparent text-text cursor-pointer hover:bg-surface aria-current:bg-(--console-purple-panel) aria-current:border-(--console-purple) focus-visible:[outline:2px_solid_var(--focus)]'
             }
             aria-current={server.id === selected ? 'true' : undefined}
             onClick={() => select(server.id)}
           >
-            <span className="flex flex-wrap items-center gap-2 min-w-0 font-[650] [overflow-wrap:anywhere]">
+            <span className="flex flex-wrap items-center gap-2 min-w-0 font-[650] break-words">
               {server.name}
               <ProblemPill state={stale ? 'stale' : server.state} />
             </span>

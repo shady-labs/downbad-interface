@@ -58,7 +58,7 @@ details[open] > summary {
     gap: 0.75rem;
   }
   .react-dashboard .page-title .page-heading {
-    font-size: 1.7rem;
+    font-size: clamp(1.2rem, 6vw, 1.7rem);
   }
   .react-dashboard .page-title p {
     font-size: 0.78rem;

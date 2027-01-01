@@ -767,107 +767,110 @@ function DashboardLayout({
           </svg>
         </button>
         {!visit && !demo && <ApprovalLink />}
-        <div className="rail-tools">
-          <button
-            className="rail-item rail-search"
-            type="button"
-            aria-label="Search and quick actions"
-            aria-keyshortcuts="Meta+K Control+K"
-            title={'Search and quick actions (' + searchKeys + ')'}
-            onClick={() => dispatch({ type: 'quick-actions-opened' })}
-          >
-            <svg
-              className="console-icon"
-              viewBox="0 0 16 16"
-              aria-hidden="true"
+        {/* One panel on phones; on wider screens its groups sit in the rail. */}
+        <div className="rail-menu">
+          <div className="rail-tools">
+            <button
+              className="rail-item rail-search"
+              type="button"
+              aria-label="Search and quick actions"
+              aria-keyshortcuts="Meta+K Control+K"
+              title={'Search and quick actions (' + searchKeys + ')'}
+              onClick={() => dispatch({ type: 'quick-actions-opened' })}
             >
-              <circle cx="7" cy="7" r="4.5" />
-              <path d="m10.5 10.5 4 4" />
-            </svg>
-            <span className="rail-label">Search</span>
-            <kbd className="rail-label">{searchKeys}</kbd>
-          </button>
-          <button
-            className="button secondary compact rail-add"
-            type="button"
-            title="Add monitoring"
-            aria-label="Add monitoring"
-            aria-haspopup="dialog"
-            onClick={() => {
-              dispatch({ type: 'monitoring-opened', step: null });
-            }}
-          >
-            <svg
-              aria-hidden="true"
-              className="console-icon"
-              viewBox="0 0 16 16"
-            >
-              <path d="M8 2v12M2 8h12" />
-            </svg>
-            <span className="rail-label">Add monitoring</span>
-          </button>
-        </div>
-        <nav
-          id="workspace-navigation"
-          className="react-nav"
-          onClick={() => dispatch({ type: 'menu-changed', open: false })}
-          aria-label="Workspace"
-        >
-          {available.map((key) => (
-            <a
-              key={key}
-              href={'#' + key}
-              title={sections[key].label}
-              aria-label={sections[key].label}
-              aria-current={section === key ? 'page' : undefined}
+              <svg
+                className="console-icon"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <circle cx="7" cy="7" r="4.5" />
+                <path d="m10.5 10.5 4 4" />
+              </svg>
+              <span className="rail-label">Search</span>
+              <kbd className="rail-label">{searchKeys}</kbd>
+            </button>
+            <button
+              className="button secondary compact rail-add"
+              type="button"
+              title="Add monitoring"
+              aria-label="Add monitoring"
+              aria-haspopup="dialog"
+              onClick={() => {
+                dispatch({ type: 'monitoring-opened', step: null });
+              }}
             >
               <svg
                 aria-hidden="true"
-                viewBox="0 0 16 16"
                 className="console-icon"
-              >
-                <path d={sections[key].icon} />
-              </svg>
-              <span>{sections[key].label}</span>
-            </a>
-          ))}
-          {organization && !visit && (
-            <a
-              href="#members"
-              title="Members"
-              aria-label="Members"
-              aria-current={section === 'members' ? 'page' : undefined}
-            >
-              <svg
-                aria-hidden="true"
                 viewBox="0 0 16 16"
-                className="console-icon"
               >
-                <path d={membersIcon} />
+                <path d="M8 2v12M2 8h12" />
               </svg>
-              <span>Members</span>
-            </a>
-          )}
-        </nav>
-        <div className="react-rail-actions">
-          <button
-            className="rail-item rail-account"
-            type="button"
-            aria-haspopup="dialog"
-            aria-label={'Account: ' + account.user.name}
-            title={account.user.name}
-            onClick={() =>
-              dispatch({ type: 'dialog-opened', dialog: 'account' })
-            }
+              <span className="rail-label">Add monitoring</span>
+            </button>
+          </div>
+          <nav
+            id="workspace-navigation"
+            className="react-nav"
+            onClick={() => dispatch({ type: 'menu-changed', open: false })}
+            aria-label="Workspace"
           >
-            <span className="rail-initial" aria-hidden="true">
-              {initial(account.user.name)}
-            </span>
-            <span className="rail-label">
-              {account.user.name}
-              {account.user.handle && <small>@{account.user.handle}</small>}
-            </span>
-          </button>
+            {available.map((key) => (
+              <a
+                key={key}
+                href={'#' + key}
+                title={sections[key].label}
+                aria-label={sections[key].label}
+                aria-current={section === key ? 'page' : undefined}
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 16 16"
+                  className="console-icon"
+                >
+                  <path d={sections[key].icon} />
+                </svg>
+                <span>{sections[key].label}</span>
+              </a>
+            ))}
+            {organization && !visit && (
+              <a
+                href="#members"
+                title="Members"
+                aria-label="Members"
+                aria-current={section === 'members' ? 'page' : undefined}
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 16 16"
+                  className="console-icon"
+                >
+                  <path d={membersIcon} />
+                </svg>
+                <span>Members</span>
+              </a>
+            )}
+          </nav>
+          <div className="react-rail-actions">
+            <button
+              className="rail-item rail-account"
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={'Account: ' + account.user.name}
+              title={account.user.name}
+              onClick={() =>
+                dispatch({ type: 'dialog-opened', dialog: 'account' })
+              }
+            >
+              <span className="rail-initial" aria-hidden="true">
+                {initial(account.user.name)}
+              </span>
+              <span className="rail-label">
+                {account.user.name}
+                {account.user.handle && <small>@{account.user.handle}</small>}
+              </span>
+            </button>
+          </div>
         </div>
       </aside>
       <main
