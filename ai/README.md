@@ -287,7 +287,9 @@ at desktop and phone widths, keyboard scrolling and forced colors.
 | `src/entries/scrollbars.ts` | Reveals the native scrollbar on scroll and edge hover | Static pages, dashboard panels and widget frames share an independent browser entry           |
 
 Scroll and edge hover now reveal the scrollbar without changing its dimensions.
-Only the paint fades. Reduced-motion settings skip the fade.
+Only the paint fades. Reduced-motion settings skip the fade. Local web checks
+passed all 192 tests. Chrome confirmed the visible fade, native drag and
+unchanged gutter width. Production rollout is pending CI and merge.
 
 ## Current work · Delhi customer beta · 1 Jan 2027
 
