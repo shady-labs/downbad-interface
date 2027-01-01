@@ -40,6 +40,7 @@ import { Loading, Modal, Pill } from '../../../ui/feedback.tsx';
 import type {
   DelhiBeta,
   EmailAlerts,
+  EmailRule,
   List,
   Monitor,
   Server,
@@ -173,6 +174,28 @@ function ProblemCallout({
   );
 }
 
+// Whether an enabled rule tells someone when this monitor goes down.
+export function alertCovers(
+  hooks: Webhook[],
+  email: EmailRule[],
+  monitor: string,
+) {
+  return (
+    hooks.some(
+      (rule) =>
+        rule.enabled &&
+        (rule.event === 'down' || rule.event === 'both') &&
+        (!rule.monitor || rule.monitor === monitor),
+    ) ||
+    email.some(
+      (rule) =>
+        rule.enabled &&
+        rule.source === 'monitors' &&
+        (!rule.targetId || rule.targetId === monitor),
+    )
+  );
+}
+
 // Mounted only while a monitor needs attention, so the alert read is skipped otherwise.
 function AlertCoverage({ api, monitor }: { api: Request; monitor: string }) {
   const load = useCallback(
@@ -188,19 +211,7 @@ function AlertCoverage({ api, monitor }: { api: Request; monitor: string }) {
   const { data } = useResource(load, 0);
   if (!data || !Array.isArray(data.hooks) || !Array.isArray(data.email))
     return null;
-  const covered =
-    data.hooks.some(
-      (rule) =>
-        rule.enabled &&
-        rule.event !== 'infrastructure' &&
-        (!rule.monitor || rule.monitor === monitor),
-    ) ||
-    data.email.some(
-      (rule) =>
-        rule.enabled &&
-        rule.source === 'monitors' &&
-        (!rule.targetId || rule.targetId === monitor),
-    );
+  const covered = alertCovers(data.hooks, data.email, monitor);
   if (covered) return null;
   return (
     <>

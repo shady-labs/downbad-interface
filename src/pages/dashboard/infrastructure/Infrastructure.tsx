@@ -232,6 +232,20 @@ export default function Infrastructure({
     if (updates && !match) manage(undefined);
   }, [updates, match]);
   const sample = selected?.history.at(-1);
+  const uptime = selected && (
+    <Linked
+      initial={initial}
+      workspace={workspace}
+      key={workspace + ':' + selected.id}
+      servers={servers}
+      api={api}
+      revision={revision}
+      source={selected}
+      demo={demo}
+      pilot={pilot}
+      disabled={!!error}
+    />
+  );
   // Updates that need a decision stay visible; routine ones live under Manage server.
   const agentAttention = ['available', 'failed', 'rolled_back'].includes(
     selected?.agent?.state ?? '',
@@ -428,6 +442,8 @@ export default function Infrastructure({
                 }}
               />
             )}
+            {/* Opened for setup, the uptime form leads; otherwise it follows the telemetry. */}
+            {initial && uptime}
             {sample && (
               <ServerMetrics
                 api={demo ? undefined : api}
@@ -437,18 +453,7 @@ export default function Infrastructure({
                 live={!error && selected.state !== 'offline'}
               />
             )}
-            <Linked
-              initial={initial}
-              workspace={workspace}
-              key={workspace + ':' + selected.id}
-              servers={servers}
-              api={api}
-              revision={revision}
-              source={selected}
-              demo={demo}
-              pilot={pilot}
-              disabled={!!error}
-            />
+            {!initial && uptime}
           </div>
         </section>
       )}

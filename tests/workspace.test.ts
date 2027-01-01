@@ -1018,6 +1018,35 @@ test('email tests follow only the requested delivery IDs even with out-of-order 
   assert.doesNotMatch(testOutcome('a', [], list), /accepted|queued|failed/);
 });
 
+test('a failing monitor counts as covered only by an enabled outage rule', async () => {
+  const { alertCovers } = await importBundle<
+    typeof import('../src/pages/dashboard/monitors/Monitors.tsx')
+  >(
+    `export { alertCovers } from './src/pages/dashboard/monitors/Monitors.tsx';`,
+    {
+      external: true,
+    },
+  );
+  const hook = (event: string, monitor?: string, enabled = true) => ({
+    id: event,
+    name: event,
+    event,
+    enabled,
+    ...(monitor ? { monitor } : {}),
+  });
+  for (const event of [
+    'recovery',
+    'test',
+    'infrastructure',
+    'infrastructure_recovery',
+  ])
+    assert.equal(alertCovers([hook(event)], [], 'm1'), false, event);
+  assert.equal(alertCovers([hook('down', 'm2')], [], 'm1'), false);
+  assert.equal(alertCovers([hook('both', undefined, false)], [], 'm1'), false);
+  assert.equal(alertCovers([hook('down')], [], 'm1'), true);
+  assert.equal(alertCovers([hook('both', 'm1')], [], 'm1'), true);
+});
+
 // ── Server telemetry ──────────────────────────────────────────────────────────
 
 test('rate charts scale to a rounded ceiling so a steady rate is not drawn as full', async () => {
