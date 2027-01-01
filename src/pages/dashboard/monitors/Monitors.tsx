@@ -791,6 +791,8 @@ export default function Monitors({
   );
   const [mode, setMode] = useState<Mode>();
   const [notice, notify] = useState('');
+  // The monitor just created, so its page can name the first check and the next step.
+  const [created, setCreated] = useState<string | null>(null);
   const dirty = useRef(false);
   const seed = useRef<Monitor>(undefined);
   const [editID, edit] = useState('');
@@ -1058,6 +1060,7 @@ export default function Monitors({
           }
           markClean();
           edit('');
+          if (mode.kind === 'new') setCreated(saved.id);
           if (saved.heartbeatPath)
             setMode({
               kind: 'heartbeat',
@@ -1148,6 +1151,33 @@ export default function Monitors({
                   monitorTypes[selected.type]
                 }
               />
+              {created === selected.id && (
+                <section
+                  className="card card-body flex flex-wrap items-center justify-between gap-3 border-l-(color:--action-fill)!"
+                  aria-label="Monitor created"
+                >
+                  <p className="m-0" role="status">
+                    <strong>Monitor created.</strong>{' '}
+                    {selected.type === 'heartbeat'
+                      ? 'It turns down when no heartbeat arrives within ' +
+                        selected.intervalSeconds +
+                        ' seconds.'
+                      : 'The first check runs within ' +
+                        selected.intervalSeconds +
+                        ' seconds.'}
+                  </p>
+                  <a
+                    className="button primary compact"
+                    href={
+                      '#alerts?monitor=' +
+                      encodeURIComponent(selected.id) +
+                      '&new=1'
+                    }
+                  >
+                    Create alert
+                  </a>
+                </section>
+              )}
               <CheckHistory
                 key={selected.id}
                 api={api}
