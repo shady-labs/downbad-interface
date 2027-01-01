@@ -127,6 +127,7 @@ test('manual checks have no API access, pilot has no analytics, login or URL cre
   );
   const manual = await guide.text();
   assert.match(manual, /href="\/delhi\/pilot"/);
+  assert.match(manual, /href="\/delhi\/pilot#invitation"/);
   assert.doesNotMatch(manual, /delhi-pilot-[A-Z0-9]{8}\.js|probe-v0\.1\.0/);
   const route = base + '/delhi/pilot';
   const shell = await fetch(route);

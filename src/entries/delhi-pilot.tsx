@@ -6,12 +6,14 @@ import { parseLink, type Link } from '../pages/delhi/flow.ts';
 // credential on back/forward, even if the document was cached by the browser.
 let root: Root | undefined;
 function mount() {
-  let link: Link = parseLink(location.hash);
-  const invitationEntry = new URLSearchParams(location.search).has('invite');
+  const invitationEntry = location.hash === '#invitation';
+  let link: Link = invitationEntry
+    ? { kind: 'plain' }
+    : parseLink(location.hash);
   history.replaceState(
     null,
     '',
-    invitationEntry ? '/delhi/pilot?invite' : '/delhi/pilot',
+    invitationEntry ? '/delhi/pilot#invitation' : '/delhi/pilot',
   );
   root?.unmount();
   root = createRoot(document.getElementById('pilot-root')!);

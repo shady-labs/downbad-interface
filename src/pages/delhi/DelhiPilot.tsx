@@ -298,7 +298,7 @@ export function DelhiPilot({
             </fieldset>
           </section>
           {!host && link.kind === 'plain' && screen.state !== 'loading' && (
-            <a href="/delhi/pilot?invite">
+            <a href="/delhi/pilot#invitation">
               Setting up a new probe? Open invitation setup
             </a>
           )}
