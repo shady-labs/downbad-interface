@@ -15,6 +15,7 @@ import {
   type Control,
 } from './community.ts';
 import { CustomerProbes, type CustomerProbeChange } from './CustomerProbes.tsx';
+import { ProbeApplications } from './ProbeApplications.tsx';
 
 const states: Record<AdminPilot['state'], string> = {
   empty: 'No participant',
@@ -346,12 +347,13 @@ export default function CommunityProbes({ request }: { request: Request }) {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 [overflow-wrap:anywhere] [&_.button]:whitespace-normal [&_.pill]:whitespace-normal">
       <Heading
         title="Community probes"
-        description="Invite one volunteer to check pninefive from New Delhi."
+        description="Review contributors and manage the New Delhi pilot."
       >
         <button className="button secondary" onClick={refresh} disabled={busy}>
           Refresh
         </button>
       </Heading>
+      <ProbeApplications request={request} />
       {notice && <p role="status">{notice}</p>}
       {linkNotice && <p role="status">{linkNotice}</p>}
       {error ? (

@@ -5,6 +5,7 @@ import express, { type ErrorRequestHandler, type Express } from 'express';
 // `#render` is the esbuild output of src/entries/render.tsx (see package.json "imports").
 import {
   appHtml,
+  communityProbesHtml,
   recoveryHtml,
   delhiHtml,
   delhiPilotHtml,
@@ -33,6 +34,8 @@ const machineInstallers: [path: string, script: string][] = [
 const home = homeHtml();
 const delhi = delhiHtml();
 const delhiPilot = delhiPilotHtml();
+const communityLanding = communityProbesHtml(true);
+const communitySetup = communityProbesHtml(false);
 const docs = helpHtml('docs');
 const machineGuides = guides(docs);
 const changelog = helpHtml('changelog');
@@ -160,6 +163,14 @@ export function createSite(
     res.send(demo);
   });
   app.get('/skills', (_req, res) => res.redirect('/docs#skills'));
+  app.get('/community-probes', (_req, res) => res.send(communityLanding));
+  app.get(
+    ['/community-probes/setup', '/community-probes/status'],
+    (_req, res) => {
+      res.set('Cache-Control', 'private, no-store');
+      res.send(communitySetup);
+    },
+  );
   app.get('/delhi/pilot', (req, res) => {
     if (req.originalUrl !== '/delhi/pilot')
       return res.redirect(303, '/delhi/pilot');

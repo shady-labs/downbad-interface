@@ -117,6 +117,9 @@ export function DelhiGuide() {
                   <a className="pilot-link" href="/delhi/pilot">
                     Pilot information →
                   </a>
+                  <a className="pilot-link" href="/community-probes">
+                    Community probes →
+                  </a>
                   <div className="facts">
                     <span>
                       <Icon name="clock" />

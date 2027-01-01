@@ -22,6 +22,15 @@ approved endpoint under **Additional locations**. Guard Mode manages the DNS
 admission and scope offer. The paired host can review the offer from
 [pilot controls](https://pninefive.xyz/delhi/pilot).
 
+[Community probes](https://pninefive.xyz/community-probes) uses the signed
+Windows, Linux and macOS workers for first-party health checks. When
+applications are open, sign in with a passkey and match the code from the
+worker. After operator review, keep the window open for the trial. The probe
+page shows accepted checks and lets you pause, resume or remove your pairing.
+Ongoing hosting needs volunteer and operator approval and a local installation
+decision. This flow is separate from the existing Delhi invitation and customer
+comparisons.
+
 ## Run locally
 
 Use Node 24:

@@ -1,0 +1,113 @@
+import { makeRequest } from '../../shared/http.ts';
+import { validID } from './pilot.ts';
+
+export const communityPath = '/app/api/community-probes';
+export const communityRequest = makeRequest();
+export const statusPath = '/community-probes/status';
+export const setupPath = '/community-probes/setup';
+
+const states = [
+  'connecting',
+  'pending',
+  'running',
+  'paused',
+  'expired',
+] as const;
+
+type ProbeState = (typeof states)[number];
+export type Probe = {
+  id: string;
+  state: ProbeState;
+  checks: number;
+  lastCheck: number;
+  trialEnds: number;
+  ongoing: boolean;
+  wantsOngoing: boolean;
+};
+type CommunityView = {
+  applicationsOpen: boolean;
+  signedIn: boolean;
+  probe: Probe | null;
+};
+
+export type Change =
+  | { action: 'connect'; locator: string }
+  | { action: 'pause' | 'resume' | 'remove' | 'request-ongoing'; id: string };
+
+export function readLocator(fragment: string): string | null {
+  const value = fragment.slice(6);
+  return fragment.startsWith('#pair=') && validID(value) ? value : null;
+}
+
+const count = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+const seconds = (value: unknown): value is number =>
+  count(value) && value < 1e11;
+
+export function parseProbe(value: unknown): CommunityView {
+  if (
+    typeof value === 'object' &&
+    value !== null &&
+    'state' in value &&
+    'applicationsOpen' in value &&
+    typeof value.applicationsOpen === 'boolean' &&
+    'signedIn' in value &&
+    typeof value.signedIn === 'boolean'
+  ) {
+    const { applicationsOpen, signedIn } = value;
+    if (value.state === 'none')
+      return { applicationsOpen, signedIn, probe: null };
+    const state = states.find((item) => item === value.state);
+    if (
+      state &&
+      signedIn &&
+      'id' in value &&
+      typeof value.id === 'string' &&
+      /^[A-Za-z0-9_-]{1,64}$/.test(value.id) &&
+      'checks' in value &&
+      count(value.checks) &&
+      'lastCheck' in value &&
+      seconds(value.lastCheck) &&
+      'trialEnds' in value &&
+      seconds(value.trialEnds) &&
+      (!('ongoing' in value) || typeof value.ongoing === 'boolean') &&
+      (!('wantsOngoing' in value) || typeof value.wantsOngoing === 'boolean')
+    )
+      return {
+        applicationsOpen,
+        signedIn,
+        probe: {
+          id: value.id,
+          state,
+          checks: value.checks,
+          lastCheck: value.lastCheck,
+          trialEnds: value.trialEnds,
+          ongoing: 'ongoing' in value && value.ongoing === true,
+          wantsOngoing: 'wantsOngoing' in value && value.wantsOngoing === true,
+        },
+      };
+  }
+  throw new Error('Unexpected probe response.');
+}
+
+export async function readProbe(signal: AbortSignal): Promise<CommunityView> {
+  return parseProbe(
+    await communityRequest(
+      communityPath,
+      'GET',
+      undefined,
+      AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+    ),
+  );
+}
+
+export async function changeProbe(change: Change, signal: AbortSignal) {
+  return parseProbe(
+    await communityRequest(
+      communityPath,
+      'POST',
+      change,
+      AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+    ),
+  );
+}

@@ -20,11 +20,12 @@ it is not a sprint schedule or a shipped-work archive.
   retain existing origins, commands and credentials. Retirement requires
   independent release evidence and an explicit decision.
 - [Community probes #132](https://github.com/shady-labs/downbad-interface/issues/132):
-  remain invite-only until consent, device behavior, matched readings, costs and
-  removal are verified. Linux source builds and explicitly confirmed systemd
-  user services extend the consenting-host pilot. Signed Linux worker updates
-  use a separate protected release feed and explicit opt-in for existing hosts.
-  Broader participation is unscheduled.
+  keep
+  [public applications #135](https://github.com/shady-labs/downbad-interface/issues/135)
+  closed until consent, device behavior, matched readings, costs and removal are
+  verified. The public guide and private controls use the existing signed probe
+  builds. Opening intake, verifying coverage for radar and turning on customer
+  checks are separate rollout decisions.
 - [Smart probe selection and multi-region monitoring](https://github.com/shady-labs/downbad-infra/issues/205)
   is P1. Managed selection uses a stable Auto or pinned primary and a label for
   the observed location. Optional comparisons share one monitor and show

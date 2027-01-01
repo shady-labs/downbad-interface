@@ -15,6 +15,7 @@ import type {
   WidgetSnapshot,
 } from '../shared/contracts.ts';
 import { DelhiGuide } from '../pages/delhi/DelhiGuide.tsx';
+import { CommunityLanding } from '../pages/delhi/CommunityLanding.tsx';
 import Landing from '../landing/Landing.tsx';
 import { Documentation } from '../landing/docs/Docs.tsx';
 import { Changelog } from '../landing/Changelog.tsx';
@@ -61,6 +62,50 @@ export function delhiPilotHtml() {
 
 export function delhiHtml() {
   return '<!doctype html>' + renderToStaticMarkup(<DelhiGuide />);
+}
+
+export function communityProbesHtml(landing: boolean) {
+  return (
+    '<!doctype html>' +
+    renderToStaticMarkup(
+      <html lang="en" data-theme="graphite">
+        <head>
+          <meta charSet="utf-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          {!landing && <meta name="robots" content="noindex,nofollow" />}
+          <title>
+            {(landing ? 'Community probes' : 'Connect a probe') +
+              ' · pninefive'}
+          </title>
+          <link rel="icon" href="/assets/pninefive.svg" />
+          <link rel="stylesheet" href={asset('delhi-style.css')} />
+          <link rel="stylesheet" href={asset('theme.css')} />
+          <link rel="stylesheet" href={asset('tailwind.css')} />
+          <script src={asset('theme-init.js')} />
+          <script type="module" src={asset('scrollbars.js')} />
+          {!landing && (
+            <>
+              <script type="module" src={asset('community-probes.js')} />
+              {pageChunks('community-probes').map((href) => (
+                <link key={href} rel="modulepreload" href={href} />
+              ))}
+            </>
+          )}
+        </head>
+        <body data-surface="guide">
+          {landing ? (
+            <CommunityLanding />
+          ) : (
+            <div id="overline-root" data-page="community-probes">
+              <noscript>
+                Enable JavaScript to connect and manage your probe.
+              </noscript>
+            </div>
+          )}
+        </body>
+      </html>,
+    )
+  );
 }
 
 type PageKind = 'home' | 'connect' | 'workspace' | 'demo' | 'admin' | 'visit';
