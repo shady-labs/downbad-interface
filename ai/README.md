@@ -271,6 +271,20 @@ Build first (`node scripts/build.ts`) when the test reads built assets.
   partial issues and epics open until their full scope is verified. Never put
   private project data in public updates.
 
+## Current work · Platform scrollbars
+
+The shared stylesheet applies the pixel track and thumb to document and panel
+scrolling in Light and Graphite. Browsers with standard scrollbar styling use
+the matching theme colors. Forced-colors mode keeps system scrollbars.
+
+Reconciled with the Delhi probe download changes in #207. Browser review covers
+12 routes at desktop and phone widths, keyboard scrolling and forced colors.
+Production rollout is pending review.
+
+| Path                       | Purpose                                     | Why this owner                                                                                |
+| -------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `src/shared/scrollbar.css` | Theme native scrollbars across web surfaces | The Delhi guide and pilot have an independent theme bundle and share the same scrollbar rules |
+
 ## Current work · Delhi customer beta · 1 Jan 2027
 
 The Delhi pilot links to signed Windows, Linux and macOS releases after

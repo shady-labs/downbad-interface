@@ -4,6 +4,9 @@ Website, dashboard and public status pages for
 [pninefive](https://pninefive.xyz). Express serves the React app and same-origin
 gateway; the monitoring API and database run separately.
 
+Page and panel scrollbars use the active Light or Graphite theme. System
+scrollbars remain available in forced-colors mode.
+
 [Security roadmap](IDEAS.md) · Proposed private intrusion detection for Linux
 and Docker, separate from website checks.
 
