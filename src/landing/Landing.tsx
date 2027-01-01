@@ -15,14 +15,14 @@ const panelSplit =
 const section = 'wrap py-[clamp(3.5rem,6vw,6rem)]';
 
 const tile =
-  'group flex flex-col gap-4 p-6 border-r border-b border-line bg-panel hover:bg-surface focus-visible:[outline:2px_solid_var(--focus)] focus-visible:[outline-offset:-2px]';
+  'group flex flex-col gap-4 p-6 bg-panel shadow-pixel hover:bg-surface focus-visible:[outline:2px_solid_var(--focus)] focus-visible:[outline-offset:-2px]';
 const tileTitle =
   'flex items-baseline justify-between gap-2 text-[1.05rem]/[1.3] tracking-[-.05em] font-[650]';
 const tileText = 'text-[.9375rem]/[1.65] text-muted';
 const art =
   'grid grid-cols-[minmax(0,1fr)] content-center min-h-[6.5rem] [overflow-wrap:anywhere]';
 const toast =
-  'flex items-center gap-[.65rem] p-[.8rem] border border-line bg-surface text-[.74rem]';
+  'flex items-center gap-[.65rem] p-[.8rem] bg-surface text-[.74rem]';
 
 function Arrow() {
   return (
@@ -95,7 +95,7 @@ export default function Landing({ radar }: { radar?: string }) {
               <p className="max-w-[48ch] mt-4 text-[1rem]/[1.7] text-muted">
                 A demo workspace with simulated data. Open any part to try it.
               </p>
-              <div className="grid grid-cols-[repeat(4,minmax(0,1fr))] mt-10 border-t border-l border-line below-70rem:grid-cols-[repeat(2,minmax(0,1fr))] below-40rem:grid-cols-[minmax(0,1fr)]">
+              <div className="grid grid-cols-[repeat(4,minmax(0,1fr))] gap-4 mt-10 below-70rem:grid-cols-[repeat(2,minmax(0,1fr))] below-40rem:grid-cols-[minmax(0,1fr)]">
                 <a className={tile} href="/demo#monitors">
                   <div className={art}>
                     <div className="h-[3.3rem] [&_svg]:w-full [&_svg]:h-full">

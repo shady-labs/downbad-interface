@@ -43,7 +43,7 @@ export function PublicHeader({ current }: { current: PublicPage | null }) {
           </a>
           <ThemeButton iconOnly />
           <a
-            className="grid place-items-center h-[2.4rem] px-[.95rem] border border-line-strong rounded-[2px] bg-panel text-text font-[600] hover:bg-surface @max-[19rem]:h-auto @max-[19rem]:min-h-[2.4rem] @max-[19rem]:px-1"
+            className="grid place-items-center h-[2.4rem] px-[.95rem] rounded-[2px] bg-surface text-text font-[600] shadow-pixel-sm pixel-press hover:bg-hover @max-[19rem]:h-auto @max-[19rem]:min-h-[2.4rem] @max-[19rem]:px-1"
             href="/app?login"
           >
             sign in

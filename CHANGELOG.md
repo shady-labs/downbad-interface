@@ -29,6 +29,11 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- Landing page pass: buttons, the live check card and the demo tiles use the
+  dashboard's pixel shadows instead of outlines, and the demo tiles become
+  separate cards with a gap. Selected ranges and the Dashboard / AI assistant
+  switch are teal instead of yellow, so yellow stays the one primary action. The
+  header's sign in link matches the secondary buttons.
 - Status history colours: an interval turns coral only when more than a tenth of
   its checks failed. A few failed checks colour it purple, with the count in its
   tooltip, so a service at 99.7% no longer shows as a solid coral block. This

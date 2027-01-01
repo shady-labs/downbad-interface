@@ -32,19 +32,32 @@ footer {
   font: 600 0.84rem var(--mono);
   letter-spacing: -0.035em;
   padding: 0.75rem 1.15rem;
-  box-shadow: none;
 }
+/* The dashboard's pixel buttons: yellow tints its own shadow, secondary sits
+   on the plain shadow with no outline, and both sink into it when pressed. */
 .button.primary {
   background: var(--accent);
   color: var(--action-ink);
+  border-color: transparent;
+  box-shadow: 3px 3px 0
+    color-mix(in srgb, var(--action-fill) 30%, var(--shadow-base));
 }
 .button.primary:hover {
   background: #ffca00;
 }
 .button.secondary {
-  background: var(--panel);
-  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  border-color: transparent;
   color: var(--text);
+  box-shadow: 3px 3px 0 var(--shadow-base);
+}
+.button.secondary:hover {
+  background: var(--hover);
+  border-color: transparent;
+}
+.button:is(.primary, .secondary):active:not(:disabled) {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--shadow-base);
 }
 .access a:not(.button):hover,
 footer a:hover {
@@ -380,13 +393,14 @@ footer .brand {
   }
 }
 .time-picker button {
-  background: var(--panel);
-  border: 1px solid var(--line);
+  background: var(--surface);
+  border: 0;
   color: var(--muted);
 }
+/* Selection is teal everywhere; yellow stays the one primary action. */
 .time-picker button[aria-pressed='true'] {
-  color: var(--action-ink);
-  background: var(--action-fill);
+  color: var(--teal-ink);
+  background: var(--teal-surface);
   font-weight: 700;
 }
 .radar-list,
@@ -584,12 +598,12 @@ footer .brand {
 .stage .time-picker button {
   flex: 1;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 0;
   color: var(--text);
 }
 .stage .time-picker button[aria-pressed='true'] {
-  background: var(--action-fill);
-  color: var(--action-ink);
+  background: var(--teal-surface);
+  color: var(--teal-ink);
 }
 .radar-detail .time-picker {
   margin-top: 1rem;
