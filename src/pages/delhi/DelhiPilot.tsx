@@ -421,9 +421,9 @@ function ReviewAccess() {
           . On the paired host, open its download folder in an interactive
           terminal and run{' '}
           <code>{probeCommand(platform)} review-customer-scope</code>.{' '}
-          {release.os === 'Linux'
-            ? 'Open the private link printed in your terminal.'
-            : 'The review opens in your browser.'}
+          {release.os === 'Windows'
+            ? 'The review opens in your browser.'
+            : 'Open the private link printed in your terminal.'}
         </p>
       )}
     </div>
