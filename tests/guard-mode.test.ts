@@ -212,7 +212,7 @@ const { CustomerProbes } = await importBundle<
   },
 );
 
-test('a Delhi review email can be sent once for a pending offer', () => {
+test('legacy Delhi delivery and pending controls remain visible without a manual recipient form', () => {
   const pilot: AdminPilot = {
     ...empty,
     state: 'fresh',
@@ -234,14 +234,15 @@ test('a Delhi review email can be sent once for a pending offer', () => {
         send() {},
       }),
     );
-  assert.match(view({}), /Confirm and email host/);
+  assert.doesNotMatch(view({}), /type="email"/);
   const customerScope = {
     state: 'pending' as const,
     revision: 'offer',
     endpoint: 'https://example.com/health',
     maxChecksPerHour: 2,
   };
-  assert.match(view({ customerScope }), /Send review email/);
+  assert.match(view({ customerScope }), /Disable customer check access/);
+  assert.doesNotMatch(view({ customerScope }), /type="email"/);
   const queued = view({ customerScope, customerReviewEmail: 'queued' });
   assert.match(queued, /Review email queued/);
   assert.doesNotMatch(queued, /Send review email/);

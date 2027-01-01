@@ -138,7 +138,8 @@ export function makeRequest(demo?: DemoSource, workspace?: string): Request {
         path.startsWith('/v1/community/') ||
         path === '/admin/community' ||
         path === '/admin/community-applications' ||
-        path === '/app/api/community-probes'
+        path === '/admin/community-offers' ||
+        path === '/app/api/community-offers'
           ? 'error'
           : 'follow',
       credentials: 'same-origin',

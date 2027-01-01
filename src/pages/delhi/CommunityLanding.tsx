@@ -28,8 +28,9 @@ export function CommunityLanding() {
                 community probes<b>.</b>
               </h1>
               <p>
-                Help check pninefive from your internet connection. Start with a
-                trial after a maintainer reviews your application.
+                Help check pninefive from your internet connection. When
+                applications are open, pair your computer for a 24-hour trial. A
+                maintainer reviews the results before ongoing hosting.
               </p>
               <a
                 className="button primary mt-6 inline-flex"

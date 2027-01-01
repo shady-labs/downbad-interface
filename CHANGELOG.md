@@ -2,10 +2,15 @@
 
 ## Unreleased
 
-- Email the paired Delhi host when an admin confirms an offer. Show delivery
-  status and allow sending review instructions for a pending offer. Show the
-  recovery command for the host's chosen platform. Open recovery directly from
-  emailed offer links when the pilot browser session is missing.
+- Start the first-party probe trial at verified pairing. Pause at 24 hours for
+  God Mode review. Hosts can confirm another trial or ongoing hosting without
+  pairing again. Public intake remains gated.
+- Give each customer check offer its own account-bound link. Existing pilot
+  hosts can link a verified account once. Show email delivery separately from
+  acceptance, decline or withdrawal. Customer dispatch stays closed.
+
+- Keep existing Delhi review links and signed recovery commands. New offers
+  always use the linked account instead of a typed email address.
 - Use a temporary, checksum-verified review binary on Windows, Linux and macOS
   so older probe launchers can stay in service.
 
@@ -33,8 +38,8 @@
   administrators. The sidebar has a fine paper grain, yellow in Light, and cards
   carry a fainter one.
 - Link Community Probes from radar. Show how to sign in for an invited trial,
-  when the review queue is full, and how to see a decision or withdraw.
-  Reviewers can decline a pending application separately from revoking a probe.
+  when trial capacity is full, and how to see a decision or withdraw. Reviewers
+  can decline a pending application separately from revoking a probe.
 
 - A workspace now holds several projects. Switch between your own and shared
   workspaces from the top of the sidebar, create a project or a new workspace

@@ -1,4 +1,6 @@
 import { createRoot, type Root } from 'react-dom/client';
+import { HostOffer } from '../pages/delhi/HostOffer.tsx';
+import { offerLink } from '../pages/delhi/offerLink.ts';
 import { CommunityProbe } from '../pages/delhi/CommunityProbe.tsx';
 import { readLocator, statusPath } from '../pages/delhi/communityEnrollment.ts';
 
@@ -14,11 +16,15 @@ if (container) {
     root?.unmount();
     root = createRoot(container);
     root.render(
-      <CommunityProbe
-        locator={locator}
-        showsStatus={showsStatus}
-        invalidLink={Boolean(fragment && !locator)}
-      />,
+      location.pathname.replace(/\/$/, '') === '/community-probes/offers' ? (
+        <HostOffer destination={offerLink(fragment)} />
+      ) : (
+        <CommunityProbe
+          locator={locator}
+          showsStatus={showsStatus}
+          invalidLink={Boolean(fragment && !locator)}
+        />
+      ),
     );
   };
   window.addEventListener('hashchange', mount);

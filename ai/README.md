@@ -179,9 +179,9 @@ before and after a change that touches loading; do not guess.
   or analytics during checks; pairing does not prove installation or traffic.
 - Delhi customer comparisons require DNS admission, separate host consent,
   workspace owner opt-in and per-monitor selection. A renewed signed review link
-  has access only to customer scope and sign-out. Clear its fragment before
-  requests. Comparison readings cannot enter primary history or change alerts.
-  Keep evidence provisional.
+  can review customer scope, sign out or prove the paired device once to link a
+  verified account. Clear its fragment before requests. Comparison readings
+  cannot enter primary history or change alerts. Keep evidence provisional.
 - Lifecycle settings stay on the dashboard session; the build header travels
   only on agent reports. Never interpolate host data, credentials or arbitrary
   URLs into update commands. Verify releases and signed manifests before
@@ -335,26 +335,33 @@ older dashboards working.
 
 ## Current work · Community Probes launch · 1 Jan 2027
 
-[Public launch #211](https://github.com/shady-labs/downbad-interface/issues/211)
-links the radar entry, signed download, code confirmation, operator decision and
-host controls. An invited tester can check eligibility by signing in while
-general intake is closed. Preserve the first-party scope. Signed workers still
-open the Delhi route. A valid pilot session retains that route, otherwise a
-matching link can enter the passkey flow. Fragments are cleared before network
-requests and held only in the current tab's memory during in-page passkey
-sign-in. Guard Mode can approve or decline pending applications, or revoke
-access after approval. Contributor status shows capacity, review and trial
-states and distinguishes approval from a first check.
+[Trial and account offers #223](https://github.com/shady-labs/downbad-infra/issues/223)
+revises
+[public launch #211](https://github.com/shady-labs/downbad-interface/issues/211).
+One public entry, signed worker, account confirmation and verified device proof
+start a 24-hour first-party trial. At cutoff, pause for up to a day of review.
+Approval honors explicit prior consent or waits for confirmation. Retesting
+needs host confirmation. Preserve existing pending applications and pilot
+permissions. Show Online only after a recent successful ongoing report. Probe
+build and observed transfer are unavailable in trial summaries. Reserved KiB is
+an estimate.
 
-Deploy the compatible API before the web. Verify the landing and closed state.
-Run the invited rehearsal and review the matched trial and limited cohort
-evidence before opening public intake. Keep customer checks off. Coverage
-publication stays under
-[public coverage #135](https://github.com/shady-labs/downbad-interface/issues/135).
+Clear fragments before requests and keep offer IDs or proof only in memory
+during sign-in. Opening a link only reads the account-scoped offer. The signed
+device review cookie may accompany the account session only at the exact host
+offers endpoint. Keep the original pilot cookie isolated. Never capture or log
+links. Resend the same pending ID and bind every decision to the exact scope. A
+new scope needs a new offer.
 
-Coordinate the in-page passkey mode in `Login.tsx` and the review actions in
-`ProbeApplications.tsx` with the shared control changes in
-[PR #231](https://github.com/shady-labs/downbad-interface/pull/231).
+Release owner deploys the compatible API first, then verifies signed platform
+releases and updates web pins together. Older foreground builds can finish a
+trial but need a compatible build to resume. Rehearse wrong account, sign-in
+return, legacy sessions, trial cutoff, retest, prior consent, scope changes,
+email delivery and withdrawal on isolated fixtures. Verify closed intake and
+zero customer dispatch after release. A live invitation,
+[customer beta](https://github.com/shady-labs/downbad-infra/issues/209) and
+[coverage publication](https://github.com/shady-labs/downbad-interface/issues/135)
+each require a separate decision.
 
 | Path                                         | Purpose                                       | Why this owner                                                                   |
 | -------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -362,8 +369,15 @@ Coordinate the in-page passkey mode in `Login.tsx` and the review actions in
 | `src/pages/delhi/CommunityLanding.tsx`       | Public landing and guide header               | Reuses the Delhi layout and artwork without loading setup or auth code           |
 | `src/pages/delhi/CommunityProbe.tsx`         | Contributor setup, pairing and status         | Owns the passkey return and the public cohort journey outside the invite session |
 | `src/pages/delhi/communityEnrollment.ts`     | Community API signals and response validation | Keeps the account session and private invitation protocol separate               |
-| `src/entries/community-probes.tsx`           | Clear the fragment and mount setup or status  | Consumes the same-origin worker link before loading app state                    |
+| `src/entries/community-probes.tsx`           | Clear fragments and route probe actions       | Consumes the same-origin worker link before loading app state                    |
 | `src/pages/guard-mode/ProbeApplications.tsx` | Manage contributor applications               | Keeps platform review separate from Delhi pilot controls                         |
+| `src/pages/delhi/HostOffer.tsx`              | Verify account and decide on offers           | Keeps offer review independent from public pairing and its access gate           |
+| `src/pages/delhi/offerLink.ts`               | Validate offer and proof fragments            | The public pair parser accepts only a worker locator                             |
+| `src/shared/probeOffers.ts`                  | Validate endpoint, frequency and lifecycle    | Admin and host share the same offer contract                                     |
+| `src/pages/guard-mode/OfferPanel.tsx`        | Delivery and host decision controls           | The Delhi panel manages one invitation, this panel manages multiple accounts     |
+| `src/pages/guard-mode/offers.ts`             | Bind sends and resends to eligible hosts      | Includes private mail status absent from the public host model                   |
+| `src/pages/guard-mode/trials.ts`             | Validate trial window, budget and outcomes    | Private review summaries are absent from public status                           |
+| `tests/community-offers.test.ts`             | Exercise trial stages and offer lifecycle     | Checks account and review-cookie routing together across frontend and gateway    |
 
 ## Current work · Platform scrollbars
 
@@ -387,14 +401,11 @@ unchanged gutter width. Production rollout is pending CI and merge.
 
 ## Current work · Delhi customer beta · 1 Jan 2027
 
-**1 Jan 2027 UTC** · God Mode asks for the paired host’s email when confirming
-an offer. A pending offer without mail has a separate send action. The backend
-queues one notification per offer revision and reports delivery status. Deploy
-migration 056 and API first, then verify the admin form against an isolated
-fixture and check the live dispatch gate stays closed.
+New offers use the verified linked account only. Keep existing pilot status and
+withdrawal available. No manual email composer.
 
-The review email opens pilot controls. Without a pilot browser session, this
-link opens offer review recovery directly. The paired machine's selected
+The legacy review email opens pilot controls. Without a pilot browser session,
+this link opens offer review recovery directly. The paired machine's selected
 platform determines the command. It downloads the pinned signed release into a
 temporary folder, checks its SHA-256 and runs review with the original user's
 identity. Keep release tag and checksum pins together. An older service

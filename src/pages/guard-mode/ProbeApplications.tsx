@@ -5,21 +5,17 @@ import { Loading } from '../../ui/feedback.tsx';
 import { Button } from '../../ui/shadcn/button.tsx';
 import { Dialog } from '../../ui/shadcn/dialog.tsx';
 
-type Probe = {
-  id: string;
-  state:
-    'connecting' | 'pending' | 'running' | 'paused' | 'expired' | 'declined';
-  checks: number;
-  ongoing?: boolean;
-  wantsOngoing?: boolean;
-};
-type Action = 'approve' | 'decline' | 'revoke' | 'promote';
-type Applications = { probes: Probe[] };
+import { applications, type Application as Probe } from './trials.ts';
+type Action = 'approve' | 'decline' | 'revoke' | 'promote' | 'retest';
 type Confirmation = { id: string; action: 'decline' | 'revoke' };
 
 const path = '/admin/community-applications';
 const labels: Record<Probe['state'], string> = {
   connecting: 'Connecting',
+  trial: 'Trial in progress',
+  'awaiting-review': 'Awaiting review',
+  approved: 'Waiting for host confirmation',
+  retest: 'Another trial requested',
   pending: 'Pending review',
   running: 'Approved',
   paused: 'Paused by host',
@@ -27,7 +23,8 @@ const labels: Record<Probe['state'], string> = {
   declined: 'Declined',
 };
 const notices: Record<Action, string> = {
-  approve: 'Trial approved.',
+  approve: 'Application approved.',
+  retest: 'Another trial requested. The host must confirm before it starts.',
   decline: 'Application declined.',
   revoke: 'Probe access revoked.',
   promote: 'Ongoing hosting approved.',
@@ -39,12 +36,14 @@ export function ProbeApplications({ request }: { request: Request }) {
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const writing = useRef(false);
   const load = useCallback(
-    (signal: AbortSignal) =>
-      request<Applications>(
-        path,
-        'GET',
-        undefined,
-        AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+    async (signal: AbortSignal) =>
+      applications(
+        await request<unknown>(
+          path,
+          'GET',
+          undefined,
+          AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+        ),
       ),
     [request],
   );
@@ -56,7 +55,7 @@ export function ProbeApplications({ request }: { request: Request }) {
     setBusy(true);
     setNotice('');
     try {
-      await request<Applications>(
+      await request<unknown>(
         path,
         'POST',
         { id, action },
@@ -105,10 +104,14 @@ export function ProbeApplications({ request }: { request: Request }) {
               <span>
                 Probe {probe.id.slice(0, 8)} · {labels[probe.state]}
                 {probe.ongoing && ' · ongoing'}
-                {probe.checks > 0 && ' · ' + probe.checks + ' checks'}
+                {!probe.trialSummary &&
+                  probe.checks > 0 &&
+                  ' · ' + probe.checks + ' checks'}
               </span>
-              <div className="flex flex-wrap gap-2">
-                {probe.state === 'pending' && (
+              {probe.trialSummary && <TrialResults probe={probe} />}
+              <div className="flex min-w-0 max-w-full flex-wrap gap-2">
+                {(probe.state === 'pending' ||
+                  probe.state === 'awaiting-review') && (
                   <>
                     <Button
                       type="button"
@@ -116,8 +119,18 @@ export function ProbeApplications({ request }: { request: Request }) {
                       disabled={busy}
                       onClick={() => void apply(probe.id, 'approve')}
                     >
-                      Approve trial
+                      {probe.state === 'pending' ? 'Approve trial' : 'Approve'}
                     </Button>
+                    {probe.state === 'awaiting-review' && (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        disabled={busy}
+                        onClick={() => void apply(probe.id, 'retest')}
+                      >
+                        Ask for another trial
+                      </Button>
+                    )}
                     <Button
                       type="button"
                       variant="secondary"
@@ -131,6 +144,7 @@ export function ProbeApplications({ request }: { request: Request }) {
                   </>
                 )}
                 {(probe.state === 'running' || probe.state === 'paused') &&
+                  !probe.trialSummary &&
                   probe.wantsOngoing &&
                   !probe.ongoing && (
                     <Button
@@ -142,18 +156,20 @@ export function ProbeApplications({ request }: { request: Request }) {
                       Approve ongoing
                     </Button>
                   )}
-                {probe.state !== 'pending' && probe.state !== 'declined' && (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    disabled={busy}
-                    onClick={() =>
-                      setConfirmation({ id: probe.id, action: 'revoke' })
-                    }
-                  >
-                    Revoke
-                  </Button>
-                )}
+                {probe.state !== 'pending' &&
+                  probe.state !== 'awaiting-review' &&
+                  probe.state !== 'declined' && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      disabled={busy}
+                      onClick={() =>
+                        setConfirmation({ id: probe.id, action: 'revoke' })
+                      }
+                    >
+                      Revoke
+                    </Button>
+                  )}
               </div>
             </li>
           ))}
@@ -195,5 +211,44 @@ export function ProbeApplications({ request }: { request: Request }) {
         </Dialog>
       )}
     </section>
+  );
+}
+
+function TrialResults({ probe }: { probe: Probe }) {
+  const trial = probe.trialSummary;
+  if (!trial) return null;
+  const latency = trial.latencyMs;
+  return (
+    <div className="grid w-full gap-1">
+      <p>
+        {new Date(trial.startedAt * 1000).toLocaleString()} –{' '}
+        {new Date(trial.endsAt * 1000).toLocaleString()} (local)
+      </p>
+      <p>
+        {trial.expected} expected · {trial.attempted} attempted ·{' '}
+        {trial.succeeded} successful · {trial.failed} failed · {trial.missing}{' '}
+        missing
+      </p>
+      <p>
+        {latency
+          ? 'Total time (min / median / max) · ' +
+            [latency.min, latency.median, latency.max].join(' / ') +
+            ' ms'
+          : 'Comparable latency unavailable'}
+      </p>
+      <p className="text-muted">
+        Probe build and actual transfer unavailable.
+        {trial.reservedKiB !== null &&
+          ' Reserved ' + trial.reservedKiB + ' KiB.'}
+      </p>
+      {probe.state === 'awaiting-review' && (
+        <p>
+          {probe.paused && 'The host has paused the probe. '}
+          {probe.wantsOngoing
+            ? 'Approval allows ongoing first-party checks on this pairing.'
+            : 'After approval the host must confirm ongoing checks.'}
+        </p>
+      )}
+    </div>
   );
 }

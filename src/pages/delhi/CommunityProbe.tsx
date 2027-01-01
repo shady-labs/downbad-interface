@@ -13,6 +13,7 @@ import { errorMessage, HttpError } from '../../shared/http.ts';
 import { CommunityHeader, probeSupport } from './CommunityLanding.tsx';
 import {
   changeProbe,
+  hasFreshSuccess,
   communityRequest,
   readProbe,
   setupPath,
@@ -41,6 +42,7 @@ export function CommunityProbe({
 }) {
   useDocumentTheme();
   const [locator, setLocator] = useState(initialLocator);
+  const [wantsOngoing, setWantsOngoing] = useState(false);
   const [signIn, setSignIn] = useState(false);
   const [viewStatus, setViewStatus] = useState(showsStatus);
   const [busy, setBusy] = useState(false);
@@ -111,22 +113,10 @@ export function CommunityProbe({
 
   if (signIn)
     return (
-      <Suspense
-        fallback={
-          <ProbePage title="sign in">
-            <p>Loading sign-in…</p>
-          </ProbePage>
-        }
-      >
-        <Login
-          request={communityRequest}
-          announceSession={resource.refresh}
-          complete={() => setSignIn(false)}
-          admin={false}
-          initialLogin
-          passkeyOnly
-        />
-      </Suspense>
+      <ProbeLogin
+        refresh={resource.refresh}
+        complete={() => setSignIn(false)}
+      />
     );
   if (resource.status === 'loading')
     return (
@@ -170,9 +160,9 @@ export function CommunityProbe({
         </a>
       </ProbePage>
     );
-  if (atCapacity)
+  if (atCapacity && !viewStatus)
     return (
-      <ProbePage title="review queue is full">
+      <ProbePage title="trial capacity reached">
         <p>
           Try again later. If your pairing window has ended, reopen the probe
           for a fresh code.
@@ -182,9 +172,17 @@ export function CommunityProbe({
         </button>
       </ProbePage>
     );
-  if ((locator || viewStatus) && !signedIn)
+  if (!signedIn)
     return (
-      <ProbePage title={locator ? 'confirm this machine' : 'your probe'}>
+      <ProbePage
+        title={
+          locator
+            ? 'confirm this machine'
+            : viewStatus
+              ? 'your probe'
+              : 'connect a probe'
+        }
+      >
         <p>Sign in or create an account to continue.</p>
         <ProbeSignIn
           label="Continue with a passkey"
@@ -203,15 +201,34 @@ export function CommunityProbe({
           {locator.slice(0, 8)}
         </code>
         <p>
-          A maintainer reviews your application first. Your probe will only
-          check <code>pninefive.xyz/health</code> from your public IP. The trial
-          lasts up to 24 hours from pairing.
+          Your probe will check <code>pninefive.xyz/health</code> from your
+          public IP at most once every five minutes for 24 hours after pairing.
+          The trial reserves up to 128 MiB including polls. Metered charges may
+          apply.
         </p>
+        <p>
+          Pause or remove it on your probe page, or stop the program locally.
+          Checks pause at the cutoff for review. Customer checks need separate
+          consent.
+        </p>
+        <label className="flex items-start gap-2">
+          <input
+            type="checkbox"
+            checked={wantsOngoing}
+            onChange={(event) => setWantsOngoing(event.currentTarget.checked)}
+          />
+          <span>
+            Keep hosting this health check if approved. I can stop at any time.
+            Background setup still needs my permission on this computer.
+          </span>
+        </label>
         <button
           type="button"
           className="primary w-fit"
           disabled={busy}
-          onClick={() => void send({ action: 'connect', locator })}
+          onClick={() =>
+            void send({ action: 'connect', locator, wantsOngoing })
+          }
         >
           {busy ? 'Connecting…' : 'Connect this machine'}
         </button>
@@ -235,7 +252,33 @@ export function CommunityProbe({
   return <Download expired={invalidLink} message={message} />;
 }
 
-function ProbeSignIn({
+export function ProbeLogin({
+  refresh,
+  complete,
+}: {
+  refresh: () => void;
+  complete: () => void;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <ProbePage title="sign in">
+          <p>Loading sign-in…</p>
+        </ProbePage>
+      }
+    >
+      <Login
+        request={communityRequest}
+        announceSession={refresh}
+        complete={complete}
+        admin={false}
+        initialLogin
+        passkeyOnly
+      />
+    </Suspense>
+  );
+}
+export function ProbeSignIn({
   label,
   signIn,
   refresh,
@@ -244,6 +287,13 @@ function ProbeSignIn({
   signIn(): void;
   refresh(): void;
 }) {
+  useEffect(() => {
+    const resume = () => {
+      if (!document.hidden) refresh();
+    };
+    document.addEventListener('visibilitychange', resume);
+    return () => document.removeEventListener('visibilitychange', resume);
+  }, [refresh]);
   return (
     <div className="grid gap-4">
       <button type="button" className="primary w-fit" onClick={signIn}>
@@ -270,7 +320,7 @@ function ProbeSignIn({
   );
 }
 
-function ProbePage({
+export function ProbePage({
   title,
   description = '',
   children,
@@ -435,7 +485,7 @@ function ProbeStatus({
   const title =
     state === 'connecting'
       ? atCapacity
-        ? 'review queue is full'
+        ? 'trial capacity reached'
         : 'connecting your probe'
       : state === 'pending'
         ? 'waiting for review'
@@ -443,27 +493,44 @@ function ProbeStatus({
   const labels = {
     connecting: 'Connecting',
     pending: 'Pending review',
-    running: lastCheck ? 'Approved' : 'Approved · waiting for first check',
+    trial: '24-hour trial',
+    'awaiting-review': 'Awaiting review',
+    approved: 'Approved · confirmation needed',
+    retest: 'Another trial requested',
+    running: hasFreshSuccess(probe, Math.floor(Date.now() / 1000))
+      ? 'Online'
+      : lastCheck
+        ? 'Waiting for a fresh check'
+        : 'Approved · waiting for first check',
     paused: 'Paused',
     expired: 'Trial ended',
   };
-  const active = state === 'running' || state === 'paused';
-  const awaiting = state === 'connecting' || state === 'pending';
+  const active = state === 'running' || state === 'paused' || state === 'trial';
+  const awaiting =
+    state === 'connecting' ||
+    state === 'pending' ||
+    state === 'awaiting-review';
+  const descriptions = {
+    connecting: atCapacity
+      ? 'Keep the probe open while your code is valid. If it expires, reopen the probe for a fresh code.'
+      : 'Keep the probe open to finish pairing.',
+    trial:
+      'Leave the probe open to collect readings. Checks pause automatically at the cutoff.',
+    'awaiting-review':
+      'Checks are paused. A maintainer can review your results for up to 24 hours after the trial ends.',
+    approved:
+      'Keep checking pninefive health from this computer until you pause or remove it. Customer checks need a separate decision.',
+    retest:
+      'Checks are paused. You can try the same 24-hour health check again with this pairing or remove it.',
+    pending:
+      'Checks start after review. If you close the probe, reopen it on the same computer before the trial ends.',
+    expired:
+      'Remove this pairing to start over. Stop the worker, run its remove command, then reopen it.',
+    running: 'See what your probe has reported and manage its access.',
+    paused: 'Resume here and keep the probe running on the computer.',
+  };
   return (
-    <ProbePage
-      title={title}
-      description={
-        state === 'connecting'
-          ? atCapacity
-            ? 'Keep the probe open while your code is valid. If it expires, reopen the probe for a fresh code.'
-            : 'Keep the probe open to finish pairing.'
-          : state === 'pending'
-            ? 'Checks start after review. If you close the probe, reopen it on the same computer before the trial ends.'
-            : state === 'expired'
-              ? 'Remove this pairing to start over. On the computer, stop the verified worker, run it with the remove command, then reopen it.'
-              : 'See what your probe has reported and manage its access.'
-      }
-    >
+    <ProbePage title={title} description={descriptions[state]}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h2 className="text-base">My probe</h2>
         <span className="border border-(--line-strong) px-2 py-1" role="status">
@@ -476,16 +543,30 @@ function ProbeStatus({
           <dd>{lastCheck ? localTime(lastCheck) : 'None yet'}</dd>
         </div>
         <div className="flex flex-wrap justify-between gap-2 py-2">
-          <dt>Accepted checks</dt>
+          <dt>Accepted checks · 24h</dt>
           <dd>{checks}</dd>
         </div>
         <div className="flex flex-wrap justify-between gap-2 py-2">
           <dt>Check target</dt>
           <dd>pninefive health</dd>
         </div>
-        {trialEnds > 0 && (
+        {lastCheck > 0 && (
           <div className="flex flex-wrap justify-between gap-2 py-2">
-            <dt>Trial ends</dt>
+            <dt>Last successful check</dt>
+            <dd>
+              {probe.lastSuccess
+                ? localTime(probe.lastSuccess)
+                : 'None recorded'}
+            </dd>
+          </div>
+        )}
+        {trialEnds > 0 && state !== 'connecting' && (
+          <div className="flex flex-wrap justify-between gap-2 py-2">
+            <dt>
+              {state === 'trial' || state === 'paused' || state === 'running'
+                ? 'Trial ends'
+                : 'Trial cutoff'}
+            </dt>
             <dd>{localTime(trialEnds)}</dd>
           </div>
         )}
@@ -502,10 +583,57 @@ function ProbeStatus({
           {state === 'paused' ? 'Resume probe' : 'Pause probe'}
         </button>
       )}
-      {state === 'paused' && (
-        <p>Resume here and keep the probe running on the computer.</p>
+      {state === 'awaiting-review' && (
+        <>
+          <p>
+            {probe.paused
+              ? 'Your pause stays in effect after approval.'
+              : 'You can keep the probe paused even if approved.'}
+          </p>
+          <button
+            className="w-fit"
+            disabled={busy}
+            onClick={() =>
+              void send({ action: probe.paused ? 'resume' : 'pause', id })
+            }
+          >
+            {probe.paused ? 'Clear pause' : 'Pause ongoing checks'}
+          </button>
+        </>
       )}
-      {active &&
+      {(state === 'retest' || state === 'approved') && (
+        <>
+          <button
+            className="primary w-fit"
+            disabled={busy}
+            onClick={() =>
+              void send({
+                action: state === 'retest' ? 'start-retest' : 'request-ongoing',
+                id,
+              })
+            }
+          >
+            {state === 'retest'
+              ? 'Start another 24-hour trial'
+              : 'Confirm ongoing hosting'}
+          </button>
+          <p>
+            Reopen the latest signed probe on the same computer. Keep your
+            existing pairing.
+          </p>
+        </>
+      )}
+      {(state === 'trial' ||
+        state === 'awaiting-review' ||
+        state === 'retest' ||
+        (state === 'paused' && trialEnds > 0)) && (
+        <p>
+          {wantsOngoing
+            ? 'You chose to keep hosting if approved.'
+            : 'Ongoing hosting needs your confirmation after approval.'}
+        </p>
+      )}
+      {(state === 'running' || (state === 'paused' && !trialEnds)) &&
         !ongoing &&
         (wantsOngoing ? (
           <p>Ongoing access requested.</p>
