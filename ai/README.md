@@ -288,21 +288,21 @@ builder as Servers → Embed) and Activity (assistant changes and API calls).
 `integrations/pages.ts` maps every existing `#developers?…` link to one page.
 Settings (`#settings`) is one row above the profile: Account (sign-in, times,
 the rare legacy claim) and Organization (`#members`). The profile menu switches
-projects and workspaces, then holds God Mode for administrators, the Night theme
-(a `menuitemcheckbox` drawn with `SwitchIndicator`, which stays open so the
-change shows in place), Documentation and sign out. Pages carry no tool row
-above the title. The sidebar and cards carry a fine random paper grain from a
-256px grey tile behind their contents: soft light in Night, yellow fibres in
-Light, fainter on cards. The ⌘ in the search keycap is drawn at the K's cap
-height. The frosted search is the one glass surface. The rail never scrolls or
-shows a scrollbar: only the page list scrolls when the window is short, with a
-fade at the cut edge. It is 16.5rem wide and can be dragged between 14rem and
-24rem (arrow keys on the edge, double-click resets); the width is saved per
-browser. Open, the logo is static and the rail icon collapses it. Collapsed, the
-logo is the expand button and turns into the same rail icon after a short rest.
-Motion answers an action: the rail eases, groups unfold, a new page fades in and
-the theme cross-fades; reduced motion gets the end state. The dark theme is
-shown as Night; its stored value stays `graphite`.
+projects and workspaces, then holds God Mode for administrators, the theme
+(named for the theme in use, with a sun or moon and a `SwitchIndicator`; it
+stays open so the change shows in place), Documentation and sign out. Pages
+carry no tool row above the title. The sidebar and cards carry a fine random
+paper grain from a 256px grey tile behind their contents: soft light in Night,
+yellow fibres in Light, fainter on cards. The ⌘ in the search keycap is drawn at
+the K's cap height. The frosted search is the one glass surface. The rail never
+scrolls or shows a scrollbar: only the page list scrolls when the window is
+short, with a fade at the cut edge. It is 16.5rem wide and can be dragged
+between 14rem and 24rem (arrow keys on the edge, double-click resets); the width
+is saved per browser. Open, the logo is static and the rail icon collapses it.
+Collapsed, the logo is the expand button and turns into the same rail icon after
+a short rest. Motion answers an action: the rail eases, groups unfold, a new
+page fades in and the theme cross-fades; reduced motion gets the end state. The
+dark theme is shown as Night; its stored value stays `graphite`.
 
 UI parts come from shadcn: owned source in `src/ui/shadcn/` on Radix, restyled
 through shadcn's token names in `tailwind.css`, which point at the cartridge
