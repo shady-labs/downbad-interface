@@ -1386,7 +1386,7 @@ function DashboardLayout({
         )}
         {notice && (
           <Alert variant="info" role="status" className="mb-4">
-            <p className="col-start-2 m-0">
+            <p className="m-0">
               {notice}{' '}
               {demo?.outageLinks && (
                 <>

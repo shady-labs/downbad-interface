@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sign-in, email link, GitHub return and Guard Mode notices show their text on
+  one line again instead of one character per line.
 - Start the first-party probe trial at verified pairing. Pause at 24 hours for
   God Mode review. Hosts can confirm another trial or ongoing hosting without
   pairing again. Public intake remains gated.
