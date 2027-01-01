@@ -194,6 +194,21 @@ export const monitorRoute = (id: string) =>
   '#monitors?monitor=' + encodeURIComponent(id);
 export const createRoute = (server?: string) =>
   '#monitors?new=1' + (server ? '&server=' + encodeURIComponent(server) : '');
+/** "every 30 seconds", "every minute", "every 6 hours": how often a check runs or a heartbeat is due. */
+export function everyLabel(seconds: number) {
+  const units = [
+    ['day', 86_400],
+    ['hour', 3_600],
+    ['minute', 60],
+  ] as const;
+  const [unit, size] = units.find(([, size]) => seconds % size === 0) ?? [
+    'second',
+    1,
+  ];
+  const count = seconds / size;
+  return 'every ' + (count === 1 ? unit : count + ' ' + unit + 's');
+}
+
 // Scheduled jobs is the Monitors section showing check-in monitors only.
 export const scheduledJobsRoute = '#monitors?kind=jobs';
 export const isScheduledJobsRoute = (hash: string) =>

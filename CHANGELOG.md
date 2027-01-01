@@ -29,6 +29,10 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- Scheduled jobs pass: a job opened from Scheduled jobs links back to Scheduled
+  jobs and keeps that sidebar entry marked. A missed heartbeat reads "Overdue
+  since" in coral instead of a next due time in the past, and intervals read
+  "every hour" instead of "3600s".
 - Settings pass: page headers with two actions, such as Organization's Rename
   workspace and Invite, no longer stack one button on top of the other. The
   settings sub-navigation marks the open page by text and icon colour only, like

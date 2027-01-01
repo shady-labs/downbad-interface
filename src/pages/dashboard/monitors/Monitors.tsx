@@ -5,6 +5,7 @@ import {
   consumeProposal,
   createRoute,
   isScheduledJobsRoute,
+  scheduledJobsRoute,
   describeMonitor,
   checkLocationLabel,
   isManagedRegion,
@@ -15,6 +16,7 @@ import {
   monitorRoute,
   serverRoute,
   settingsMatch,
+  everyLabel,
 } from '../../../shared/monitoring.ts';
 import type { Association } from '../../../shared/monitoring.ts';
 import { locations } from '../../../shared/diagnostics.ts';
@@ -164,9 +166,12 @@ const problemTones: Record<string, string> = {
 function ProblemCallout({
   monitors,
   api,
+  route,
 }: {
   monitors: Monitor[];
   api: Request;
+  /** Opens a monitor, keeping the Scheduled jobs context when it applies. */
+  route(id: string): string;
 }) {
   const problems = monitors
     .filter((m) => problemOrder.includes(checkState(m)))
@@ -217,7 +222,7 @@ function ProblemCallout({
       <div className="flex flex-wrap items-center gap-3">
         <AlertCoverage api={api} monitor={first.id} />
         <Button asChild variant="secondary" size="sm">
-          <a href={monitorRoute(first.id)}>Inspect check</a>
+          <a href={route(first.id)}>Inspect check</a>
         </Button>
       </div>
     </section>
@@ -916,6 +921,13 @@ export default function Monitors({
   command,
   consumeCommand,
 }: FeatureProps) {
+  // The sidebar's Scheduled jobs entry opens this section for check-in monitors
+  // only. Its links keep `kind=jobs`, so a job's page returns to the jobs list
+  // and the sidebar keeps Scheduled jobs marked.
+  const [jobs] = useState(() => isScheduledJobsRoute(location.hash));
+  const home = jobs ? scheduledJobsRoute : '#monitors';
+  const openRoute = (id: string) =>
+    monitorRoute(id) + (jobs ? '&kind=jobs' : '');
   const load = useCallback(
     (signal: AbortSignal) =>
       api<
@@ -1025,18 +1037,16 @@ export default function Monitors({
         return;
       leave(
         mode.kind === 'edit'
-          ? monitorRoute(mode.item.id)
+          ? openRoute(mode.item.id)
           : mode.server
             ? serverRoute(mode.server)
             : mode.seed
-              ? monitorRoute(mode.seed.id)
-              : '#monitors',
+              ? openRoute(mode.seed.id)
+              : home,
       );
-    } else if (mode?.kind === 'heartbeat') leave(monitorRoute(mode.id));
+    } else if (mode?.kind === 'heartbeat') leave(openRoute(mode.id));
     else setMode(undefined);
   };
-  // The sidebar's Scheduled jobs entry opens this section for check-in monitors only.
-  const [jobs] = useState(() => isScheduledJobsRoute(location.hash));
   const monitors = useMemo(
     () =>
       (data?.items ?? [])
@@ -1218,7 +1228,7 @@ export default function Monitors({
               url: new URL(saved.heartbeatPath, shareOrigin(location.origin))
                 .href,
             });
-          else leave(monitorRoute(saved.id));
+          else leave(openRoute(saved.id));
           refresh();
         }}
       />
@@ -1288,7 +1298,7 @@ export default function Monitors({
                   done={(id) => {
                     notify('Linked to ' + duplicate.host.name + '.');
                     refreshLinks((n) => n + 1);
-                    leave(monitorRoute(id));
+                    leave(openRoute(id));
                   }}
                 />
               )}
@@ -1297,8 +1307,8 @@ export default function Monitors({
         </section>
       ) : requested !== null ? (
         <div className="detail-view">
-          <a className="link-inline" href="#monitors">
-            ← Back to Monitors
+          <a className="link-inline" href={home}>
+            ← Back to {jobs ? 'Scheduled jobs' : 'Monitors'}
           </a>
           {!data ? (
             !error && <Loading inline label="Loading monitor…" />
@@ -1377,7 +1387,7 @@ export default function Monitors({
                     <DisclosureTrigger>
                       Monitor settings{' '}
                       <small>
-                        {selected.intervalSeconds}s ·{' '}
+                        {everyLabel(selected.intervalSeconds)} ·{' '}
                         {visibilityLabel(selected)}
                       </small>
                     </DisclosureTrigger>
@@ -1390,7 +1400,7 @@ export default function Monitors({
                             disabled={!!error}
                             onClick={() =>
                               (location.hash =
-                                monitorRoute(selected.id) + '&edit=1')
+                                openRoute(selected.id) + '&edit=1')
                             }
                           >
                             Edit monitor
@@ -1493,7 +1503,7 @@ export default function Monitors({
             <FirstSteps start={() => (location.hash = createRoute())} />
           )}
           {!!monitors.length && (
-            <ProblemCallout monitors={monitors} api={api} />
+            <ProblemCallout monitors={monitors} api={api} route={openRoute} />
           )}
           {!!monitors.length && (
             <Card
@@ -1576,9 +1586,7 @@ export default function Monitors({
                           onClick={(e) => {
                             trigger.current = e.currentTarget.id;
                           }}
-                          href={
-                            '#monitors?monitor=' + encodeURIComponent(item.id)
-                          }
+                          href={openRoute(item.id)}
                         >
                           {item.name}
                         </a>
@@ -1667,11 +1675,8 @@ export default function Monitors({
               await api('/monitors/' + mode.item.id, 'DELETE');
               close();
               refresh();
-              if (
-                location.hash ===
-                '#monitors?monitor=' + encodeURIComponent(mode.item.id)
-              )
-                location.hash = 'monitors';
+              if (location.hash === openRoute(mode.item.id))
+                location.hash = home;
             }}
           >
             <p>
@@ -1779,7 +1784,7 @@ function DuplicateReview({
             </a>
             <small>
               {describeMonitor(m)} · {visibilityLabel(m)} ·{' '}
-              {m.paused ? 'Paused' : 'Every ' + m.intervalSeconds + 's'}
+              {m.paused ? 'Paused' : everyLabel(m.intervalSeconds)}
             </small>
             {other.length > 0 && <p>Already linked to {other.join(', ')}</p>}
           </ActionForm>

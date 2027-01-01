@@ -11,6 +11,7 @@ import {
   isProbeRegion,
   probeRegionName,
   secondaryRegions,
+  everyLabel,
 } from '../../../shared/monitoring.ts';
 import { DiagnosticCopy } from '../../../components/DiagnosticCopy.tsx';
 import {
@@ -567,6 +568,8 @@ export function CheckHistory({
   const retry = retryLabel(item);
   const heartbeat = demo ? item.checkedAt : item.lastHeartbeatAt;
   const due = heartbeat ?? (heartbeat === null ? item.createdAt : undefined);
+  const nextDue = due ? due + item.intervalSeconds * 1000 : 0;
+  const overdue = nextDue > 0 && nextDue < Date.now();
   const last = probeEvidence(latest);
   const degraded = item.type === 'http' && latest?.state === 'degraded';
   const threshold =
@@ -620,13 +623,14 @@ export function CheckHistory({
               </strong>
             </div>
             <div>
-              <small>Expected every {item.intervalSeconds}s</small>
-              <strong>
+              <small>Expected {everyLabel(item.intervalSeconds)}</small>
+              {/* A due time in the past is a missed heartbeat, not a next one. */}
+              <strong className={overdue ? 'text-destructive' : undefined}>
                 {item.paused
                   ? 'Paused'
-                  : due
-                    ? 'Next due · ' +
-                      exactTime(due + item.intervalSeconds * 1000)
+                  : nextDue
+                    ? (overdue ? 'Overdue since ' : 'Next due · ') +
+                      exactTime(nextDue)
                     : 'Due time unavailable'}
               </strong>
             </div>
