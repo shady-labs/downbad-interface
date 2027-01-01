@@ -29,6 +29,10 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- Activity pass: the approvals heading, policy line, workspace line and Refresh
+  move into the first list's header, the collapsed Activity history wrapper is
+  gone, successful tool calls read Succeeded in the healthy colour, and an empty
+  history says no assistant has used the project yet.
 - Widgets pass: New widget opens straight into the form when a server has no
   widget, and Cancel closes it, instead of a dialog holding a second New widget
   button. New widget and Manage sit beside each server's name, the privacy note

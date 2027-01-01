@@ -192,32 +192,27 @@ function ActivityPage({
       {item.state === 'pending' ? 'Review' : 'View'} plan
     </Button>
   );
+  // The first list on the page carries the summary, policy, workspace and
+  // Refresh, so nothing floats above the lists.
+  const summary = (
+    <p>
+      {!cursor && !proposals.length && 'No approvals waiting. '}
+      <span className="text-text">
+        {data.writesEnabled
+          ? 'Only you can apply your proposals'
+          : 'Changes are disabled'}
+      </span>{' '}
+      in <bdi className="text-text">{workspaceName}</bdi> ·{' '}
+      <bdi>{workspace}</bdi>
+    </p>
+  );
+  const refreshButton = (
+    <Button variant="secondary" size="sm" onClick={refresh}>
+      Refresh
+    </Button>
+  );
   return (
     <>
-      <div className="actions">
-        {!cursor && (
-          <h2>
-            {proposals.length
-              ? proposals.length +
-                ' approval' +
-                (proposals.length === 1 ? '' : 's') +
-                ' waiting'
-              : 'No approvals waiting'}
-          </h2>
-        )}
-        <span className="hint">
-          Policy ·{' '}
-          {data.writesEnabled
-            ? 'Only you can apply your proposals'
-            : 'Changes disabled'}
-        </span>
-        <span className="hint">
-          Workspace · <bdi>{workspaceName}</bdi> · <bdi>{workspace}</bdi>
-        </span>
-        <Button variant="secondary" size="sm" onClick={refresh}>
-          Refresh
-        </Button>
-      </div>
       {notice && (
         <Alert role="status">
           <AlertDescription className="text-text">{notice}</AlertDescription>
@@ -227,6 +222,8 @@ function ActivityPage({
         <div id="pending-approvals" ref={list} tabIndex={-1}>
           <DataTable
             title="Pending proposals"
+            description={summary}
+            action={refreshButton}
             columns={['Action', 'Resource', 'Expires', 'Decision']}
             rows={proposals.map((p) => ({
               id: p.id,
@@ -243,57 +240,53 @@ function ActivityPage({
           />
         </div>
       )}
-      <Collapsible
-        className="my-4"
-        key={proposals.length ? 'pending' : 'settled'}
-        defaultOpen={!proposals.length}
-      >
-        <DisclosureTrigger>
-          Activity history · {data.events?.length ?? 0} events on this page
-        </DisclosureTrigger>
-        <CollapsibleContent>
-          <DataTable
-            title="Assistant activity"
-            columns={['Result', 'Time', 'Client', 'Tool', 'Details']}
-            rows={(data.events ?? []).map((item) => {
-              const linked = plans.find((p) => p.id === item.planId);
-              return {
-                id: item.id,
-                cells: [
-                  linked ? (
-                    <>
-                      <strong>{outcome(linked)}</strong>
-                      {linked.state !== 'pending' && review(linked)}
-                    </>
-                  ) : item.planId ? (
-                    'Plan unavailable'
-                  ) : (
-                    item.outcome
-                  ),
-                  time(item.created),
+      <div className="my-4">
+        <DataTable
+          title="Assistant activity"
+          empty="No assistant has used this project yet."
+          description={proposals.length ? null : summary}
+          action={proposals.length ? null : refreshButton}
+          columns={['Result', 'Time', 'Client', 'Tool', 'Details']}
+          rows={(data.events ?? []).map((item) => {
+            const linked = plans.find((p) => p.id === item.planId);
+            return {
+              id: item.id,
+              cells: [
+                linked ? (
                   <>
-                    {item.client}
-                    <small>{item.actor}</small>
-                  </>,
-                  item.tool,
-                  <Collapsible>
-                    <DisclosureTrigger>Tool details</DisclosureTrigger>
-                    <CollapsibleContent>
-                      <small>
-                        Tool decision · {item.decision}
-                        <br />
-                        Tool result · {item.outcome}
-                        <br />
-                        ID · {item.id}
-                      </small>
-                    </CollapsibleContent>
-                  </Collapsible>,
-                ],
-              };
-            })}
-          />
-        </CollapsibleContent>
-      </Collapsible>
+                    <strong>{outcome(linked)}</strong>
+                    {linked.state !== 'pending' && review(linked)}
+                  </>
+                ) : item.planId ? (
+                  'Plan unavailable'
+                ) : (
+                  <ToolOutcome outcome={item.outcome} />
+                ),
+                time(item.created),
+                <>
+                  {item.client}
+                  <small>{item.actor}</small>
+                </>,
+                item.tool,
+                <Collapsible>
+                  <DisclosureTrigger className="justify-start text-left">
+                    Tool details
+                  </DisclosureTrigger>
+                  <CollapsibleContent>
+                    <small>
+                      Tool decision · {item.decision}
+                      <br />
+                      Tool result · {item.outcome}
+                      <br />
+                      ID · {item.id}
+                    </small>
+                  </CollapsibleContent>
+                </Collapsible>,
+              ],
+            };
+          })}
+        />
+      </div>
       <div className="actions">
         {cursor && (
           <Button variant="plain" size="sm" onClick={() => move('')}>
@@ -409,5 +402,16 @@ export function AssistantActivity(props: Props) {
     <OlderPage key={cursor} {...props} cursor={cursor} move={move} />
   ) : (
     <ActivityPage {...props} cursor="" move={move} feed={latest} />
+  );
+}
+
+// The API owns the outcome words; only a success is known well enough to
+// colour, and any other word is shown as sent, capitalised.
+function ToolOutcome({ outcome }: { outcome: string }) {
+  const word = outcome.charAt(0).toUpperCase() + outcome.slice(1);
+  return (
+    <strong className={outcome === 'success' ? 'text-healthy-ink' : undefined}>
+      {outcome === 'success' ? 'Succeeded' : word}
+    </strong>
   );
 }
