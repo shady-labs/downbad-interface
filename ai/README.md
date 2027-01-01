@@ -316,7 +316,9 @@ roles and no outline: primary (yellow fill, one per view), secondary (surface
 fill) and tertiary (transparent, teal text). Teal marks selection (filters,
 tabs, segmented choices, the selected row, time ranges), information and
 tertiary actions; purple keeps meaning attention. A page's actions sit on the
-title's row, on the right, through `.page-title`. Raised things cast one hard
+title's row, on the right, through `.page-title`. The rail stays low profile:
+rows never fill, hover and the open page bring text to full ink and light the
+icon yellow, and only the account row is raised. Raised things cast one hard
 pixel shade from `--shadow-base`: cards 4px, menus and dialogs their own offset,
 filled buttons and selected segments the `shadow-pixel-*` utilities in
 `tailwind.css`, tinted by `pixel-tint-*` (the button's yellow, the selection's

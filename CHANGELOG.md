@@ -29,6 +29,12 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- The pixel shade is a lit plum edge on Night, lighter than any surface, and a
+  deeper paper step on Light. The sidebar is low profile: no filled rows, hover
+  and the open page only brighten the text and light the icon yellow, search is
+  a plain row with ⌘ and K keycaps, Settings has room above the account, and the
+  account is a raised secondary button. Menus use the surface tone instead of a
+  lighter sheet.
 - Alerts pass: with email delivery off, a new alert opens the webhook form
   instead of an Email/Webhook choice with nothing chosen and no form. The email
   notice is a quiet line, a saved rule's receipt reads in the healthy colour and
