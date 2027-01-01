@@ -34,6 +34,7 @@ import { HttpError, errorMessage, makeRequest } from '../../shared/http.ts';
 import type { Request } from '../../shared/http.ts';
 import { usePreferences } from '../../shared/preferences.ts';
 import { ThemeSwitch, TimesSwitch } from '../../components/ThemeToggle.tsx';
+import { heartbeatsRoute, isHeartbeatsRoute } from '../../shared/monitoring.ts';
 import type { createDemo } from './demo/demoModel.ts';
 import Login from '../login/Login.tsx';
 import { ActivityFeed, ApprovalLink } from './integrations/ActivityFeed.tsx';
@@ -216,7 +217,7 @@ const sections = {
     ...section(() => import('./monitors/Monitors.tsx')),
   },
   infrastructure: {
-    label: 'Infrastructure',
+    label: 'Servers',
     icon: 'M2 2h12v5H2zM2 9h12v5H2zM4 4.5h2M4 11.5h2',
     ...section(() => import('./infrastructure/Infrastructure.tsx')),
   },
@@ -226,7 +227,7 @@ const sections = {
     ...section(() => import('./alerts/Alerts.tsx')),
   },
   status: {
-    label: 'Status Pages',
+    label: 'Status pages',
     icon: 'M2 2h12v12H2zM3 6h10M5 9h6M5 11h4',
     ...section(() => import('./status-pages/StatusPages.tsx')),
   },
@@ -242,6 +243,7 @@ const members = section(() => import('./members/Members.tsx'));
 // Shown only by the compact rail (and the toggle on wide screens); the .compact-rail rules size them.
 const railButton = `hidden place-items-center min-w-8 min-h-8 border border-solid border-transparent rounded-(--radius-control) bg-transparent
   text-muted hover:bg-surface hover:text-text focus-visible:[outline:2px_solid_var(--focus)]`;
+const heartbeatIcon = 'M1 8h3l2-5 3 10 2-5h4';
 const membersIcon =
   'M6 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM1.5 14c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5M11 2.7a2.5 2.5 0 0 1 0 4.6M12.5 9.8c1.3.7 2 2.2 2 4.2';
 // The first letter stands for a workspace or person in the compact rail.
@@ -437,6 +439,7 @@ function DashboardLayout({
     createDashboardState({
       section: currentSection(),
       github: location.hash === importHash,
+      heartbeats: isHeartbeatsRoute(location.hash),
     }),
   );
   const {
@@ -449,6 +452,7 @@ function DashboardLayout({
     command,
     notice,
     menu,
+    heartbeats,
   } = state;
   const consumeCommand = useCallback(
     () => dispatch({ type: 'command-consumed' }),
@@ -485,11 +489,9 @@ function DashboardLayout({
   );
   const main = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const menuHeading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (dialog === 'switch' || dialog === 'account')
-      menuHeading.current?.focus();
-  }, [dialog]);
+  // The profile panel opens in place above its row, not as a dialog.
+  const [profile, setProfile] = useState(false);
+  const [closedGroups, setClosedGroups] = useState<string[]>([]);
   useEffect(() => {
     if (typeof requestIdleCallback === 'undefined') {
       const timer = setTimeout(preloadSections, 2000);
@@ -540,12 +542,14 @@ function DashboardLayout({
         type: 'route-changed',
         section: currentSection(),
         github: location.hash === importHash,
+        heartbeats: isHeartbeatsRoute(location.hash),
       });
       window.scrollTo(0, 0);
     }
     function handleKey(event: KeyboardEvent) {
       if (event.defaultPrevented || document.querySelector('dialog[open]'))
         return;
+      if (event.key === 'Escape') setProfile(false);
       if (
         event.key === 'Escape' &&
         menuButton.current?.getAttribute('aria-expanded') === 'true'
@@ -605,59 +609,204 @@ function DashboardLayout({
       ),
     }),
   );
-  const tools = (
-    <section className="rail-menu-body" aria-label="Account">
-      <div className="flex items-center gap-3 pb-2 border-b border-line">
-        <span className="rail-initial" aria-hidden="true">
-          {initial(account.user.name)}
-        </span>
-        <h3 tabIndex={-1} ref={menuHeading} className="m-0 min-w-0">
-          {account.user.name}
-          {account.user.handle && (
-            <small className="block text-muted font-[400]">
-              @{account.user.handle}
-            </small>
+  const nameTwin = (item: { name: string; slug: string }) =>
+    account.workspaces.some(
+      (other) => other.name === item.name && other.slug !== item.slug,
+    );
+  // Everything about who you are and where you work, opened in place above
+  // the profile row: workspaces and projects, invitations, account and sign out.
+  const profilePanel = (
+    <section
+      id="profile-panel"
+      className="profile-panel"
+      aria-label="Profile and workspaces"
+    >
+      {projectGroups.map(({ org, projects }) => (
+        <div key={org?.slug ?? 'projects'} className="grid gap-1">
+          <div className="profile-group">
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              {org ? org.name : 'Projects'}
+              {org && <small> · {roleNames[org.role]}</small>}
+            </span>
+            {org &&
+              org.slug === organization?.slug &&
+              workspaceActions(org.role).manageProjects &&
+              !demo &&
+              !visit && (
+                <button
+                  type="button"
+                  className="button quiet compact"
+                  onClick={() =>
+                    dispatch({ type: 'dialog-opened', dialog: 'new-project' })
+                  }
+                >
+                  New project
+                </button>
+              )}
+          </div>
+          {projects.length === 0 && (
+            <p className="hint m-0">No projects chosen for you yet.</p>
           )}
-        </h3>
-      </div>
-      {!demo && !visit && (
+          {projects.map((item) => {
+            const open = item.slug === account.workspace.slug;
+            return (
+              <button
+                key={item.slug}
+                type="button"
+                className="rail-item"
+                aria-current={open ? 'true' : undefined}
+                disabled={Boolean(demo || visit || open)}
+                onClick={() =>
+                  void accountAction('/workspace/select', { slug: item.slug })
+                }
+              >
+                <span className="rail-initial" aria-hidden="true">
+                  {initial(item.name)}
+                </span>
+                <span className="rail-label">
+                  {item.name}
+                  {nameTwin(item) && <small>{item.slug}</small>}
+                </span>
+                {open && <small className="ml-auto">Open</small>}
+              </button>
+            );
+          })}
+        </div>
+      ))}
+      {organizations.length > 0 && !demo && !visit && (
         <button
-          className="button secondary compact"
+          type="button"
+          className="button quiet compact justify-self-start"
+          disabled={!canCreateWorkspace(organizations)}
+          title={
+            canCreateWorkspace(organizations)
+              ? 'For a separate team or client. You can own ' +
+                ownedWorkspaceLimit +
+                '.'
+              : 'You own ' +
+                ownedWorkspaceLimit +
+                ' workspaces, the most allowed.'
+          }
           onClick={() =>
-            dispatch({ type: 'dialog-opened', dialog: 'passkeys' })
+            dispatch({ type: 'dialog-opened', dialog: 'new-workspace' })
           }
         >
-          Passkeys &amp; email
+          New workspace
         </button>
       )}
-      {account.admin && !visit && (
-        <a className="button secondary compact" href="/admin">
-          God Mode
-        </a>
-      )}
-      <a className="button secondary compact" href="/docs">
-        Documentation
-      </a>
-      <div className="grid gap-2 py-2">
-        <ThemeSwitch />
-        <TimesSwitch />
-      </div>
-      <div className="pt-2 border-t border-line">
-        {demo ? (
-          <a className="button quiet compact" href="/">
-            Exit demo
+      <div className="profile-links">
+        {organization && !visit && (
+          <a href="#members" onClick={() => setProfile(false)}>
+            Invite people
           </a>
-        ) : (
+        )}
+        {!demo && !visit && (
           <button
-            className="button quiet compact"
-            onClick={() => void accountAction('/sign-out')}
+            type="button"
+            onClick={() =>
+              dispatch({ type: 'dialog-opened', dialog: 'passkeys' })
+            }
           >
-            Sign out
+            Passkeys &amp; email
+          </button>
+        )}
+        <a href="/docs">Documentation</a>
+        {account.admin && !visit && <a href="/admin">God Mode</a>}
+        {!demo && !visit && (
+          <button
+            type="button"
+            onClick={() => dispatch({ type: 'dialog-opened', dialog: 'link' })}
+          >
+            Claim a legacy project
           </button>
         )}
       </div>
+      <TimesSwitch />
+      {demo ? (
+        <a className="button quiet compact justify-self-start" href="/">
+          Exit demo
+        </a>
+      ) : (
+        <button
+          type="button"
+          className="button quiet compact justify-self-start"
+          onClick={() => void accountAction('/sign-out')}
+        >
+          Sign out
+        </button>
+      )}
     </section>
   );
+
+  // Areas of the product, each a group of pages. Logs and errors join
+  // Telemetry and a new Errors group once the API collects them.
+  const navGroups = [
+    {
+      name: 'Incidents',
+      items: [
+        {
+          label: 'Monitors',
+          href: '#monitors',
+          icon: sections.monitors.icon,
+          current: section === 'monitors' && !heartbeats,
+        },
+        {
+          label: 'Heartbeats',
+          href: heartbeatsRoute,
+          icon: heartbeatIcon,
+          current: section === 'monitors' && heartbeats,
+        },
+        {
+          label: sections.status.label,
+          href: '#status',
+          icon: sections.status.icon,
+          current: section === 'status',
+        },
+        {
+          label: sections.alerts.label,
+          href: '#alerts',
+          icon: sections.alerts.icon,
+          current: section === 'alerts',
+        },
+      ],
+    },
+    {
+      name: 'Telemetry',
+      items: [
+        {
+          label: sections.infrastructure.label,
+          href: '#infrastructure',
+          icon: sections.infrastructure.icon,
+          current: section === 'infrastructure',
+        },
+      ],
+    },
+    {
+      name: 'Settings',
+      items: [
+        ...(available.includes('developers')
+          ? [
+              {
+                label: sections.developers.label,
+                href: '#developers',
+                icon: sections.developers.icon,
+                current: section === 'developers',
+              },
+            ]
+          : []),
+        ...(organization && !visit
+          ? [
+              {
+                label: 'Organization',
+                href: '#members',
+                icon: membersIcon,
+                current: section === 'members',
+              },
+            ]
+          : []),
+      ],
+    },
+  ].filter((group) => group.items.length);
 
   const needle = search.trim().toLowerCase();
   const favorites = [
@@ -731,35 +880,6 @@ function DashboardLayout({
             </svg>
           </button>
         </div>
-        <div className="workspace-control">
-          <button
-            className="rail-item workspace-picker"
-            type="button"
-            aria-label={'Switch project. Current: ' + workspaceLabel}
-            title={workspaceLabel}
-            aria-haspopup="dialog"
-            onClick={() =>
-              dispatch({ type: 'dialog-opened', dialog: 'switch' })
-            }
-          >
-            <span className="rail-initial" aria-hidden="true">
-              {initial(account.workspace.name)}
-            </span>
-            <span className="rail-label">
-              {organization && organization.name !== account.workspace.name && (
-                <small>{organization.name}</small>
-              )}
-              {account.workspace.name}
-            </span>
-            <svg
-              className="console-icon rail-label"
-              viewBox="0 0 16 16"
-              aria-hidden="true"
-            >
-              <path d="m4 6 4 4 4-4" />
-            </svg>
-          </button>
-        </div>
         <button
           className="button secondary compact mobile-menu"
           ref={menuButton}
@@ -775,106 +895,133 @@ function DashboardLayout({
         {!visit && !demo && <ApprovalLink />}
         {/* One panel on phones; on wider screens its groups sit in the rail. */}
         <div className="rail-menu">
-          <div className="rail-tools">
-            <button
-              className="rail-item rail-search"
-              type="button"
-              aria-label="Search and quick actions"
-              aria-keyshortcuts="Meta+K Control+K"
-              title={'Search and quick actions (' + searchKeys + ')'}
-              onClick={() => dispatch({ type: 'quick-actions-opened' })}
+          <button
+            className="rail-item rail-search"
+            type="button"
+            aria-label="Search and quick actions"
+            aria-keyshortcuts="Meta+K Control+K"
+            title={'Search and quick actions (' + searchKeys + ')'}
+            onClick={() => dispatch({ type: 'quick-actions-opened' })}
+          >
+            <svg
+              className="console-icon"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
             >
-              <svg
-                className="console-icon"
-                viewBox="0 0 16 16"
-                aria-hidden="true"
-              >
-                <circle cx="7" cy="7" r="4.5" />
-                <path d="m10.5 10.5 4 4" />
-              </svg>
-              <span className="rail-label">Search</span>
-              <kbd className="rail-label">{searchKeys}</kbd>
-            </button>
-            <button
-              className="button secondary compact rail-add"
-              type="button"
-              title="Add monitoring"
-              aria-label="Add monitoring"
-              aria-haspopup="dialog"
-              onClick={() => {
-                dispatch({ type: 'monitoring-opened', step: null });
-              }}
-            >
-              <svg
-                aria-hidden="true"
-                className="console-icon"
-                viewBox="0 0 16 16"
-              >
-                <path d="M8 2v12M2 8h12" />
-              </svg>
-              <span className="rail-label">Add monitoring</span>
-            </button>
-          </div>
+              <circle cx="7" cy="7" r="4.5" />
+              <path d="m10.5 10.5 4 4" />
+            </svg>
+            <span className="rail-label">Search</span>
+            <kbd className="rail-label">{searchKeys}</kbd>
+          </button>
           <nav
             id="workspace-navigation"
             className="react-nav"
-            onClick={() => dispatch({ type: 'menu-changed', open: false })}
+            onClick={(event) => {
+              if ((event.target as Element).closest('a'))
+                dispatch({ type: 'menu-changed', open: false });
+            }}
             aria-label="Workspace"
           >
-            {available.map((key) => (
-              <a
-                key={key}
-                href={'#' + key}
-                title={sections[key].label}
-                aria-label={sections[key].label}
-                aria-current={section === key ? 'page' : undefined}
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 16 16"
-                  className="console-icon"
-                >
-                  <path d={sections[key].icon} />
-                </svg>
-                <span>{sections[key].label}</span>
-              </a>
-            ))}
-            {organization && !visit && (
-              <a
-                href="#members"
-                title="People & projects"
-                aria-label="People & projects"
-                aria-current={section === 'members' ? 'page' : undefined}
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 16 16"
-                  className="console-icon"
-                >
-                  <path d={membersIcon} />
-                </svg>
-                <span>People &amp; projects</span>
-              </a>
-            )}
+            {navGroups.map((group) => {
+              const open =
+                compact ||
+                !closedGroups.includes(group.name) ||
+                group.items.some((item) => item.current);
+              const id = 'nav-' + group.name.toLowerCase();
+              return (
+                <div key={group.name} className="nav-group">
+                  <button
+                    type="button"
+                    className="nav-group-toggle"
+                    aria-expanded={open}
+                    aria-controls={id}
+                    onClick={() =>
+                      setClosedGroups((closed) =>
+                        closed.includes(group.name)
+                          ? closed.filter((name) => name !== group.name)
+                          : [...closed, group.name],
+                      )
+                    }
+                  >
+                    {group.name}
+                    <svg
+                      className="console-icon"
+                      viewBox="0 0 16 16"
+                      aria-hidden="true"
+                    >
+                      <path d={open ? 'm4 6 4 4 4-4' : 'm6 4 4 4-4 4'} />
+                    </svg>
+                  </button>
+                  {open && (
+                    <div id={id} className="grid gap-[2px]">
+                      {group.items.map((item) => (
+                        <a
+                          key={item.label}
+                          href={item.href}
+                          title={item.label}
+                          aria-label={item.label}
+                          aria-current={item.current ? 'page' : undefined}
+                        >
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 16 16"
+                            className="console-icon"
+                          >
+                            <path d={item.icon} />
+                          </svg>
+                          <span>{item.label}</span>
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </nav>
           <div className="react-rail-actions">
+            {profile && !compact && profilePanel}
+            <div className="rail-theme">
+              <ThemeSwitch />
+            </div>
             <button
               className="rail-item rail-account"
               type="button"
-              aria-haspopup="dialog"
-              aria-label={'Account: ' + account.user.name}
-              title={account.user.name}
-              onClick={() =>
-                dispatch({ type: 'dialog-opened', dialog: 'account' })
+              aria-expanded={profile && !compact}
+              aria-controls="profile-panel"
+              aria-label={
+                'Profile and workspaces: ' +
+                account.user.name +
+                ', ' +
+                workspaceLabel
               }
+              title={workspaceLabel}
+              onClick={() => {
+                if (compact) {
+                  toggleCompact();
+                  setProfile(true);
+                } else setProfile(!profile);
+              }}
             >
               <span className="rail-initial" aria-hidden="true">
-                {initial(account.user.name)}
+                {initial(account.workspace.name)}
               </span>
               <span className="rail-label">
-                {account.user.name}
-                {account.user.handle && <small>@{account.user.handle}</small>}
+                {account.workspace.name}
+                <small>
+                  {organization && organization.name !== account.workspace.name
+                    ? organization.name + ' · '
+                    : ''}
+                  {account.user.name}
+                </small>
               </span>
+              <svg
+                className="console-icon rail-label"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <path d="m4 10 4-4 4 4" />
+              </svg>
             </button>
           </div>
         </div>
@@ -919,7 +1066,7 @@ function DashboardLayout({
                 dispatch({
                   type: 'notice-changed',
                   message: failed
-                    ? 'API down. Check Alerts and Status Pages.'
+                    ? 'API down. Check Alerts and Status pages.'
                     : 'API restored. The incident is resolved.',
                 });
                 refresh();
@@ -972,7 +1119,7 @@ function DashboardLayout({
           ) : (
             <p role="alert">
               {visit
-                ? 'People & projects needs a direct session.'
+                ? 'Organization needs a direct session.'
                 : 'This project isn’t part of a workspace yet.'}
             </p>
           )
@@ -1092,126 +1239,6 @@ function DashboardLayout({
           <Passkeys request={request} backup={dialog === 'backup'} />
         </Modal>
       )}
-      {dialog === 'account' && (
-        <Modal
-          title="Account"
-          close={() => dispatch({ type: 'dialog-closed' })}
-        >
-          {tools}
-        </Modal>
-      )}
-      {dialog === 'switch' && (
-        <Modal
-          title="Switch project"
-          close={() => dispatch({ type: 'dialog-closed' })}
-        >
-          <section className="rail-menu-body" aria-label="Projects">
-            <h3
-              tabIndex={-1}
-              ref={menuHeading}
-              className="[overflow-wrap:anywhere]"
-            >
-              {organizations.length ? 'Workspaces and projects' : 'Projects'}
-            </h3>
-            {projectGroups.map(({ org, projects }) => (
-              <div key={org?.slug ?? 'projects'} className="grid gap-2">
-                {org && (
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h4 className="m-0 min-w-0 [overflow-wrap:anywhere]">
-                      {org.name}{' '}
-                      <small className="text-muted font-[400]">
-                        · {roleNames[org.role]}
-                      </small>
-                    </h4>
-                    {org.slug === organization?.slug &&
-                      workspaceActions(org.role).manageProjects &&
-                      !demo &&
-                      !visit && (
-                        <button
-                          type="button"
-                          className="button quiet compact"
-                          onClick={() =>
-                            dispatch({
-                              type: 'dialog-opened',
-                              dialog: 'new-project',
-                            })
-                          }
-                        >
-                          New project
-                        </button>
-                      )}
-                  </div>
-                )}
-                {projects.length === 0 && (
-                  <p className="hint m-0">
-                    No projects chosen for you yet. Ask an owner or admin.
-                  </p>
-                )}
-                {projects.map((item) => (
-                  <button
-                    key={item.slug}
-                    className="button secondary"
-                    aria-current={
-                      item.slug === account.workspace.slug ? 'true' : undefined
-                    }
-                    disabled={Boolean(
-                      demo || visit || item.slug === account.workspace.slug,
-                    )}
-                    onClick={() =>
-                      void accountAction('/workspace/select', {
-                        slug: item.slug,
-                      })
-                    }
-                  >
-                    {item.name}
-                    {item.slug === account.workspace.slug && ' · Open now'}
-                    {account.workspaces.some(
-                      (other) =>
-                        other.name === item.name && other.slug !== item.slug,
-                    ) && <small> · {item.slug}</small>}
-                  </button>
-                ))}
-              </div>
-            ))}
-            {organizations.length > 0 && !demo && !visit && (
-              <div className="grid gap-1 pt-2 border-t border-line">
-                <button
-                  type="button"
-                  className="button secondary compact justify-self-start"
-                  disabled={!canCreateWorkspace(organizations)}
-                  onClick={() =>
-                    dispatch({ type: 'dialog-opened', dialog: 'new-workspace' })
-                  }
-                >
-                  New workspace
-                </button>
-                <small className="text-muted">
-                  {canCreateWorkspace(organizations)
-                    ? 'For a separate team or client. You can own ' +
-                      ownedWorkspaceLimit +
-                      '.'
-                    : 'You own ' +
-                      ownedWorkspaceLimit +
-                      ' workspaces, the most allowed. Leave one or make someone else its owner first.'}
-                </small>
-              </div>
-            )}
-          </section>
-          {!demo && !visit && (
-            <details>
-              <summary>Advanced</summary>
-              <button
-                className="button quiet compact"
-                onClick={() =>
-                  dispatch({ type: 'dialog-opened', dialog: 'link' })
-                }
-              >
-                Claim a project with a legacy key
-              </button>
-            </details>
-          )}
-        </Modal>
-      )}
       {dialog === 'new-project' && organization && (
         <Modal
           title="New project"
@@ -1220,7 +1247,7 @@ function DashboardLayout({
           <p>
             A project has its own monitors, servers, alerts and status page.
             Every owner and admin of {organization.name} can open it; choose
-            which members can under People &amp; projects.
+            which members can under Organization.
           </p>
           <ActionForm
             label="Create project"

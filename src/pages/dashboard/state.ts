@@ -8,8 +8,6 @@ export type DashboardSection = FeatureSection | 'members';
 type Dialog =
   | 'link'
   | 'quick'
-  | 'switch'
-  | 'account'
   | 'passkeys'
   | 'backup'
   | 'demo'
@@ -24,7 +22,11 @@ type Command = {
   target: string | null;
 };
 
-type Route = { section: DashboardSection; github: boolean };
+type Route = {
+  section: DashboardSection;
+  github: boolean;
+  heartbeats: boolean;
+};
 export type DashboardState = Route & {
   revision: number;
   dialog: Dialog | null;
@@ -72,6 +74,7 @@ export function dashboardReducer(
         ...state,
         section: action.section,
         github: action.github,
+        heartbeats: action.heartbeats,
         menu: false,
       };
     case 'refreshed':

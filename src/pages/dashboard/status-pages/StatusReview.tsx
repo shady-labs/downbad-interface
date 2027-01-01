@@ -333,7 +333,7 @@ export function StatusReview(props: Props) {
         </button>
       ) : (
         <button className="link-inline" onClick={close}>
-          ← Back to Status Pages
+          ← Back to Status pages
         </button>
       )}
       <Heading title={title} description={page.path} />
@@ -355,7 +355,7 @@ export function StatusReview(props: Props) {
             </ActionForm>
           ) : (
             <button className="button secondary" onClick={close}>
-              Return to Status Pages
+              Return to Status pages
             </button>
           )}
         </section>

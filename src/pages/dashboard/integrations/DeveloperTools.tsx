@@ -228,7 +228,7 @@ export function MCP({
               Show {client} setup
             </button>
             <a className="button quiet" href="#infrastructure">
-              View infrastructure
+              View servers
             </a>
           </div>
         ) : (

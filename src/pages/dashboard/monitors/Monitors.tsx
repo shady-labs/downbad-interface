@@ -3,6 +3,7 @@ import { ObservedAt } from '../../../components/ObservedAt.tsx';
 import {
   consumeProposal,
   createRoute,
+  isHeartbeatsRoute,
   describeMonitor,
   checkLocationLabel,
   isManagedRegion,
@@ -956,14 +957,18 @@ export default function Monitors({
     } else if (mode?.kind === 'heartbeat') leave(monitorRoute(mode.id));
     else setMode(undefined);
   };
+  // The sidebar's Heartbeats entry opens this section for scheduled jobs only.
+  const [heartbeats] = useState(() => isHeartbeatsRoute(location.hash));
   const monitors = useMemo(
     () =>
-      [...(data?.items ?? [])].sort(
-        (a, b) =>
-          listRank(checkState(a)) - listRank(checkState(b)) ||
-          a.name.localeCompare(b.name),
-      ),
-    [data],
+      (data?.items ?? [])
+        .filter((m) => !heartbeats || m.type === 'heartbeat')
+        .sort(
+          (a, b) =>
+            listRank(checkState(a)) - listRank(checkState(b)) ||
+            a.name.localeCompare(b.name),
+        ),
+    [data, heartbeats],
   );
   const [filter, setFilter] = useState('all');
   const counts = monitors.reduce<Record<string, number>>((all, m) => {
@@ -1316,7 +1321,7 @@ export default function Monitors({
         <>
           {(!data || !!monitors.length) && (
             <Heading
-              title="Monitors"
+              title={heartbeats ? 'Heartbeats' : 'Monitors'}
               description={
                 !data
                   ? error
@@ -1330,10 +1335,12 @@ export default function Monitors({
                 id="new-monitor"
                 onClick={() => {
                   trigger.current = 'new-monitor';
-                  location.hash = createRoute();
+                  location.hash = heartbeats
+                    ? createRoute() + '&type=heartbeat'
+                    : createRoute();
                 }}
               >
-                New monitor
+                {heartbeats ? 'New heartbeat' : 'New monitor'}
               </button>
             </Heading>
           )}

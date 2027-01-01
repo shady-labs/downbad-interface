@@ -271,6 +271,18 @@ Build first (`node scripts/build.ts`) when the test reads built assets.
   partial issues and epics open until their full scope is verified. Never put
   private project data in public updates.
 
+## Current work · Sidebar groups · 1 Jan 2027
+
+The sidebar lists pages in collapsible groups: Incidents, Telemetry and
+Settings. Logs and an Errors group are added once the API collects them.
+Heartbeats is the Monitors section at `#monitors?kind=heartbeat`; Servers is
+`#infrastructure`, and its route keeps its name. Only search opens a dialog. The
+theme switch stays visible, and the profile row opens an inline panel with
+workspaces, projects, invitations, account links and sign out. The frosted
+search is the one glass surface: it stays put while rows scroll beneath it.
+Notifications, toasts, command palette icons and a fuller organization page are
+the next changes. No API change. Rollback: revert the PR.
+
 ## Current work · Workspaces and projects · 1 Jan 2027
 
 Part of

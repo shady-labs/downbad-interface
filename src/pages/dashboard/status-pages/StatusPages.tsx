@@ -139,7 +139,7 @@ export default function StatusPages({
   return (
     <>
       <Heading
-        title="Status Pages"
+        title="Status pages"
         description="Services and incidents your visitors see."
       >
         {/* One primary: a page needs a service before an incident means much. */}

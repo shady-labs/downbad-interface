@@ -262,7 +262,7 @@ export default function Infrastructure({
   return (
     <>
       <Heading
-        title="Infrastructure"
+        title="Servers"
         description={
           servers.length
             ? servers.length +

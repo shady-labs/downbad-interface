@@ -59,7 +59,7 @@ function FindServer({ api, name }: { api: Request; name: string }) {
         data ? '/app#infrastructure?server=' + data.id : '/app#infrastructure'
       }
     >
-      {data ? 'View existing server · ' + data.name : 'View infrastructure'}
+      {data ? 'View existing server · ' + data.name : 'View servers'}
     </a>
   );
 }
@@ -314,15 +314,15 @@ function Review({
         {lastStage && <p>Last update · {lastStage}</p>}
         <p role="alert">
           {stage
-            ? 'Check this machine in Infrastructure. Restart setup only if the registration expired before it was claimed.'
-            : 'Check Infrastructure in the selected project before retrying on the intended host. An existing URL check alone does not confirm installation.'}
+            ? 'Check this machine in Servers. Restart setup only if the registration expired before it was claimed.'
+            : 'Check Servers in the selected project before retrying on the intended host. An existing URL check alone does not confirm installation.'}
         </p>
         <div className="actions">
           {data?.name && !data.serverId ? (
             <FindServer api={api} name={data.name} />
           ) : (
             <a className="button secondary" href={destination}>
-              View infrastructure
+              View servers
             </a>
           )}
           {!expired && (
@@ -343,8 +343,8 @@ function Review({
           {account.workspace.name}.
         </p>
         <p role="alert">
-          Check for an existing server with this machine name in Infrastructure.
-          If registered, check its service and keep the existing history.
+          Check for an existing server with this machine name in Servers. If
+          registered, check its service and keep the existing history.
         </p>
         {data.name && <FindServer api={api} name={data.name} />}
       </>
@@ -435,7 +435,7 @@ function Review({
           Keep the installer open until the first report arrives. If
           interrupted, check the existing server before starting again.
         </p>
-        <a href={destination}>Check Infrastructure</a>
+        <a href={destination}>Check Servers</a>
       </>
     );
   return (

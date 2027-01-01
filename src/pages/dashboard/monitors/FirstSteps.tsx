@@ -86,7 +86,7 @@ function StartHere({
         <button className="button secondary" onClick={refresh}>
           Retry
         </button>{' '}
-        <a href="#infrastructure">View Infrastructure</a>
+        <a href="#infrastructure">View Servers</a>
       </p>
     );
   if (!data) return <p role="status">Checking existing servers…</p>;

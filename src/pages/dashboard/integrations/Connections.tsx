@@ -228,11 +228,11 @@ export function Consent({
           <p>
             Approve one installation. The agent will send CPU, memory, disk,
             network and system details to this private project until you remove
-            the server in Infrastructure.
+            the server in Servers.
           </p>
           <p>
             New agents install signed stable updates automatically. Change this
-            in Infrastructure → Agent updates.
+            in Servers → Agent updates.
           </p>
           <p>
             This gives the installer no project read access or MCP key. Check

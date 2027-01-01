@@ -103,7 +103,7 @@ export default function Members({
     return (
       <>
         <Heading
-          title="People & projects"
+          title="Organization"
           description="Who can open each project in this workspace"
         />
         {error ? (
@@ -122,7 +122,7 @@ export default function Members({
   return (
     <div ref={page} tabIndex={-1} className="outline-none">
       <Heading
-        title="People & projects"
+        title="Organization"
         description={
           view.name +
           ' · You are ' +

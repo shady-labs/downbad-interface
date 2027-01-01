@@ -1082,7 +1082,7 @@ test('PC setup hands enrollment to the user without granting browser control', a
     ?.split('## Install on the confirmed host')[0];
   assert.ok(pc);
   for (const phrase of [
-    'open [Infrastructure]',
+    'open [Servers]',
     'Add server → This computer → Install manually',
     'Get install command',
     'administrator PowerShell',

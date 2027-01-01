@@ -14,7 +14,7 @@ export function Documentation() {
         <a href={'/demo'}>{'Try the demo without an account'}</a>
         {'. Choose '}
         <strong>{'Simulate outage'}</strong>
-        {', check Alerts and Status Pages, then choose '}
+        {', check Alerts and Status pages, then choose '}
         <strong>{'Restore API'}</strong>
         {
           '. The demo uses sample data and sends no requests to your endpoints. Reload to reset your changes.'
@@ -50,7 +50,7 @@ export function Documentation() {
           }
           <strong>{'Sign in'}</strong>
           {
-            ' with that passkey. You can also enter your email under Or use your email on either tab: pninefive sends a one-time link that works for 15 minutes. A new address gets a link to create an account; an address you’ve added signs you in. Continue with GitHub signs in the account that connected it, or creates a new one; connect GitHub to an existing account under Passkeys & email. Choose Workspace & account to switch projects or see who is in your organization. Advanced → Claim a legacy workspace needs the original key to an unclaimed workspace or one you already own.'
+            ' with that passkey. You can also enter your email under Or use your email on either tab: pninefive sends a one-time link that works for 15 minutes. A new address gets a link to create an account; an address you’ve added signs you in. Continue with GitHub signs in the account that connected it, or creates a new one; connect GitHub to an existing account under Passkeys & email. Open your profile at the bottom of the sidebar to switch workspaces and projects, invite people or sign out. Claim a legacy project there needs the original key to an unclaimed project or one you already own.'
           }
         </p>
         <p>
@@ -93,7 +93,7 @@ export function Documentation() {
           {' or '}
           <kbd>{'Ctrl K'}</kbd>
           {
-            ' to find an action. On mobile, open Menu → Quick actions. Use Account to switch between Light and Graphite.'
+            ' to find an action. On mobile, open Menu → Search. The theme switch sits at the bottom of the sidebar.'
           }
         </p>
       </section>
@@ -104,8 +104,8 @@ export function Documentation() {
           monitors, servers, alerts, status page, keys and assistant grants.
           Every account starts with its own workspace. You can belong to other
           workspaces by invitation and own up to 5; a workspace holds up to 10
-          projects. Use the switcher at the top of the sidebar to move between
-          workspaces and projects.
+          projects. Open your profile at the bottom of the sidebar to move
+          between workspaces and projects.
         </p>
         <ul>
           <li>
@@ -122,15 +122,15 @@ export function Documentation() {
         </ul>
         <h3 id="team-projects">Add a project or workspace</h3>
         <p>
-          Owners and admins choose New project in the switcher or under People
-          &amp; projects. Every owner and admin opens it right away; members get
-          it once someone adds it to their projects. Choose New workspace in the
-          switcher for a separate team or client: you become its owner and it
-          starts with one project.
+          Owners and admins choose New project in the profile menu or under
+          Settings → Organization. Every owner and admin opens it right away;
+          members get it once someone adds it to their projects. Choose New
+          workspace in the profile menu for a separate team or client: you
+          become its owner and it starts with one project.
         </p>
         <h3 id="team-invite">Invite someone</h3>
         <p>
-          Open People &amp; projects in the sidebar, then Invite. Enter their
+          Open Settings → Organization in the sidebar, then Invite. Enter their
           email and choose Admin for full access or Member for chosen projects.
           pninefive shows the link once and also emails it when email is
           available. Each link works once and expires in 7 days. Nothing is
@@ -154,9 +154,9 @@ export function Documentation() {
           Monitors, servers, alerts and history stay. Membership never
           subscribes anyone to alert emails: recipients are managed separately
           under Alerts. Only the person who granted an assistant can approve its
-          proposals. History under People &amp; projects lists the last 90 days
-          of invitations, removals, role, project and name changes for owners
-          and admins.
+          proposals. History under Organization lists the last 90 days of
+          invitations, removals, role, project and name changes for owners and
+          admins.
         </p>
       </section>
       <section id="github">
@@ -388,7 +388,7 @@ export function Documentation() {
           endpoint needs attention even when the server reports normally.
         </p>
         <p>
-          <strong>Already reporting?</strong> Infrastructure shows Device uptime
+          <strong>Already reporting?</strong> Servers shows Device uptime
           automatically from agent reports. You only need an extra monitor to
           check a service from outside. Open your server and choose{' '}
           <strong>Add uptime check</strong>.
@@ -431,15 +431,15 @@ export function Documentation() {
         </p>
         <p>
           <strong>Only seeing a monitor?</strong> Check the workspace, hostname
-          and first received report in Infrastructure. A successful URL check
-          does not verify the host agent. If the service already runs, check its
+          and first received report in Servers. A successful URL check does not
+          verify the host agent. If the service already runs, check its
           reporting status before retrying. Keep enrollment links and codes
           private.
         </p>
         <p>
           New installations with agent v1.4.0 or later schedule signed stable
           updates by default. Already connected? Choose your machine in{' '}
-          <a href="/app#infrastructure">Infrastructure</a> and open{' '}
+          <a href="/app#infrastructure">Servers</a> and open{' '}
           <strong>Agent updates</strong> instead of adding a second server.
         </p>
         <p>
@@ -483,13 +483,13 @@ export function Documentation() {
           own terminal. Press C to copy in an interactive Windows console. Older
           installers including v1.2.1 always require a code. Never share it in
           chat. If there is no code, cancel and retry in a private interactive
-          terminal after checking Infrastructure.
+          terminal after checking Servers.
         </p>
         <p>
           Wait for the first report. If interrupted, check the existing server
-          in Infrastructure. For an expired unused setup, review the restart,
-          clear that enrollment and start again. For a registered machine, check
-          the service instead of adding a second server. The agent keeps running
+          in Servers. For an expired unused setup, review the restart, clear
+          that enrollment and start again. For a registered machine, check the
+          service instead of adding a second server. The agent keeps running
           when you close the browser or assistant. Machine setup grants no
           assistant access. For assistant access, separately authorize a tool
           under <a href="/app#developers?mcp">Integrations → Assistants</a>.
@@ -497,33 +497,33 @@ export function Documentation() {
         <p>
           The installer connects one machine, starts the agent and verifies its
           first report. No MCP, CLI login or developer key is required. If
-          confirmation is pending, check Infrastructure before retrying. Remove
-          the server there to revoke reporting access. For custom private checks
-          or Docker discovery use manual setup.
+          confirmation is pending, check Servers before retrying. Remove the
+          server there to revoke reporting access. For custom private checks or
+          Docker discovery use manual setup.
         </p>
         <h3 id="manual-setup">Manual setup</h3>
         <p>
           Choose <a href="/#ai">Dashboard → Computer or server</a> to open
-          Infrastructure. You control the browser and run the command yourself.
-          Keep it out of chat. On Windows, confirm{' '}
-          <strong>pninefive Agent</strong> is running in Services and look for a
-          fresh report under this PC in Infrastructure. If interrupted, check
-          for an existing server before trying again.
+          Servers. You control the browser and run the command yourself. Keep it
+          out of chat. On Windows, confirm <strong>pninefive Agent</strong> is
+          running in Services and look for a fresh report under this PC in
+          Servers. If interrupted, check for an existing server before trying
+          again.
         </p>
         <p>
-          In <a href="/app#infrastructure">Infrastructure → Add server</a>,
-          choose the target, then <strong>Install manually</strong>. Select the
-          operating system of the machine you want to monitor and give it a
-          name. You can add <a href="#private">private checks</a> on any
-          platform and enable Docker discovery on Linux or macOS. Choose{' '}
+          In <a href="/app#infrastructure">Servers → Add server</a>, choose the
+          target, then <strong>Install manually</strong>. Select the operating
+          system of the machine you want to monitor and give it a name. You can
+          add <a href="#private">private checks</a> on any platform and enable
+          Docker discovery on Linux or macOS. Choose{' '}
           <strong>Get install command</strong> to continue.
         </p>
         <p>
           Copy the entire command into the matching terminal on that machine.
           Treat the command as a password. It works once for 15 minutes. If it
-          expires before registration, review the expired setup in
-          Infrastructure. Clear only the unused entry, then add the machine
-          again. All agents use outbound HTTPS.
+          expires before registration, review the expired setup in Servers.
+          Clear only the unused entry, then add the machine again. All agents
+          use outbound HTTPS.
         </p>
         <nav aria-label="Agent maintenance">
           <a href="#agent-windows">Windows</a>
@@ -593,8 +593,7 @@ export function Documentation() {
             {'& "$env:LOCALAPPDATA\\DownBadAgent\\downbad-agent.exe" uninstall'}
           </code>{' '}
           from the original Windows account, then create a new Windows install
-          command. Keep the old Infrastructure entry if you still need its
-          history.
+          command. Keep the old Servers entry if you still need its history.
         </p>
         <h3 id="agent-macos">macOS · Terminal</h3>
         <p>
@@ -618,8 +617,8 @@ export function Documentation() {
           . Keep <code>agent.json</code> private. If login setup fails after
           enrollment, run the installed agent with <code>start</code> to retry.
           The host can appear offline when asleep or signed out. After
-          uninstalling either desktop agent, remove the server from
-          Infrastructure to revoke its reporting token and delete its history.
+          uninstalling either desktop agent, remove the server from Servers to
+          revoke its reporting token and delete its history.
         </p>
         <h3 id="agent-linux">Linux · Shell</h3>
         <p>
@@ -664,20 +663,20 @@ export function Documentation() {
           <code>{'1 1Gbps eth0\n2 - Wi-Fi'}</code>
         </pre>
         <p>
-          Open <strong>Infrastructure → Network interfaces</strong> after two
-          fresh reports. Each direction shows its own percentage of configured
-          speed. Unknown capacity shows traffic only. After a reset, wait for
-          another reading. If a slot stays missing, check its local name and
-          file permissions. If the whole section is absent, check the agent
-          version and configuration.
+          Open <strong>Servers → Network interfaces</strong> after two fresh
+          reports. Each direction shows its own percentage of configured speed.
+          Unknown capacity shows traffic only. After a reset, wait for another
+          reading. If a slot stays missing, check its local name and file
+          permissions. If the whole section is absent, check the agent version
+          and configuration.
         </p>
         <h3 id="agent-updates">Agent updates</h3>
         <p>
           <strong>Existing installations.</strong> Keep the agent running.
-          Choose its OS and copy the Enable updates command from Infrastructure
-          → Agent updates. Run once in administrator PowerShell, in Terminal as
-          the signed-in macOS user, or in a Linux shell as the owner of the
-          local Docker installation with user systemd or cron. For custom Linux
+          Choose its OS and copy the Enable updates command from Servers → Agent
+          updates. Run once in administrator PowerShell, in Terminal as the
+          signed-in macOS user, or in a Linux shell as the owner of the local
+          Docker installation with user systemd or cron. For custom Linux
           services, select native systemd only as root for{' '}
           <code>downbad-agent.service</code> running the root-owned{' '}
           <code>/opt/downbad-agent/overline-agent</code> in mode{' '}
@@ -725,7 +724,7 @@ export function Documentation() {
         </p>
         <p>
           {
-            'Return to Infrastructure and select the server. Blocks shows the last 24 reports. CPU, RAM and disk turn purple at 70% and coral at 90%. Yellow means normal. These colors do not change alert settings. Aggregate network rates stay gray. The Network interfaces panel shows utilization only for links with a configured speed. Switch to Line or select a window up to 90 days. Your browser remembers the chart style. Historical stacks show averages and peak severity. Infrastructure checks for new reports every five seconds while visible and retains the last 60 reports, normally 30 minutes. Check CPU, RAM, disk usage, and inbound and outbound network traffic. Network totals include virtual interfaces, so bridged traffic can be counted twice.'
+            'Return to Servers and select the server. Blocks shows the last 24 reports. CPU, RAM and disk turn purple at 70% and coral at 90%. Yellow means normal. These colors do not change alert settings. Aggregate network rates stay gray. The Network interfaces panel shows utilization only for links with a configured speed. Switch to Line or select a window up to 90 days. Your browser remembers the chart style. Historical stacks show averages and peak severity. Servers checks for new reports every five seconds while visible and retains the last 60 reports, normally 30 minutes. Check CPU, RAM, disk usage, and inbound and outbound network traffic. Network totals include virtual interfaces, so bridged traffic can be counted twice.'
           }
         </p>
         <h3>{'Read the server state'}</h3>
@@ -781,11 +780,11 @@ export function Documentation() {
         <h2>Show server stats on your website</h2>
         <p>
           A widget shows one server’s CPU, memory, disk or network readings on
-          your own site and refreshes about every 30 seconds. Open
-          Infrastructure, select the server and choose <strong>Embed</strong>,
-          then <strong>New widget</strong>. Pick the readings, a time range of
-          1h, 24h or 7 days, the name shown on the widget and the sites allowed
-          to show it. The preview uses the server’s latest reports. Create the
+          your own site and refreshes about every 30 seconds. Open Servers,
+          select the server and choose <strong>Embed</strong>, then{' '}
+          <strong>New widget</strong>. Pick the readings, a time range of 1h,
+          24h or 7 days, the name shown on the widget and the sites allowed to
+          show it. The preview uses the server’s latest reports. Create the
           widget, choose Graphite or Light and paste the{' '}
           <code>&lt;iframe&gt;</code> code into your page.
         </p>
@@ -820,7 +819,7 @@ export function Documentation() {
         <h2>{'Monitor Docker and private services'}</h2>
         <p>
           {'Open '}
-          <a href={'/app#infrastructure'}>{'Infrastructure → Add server'}</a>
+          <a href={'/app#infrastructure'}>{'Servers → Add server'}</a>
           {
             ' to get the current one-line installer. To replace the original metrics-only Docker setup, follow the '
           }
@@ -1013,7 +1012,7 @@ export function Documentation() {
         </p>
         <ol>
           <li>
-            Open <a href="/app#status">Status Pages</a> and choose{' '}
+            Open <a href="/app#status">Status pages</a> and choose{' '}
             <strong>Add service</strong>. Use an existing monitor for automatic
             updates or <strong>Set status manually</strong> for a standalone
             service.
