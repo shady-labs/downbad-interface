@@ -33,6 +33,10 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- Demo: the banner drops its outline, and its sign-up link is a tertiary Create
+  account, matching the Options dialog and the sign-in page. The outage notice
+  with View alerts and View incident sits in a teal notice with space above the
+  page title instead of touching it.
 - Delhi guide: loads the shared theme, so Night is plum and Light is paper
   instead of neutral grey. Eyebrows drop uppercase, the two hero links have room
   between them, and the hero names macOS alongside Windows and Linux.

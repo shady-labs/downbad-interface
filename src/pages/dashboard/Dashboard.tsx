@@ -49,6 +49,7 @@ import {
 } from '../../ui/shadcn/dropdown-menu.tsx';
 import { CheckIcon } from '../../ui/shadcn/icons.tsx';
 import type { ThemeChoice } from '../../shared/theme.ts';
+import { Alert } from '../../ui/shadcn/alert.tsx';
 import { Button } from '../../ui/shadcn/button.tsx';
 import {
   Collapsible,
@@ -1337,8 +1338,8 @@ function DashboardLayout({
             >
               Options
             </Button>
-            <Button asChild variant="secondary" size="sm">
-              <a href="/app?signup">Create a workspace</a>
+            <Button asChild variant="tertiary" size="sm">
+              <a href="/app?signup">Create account</a>
             </Button>
             <Button
               variant="secondary"
@@ -1359,20 +1360,22 @@ function DashboardLayout({
           </section>
         )}
         {notice && (
-          <p role="status">
-            {notice}{' '}
-            {demo?.outageLinks && (
-              <>
-                <a className="link-inline" href={demo.outageLinks.alerts}>
-                  View alerts
-                </a>{' '}
-                ·{' '}
-                <a className="link-inline" href={demo.outageLinks.incident}>
-                  View incident
-                </a>
-              </>
-            )}
-          </p>
+          <Alert variant="info" role="status" className="mb-4">
+            <p className="col-start-2 m-0">
+              {notice}{' '}
+              {demo?.outageLinks && (
+                <>
+                  <a className="link-inline" href={demo.outageLinks.alerts}>
+                    View alerts
+                  </a>{' '}
+                  ·{' '}
+                  <a className="link-inline" href={demo.outageLinks.incident}>
+                    View incident
+                  </a>
+                </>
+              )}
+            </p>
+          </Alert>
         )}
         {inSettings ? (
           <div className="settings-layout">
