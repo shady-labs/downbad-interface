@@ -1036,6 +1036,21 @@
   align-items: start;
   gap: clamp(1.25rem, 3vw, 2.5rem);
 }
+/* Beside the settings list the page is narrower. When it can't hold the
+   title and its actions on one line, the actions move below the title
+   together instead of splitting a word or each other. */
+.settings-layout > :last-child {
+  container-type: inline-size;
+}
+@container (max-width: 44rem) {
+  .settings-layout .page-title {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .settings-layout .page-title > :first-child {
+    flex: 1 1 100%;
+  }
+}
 .settings-nav {
   position: sticky;
   top: 0;
@@ -1095,36 +1110,55 @@
   }
 }
 
-/* Paper grain over the rail's plum: a 256px gray tile of fine random grain
-   and faint fibre-sized mottling (grain.png). Soft-light blending only
-   lightens and darkens the plum, so the hue never changes; --rail-grain sets
-   how strongly it reads in each theme. */
-.react-dashboard > .rail {
+/* Paper grain on the rail and on cards: a 256px gray tile of fine random
+   grain with faint fibre-sized mottling (grain.png), on a layer behind the
+   contents. In Night, soft light only lightens and darkens the plum, so the
+   hue holds. In Light, the grain is screened onto the signal yellow and
+   multiplied onto the paper, so its specks read as fine yellow fibres.
+   Cards carry it more faintly than the rail so readings stay clear. */
+.react-dashboard > .rail,
+.react-dashboard .card {
   isolation: isolate;
-  --rail-grain: 0.45;
+  --grain: 0.45;
+}
+.react-dashboard .card {
+  position: relative;
+  --grain: 0.28;
 }
 [data-theme='light'] .react-dashboard > .rail {
-  --rail-grain: 0.7;
+  --grain: 0.3;
 }
-.react-dashboard > .rail::before {
+[data-theme='light'] .react-dashboard .card {
+  --grain: 0.16;
+}
+.react-dashboard > .rail::before,
+.react-dashboard .card::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: var(--rail-grain);
+  opacity: var(--grain);
   mix-blend-mode: soft-light;
   background: url('./grain.png') 0 0 / 256px 256px;
   image-rendering: pixelated;
 }
+[data-theme='light'] .react-dashboard > .rail::before,
+[data-theme='light'] .react-dashboard .card::before {
+  mix-blend-mode: multiply;
+  background-color: var(--action-fill);
+  background-blend-mode: screen;
+}
 /* On dense screens each grain is one device pixel. */
 @media (min-resolution: 2dppx) {
-  .react-dashboard > .rail::before {
+  .react-dashboard > .rail::before,
+  .react-dashboard .card::before {
     background-size: 128px 128px;
   }
 }
 @media (forced-colors: active) {
-  .react-dashboard > .rail::before {
+  .react-dashboard > .rail::before,
+  .react-dashboard .card::before {
     display: none;
   }
 }

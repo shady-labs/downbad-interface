@@ -119,8 +119,8 @@ before and after a change that touches loading; do not guess.
   page styles or repeated declarations.
 - Keep the cartridge palette: plum-tinted Night (`graphite`) and paper Light,
   never pure black or neutral grey. Backgrounds carry only the faint whisper
-  dots; the sign-in console keeps its grid and the dashboard sidebar a fine
-  pixel grain (`grain.png`). Preserve Geist Mono, pixel artwork and
+  dots; the sign-in console keeps its grid and dashboard sidebar and cards a
+  fine paper grain (`grain.png`). Preserve Geist Mono, pixel artwork and
   yellow/purple/coral signal colors. Pair color with text. Missing readings stay
   blank.
 - Give each screen a clear task and next action. Remove repeated instructions,
@@ -283,8 +283,9 @@ row above the profile: a page with its own short list of Account (sign-in,
 times, the rare legacy claim), Organization (`#members`) and Integrations
 (`#developers`). The profile row only switches projects and workspaces and links
 Documentation, God Mode and sign out; a small sun/moon icon at its end switches
-theme. The sidebar carries a fine pixel grain from a 64px tile, drawn behind its
-contents. The ⌘ in the search keycap is drawn at the K's cap height. The frosted
+theme. The sidebar and cards carry a fine random paper grain from a 256px grey
+tile behind their contents: soft light in Night, yellow fibres in Light, fainter
+on cards. The ⌘ in the search keycap is drawn at the K's cap height. The frosted
 search is the one glass surface. The rail never scrolls or shows a scrollbar:
 only the page list scrolls when the window is short, with a fade at the cut
 edge. It is 16.5rem wide and can be dragged between 14rem and 24rem (arrow keys
@@ -539,7 +540,7 @@ Rollback: revert this PR; GitHub sessions keep working until they expire.
 | `src/ui/shadcn/input.tsx`                      | Input, Textarea, checkbox and NativeSelect fields                | Native fields with one inset style for every signed-in form                  |
 | `src/components/AccessState.tsx`               | Signed-in access failure screen with a way back to sign-in       | Dashboard, setup and God Mode share it; feedback.tsx stays free of Button    |
 | `src/pages/dashboard/Settings.tsx`             | Account settings: sign-in, times and the legacy project claim    | Lazy section at `#settings`; no existing section owns your own account       |
-| `src/pages/dashboard/grain.png`                | 256px random paper grain tile for the sidebar                    | Runtime artwork; CSP blocks `data:` images, so it ships as a hashed file     |
+| `src/pages/dashboard/grain.png`                | 256px random paper grain tile for the sidebar and cards          | Runtime artwork; CSP blocks `data:` images, so it ships as a hashed file     |
 | `src/assets/pninefive.svg`                     | Tab icon and status-page mark: the short p95 wordmark            | `down-bad.svg` keeps its fixed URL for mail clients and other sites          |
 
 ## Current work · Linux signed probe updates · 30 Dec 2026
