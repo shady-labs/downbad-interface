@@ -50,7 +50,7 @@ export function Documentation() {
           }
           <strong>{'Sign in'}</strong>
           {
-            ' with that passkey. Choose Workspace & account to switch projects or see who is in your organization. Advanced → Claim a legacy workspace needs the original key to an unclaimed workspace or one you already own.'
+            ' with that passkey. You can also enter your email under Or use your email on either tab: pninefive sends a one-time link that works for 15 minutes. A new address gets a link to create an account; an address you’ve added signs you in. Choose Workspace & account to switch projects or see who is in your organization. Advanced → Claim a legacy workspace needs the original key to an unclaimed workspace or one you already own.'
           }
         </p>
         <p>
@@ -67,19 +67,25 @@ export function Documentation() {
           choose “Try my old passkey on this page”.
         </p>
         <p>
-          To finish later, open Workspace &amp; account → Passkeys → Add backup
-          passkey. Choose to verify with your old passkey in a separate window,
-          then save a key for pninefive.xyz. Your device or password manager
-          stores it. There is no password or email reset if all passkeys are
-          lost.
+          To finish later, open Workspace &amp; account → Passkeys &amp; email →
+          Add backup passkey. Choose to verify with your old passkey in a
+          separate window, then save a key for pninefive.xyz. Your device or
+          password manager stores it. There is no password.
         </p>
         <p>
-          Open Workspace &amp; account → Passkeys → Add backup passkey. Verify
-          with a current passkey, then save another on a separate device or
-          security key. Before replacing a device, test the backup in a private
-          window while keeping this session open. Cancelling a prompt leaves you
-          signed in. Under Saved passkeys, choose Edit label to distinguish
-          devices.
+          Under Passkeys &amp; email → Sign-in email, add an address and open
+          the confirmation link to sign in by email when you don’t have a
+          passkey. An account that signs in only by email can save its first
+          passkey within 15 minutes of signing in. Administrator access always
+          needs a passkey.
+        </p>
+        <p>
+          Open Workspace &amp; account → Passkeys &amp; email → Add backup
+          passkey. Verify with a current passkey, then save another on a
+          separate device or security key. Before replacing a device, test the
+          backup in a private window while keeping this session open. Cancelling
+          a prompt leaves you signed in. Under Saved passkeys, choose Edit label
+          to distinguish devices.
         </p>
         <p>
           {'Press '}

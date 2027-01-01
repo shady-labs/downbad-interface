@@ -426,21 +426,39 @@ kernel, uptime or host name). Release after the API PR is deployed; the first
 embed is the owner's portfolio. Rollback: revert this PR; the API keeps working
 without it.
 
+## Current work · Email sign-in · 1 Jan 2027
+
+Email is a second sign-in method beside passkeys; there is no password. The API
+(downbad-infra, `feat/email-sign-in`) owns addresses, one-time links and their
+delivery; release it first. Either sign-in tab sends `/app/auth/email/request`,
+which answers the same for every address: a verified address gets a sign-in
+link, a new one a signup link. The link opens `/app#email-sign-in=<proof>`; the
+proof leaves the address bar before render and is used only when the person
+chooses to continue, so mail scanners consume nothing. Links work once for 15
+minutes. Passkeys & email adds, changes or removes the address; the last sign-in
+method cannot be removed. After the first email sign-in without a passkey, the
+link page offers one passkey save, which the API allows only within 15 minutes
+of signing in. Admin access and setup flows stay passkey-only. GitHub sign-in
+follows as a separate change. Rollback: revert this PR; email sessions keep
+working until they expire.
+
 ## File additions for this change
 
-| Path                                           | Purpose                                                | Why an existing owner cannot hold it                                         |
-| ---------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| `IDEAS.md`                                     | Cross-repository security research and pilot decisions | The short web roadmap omits source reviews and experiment details            |
-| `src/pages/dashboard/members/`                 | Organization members, invitations and history (#174)   | A new dashboard feature; no existing section owns people or roles            |
-| `src/pages/dashboard/members/Members.tsx`      | Members section: roles, projects, invitations, history | Lazy section chunk at `#members`, off the first screen                       |
-| `src/pages/dashboard/members/Invitation.tsx`   | Invitation review and accept page                      | Shown before sign-in from `#invite=`; separate chunk from the dashboard      |
-| `src/pages/dashboard/members/model.ts`         | Pure role permissions, history lines and token parsing | Shared by both views and tested without rendering                            |
-| `src/pages/widget/`                            | Framed system stats widget page (#202)                 | The only page other sites may frame; no existing screen is public and framed |
-| `src/pages/widget/Widget.tsx`                  | Widget page: refreshes one widget, shows unavailable   | Owns the framed page's polling and revoked state                             |
-| `src/entries/widget.tsx`                       | Standalone entry for the framed widget                 | Keeps main.js and the dashboard out of other sites' frames                   |
-| `src/components/WidgetCard.tsx`                | Renders a widget's readings and charts                 | Reused by the framed page and the dashboard builder preview                  |
-| `src/shared/widget.ts`                         | Widget validation, embed code and frame-ancestors      | Shared by the server route, the framed page and the builder                  |
-| `src/pages/dashboard/infrastructure/Embed.tsx` | Widget builder: create, edit, embed code, delete       | Lazy dialog opened from a selected server, off the first screen              |
+| Path                                           | Purpose                                                          | Why an existing owner cannot hold it                                         |
+| ---------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `IDEAS.md`                                     | Cross-repository security research and pilot decisions           | The short web roadmap omits source reviews and experiment details            |
+| `src/pages/dashboard/members/`                 | Organization members, invitations and history (#174)             | A new dashboard feature; no existing section owns people or roles            |
+| `src/pages/dashboard/members/Members.tsx`      | Members section: roles, projects, invitations, history           | Lazy section chunk at `#members`, off the first screen                       |
+| `src/pages/dashboard/members/Invitation.tsx`   | Invitation review and accept page                                | Shown before sign-in from `#invite=`; separate chunk from the dashboard      |
+| `src/pages/dashboard/members/model.ts`         | Pure role permissions, history lines and token parsing           | Shared by both views and tested without rendering                            |
+| `src/pages/widget/`                            | Framed system stats widget page (#202)                           | The only page other sites may frame; no existing screen is public and framed |
+| `src/pages/widget/Widget.tsx`                  | Widget page: refreshes one widget, shows unavailable             | Owns the framed page's polling and revoked state                             |
+| `src/entries/widget.tsx`                       | Standalone entry for the framed widget                           | Keeps main.js and the dashboard out of other sites' frames                   |
+| `src/components/WidgetCard.tsx`                | Renders a widget's readings and charts                           | Reused by the framed page and the dashboard builder preview                  |
+| `src/shared/widget.ts`                         | Widget validation, embed code and frame-ancestors                | Shared by the server route, the framed page and the builder                  |
+| `src/pages/dashboard/infrastructure/Embed.tsx` | Widget builder: create, edit, embed code, delete                 | Lazy dialog opened from a selected server, off the first screen              |
+| `src/pages/login/EmailLink.tsx`                | Email sign-in link page: check, then sign in, sign up or confirm | Shown from `#email-sign-in=` before the dashboard loads; its own lazy chunk  |
+| `src/pages/login/emailLink.ts`                 | Email link token, response validation and requests               | Shared by the sign-in form, the link page and the Passkeys & email dialog    |
 
 ## Current work · Linux signed probe updates · 30 Dec 2026
 

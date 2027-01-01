@@ -12,7 +12,8 @@ import {
   getWindowAssertion,
   nativeEnrollment,
 } from './passkeyWindow.ts';
-import { ActionForm } from '../../components/forms.tsx';
+import { ActionForm, field } from '../../components/forms.tsx';
+import { sendLink } from './emailLink.ts';
 import { Brand } from '../../components/Brand.tsx';
 import { ThemeButton } from '../../components/ThemeToggle.tsx';
 import type { PasskeyLoginResult } from '../../shared/contracts.ts';
@@ -51,6 +52,8 @@ export default function Login({
   const [failure, setFailure] = useState('');
   const originalPage =
     location.origin === passkeyOrigin && !connect && !location.hash && !admin;
+  // A link opens a plain dashboard, so setup and admin flows stay on passkeys.
+  const emailLinks = !admin && !connect && !originalPage;
   const title = admin
     ? 'Confirm admin access'
     : login
@@ -295,7 +298,9 @@ export default function Login({
                   <p className="m-[.75rem_0_1.65rem] text-[.8rem] leading-[1.7] text-muted">
                     {connect
                       ? 'Keep the installer open. You’ll review the server next.'
-                      : 'Create a workspace and save your passkey.'}
+                      : emailLinks
+                        ? 'Create a workspace with a passkey, or with a link sent to your email.'
+                        : 'Create a workspace and save your passkey.'}
                   </p>
                 )}
                 {error && (
@@ -338,6 +343,7 @@ export default function Login({
                         </a>
                       )}
                     </form>
+                    {emailLinks && <EmailSignIn request={request} />}
                   </>
                 ) : (
                   <ActionForm
@@ -359,7 +365,7 @@ export default function Login({
                           setDraft({ ...draft, name: e.target.value })
                         }
                         maxLength={60}
-                        placeholder="Acme Engineering"
+                        placeholder="My team"
                         required
                       />
                     </label>
@@ -375,12 +381,13 @@ export default function Login({
                         minLength={3}
                         spellCheck={false}
                         autoComplete="username webauthn"
-                        placeholder="acme-eng"
+                        placeholder="your-name"
                         required
                       />
                     </label>
                   </ActionForm>
                 )}
+                {!login && emailLinks && <EmailSignIn request={request} />}
                 <details
                   ref={help}
                   key={login ? 'login' : 'signup'}
@@ -451,5 +458,62 @@ export default function Login({
         </div>
       </section>
     </main>
+  );
+}
+
+// The API answers the same for every address, so this never says whether an
+// account exists: a known address gets a sign-in link, a new one a signup link.
+function EmailSignIn({ request }: { request: Request }) {
+  const [sent, setSent] = useState<string | null>(null);
+  const status = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (sent) status.current?.focus();
+  }, [sent]);
+  return (
+    <div className="grid gap-2 mt-6 pt-5 [border-top:1px_dashed_var(--line)]">
+      {sent ? (
+        <>
+          <p
+            ref={status}
+            tabIndex={-1}
+            role="status"
+            className="text-[.8rem] leading-[1.7]"
+          >
+            Check <bdi>{sent}</bdi>. The link works once for 15 minutes. It can
+            take a minute to arrive.
+          </p>
+          <button
+            type="button"
+            className="button quiet compact"
+            onClick={() => setSent(null)}
+          >
+            Use a different email
+          </button>
+        </>
+      ) : (
+        <ActionForm
+          label="Email me a link"
+          secondary
+          submit={async (form) => {
+            const email = field(form, 'email').trim();
+            await sendLink(request, email, false);
+            setSent(email);
+          }}
+        >
+          <label>
+            Or use your email
+            <Input
+              name="email"
+              type="email"
+              autoComplete="email"
+              maxLength={254}
+              spellCheck={false}
+              placeholder="you@example.com"
+              required
+            />
+          </label>
+        </ActionForm>
+      )}
+    </div>
   );
 }

@@ -80,3 +80,32 @@ export async function saveUpgrade(
     return requestFailure(error, 'uncertain');
   }
 }
+
+// An email-only account has no older key to prove, so the API accepts its
+// first passkey only from a session that started moments ago.
+export async function saveFirstPasskey(
+  request: Request,
+  signal: AbortSignal,
+): Promise<SaveState> {
+  let creation: PublicKeyCredentialCreationOptionsJSON;
+  try {
+    creation = await request<PublicKeyCredentialCreationOptionsJSON>(
+      '/app/auth/passkeys/first',
+      'POST',
+      {},
+      signal,
+    );
+  } catch (error) {
+    return requestFailure(error, 'unavailable');
+  }
+  return saveUpgrade(request, signal, async () => {
+    const key = window.PublicKeyCredential;
+    if (!key?.parseCreationOptionsFromJSON) throw new Error();
+    const saved = await navigator.credentials.create({
+      publicKey: key.parseCreationOptionsFromJSON(creation),
+      signal,
+    });
+    if (!(saved instanceof key)) throw new Error();
+    return saved.toJSON() as RegistrationResponseJSON;
+  });
+}

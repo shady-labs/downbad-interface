@@ -9,6 +9,7 @@ export function ActionForm({
   close,
   disabled,
   cancelLabel,
+  secondary = false,
 }: {
   submit(data: FormData): Promise<void>;
   label: string | null;
@@ -16,6 +17,8 @@ export function ActionForm({
   children: ReactNode;
   close?(): void;
   disabled?: boolean;
+  /** For an alternative to the screen's main action. */
+  secondary?: boolean;
 }) {
   const inFlight = useRef(false);
   const [pending, setPending] = useState(false);
@@ -51,7 +54,10 @@ export function ActionForm({
           </button>
         )}
         {label && (
-          <button className="button primary" disabled={pending || disabled}>
+          <button
+            className={secondary ? 'button secondary' : 'button primary'}
+            disabled={pending || disabled}
+          >
             {pending ? 'Working…' : label}
           </button>
         )}

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Sign in or create an account with a one-time link sent to your email, as an
+  alternative to a passkey. Add, change or remove your sign-in email under
+  Workspace & account → Passkeys & email. Administrator access still needs a
+  passkey.
+
 - Add the Community Probes guide, host confirmation, review and activity screens
   for a limited first-party cohort. Public applications remain closed pending
   cohort review.
