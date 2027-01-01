@@ -157,6 +157,7 @@ export default function Embed({
       <Dialog title={'Delete ' + widget.name + '?'} close={close}>
         <ActionForm
           label="Delete widget"
+          danger
           close={() => edit({ kind: 'list' })}
           submit={async () => {
             await write('/widgets/' + widget.id, 'DELETE');

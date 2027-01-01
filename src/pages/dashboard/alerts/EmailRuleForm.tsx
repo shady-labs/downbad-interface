@@ -316,7 +316,7 @@ export function RuleReceipt({ rule }: { rule: SavedRule }) {
   }, [rule]);
   return (
     <span
-      className="rule-saved block mt-2 [overflow-wrap:anywhere]"
+      className="rule-saved block mt-2 text-sm text-healthy-ink [overflow-wrap:anywhere]"
       tabIndex={-1}
       ref={ref}
       role="status"

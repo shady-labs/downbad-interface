@@ -502,6 +502,7 @@ function RemoveMember({
   return (
     <ActionForm
       label={leaving ? 'Leave workspace' : 'Remove ' + member.name}
+      danger
       close={cancel}
       submit={submit}
     >

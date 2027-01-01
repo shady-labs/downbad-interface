@@ -19,6 +19,23 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from '../../../ui/shadcn/toggle-group.tsx';
+// With email off, webhook is the only delivery, so a new rule starts there
+// instead of showing a choice with nothing chosen and no form. A server-wide
+// webhook still waits for its scope review, and an edit keeps its channel.
+export function deliveryChannel({
+  chosen,
+  emailOff,
+  editing,
+  wide,
+}: {
+  chosen: 'email' | 'webhook' | undefined;
+  emailOff: boolean;
+  editing: boolean;
+  wide: boolean;
+}): 'email' | 'webhook' | undefined {
+  if (chosen) return chosen;
+  return emailOff && !editing && !wide ? 'webhook' : undefined;
+}
 
 export function alertOrigin(hash: string): Source | undefined {
   const query = new URLSearchParams(hash.split('?')[1]);
@@ -83,7 +100,7 @@ export function AlertEditor({
         target: targets[initial.source].find((t) => t.id === initial.id),
       },
   );
-  const [channel, setChannel] = useState(editor.channel);
+  const [chosenChannel, setChannel] = useState(editor.channel);
   const [ruleName, rename] = useState(previous?.name);
   const [reviewScope, requestScope] = useState(false);
   const [wideConfirmed, confirmWide] = useState(false);
@@ -120,6 +137,12 @@ export function AlertEditor({
       </AlertDescription>
     </Alert>
   );
+  const channel = deliveryChannel({
+    chosen: chosenChannel,
+    emailOff: emailUnavailable || !email?.configured,
+    editing: !!previous,
+    wide,
+  });
   const hookReady = channel === 'webhook' && (!wide || wideConfirmed);
   function selectChannel(next: 'email' | 'webhook') {
     requestScope(false);

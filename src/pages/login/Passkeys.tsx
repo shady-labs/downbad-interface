@@ -359,6 +359,7 @@ function SignInMethods({
               ) : (
                 <ActionForm
                   label="Disconnect GitHub"
+                  danger
                   secondary
                   submit={async () => {
                     await unlinkGitHub(request);
@@ -460,6 +461,7 @@ function SignInMethods({
               {!onlyMethod && (
                 <ActionForm
                   label="Remove email"
+                  danger
                   secondary
                   submit={async () => {
                     await removeEmail(request);

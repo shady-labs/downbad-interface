@@ -354,7 +354,7 @@ export default function Alerts({
                 id: rule.id,
                 cells: [
                   <>
-                    {rule.name}
+                    <span className="font-medium">{rule.name}</span>
                     {savedRule?.channel === 'webhook' &&
                       savedRule.id === rule.id && (
                         <RuleReceipt rule={savedRule} />
@@ -469,6 +469,7 @@ export default function Alerts({
         <Dialog title="Delete alert?" close={close}>
           <ActionForm
             label="Delete alert"
+            danger
             close={close}
             submit={async () => {
               await api('/webhooks/' + dialog.id, 'DELETE');

@@ -1649,6 +1649,7 @@ export default function Monitors({
         <Dialog title="Delete monitor?" close={close}>
           <ActionForm
             label="Delete monitor"
+            danger
             close={close}
             submit={async () => {
               const latest = await api<List<Monitor>>('/monitors');

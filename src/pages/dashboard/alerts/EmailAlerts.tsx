@@ -201,12 +201,10 @@ export function EmailPanel({
       {data && (
         <>
           {!data.configured && (
-            <Alert>
-              <AlertDescription>
-                Email delivery isn’t configured. You can still create a webhook
-                alert.
-              </AlertDescription>
-            </Alert>
+            <p className="hint">
+              Email delivery isn’t configured. You can still create a webhook
+              alert.
+            </p>
           )}
           {!!rules.length && (
             <DataTable
@@ -483,6 +481,7 @@ export function EmailPanel({
                 label={
                   edit.kind === 'rule' ? 'Delete alert' : 'Remove recipient'
                 }
+                danger
                 close={close}
                 submit={async () => {
                   await api(

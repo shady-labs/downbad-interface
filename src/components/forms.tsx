@@ -13,6 +13,7 @@ export function ActionForm({
   disabled,
   cancelLabel,
   secondary = false,
+  danger = false,
 }: {
   submit(data: FormData): Promise<void>;
   label: string | null;
@@ -22,6 +23,8 @@ export function ActionForm({
   disabled?: boolean;
   /** For an alternative to the screen's main action. */
   secondary?: boolean;
+  /** For a confirm that deletes or removes something: the coral button. */
+  danger?: boolean;
 }) {
   const inFlight = useRef(false);
   const [pending, setPending] = useState(false);
@@ -58,7 +61,7 @@ export function ActionForm({
         )}
         {label && (
           <Button
-            variant={secondary ? 'secondary' : 'primary'}
+            variant={danger ? 'danger' : secondary ? 'secondary' : 'primary'}
             disabled={pending || disabled}
           >
             {pending ? 'Working…' : label}

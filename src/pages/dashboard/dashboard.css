@@ -65,6 +65,12 @@
 .dialog-body form > * {
   margin-block-end: 0.75rem;
 }
+/* The last block sits on the body's own padding, so the buttons don't float
+   above a gap. */
+.dialog-body > :last-child,
+.dialog-body > form:last-child > :last-child {
+  margin-block-end: 0;
+}
 
 .react-dashboard .resource strong {
   font-variant-numeric: tabular-nums;

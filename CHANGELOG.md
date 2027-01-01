@@ -29,6 +29,12 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- Alerts pass: with email delivery off, a new alert opens the webhook form
+  instead of an Email/Webhook choice with nothing chosen and no form. The email
+  notice is a quiet line, a saved rule's receipt reads in the healthy colour and
+  rule names read as titles. Every delete or remove confirmation in the app uses
+  the coral danger button, dialogs lose the gap under their buttons, and a
+  dialog opened from a menu returns focus to the menu's button when it closes.
 - Monitors and Servers pass: the problem callout takes its signal colour, filter
   counts and the latest reading are coloured by state, network traffic reads in
   teal instead of a purple that meant attention, a server's Review alerts sits

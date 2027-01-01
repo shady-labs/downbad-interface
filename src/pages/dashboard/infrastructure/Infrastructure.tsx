@@ -822,6 +822,7 @@ export default function Infrastructure({
         <Dialog title={'Remove ' + remove.name + '?'} close={close}>
           <ActionForm
             label="Remove server"
+            danger
             close={close}
             submit={async () => {
               if (!valid) return;

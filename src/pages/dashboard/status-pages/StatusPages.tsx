@@ -392,6 +392,7 @@ export default function StatusPages({
         <Dialog title="Remove service?" close={close}>
           <ActionForm
             label="Remove from page"
+            danger
             close={close}
             submit={async () => {
               const latest = await load(new AbortController().signal);
