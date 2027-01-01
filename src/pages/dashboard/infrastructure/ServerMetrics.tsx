@@ -24,6 +24,13 @@ const bytes = (n: number) =>
         unit: 'gigabyte',
         maximumFractionDigits: 1,
       }).format(n / 1e9);
+// 1, 2 or 5 × 10ⁿ kB/s at or above the peak, never below 1 kB/s.
+export function rateCeiling(peak: number) {
+  if (!(peak > 1)) return 1;
+  const power = 10 ** Math.floor(Math.log10(peak));
+  const step = [1, 2, 5, 10].find((m) => m * power >= peak) ?? 10;
+  return step * power;
+}
 const rate = (n: number) => (Number.isFinite(n) && n >= 0 ? n / 1000 : NaN);
 const values = (s: ServerSample) => [
   s.cpu,
@@ -222,12 +229,17 @@ export function ServerMetrics({
               );
               const count = readings.reduce((a, b) => a + b.count, 0);
               const latest = metric(current);
+              // Percentages use 0–100; rates use a rounded ceiling above the
+              // window's peak so a steady rate fills part of the chart.
               const max =
                 k < 3
                   ? 100
-                  : Math.max(
-                      1,
-                      ...readings.map((i) => metric(i.sums) / i.count),
+                  : rateCeiling(
+                      Math.max(
+                        0,
+                        ...readings.map((i) => metric(i.peaks)),
+                        Number.isFinite(latest) ? latest : 0,
+                      ),
                     );
               const points = slots.map((t): Point => {
                 const row = readings.find((i) => i.time === t);
@@ -275,6 +287,7 @@ export function ServerMetrics({
                   <footer>
                     <span>
                       {count} {count === 1 ? 'sample' : 'samples'}
+                      {k >= 3 && ' · Scale 0–' + format(max)}
                     </span>
                     <span>
                       {count
