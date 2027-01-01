@@ -33,8 +33,17 @@ import type { Account, Session } from '../../shared/contracts.ts';
 import { HttpError, errorMessage, makeRequest } from '../../shared/http.ts';
 import type { Request } from '../../shared/http.ts';
 import { usePreferences } from '../../shared/preferences.ts';
-import { ThemeSwitch, TimesSwitch } from '../../components/ThemeToggle.tsx';
-import { heartbeatsRoute, isHeartbeatsRoute } from '../../shared/monitoring.ts';
+import { TimesSwitch } from '../../components/ThemeToggle.tsx';
+import { Button } from '../../ui/shadcn/button.tsx';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '../../ui/shadcn/collapsible.tsx';
+import {
+  scheduledJobsRoute,
+  isScheduledJobsRoute,
+} from '../../shared/monitoring.ts';
 import type { createDemo } from './demo/demoModel.ts';
 import Login from '../login/Login.tsx';
 import { ActivityFeed, ApprovalLink } from './integrations/ActivityFeed.tsx';
@@ -243,7 +252,8 @@ const members = section(() => import('./members/Members.tsx'));
 // Shown only by the compact rail (and the toggle on wide screens); the .compact-rail rules size them.
 const railButton = `hidden place-items-center min-w-8 min-h-8 border border-solid border-transparent rounded-(--radius-control) bg-transparent
   text-muted hover:bg-surface hover:text-text focus-visible:[outline:2px_solid_var(--focus)]`;
-const heartbeatIcon = 'M1 8h3l2-5 3 10 2-5h4';
+const scheduledJobsIcon =
+  'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM8 4v4l2.5 2';
 const membersIcon =
   'M6 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM1.5 14c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5M11 2.7a2.5 2.5 0 0 1 0 4.6M12.5 9.8c1.3.7 2 2.2 2 4.2';
 // The first letter stands for a workspace or person in the compact rail.
@@ -439,7 +449,7 @@ function DashboardLayout({
     createDashboardState({
       section: currentSection(),
       github: location.hash === importHash,
-      heartbeats: isHeartbeatsRoute(location.hash),
+      scheduledJobs: isScheduledJobsRoute(location.hash),
     }),
   );
   const {
@@ -452,7 +462,7 @@ function DashboardLayout({
     command,
     notice,
     menu,
-    heartbeats,
+    scheduledJobs,
   } = state;
   const consumeCommand = useCallback(
     () => dispatch({ type: 'command-consumed' }),
@@ -481,6 +491,8 @@ function DashboardLayout({
       /* Keep the choice for this page. */
     }
   }
+  const theme = usePreferences((state) => state.theme);
+  const setTheme = usePreferences((state) => state.setTheme);
   const compact = usePreferences((state) => state.compact);
   const toggleCompact = usePreferences((state) => state.toggleCompact);
   const Page = section === 'members' ? null : sections[section].Page;
@@ -542,7 +554,7 @@ function DashboardLayout({
         type: 'route-changed',
         section: currentSection(),
         github: location.hash === importHash,
-        heartbeats: isHeartbeatsRoute(location.hash),
+        scheduledJobs: isScheduledJobsRoute(location.hash),
       });
       window.scrollTo(0, 0);
     }
@@ -742,31 +754,36 @@ function DashboardLayout({
   // Telemetry and a new Errors group once the API collects them.
   const navGroups = [
     {
-      name: 'Incidents',
+      name: 'Monitoring',
       items: [
         {
           label: 'Monitors',
           href: '#monitors',
           icon: sections.monitors.icon,
-          current: section === 'monitors' && !heartbeats,
+          current: section === 'monitors' && !scheduledJobs,
         },
         {
-          label: 'Heartbeats',
-          href: heartbeatsRoute,
-          icon: heartbeatIcon,
-          current: section === 'monitors' && heartbeats,
+          label: 'Scheduled jobs',
+          href: scheduledJobsRoute,
+          icon: scheduledJobsIcon,
+          current: section === 'monitors' && scheduledJobs,
+        },
+      ],
+    },
+    {
+      name: 'Incident response',
+      items: [
+        {
+          label: sections.alerts.label,
+          href: '#alerts',
+          icon: sections.alerts.icon,
+          current: section === 'alerts',
         },
         {
           label: sections.status.label,
           href: '#status',
           icon: sections.status.icon,
           current: section === 'status',
-        },
-        {
-          label: sections.alerts.label,
-          href: '#alerts',
-          icon: sections.alerts.icon,
-          current: section === 'alerts',
         },
       ],
     },
@@ -924,65 +941,79 @@ function DashboardLayout({
             aria-label="Workspace"
           >
             {navGroups.map((group) => {
-              const open =
-                compact ||
-                !closedGroups.includes(group.name) ||
-                group.items.some((item) => item.current);
-              const id = 'nav-' + group.name.toLowerCase();
-              return (
-                <div key={group.name} className="nav-group">
-                  <button
-                    type="button"
-                    className="nav-group-toggle"
-                    aria-expanded={open}
-                    aria-controls={id}
-                    onClick={() =>
-                      setClosedGroups((closed) =>
-                        closed.includes(group.name)
-                          ? closed.filter((name) => name !== group.name)
-                          : [...closed, group.name],
-                      )
-                    }
+              // A closed group still shows its open page, so you never lose
+              // your place; the collapsed rail always lists every page.
+              const open = compact || !closedGroups.includes(group.name);
+              const link = (item: (typeof group.items)[number]) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  title={compact ? item.label : undefined}
+                  aria-label={item.label}
+                  aria-current={item.current ? 'page' : undefined}
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 16 16"
+                    className="console-icon"
                   >
-                    {group.name}
-                    <svg
-                      className="console-icon"
-                      viewBox="0 0 16 16"
-                      aria-hidden="true"
+                    <path d={item.icon} />
+                  </svg>
+                  <span>{item.label}</span>
+                </a>
+              );
+              return (
+                <Collapsible
+                  key={group.name}
+                  className="nav-group"
+                  open={open}
+                  onOpenChange={(next) =>
+                    setClosedGroups((closed) =>
+                      next
+                        ? closed.filter((name) => name !== group.name)
+                        : [...closed, group.name],
+                    )
+                  }
+                >
+                  <CollapsibleTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="nav-group-toggle min-h-7 w-full justify-between px-2.5 text-xs text-text"
                     >
-                      <path d={open ? 'm4 6 4 4 4-4' : 'm6 4 4 4-4 4'} />
-                    </svg>
-                  </button>
-                  {open && (
-                    <div id={id} className="grid gap-[2px]">
-                      {group.items.map((item) => (
-                        <a
-                          key={item.label}
-                          href={item.href}
-                          title={item.label}
-                          aria-label={item.label}
-                          aria-current={item.current ? 'page' : undefined}
-                        >
-                          <svg
-                            aria-hidden="true"
-                            viewBox="0 0 16 16"
-                            className="console-icon"
-                          >
-                            <path d={item.icon} />
-                          </svg>
-                          <span>{item.label}</span>
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                      {group.name}
+                      <svg
+                        className="console-icon"
+                        viewBox="0 0 16 16"
+                        aria-hidden="true"
+                      >
+                        <path d={open ? 'm4 6 4 4 4-4' : 'm6 4 4 4-4 4'} />
+                      </svg>
+                    </Button>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="grid gap-[2px]">
+                    {group.items.map(link)}
+                  </CollapsibleContent>
+                  {!open &&
+                    group.items.filter((item) => item.current).map(link)}
+                </Collapsible>
               );
             })}
           </nav>
           <div className="react-rail-actions">
             {profile && !compact && profilePanel}
-            <div className="rail-theme">
-              <ThemeSwitch />
+            <div className="rail-theme" role="group" aria-label="Theme">
+              {(['graphite', 'light'] as const).map((value) => (
+                <Button
+                  key={value}
+                  size="sm"
+                  aria-pressed={theme === value}
+                  className="flex-1 bg-card text-muted aria-pressed:border-accent-edge aria-pressed:bg-accent aria-pressed:text-text"
+                  onClick={() => setTheme(value)}
+                >
+                  {value === 'graphite' ? 'Graphite' : 'Light'}
+                </Button>
+              ))}
             </div>
             <button
               className="rail-item rail-account"
@@ -1166,7 +1197,14 @@ function DashboardLayout({
                 />
               ) : (
                 <Page
-                  key={account.workspace.slug + ':' + section}
+                  // Monitors and Scheduled jobs share a section; a new key
+                  // reopens it with the other view's list.
+                  key={
+                    account.workspace.slug +
+                    ':' +
+                    section +
+                    (scheduledJobs ? ':jobs' : '')
+                  }
                   workspaceName={account.workspace.name}
                   incidentDrafts={incidentDrafts}
                   command={
@@ -1258,7 +1296,9 @@ function DashboardLayout({
                 'POST',
                 { name: field(data, 'name').trim() },
               );
-              await accountAction('/workspace/select', { slug: created.slug });
+              await accountAction('/workspace/select', {
+                slug: created.slug,
+              });
             }}
           >
             <label>
@@ -1379,7 +1419,10 @@ function DashboardLayout({
               placeholder="Try link monitor, AWS or API key"
               value={search}
               onChange={(event) =>
-                dispatch({ type: 'search-changed', value: event.target.value })
+                dispatch({
+                  type: 'search-changed',
+                  value: event.target.value,
+                })
               }
             />
           </label>

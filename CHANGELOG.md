@@ -2,12 +2,13 @@
 
 ## Unreleased
 
-- The dashboard sidebar groups pages by area: Incidents (Monitors, Heartbeats,
-  Status pages, Alerts), Telemetry (Servers) and Settings (Integrations,
-  Organization). Groups fold away, search is a frosted field that stays at the
-  top, the theme switch is always at the bottom, and your profile opens in place
-  with workspaces, projects, invitations and sign out. Infrastructure is now
-  called Servers.
+- The dashboard sidebar groups pages by area: Monitoring (Monitors, Scheduled
+  jobs), Incident response (Alerts, Status pages), Telemetry (Servers) and
+  Settings (Integrations, Organization). Groups fold away and keep showing the
+  page you're on, search is a frosted field that stays at the top, the theme
+  switch is always at the bottom, and your profile opens in place with
+  workspaces, projects, invitations and sign out. Infrastructure is now called
+  Servers.
 
 - A workspace now holds several projects. Switch between your own and shared
   workspaces from the top of the sidebar, create a project or a new workspace

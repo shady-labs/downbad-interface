@@ -3,7 +3,7 @@ import { ObservedAt } from '../../../components/ObservedAt.tsx';
 import {
   consumeProposal,
   createRoute,
-  isHeartbeatsRoute,
+  isScheduledJobsRoute,
   describeMonitor,
   checkLocationLabel,
   isManagedRegion,
@@ -86,7 +86,7 @@ const listRank = (state: string) => {
   return rank < 0 ? listOrder.length - 1.5 : rank;
 };
 const summaryWords: Record<string, string> = { stale: 'overdue' };
-function monitorSummary(monitors: Monitor[]) {
+function monitorSummary(monitors: Monitor[], jobs: boolean) {
   const counts = new Map<string, number>();
   for (const m of monitors) {
     const state = checkState(m);
@@ -101,7 +101,9 @@ function monitorSummary(monitors: Monitor[]) {
         (summaryWords[state] ?? (stateNames[state] ?? state).toLowerCase()),
     );
   return [
-    monitors.length + (monitors.length === 1 ? ' monitor' : ' monitors'),
+    monitors.length +
+      (jobs ? ' job' : ' monitor') +
+      (monitors.length === 1 ? '' : 's'),
     ...parts,
   ].join(' · ');
 }
@@ -957,18 +959,18 @@ export default function Monitors({
     } else if (mode?.kind === 'heartbeat') leave(monitorRoute(mode.id));
     else setMode(undefined);
   };
-  // The sidebar's Heartbeats entry opens this section for scheduled jobs only.
-  const [heartbeats] = useState(() => isHeartbeatsRoute(location.hash));
+  // The sidebar's Scheduled jobs entry opens this section for check-in monitors only.
+  const [jobs] = useState(() => isScheduledJobsRoute(location.hash));
   const monitors = useMemo(
     () =>
       (data?.items ?? [])
-        .filter((m) => !heartbeats || m.type === 'heartbeat')
+        .filter((m) => !jobs || m.type === 'heartbeat')
         .sort(
           (a, b) =>
             listRank(checkState(a)) - listRank(checkState(b)) ||
             a.name.localeCompare(b.name),
         ),
-    [data, heartbeats],
+    [data, jobs],
   );
   const [filter, setFilter] = useState('all');
   const counts = monitors.reduce<Record<string, number>>((all, m) => {
@@ -1321,13 +1323,13 @@ export default function Monitors({
         <>
           {(!data || !!monitors.length) && (
             <Heading
-              title={heartbeats ? 'Heartbeats' : 'Monitors'}
+              title={jobs ? 'Scheduled jobs' : 'Monitors'}
               description={
                 !data
                   ? error
                     ? 'Couldn’t load monitors'
                     : ''
-                  : monitorSummary(monitors)
+                  : monitorSummary(monitors, jobs)
               }
             >
               <button
@@ -1335,12 +1337,12 @@ export default function Monitors({
                 id="new-monitor"
                 onClick={() => {
                   trigger.current = 'new-monitor';
-                  location.hash = heartbeats
+                  location.hash = jobs
                     ? createRoute() + '&type=heartbeat'
                     : createRoute();
                 }}
               >
-                {heartbeats ? 'New heartbeat' : 'New monitor'}
+                {jobs ? 'New scheduled job' : 'New monitor'}
               </button>
             </Heading>
           )}

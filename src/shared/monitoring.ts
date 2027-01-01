@@ -194,11 +194,11 @@ export const monitorRoute = (id: string) =>
   '#monitors?monitor=' + encodeURIComponent(id);
 export const createRoute = (server?: string) =>
   '#monitors?new=1' + (server ? '&server=' + encodeURIComponent(server) : '');
-// Heartbeats is the Monitors section showing scheduled jobs only.
-export const heartbeatsRoute = '#monitors?kind=heartbeat';
-export const isHeartbeatsRoute = (hash: string) =>
+// Scheduled jobs is the Monitors section showing check-in monitors only.
+export const scheduledJobsRoute = '#monitors?kind=jobs';
+export const isScheduledJobsRoute = (hash: string) =>
   hash.split('?')[0] === '#monitors' &&
-  new URLSearchParams(hash.split('?')[1]).get('kind') === 'heartbeat';
+  new URLSearchParams(hash.split('?')[1]).get('kind') === 'jobs';
 export const query = () => new URLSearchParams(location.hash.split('?')[1]);
 
 // Never put the proposed endpoint or a saved monitor object in history or persistent storage.

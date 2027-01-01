@@ -25,7 +25,7 @@ type Command = {
 type Route = {
   section: DashboardSection;
   github: boolean;
-  heartbeats: boolean;
+  scheduledJobs: boolean;
 };
 export type DashboardState = Route & {
   revision: number;
@@ -74,7 +74,7 @@ export function dashboardReducer(
         ...state,
         section: action.section,
         github: action.github,
-        heartbeats: action.heartbeats,
+        scheduledJobs: action.scheduledJobs,
         menu: false,
       };
     case 'refreshed':

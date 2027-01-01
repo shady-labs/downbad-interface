@@ -336,32 +336,10 @@
   display: grid;
   gap: 0.25rem;
 }
-.nav-group-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 1.75rem;
-  padding: 0 0.65rem;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-}
 .nav-group-toggle .console-icon {
   width: 0.85rem;
   height: 0.85rem;
   color: var(--muted);
-}
-.nav-group-toggle:hover {
-  background: var(--surface);
-}
-.nav-group-toggle:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
 }
 .react-rail-actions {
   display: grid;
@@ -371,22 +349,13 @@
   border-top: 1px solid var(--line);
 }
 .rail-theme {
-  font-size: 0.78rem;
+  display: flex;
+  gap: 0.25rem;
 }
-/* One row of two equal choices; the Theme label stays for screen readers. */
-.rail-theme [role='group'],
+/* The time zone choice keeps its two buttons on one row. */
 .profile-panel [role='group'] {
   flex-wrap: nowrap;
 }
-.rail-theme [role='group'] > span {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.rail-theme [role='group'] > button,
 .profile-panel [role='group'] > button {
   flex: 1;
 }
