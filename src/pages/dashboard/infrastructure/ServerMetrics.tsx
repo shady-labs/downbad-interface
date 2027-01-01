@@ -70,27 +70,8 @@ function localHistory(history: ServerSample[], span: string): MetricHistory {
   return { until, width, slots, items };
 }
 
-export function LatestMetrics({ sample }: { sample: ServerSample }) {
-  const current = values(sample);
-  return (
-    <dl
-      aria-label="Latest reported usage"
-      className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,5rem),1fr))] gap-px bg-line border border-line mt-3 mb-4"
-    >
-      {['CPU', 'Memory', 'Disk'].map((label, index) => {
-        const n = current[index] ?? NaN;
-        return (
-          <div key={label} className="bg-panel p-2 [overflow-wrap:anywhere]">
-            <dt className="text-muted text-[.8rem]">{label}</dt>
-            <dd className="m-0 font-bold tabular-nums">
-              {Number.isFinite(n) ? Math.round(n * 10) / 10 + '%' : '—'}
-            </dd>
-          </div>
-        );
-      })}
-    </dl>
-  );
-}
+// CPU, memory and disk as percentages of the latest report.
+export const latestUsage = (sample: ServerSample) => values(sample).slice(0, 3);
 
 export function ServerMetrics({
   sample,
@@ -208,19 +189,6 @@ export function ServerMetrics({
           </button>
         </div>
       </div>
-      <details>
-        <summary>Graph colors</summary>
-        <p>
-          These visual thresholds are independent of the alert rules you
-          configure.
-        </p>
-        <div className="metric-key" aria-label="Graph colors">
-          <span data-tone="healthy">Normal &lt;70%</span>
-          <span data-tone="degraded">Warning 70–89.9%</span>
-          <span data-tone="down">Critical ≥90%</span>
-          <span data-tone="neutral">Traffic only · capacity unknown</span>
-        </div>
-      </details>
       <div className="telemetry-window flex items-center flex-wrap gap-[.5rem_.85rem] mt-3 mb-4">
         <Ranges options={options} value={span} onChange={setSpan} />
         <small className="hint">
@@ -325,6 +293,19 @@ export function ServerMetrics({
           )}
         </div>
       )}
+      <details>
+        <summary>Color key</summary>
+        <p>
+          These visual thresholds are independent of the alert rules you
+          configure.
+        </p>
+        <div className="metric-key" aria-label="Graph colors">
+          <span data-tone="healthy">Normal &lt;70%</span>
+          <span data-tone="degraded">Warning 70–89.9%</span>
+          <span data-tone="down">Critical ≥90%</span>
+          <span data-tone="neutral">Traffic only · capacity unknown</span>
+        </div>
+      </details>
       <InterfaceReadings
         key={'interfaces-' + server}
         sample={sample}
