@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import type { PilotSession } from '../../shared/contracts.ts';
 import { useWindowsSupport } from './Setup.tsx';
-import { probeCommand, type Link, type ProbePlatform } from './flow.ts';
+import {
+  probeCommand,
+  probeRelease,
+  type Link,
+  type ProbePlatform,
+} from './flow.ts';
 import {
   localTime,
   ongoingPolicy,
@@ -22,7 +27,7 @@ export function Invite({
   const [invite, setInvite] = useState('');
   const support = useWindowsSupport();
   const [confirmed, setConfirmed] = useState(false);
-  const linux = platform !== 'windows';
+  const windows = platform === 'windows';
   if (link.kind === 'review')
     return (
       <div className="grid gap-3">
@@ -46,9 +51,9 @@ export function Invite({
         <h2>Use the browser where you accepted</h2>
         <p>
           Open the invitation in this trusted browser first, then restart the
-          probe. On Linux over SSH, use connect --headless and open its address
-          here. Compare the code against your own terminal. Never confirm a link
-          from someone else.
+          probe. Over SSH on Linux or macOS, use connect --headless and open its
+          address here. Compare the code against your own terminal. Never
+          confirm a link from someone else.
         </p>
       </div>
     );
@@ -61,14 +66,15 @@ export function Invite({
           computer. It expires 15 minutes after issue. You can still decline
           before setup.
         </p>
-        {!linux && support === 'unsupported' ? (
+        {windows && support === 'unsupported' ? (
           <p role="alert">
-            This device isn’t supported. Open the original invitation on the
-            Windows x64 PC. The link is still unused.
+            For a Windows x64 probe, open the original invitation on that PC. If
+            the invited computer runs Linux or macOS, choose it above. The link
+            is still unused.
           </p>
         ) : (
           <>
-            {!linux && support === 'unknown' && (
+            {windows && support === 'unknown' && (
               <label className="flex gap-3 items-start">
                 <input
                   type="checkbox"
@@ -81,7 +87,7 @@ export function Invite({
             )}
             <button
               className="primary justify-self-start"
-              disabled={!linux && support !== 'supported' && !confirmed}
+              disabled={windows && support !== 'supported' && !confirmed}
               onClick={() => send({ action: 'redeem', invite: link.value })}
             >
               Review invite
@@ -99,8 +105,8 @@ export function Invite({
       <h2>Open your invitation</h2>
       <p>
         Use the private link from your coordinator. Select the computer that
-        will run the probe above. For Linux over SSH, this browser can stay on
-        your trusted workstation. The quick test is optional.
+        will run the probe above. For SSH, this browser can stay on your trusted
+        workstation. The quick test is optional.
       </p>
       <details>
         <summary>I have an older invitation code</summary>
@@ -143,6 +149,16 @@ export function Invite({
 }
 
 function OngoingTerms({ platform }: { platform: ProbePlatform }) {
+  if (probeRelease(platform).os === 'macOS')
+    return (
+      <p className="bg-surface p-4">
+        <strong>No end date.</strong> After the signed ongoing grant, confirm
+        installation in Terminal on the Mac. The service runs while you are
+        signed in and uses your account’s private application support directory.
+        Use the same program to pause, resume or remove it. Updates require a
+        verified download and local installation.
+      </p>
+    );
   if (platform !== 'windows')
     return (
       <div className="grid gap-3 bg-surface p-4">
@@ -263,9 +279,8 @@ export function Consent({
       {host.ongoing && <OngoingTerms platform={platform} />}
       {platform !== 'windows' && !host.ongoing && (
         <p>
-          Keep the Linux terminal open for the trial. The identity is stored in
-          owner-only files under your Linux configuration directory; it is not
-          encrypted at rest. Ctrl+C stops the program.
+          Keep the terminal open for the trial. The identity is stored in
+          owner-only files in your account. Ctrl+C stops the program.
         </p>
       )}
       <p>
@@ -315,29 +330,14 @@ export function Consent({
       </details>
       {!host.guided && (
         <>
-          {platform === 'windows' ? (
-            <p>
-              Use only the coordinator’s verified{' '}
-              <a
-                href="https://github.com/shady-labs/downbad-agent/releases/tag/probe-v0.1.0"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Windows x64 pilot release ↗
-              </a>
-              . Verify the signature using the release instructions. Stop if the
-              build or verification is unavailable. Match the public ID shown by{' '}
-              <code>.\pninefive-probe-windows-amd64.exe init</code>. Never paste
-              a private key.
-            </p>
-          ) : (
-            <p>
-              Use the coordinator’s reviewed Linux source build and
-              independently checked checksum. Run <code>{command} init</code> on
-              the invited Linux computer and match its public ID here. Never
-              paste a private key.
-            </p>
-          )}
+          <p>
+            Use the verified{' '}
+            <a href={probeRelease(platform).guide} rel="noreferrer">
+              {probeRelease(platform).label} release
+            </a>
+            . Run <code>{command} init</code> on the invited computer and match
+            the public ID here. Never paste a private key.
+          </p>
           <label className="grid gap-2">
             Public device ID
             <input

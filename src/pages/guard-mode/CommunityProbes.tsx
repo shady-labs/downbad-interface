@@ -34,7 +34,7 @@ const states: Record<AdminPilot['state'], string> = {
 
 const effects = {
   promote:
-    'The host will see an offer in their pilot controls. The trial still ends on time unless they accept. Windows asks separately before installing a background service with signed updates.',
+    'The host will see an offer in their pilot controls. The trial still ends on time unless they accept. Installing a background service requires a separate local decision.',
   pause:
     'Block new checks until an administrator lifts this pause. The host keeps control of their own pause.',
   resume:
@@ -92,7 +92,7 @@ function CreateInvite({
       </label>
       <p className="metric" id="hosting-mode" role="status">
         {skipTrial
-          ? 'Invite this host to run in the background until disconnected. They must agree and approve installation on Windows.'
+          ? 'Invite this host to run in the background until disconnected. They must agree and approve installation on their computer.'
           : 'The 24-hour trial starts when you create the link. You can offer ongoing hosting during the trial.'}
       </p>
       <label className="flex items-start gap-2 leading-[1.55]">
@@ -361,7 +361,7 @@ export default function CommunityProbes({ request }: { request: Request }) {
       ) : (
         <section className="card card-body grid gap-4 grid-cols-[minmax(0,1fr)]">
           <div className="flex flex-wrap gap-3 items-center">
-            <h2 className="card-title">New Delhi · Windows x64</h2>
+            <h2 className="card-title">New Delhi</h2>
             <Pill
               state={
                 pilot.state === 'fresh'

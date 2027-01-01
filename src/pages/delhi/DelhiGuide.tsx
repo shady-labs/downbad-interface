@@ -325,8 +325,9 @@ export function DelhiGuide() {
                 </p>
                 <p>
                   Trials last 24 hours. If offered, you can accept ongoing
-                  hosting with automatic signed updates. No account, monitoring
-                  agent or MCP connection needed.
+                  hosting. Windows and Linux can receive signed updates. On
+                  macOS you verify and install updates yourself. No account,
+                  monitoring agent or MCP connection needed.
                 </p>
                 <a className="pilot-link" href="/delhi/pilot">
                   Open pilot controls →
@@ -339,12 +340,12 @@ export function DelhiGuide() {
                     'Check the hosting terms, network cost and privacy with the team. Keep the invitation private. You can decline.',
                   ],
                   [
-                    'Choose Windows x64 or Linux',
-                    'Once you accept, verify the signed Windows program or obtain a reviewed Linux build from the coordinator. Open it as a regular user on the invited computer.',
+                    'Choose Windows, Linux or macOS',
+                    'Once you accept, download and verify the signed build for the invited computer. Open it as a regular user.',
                   ],
                   [
-                    'Connect your PC',
-                    'Check that the browser and terminal codes match, then confirm your computer. Linux over SSH shows a private address for your trusted browser. Keep the trial open. Ongoing hosting requires a separate local service installation decision.',
+                    'Connect your computer',
+                    'Confirm the match code in your trusted browser. Over SSH, open the private address shown in your terminal. Keep the trial open. Ongoing hosting asks before installing a local service.',
                   ],
                   [
                     'Check your contribution',

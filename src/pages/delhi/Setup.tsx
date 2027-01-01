@@ -5,13 +5,13 @@ import {
   matchesRelease,
   windowsSupport,
   probeCommand,
+  probeRelease,
   type Link,
   type ProbePlatform,
 } from './flow.ts';
 
-const executable = 'pninefive-probe-windows-amd64.exe';
-const downloads =
-  'https://github.com/shady-labs/downbad-agent/releases/download/probe-v0.3.0/';
+const windows = probeRelease('windows');
+const { filename: executable, directory: downloads } = windows;
 const instructions = `& {
 $ErrorActionPreference = 'Stop'
 $probe = "${executable}"
@@ -147,13 +147,13 @@ export function Download({
   const support = useWindowsSupport();
   const [confirmed, setConfirmed] = useState(false);
   if (platform !== 'windows')
-    return <LinuxSetup platform={platform} ongoing={Boolean(ongoing)} />;
+    return <UnixSetup platform={platform} ongoing={Boolean(ongoing)} />;
   if (support === 'checking') return <p>Checking Windows compatibility…</p>;
   if (support === 'unsupported')
     return (
       <p role="alert">
-        This pilot requires a Windows x64 PC. If you opened the invite on
-        another device, ask the coordinator for a new one.
+        Use a Windows x64 PC for this download. Choose Linux or macOS above if
+        that is the computer running the probe.
       </p>
     );
   return (
@@ -161,7 +161,7 @@ export function Download({
       <div className="grid gap-3">
         <h2>1. Get the Windows probe</h2>
         <p>
-          Windows x64 · v0.3.0 ·{' '}
+          Windows x64 · {windows.tag.replace('probe-', '')} ·{' '}
           {ongoing
             ? 'Windows approval required to install the background service.'
             : 'Portable trial. No admin access needed.'}
@@ -229,7 +229,7 @@ export function Setup({
     <div className="grid gap-5 min-w-0">
       {link.kind === 'pair' ? (
         <div className="grid gap-4">
-          <h2>Is this your PC?</h2>
+          <h2>Is this your computer?</h2>
           <p>
             Compare all eight characters with the code in the program you just
             opened on the invited computer. For SSH, compare with your own
@@ -247,12 +247,12 @@ export function Setup({
             className="primary justify-self-start"
             onClick={() => send({ action: 'connect', locator: link.value })}
           >
-            Confirm this PC
+            Confirm this computer
           </button>
         </div>
       ) : pairedElsewhere ? (
         <div className="grid gap-3">
-          <h2>Connecting your PC…</h2>
+          <h2>Connecting your computer…</h2>
           <p>
             Keep the program open while the probe checks in. This page updates
             automatically. If the connection expires, reopen the verified
@@ -271,7 +271,7 @@ export function Setup({
   );
 }
 
-function LinuxSetup({
+function UnixSetup({
   platform,
   ongoing,
 }: {
@@ -279,55 +279,65 @@ function LinuxSetup({
   ongoing: boolean;
 }) {
   const command = probeCommand(platform);
+  const release = probeRelease(platform);
+  const mac = release.os === 'macOS';
+  const setup = [
+    'chmod 700 ' + command,
+    command + ' connect' + (mac ? '' : ' --headless'),
+  ].join('\n');
   return (
     <div className="grid gap-3 min-w-0">
-      <h2>Run the Linux foreground probe</h2>
+      <h2>1. Get the {release.label} probe</h2>
       <p>
-        Use a regular account on the invited Linux computer. Run{' '}
-        <code>uname -m</code>: x86_64 needs Linux x64; aarch64 needs Linux
-        ARM64. No root access is needed.{' '}
-        {ongoing
-          ? 'Ongoing hosting uses your systemd user manager and signed automatic worker updates.'
-          : 'Keep the terminal open during the trial. No service or automatic updates.'}
+        On the invited computer, use <code>uname -m</code> to check the
+        architecture.{' '}
+        {mac
+          ? 'Choose Intel for x86_64 or Apple silicon for arm64.'
+          : 'Choose x64 for x86_64 or ARM64 for aarch64.'}
+      </p>
+      <a
+        className="probe-download justify-self-start"
+        href={release.directory + release.filename}
+        rel="noreferrer"
+      >
+        Download {release.label} ↓
+      </a>
+      <h3>2. Verify the download</h3>
+      <p>
+        Save the{' '}
+        <a href={release.directory + 'SHA256SUMS'} rel="noreferrer">
+          checksums
+        </a>{' '}
+        and{' '}
+        <a
+          href={release.directory + release.filename + '.sigstore.json'}
+          rel="noreferrer"
+        >
+          signature
+        </a>{' '}
+        next to the program. Follow the{' '}
+        <a href={release.guide} rel="noreferrer">
+          release verification steps
+        </a>{' '}
+        before running it.
+      </p>
+      <h3>3. Connect from your terminal</h3>
+      <pre className="bg-background p-3 overflow-x-auto" tabIndex={0}>
+        {setup}
+      </pre>
+      <p>
+        {mac
+          ? 'Use Terminal on the Mac. For SSH, add --headless and open the address it displays in your trusted browser.'
+          : 'Open the displayed pninefive.xyz address in your trusted browser.'}{' '}
+        Compare all eight characters with your own terminal before confirming.
+        The address expires in five minutes. Keep the pairing output private.
       </p>
       <p>
-        Obtain the coordinator’s verified Linux release or reviewed source
-        build, matching checksum and verification instructions through a trusted
-        channel. Do not use the monitoring agent or the Windows executable.
-      </p>
-      <details>
-        <summary>Build from reviewed source</summary>
-        <p>
-          From the coordinator’s reviewed pninefive agent checkout, with the Go
-          version in go.mod, run{' '}
-          <code>bash scripts/build-probe.sh /tmp/pninefive-probe linux</code>.
-          This embeds the coordinator public key and produces both Linux
-          architectures and SHA256SUMS. On the Linux computer, run{' '}
-          <code>sha256sum -c SHA256SUMS</code> in the build folder before
-          launching. Compare the checksum through the trusted channel too.
-        </p>
-      </details>
-      <h3>Connect from your terminal</h3>
-      <pre
-        className="bg-background p-3 overflow-x-auto"
-        tabIndex={0}
-      >{`chmod 700 ${command}\n${command} connect --headless`}</pre>
-      <p>
-        Keep stdin and stdout attached to the terminal; do not pipe or log
-        pairing output. Open the displayed pninefive.xyz address in this trusted
-        browser, compare all eight characters with your terminal, then confirm.
-        The address expires in five minutes. Never use an address someone else
-        sent you.
-      </p>
-      <p>
         {ongoing
-          ? 'After matching, type yes at the local installation prompt to install the systemd user service. It runs while the user manager is active; boot without login needs administrator-configured lingering. Use status to check the service, pause to stop and remove to uninstall. Signed worker updates can be disabled locally with updates-off. Existing installations opt in with updates-on after upgrading their supervisor.'
-          : 'Ctrl+C stops checks.'}{' '}
-        Reopen the same build with <code>{command} run</code> after pairing.
-        Local state stays in your private Linux configuration directory.{' '}
-        {ongoing
-          ? 'The budget renews daily; reconnecting does not reset cadence.'
-          : 'Reconnecting does not reset the 24-hour deadline or budget.'}
+          ? mac
+            ? 'After pairing, type yes at the local installation prompt. The login service runs while you are signed in. Verify and install future updates manually.'
+            : 'After pairing, type yes at the local installation prompt. The systemd user service runs while your user manager is active. Use updates-off to disable signed automatic updates.'
+          : 'Keep the terminal open during your trial. Ctrl+C stops checks.'}
       </p>
     </div>
   );

@@ -2,7 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSite } from '../src/server/site.ts';
 import { listen } from './helpers.ts';
-import { parseLink, stage, windowsSupport } from '../src/pages/delhi/flow.ts';
+import {
+  isProbePlatform,
+  parseLink,
+  probeCommand,
+  probeRelease,
+  stage,
+  windowsSupport,
+} from '../src/pages/delhi/flow.ts';
 import {
   parsePilot,
   updatePilot,
@@ -420,6 +427,25 @@ test('local Windows verification rejects changed and oversized files', async () 
     await matchesRelease(new Blob([new Uint8Array(13 * 1024 * 1024)])),
     false,
   );
+});
+
+test('Delhi downloads and terminal commands point to the matching signed platform', () => {
+  for (const [id, tag, file] of [
+    ['windows', 'probe-v0.4.0', 'pninefive-probe-windows-amd64.exe'],
+    ['linux-amd64', 'probe-linux-v0.2.0', 'pninefive-probe-linux-amd64'],
+    ['linux-arm64', 'probe-linux-v0.2.0', 'pninefive-probe-linux-arm64'],
+    ['darwin-amd64', 'probe-macos-v0.1.0', 'pninefive-probe-darwin-amd64'],
+    ['darwin-arm64', 'probe-macos-v0.1.0', 'pninefive-probe-darwin-arm64'],
+  ] as const) {
+    const release = probeRelease(id);
+    assert.equal(
+      release.directory + release.filename,
+      `https://github.com/shady-labs/downbad-agent/releases/download/${tag}/${file}`,
+    );
+    assert.equal(probeCommand(id), (id === 'windows' ? '.\\' : './') + file);
+  }
+  assert.equal(isProbePlatform('toString'), false);
+  assert.equal(isProbePlatform('windows-arm64'), false);
 });
 
 test('ongoing terms are explicit and bound to a host session, with separate decline and trial payloads', async (t) => {
