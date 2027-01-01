@@ -153,9 +153,6 @@
 [data-theme='light'] .metric-key span::before {
   background: var(--plot-ink);
 }
-.react-dashboard .card.metric-tile {
-  border-inline-start: 1px solid var(--line);
-}
 .service-stack details {
   border: 1px solid var(--line);
   background: var(--panel);

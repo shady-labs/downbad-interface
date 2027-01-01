@@ -409,7 +409,6 @@ details[open] > summary {
 .react-dashboard .detail-view .card {
   margin: 0;
   min-width: 0;
-  border-inline-start: 1px solid var(--line);
   box-shadow: none;
 }
 .detail-view .table-header {

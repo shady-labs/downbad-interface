@@ -169,10 +169,17 @@ form {
 
 .card {
   margin-bottom: 1rem;
-  border: 1px solid var(--line);
+  /* Cards separate by their panel fill and pixel shadow; no outline. */
+  border: 0;
   border-radius: var(--radius-panel);
   background: var(--panel);
   overflow: hidden;
+}
+/* Raised contrast and forced colours need an edge the fill can't give. */
+@media (prefers-contrast: more), (forced-colors: active) {
+  .card {
+    border: 1px solid var(--line);
+  }
 }
 
 .table-header {
