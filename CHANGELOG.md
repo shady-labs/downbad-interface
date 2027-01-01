@@ -29,6 +29,13 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- Status pages pass: one primary per view (Preview steps back while an incident
+  is open), Add service sits on the Services title row, the page row casts its
+  shade, and list rows put their name and actions on one line with names in
+  bold. Navigation actions such as View monitor and View timeline are tertiary.
+  The incident page uses the teal segmented switch, detail views keep their card
+  shade, an automatic incident shows no empty Cancel, and update states read in
+  their signal colour.
 - The pixel shade is a lit plum edge on Night, lighter than any surface, and a
   deeper paper step on Light. The sidebar is low profile: no filled rows, hover
   and the open page only brighten the text and light the icon yellow, search is

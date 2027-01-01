@@ -29,6 +29,14 @@ import {
   CardTitle,
 } from '../../../ui/shadcn/card.tsx';
 
+// Each update's state reads in its signal: purple while open, yellow resolved.
+const updateInk: Record<string, string> = {
+  investigating: 'text-attention',
+  identified: 'text-attention',
+  monitoring: 'text-attention',
+  resolved: 'text-healthy-ink',
+};
+
 export type StatusData = {
   page: Page;
   services: Services;
@@ -651,10 +659,12 @@ export function PostStatus({
                 </CardAction>
               </CardHeader>
               <CardContent>
-                <ol className="grid gap-2.5 list-none p-0 m-[0_0_1rem] [&_li]:border-b [&_li]:border-b-line [&_li]:pb-2.5 [&_p]:mt-1 [&_p]:whitespace-pre-wrap [&_p]:[overflow-wrap:anywhere]">
+                <ol className="grid gap-2.5 list-none p-0 m-0 [&_li]:border-b [&_li]:border-b-line [&_li]:pb-2.5 [&_li:last-child]:border-b-0 [&_li:last-child]:pb-0 [&_p]:mt-1 [&_p]:whitespace-pre-wrap [&_p]:[overflow-wrap:anywhere]">
                   {item.updates.map((u, i) => (
                     <li key={i}>
-                      <strong>{stateNames[u.state] ?? u.state}</strong>{' '}
+                      <strong className={updateInk[u.state]}>
+                        {stateNames[u.state] ?? u.state}
+                      </strong>{' '}
                       <small>{time(u.time)}</small>
                       <p>{u.message}</p>
                     </li>

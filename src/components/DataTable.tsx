@@ -21,16 +21,24 @@ export function DataTable({
   title,
   columns,
   rows,
+  action,
 }: {
   title: string;
   columns: string[];
   rows: { id: string; cells: ReactNode[] }[];
+  /** The list's own action, such as Add service, on the title's row. */
+  action?: ReactNode;
 }) {
   return (
     <Card>
-      <CardHeader className="grid-cols-[1fr_auto] grid-rows-1 items-baseline">
-        <CardTitle>{title}</CardTitle>
-        <span className="text-sm text-muted tabular-nums">{rows.length}</span>
+      <CardHeader className="grid-cols-[1fr_auto] grid-rows-1 items-center">
+        <CardTitle>
+          {title}{' '}
+          <span className="ml-1 text-sm font-normal text-muted tabular-nums">
+            {rows.length}
+          </span>
+        </CardTitle>
+        {action}
       </CardHeader>
       <CardContent className="px-3">
         {rows.length ? (

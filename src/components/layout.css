@@ -418,6 +418,14 @@ body:has(dialog[open])
   text-underline-offset: 0.1875rem;
 }
 
+/* A row's first cell names it. */
+.data-table td:first-child > .cell-value {
+  font-weight: 600;
+}
+.data-table td:first-child > .cell-value :is(small, [role='status']) {
+  font-weight: 400;
+}
+
 @container (max-width: 44rem) {
   .data-table,
   .data-table tbody,
@@ -446,11 +454,18 @@ body:has(dialog[open])
     padding: 0;
     border: 0;
   }
-  .data-table td:is(:first-child, .action-col) {
-    grid-column: 1 / -1;
+  /* The name and its actions share the first line; details sit below. */
+  .data-table td:first-child {
+    grid-column: 1;
+    align-self: center;
+  }
+  .data-table td.action-col {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
   }
   .data-table .action-col .cell-value {
-    justify-content: flex-start;
+    justify-content: flex-end;
   }
   .data-table .cell-label {
     display: block;
@@ -605,5 +620,17 @@ body:has(dialog[open])
 @media (max-width: 23rem) {
   .resources {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Narrow lists give the name and the actions a full line each. */
+@container (max-width: 26rem) {
+  .data-table td:is(:first-child, .action-col) {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    justify-self: stretch;
+  }
+  .data-table .action-col .cell-value {
+    justify-content: flex-start;
   }
 }

@@ -54,7 +54,8 @@ export function ActionForm({
         </Alert>
       )}
       <div className="actions end">
-        {close && (
+        {/* With nothing to submit, the page's own back link is the way out. */}
+        {close && label && (
           <Button type="button" variant="ghost" onClick={close}>
             {cancelLabel ?? 'Cancel'}
           </Button>

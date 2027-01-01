@@ -192,7 +192,10 @@ export default function StatusPages({
         </Alert>
       )}
       {!!active.length && (
-        <section aria-label="Active incidents" className="grid gap-2 my-3">
+        <section
+          aria-label="Active incidents"
+          className="grid gap-3 mb-4 *:my-0"
+        >
           {active.map((item, index) => (
             <Card
               key={item.id}
@@ -223,8 +226,8 @@ export default function StatusPages({
         </section>
       )}
       <section
-        className={`flex items-center justify-between gap-[.75rem_1rem] my-3 py-3.5 px-4 rounded-(--radius-panel)
-      [background:color-mix(in_srgb,var(--console-purple-panel)_45%,var(--panel))] below-28rem:items-start below-28rem:flex-col`}
+        className={`flex items-center justify-between gap-[.75rem_1rem] mb-4 py-3.5 px-4 rounded-(--radius-panel)
+      [background:color-mix(in_srgb,var(--console-purple-panel)_45%,var(--panel))] shadow-pixel-lg pixel-tint-accent-edge below-28rem:items-start below-28rem:flex-col`}
         aria-label="Public status page"
       >
         <div className="min-w-0 [overflow-wrap:anywhere] [&_h2]:mb-[.1875rem] [&_h2]:text-[1.0625rem]">
@@ -239,7 +242,9 @@ export default function StatusPages({
         <div className="flex flex-wrap items-center gap-2 below-48rem:[&_[data-size=sm]]:min-h-11 below-28rem:w-full below-28rem:justify-between">
           {demo || !page.enabled ? (
             <Button
-              variant={empty || page.enabled ? 'ghost' : 'primary'}
+              variant={
+                empty || page.enabled || active.length ? 'secondary' : 'primary'
+              }
               size="sm"
               onClick={() => setMode({ kind: 'preview' })}
             >
@@ -247,7 +252,7 @@ export default function StatusPages({
             </Button>
           ) : (
             page.enabled && (
-              <Button asChild variant="ghost" size="sm">
+              <Button asChild variant="tertiary" size="sm">
                 <a href={page.path}>Open status page</a>
               </Button>
             )
@@ -261,17 +266,7 @@ export default function StatusPages({
           </Button>
         </div>
       </section>
-      {!empty && (
-        <div className="actions">
-          <Button
-            variant="secondary"
-            onClick={() => setMode({ kind: 'component' })}
-          >
-            Add service
-          </Button>
-        </div>
-      )}
-      <div className="grid [align-items:start] gap-4 my-3 *:min-w-0 [&_.card]:mx-0 below-60rem:grid-cols-[minmax(0,1fr)] above-74rem:grid-cols-[minmax(0,1.9fr)_minmax(18rem,1fr)]">
+      <div className="grid [align-items:start] gap-4 mb-3 *:min-w-0 [&_.card]:mx-0 below-60rem:grid-cols-[minmax(0,1fr)] above-74rem:grid-cols-[minmax(0,1.9fr)_minmax(18rem,1fr)]">
         {empty ? (
           <Card>
             <CardHeader>
@@ -286,6 +281,15 @@ export default function StatusPages({
         ) : (
           <DataTable
             title="Services"
+            action={
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setMode({ kind: 'component' })}
+              >
+                Add service
+              </Button>
+            }
             columns={['Service', 'Status', 'Source', 'Actions']}
             rows={[
               ...services.items.map((item) => ({
@@ -330,7 +334,7 @@ export default function StatusPages({
                     }
                   />,
                   'Monitor',
-                  <Button asChild variant="ghost" size="sm">
+                  <Button asChild variant="tertiary" size="sm">
                     <a
                       href={'#monitors?monitor=' + encodeURIComponent(item.id)}
                     >
@@ -366,7 +370,7 @@ export default function StatusPages({
                         {time(item.opened)}
                       </small>{' '}
                       <Button
-                        variant="ghost"
+                        variant="tertiary"
                         size="sm"
                         onClick={() =>
                           (location.hash =
