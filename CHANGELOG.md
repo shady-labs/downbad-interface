@@ -29,6 +29,10 @@
   tinted by their own colour, and buttons sink into it when pressed. Page
   descriptions colour their counts by signal, and every title ends in a yellow
   pixel.
+- Sign-in pass: the Sign in and Create account tabs mark the open one with a
+  teal underline and bold text, without the stray pixel shadow beside it. "Just
+  looking? Try the demo" is a tertiary teal link instead of a boxed purple
+  badge.
 - Scheduled jobs pass: a job opened from Scheduled jobs links back to Scheduled
   jobs and keeps that sidebar entry marked. A missed heartbeat reads "Overdue
   since" in coral instead of a next due time in the past, and intervals read

@@ -34,7 +34,7 @@ import {
 const purple = 'text-(--console-purple)';
 // The sign-in and create-account choice reads as underlined tabs.
 const accessTab =
-  'min-h-11 min-w-0 rounded-none border-0 border-b-2 border-transparent bg-transparent px-0 py-[.65rem] -mb-px text-[.8rem] text-muted whitespace-normal [overflow-wrap:anywhere] hover:bg-transparent hover:text-text data-[state=on]:border-(--console-purple) data-[state=on]:bg-transparent data-[state=on]:text-text';
+  'min-h-11 min-w-0 rounded-none border-0 border-b-2 border-transparent bg-transparent px-0 py-[.65rem] -mb-px text-[.8rem] text-muted whitespace-normal [overflow-wrap:anywhere] hover:bg-transparent hover:text-text data-[state=on]:border-teal data-[state=on]:bg-transparent data-[state=on]:font-semibold data-[state=on]:text-text data-[state=on]:shadow-none!';
 // A quiet disclosure trigger for passkey help.
 export default function Login({
   request,
@@ -528,12 +528,14 @@ export default function Login({
                   </Collapsible>
                 )}
                 {!connect && !admin && !passkeyOnly && (
-                  <a
-                    className="auth-demo block w-fit mt-[1.8rem] mx-auto mb-0 px-3 py-[.45rem] text-[.72rem] bg-(--console-purple-panel) text-(--console-purple) border border-solid border-[color-mix(in_srgb,var(--console-purple)_35%,transparent)] no-underline hover:underline"
-                    href="/demo"
+                  <Button
+                    asChild
+                    variant="tertiary"
+                    size="sm"
+                    className="auth-demo mx-auto mt-[1.8rem] flex w-fit"
                   >
-                    Just looking? Try the demo
-                  </a>
+                    <a href="/demo">Just looking? Try the demo</a>
+                  </Button>
                 )}
               </>
             )}
