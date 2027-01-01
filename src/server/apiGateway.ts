@@ -92,6 +92,17 @@ export function gateway(origin: string, appOrigin: string | null): Forward {
       req.headers.host === new URL(publicOrigin).host &&
       process.env.VERCEL_ENV === 'production';
     const community = target.pathname.startsWith('/v1/community/');
+    if (
+      target.pathname === '/app/api/community-probes' &&
+      (path !== target.pathname ||
+        !['GET', 'POST'].includes(req.method) ||
+        req.headers.authorization !== undefined ||
+        req.headers['x-downbad-workspace'] !== undefined)
+    ) {
+      res.set('Cache-Control', 'private, no-store');
+      res.sendStatus(403);
+      return;
+    }
     const pilotBrowser =
       /^\/v1\/community\/browser\/(?:status|redeem|redeem-review|accept|promote|decline-promotion|accept-customer-scope|decline-customer-scope|withdraw-customer-scope|connect|approve|deny|pause|resume|schedule|revoke|delete|logout)$/.test(
         path,

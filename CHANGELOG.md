@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add the Community Probes guide, host confirmation, review and activity screens
+  for a limited first-party cohort. Public applications remain closed pending
+  cohort review.
+
 - Provide pinned, signed Delhi probe downloads for Windows, Linux and macOS with
   platform-specific setup and update instructions.
 

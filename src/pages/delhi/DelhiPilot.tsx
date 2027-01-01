@@ -30,6 +30,7 @@ type Screen =
 export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
   const [platform, setPlatform] = useState<ProbePlatform>('windows');
   const [link, setLink] = useState<Link>(takeLink);
+  const firstPair = useRef(link.kind === 'pair' ? link.value : null);
   const [screen, show] = useState<Screen>({ state: 'loading' });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -46,6 +47,8 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
       request.current = controller;
       setBusy(true);
       const { action } = change;
+      const fallbackPair = action === 'status' ? firstPair.current : null;
+      firstPair.current = null;
       if (action !== 'status') setMessage('');
       if (
         action === 'redeem' ||
@@ -112,6 +115,15 @@ export function DelhiPilot({ takeLink }: { takeLink: () => Link }) {
           setMessage(
             'The review link is invalid or expired. Open a fresh link from your paired probe.',
           );
+        } else if (
+          action === 'status' &&
+          !session &&
+          fallbackPair &&
+          [401, 404].includes(status)
+        ) {
+          // Released workers open this path. A live pilot session always keeps
+          // its existing pairing flow; the public flow makes its own auth check.
+          location.replace('/community-probes/setup#pair=' + fallbackPair);
         } else if (status === 401) {
           show({ state: 'login' });
           if (session || action !== 'status')

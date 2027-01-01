@@ -134,8 +134,11 @@ export function makeRequest(demo?: DemoSource, workspace?: string): Request {
       redirect:
         path === '/app/api/github' ||
         path.startsWith('/app/api/developers/requests/') ||
+        path === '/app/api/community-probes' ||
         path.startsWith('/v1/community/') ||
-        path === '/admin/community'
+        path === '/admin/community' ||
+        path === '/admin/community-applications' ||
+        path === '/app/api/community-probes'
           ? 'error'
           : 'follow',
       credentials: 'same-origin',

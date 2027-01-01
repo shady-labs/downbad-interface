@@ -271,6 +271,31 @@ Build first (`node scripts/build.ts`) when the test reads built assets.
   partial issues and epics open until their full scope is verified. Never put
   private project data in public updates.
 
+## Current work · Community Probes · 1 Jan 2027
+
+[Community probes #132](https://github.com/shady-labs/downbad-interface/issues/132)
+and
+[public applications #135](https://github.com/shady-labs/downbad-interface/issues/135).
+The landing page reuses the Delhi art. Setup and status use the first-party
+community API. Signed workers still open the Delhi route. A valid pilot session
+retains that route, otherwise a matching link can enter the passkey flow.
+Fragments are cleared before network requests and held only in the current tab's
+memory during sign-in. Guard Mode reviews applications. Contributor status
+counts accepted results and distinguishes approval from a first check.
+
+Deploy the compatible API before the web. Keep public intake closed pending
+cohort review, customer checks off and unverified coverage off radar. Rehearse
+with synthetic data, then verify the deployed landing and closed status without
+pairing a production device.
+
+| Path                                         | Purpose                                       | Why this owner                                                                   |
+| -------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------- |
+| `src/pages/delhi/CommunityLanding.tsx`       | Public landing and guide header               | Reuses the Delhi layout and artwork without loading setup or auth code           |
+| `src/pages/delhi/CommunityProbe.tsx`         | Contributor setup, pairing and status         | Owns the passkey return and the public cohort journey outside the invite session |
+| `src/pages/delhi/communityEnrollment.ts`     | Community API signals and response validation | Keeps the account session and private invitation protocol separate               |
+| `src/entries/community-probes.tsx`           | Clear the fragment and mount setup or status  | Consumes the same-origin worker link before loading app state                    |
+| `src/pages/guard-mode/ProbeApplications.tsx` | Manage contributor applications               | Keeps platform review separate from Delhi pilot controls                         |
+
 ## Current work · Platform scrollbars
 
 The shared stylesheet applies the pixel track and thumb to document and panel

@@ -3,6 +3,10 @@ import test from 'node:test';
 import { createSite } from '../src/server/site.ts';
 import { listen } from './helpers.ts';
 import {
+  parseProbe,
+  readLocator,
+} from '../src/pages/delhi/communityEnrollment.ts';
+import {
   isProbePlatform,
   parseLink,
   probeCommand,
@@ -16,6 +20,60 @@ import {
   validHours,
   validID,
 } from '../src/pages/delhi/pilot.ts';
+
+test('community setup is credential-free HTML and its API takes only the account session', async (t) => {
+  const seen: (string | undefined)[] = [];
+  const api = await listen(t, (req, res) => {
+    seen.push(req.headers.cookie);
+    res.end('{}');
+  });
+  const base = await listen(t, createSite(api));
+  const guide = await fetch(base + '/community-probes');
+  assert.equal(guide.status, 200);
+  assert.match(await guide.text(), /href="\/community-probes\/setup"/);
+  const shell = await fetch(base + '/community-probes/setup');
+  const html = await shell.text();
+  assert.match(html, /community-probes-[A-Z0-9]{8}\.js/);
+  assert.doesNotMatch(html, /analytics|<input|<form/);
+  assert.match(shell.headers.get('cache-control') ?? '', /private, no-store/);
+  assert.equal(shell.headers.get('referrer-policy'), 'no-referrer');
+  const url = base + '/app/api/community-probes';
+  assert.equal(
+    (await fetch(url, { headers: { Authorization: 'Bearer fixture' } })).status,
+    403,
+  );
+  assert.equal((await fetch(url + '?locator=test')).status, 403);
+  assert.equal(
+    (
+      await fetch(url, {
+        headers: { Cookie: 'overline-session=account; __Host-p95pilot=pilot' },
+      })
+    ).status,
+    200,
+  );
+  assert.deepEqual(seen, ['overline-session=account']);
+});
+
+test('community pairing accepts only the worker locator and anonymous responses reveal no activity', () => {
+  const locator = 'A'.repeat(43);
+  assert.equal(readLocator('#pair=' + locator), locator);
+  assert.equal(readLocator('#invite=' + locator), null);
+  const anonymous = { state: 'none', applicationsOpen: false, signedIn: false };
+  assert.deepEqual(parseProbe(anonymous), {
+    applicationsOpen: false,
+    signedIn: false,
+    probe: null,
+  });
+  assert.throws(() =>
+    parseProbe({
+      ...anonymous,
+      state: 'running',
+      checks: 1,
+      lastCheck: 1742200000,
+      trialEnds: 1742286400,
+    }),
+  );
+});
 
 test('manual checks have no API access, pilot has no analytics, login or URL credentials', async (t) => {
   const base = await listen(t, createSite('http://localhost:1'));

@@ -124,6 +124,13 @@ preload.widget = [...closure(widget)]
   .filter((file) => file !== widget)
   .map((file) => file.replace(/^public/, ''));
 
+const communityProbes = output('src/entries/community-probes.tsx');
+if (!communityProbes)
+  throw new Error('No output for the community probes entry');
+preload['community-probes'] = [...closure(communityProbes)]
+  .filter((file) => file !== communityProbes)
+  .map((file) => file.replace(/^public/, ''));
+
 await build({
   ...shared,
   entryPoints: ['src/entries/render.tsx'],
@@ -145,6 +152,7 @@ async function client() {
     entryPoints: {
       main: 'src/entries/main.tsx',
       'delhi-pilot': 'src/entries/delhi-pilot.tsx',
+      'community-probes': 'src/entries/community-probes.tsx',
       'delhi-pilot-style': 'src/pages/delhi/pilot.css',
       'delhi-style': 'src/pages/delhi/guide.css',
       'status-history': 'src/entries/status-history.tsx',
