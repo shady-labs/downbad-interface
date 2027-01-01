@@ -516,6 +516,11 @@ details[open] > summary {
   flex-wrap: wrap;
   gap: 0.65rem;
 }
+/* The key reads as one group next to the chart, not spread to both edges. */
+.history-legend {
+  justify-content: flex-start;
+  gap: 0.4rem 1.25rem;
+}
 .history-legend span::before {
   content: '■';
   color: var(--action-fill);
