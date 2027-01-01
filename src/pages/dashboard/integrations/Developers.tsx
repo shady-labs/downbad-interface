@@ -420,7 +420,7 @@ export default function Developers({
         <>
           <div
             className={`grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[.8rem] below-40rem:grid-cols-[minmax(0,1fr)]
-        [&_.task-choice]:p-[1rem_1.25rem] [&_.task-choice]:text-[1rem] [&_small]:font-[400] [&_small]:text-[.8rem]`}
+        [&_.task-choice]:p-[1rem_1.25rem] [&_.task-choice]:text-[.875rem] [&_small]:font-[400] [&_small]:text-[.8rem]`}
           >
             {automation.slice(0, 2).map(([name, hint]) => (
               <Button

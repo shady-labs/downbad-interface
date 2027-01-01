@@ -103,7 +103,7 @@ export function CLI({
       </div>
     );
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,23rem),1fr))] gap-4 below-34rem:gap-0">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3 [&_.card]:m-0">
       <Card className="dev-tools px-5">
         <CardTitle>1 · Install the CLI</CardTitle>
         {install}

@@ -895,7 +895,7 @@ function ServerCards({
                 className="grid h-full gap-4 rounded-[2px] bg-panel p-4 text-text no-underline shadow-pixel transition-colors pixel-press hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <span className="flex min-w-0 flex-wrap items-center gap-2">
-                  <strong className="min-w-0 text-base [overflow-wrap:anywhere]">
+                  <strong className="min-w-0 text-[.875rem] [overflow-wrap:anywhere]">
                     {server.name}
                   </strong>
                   <ProblemBadge state={stale ? 'stale' : server.state} />
@@ -910,7 +910,7 @@ function ServerCards({
                           <dt className="text-[.75rem] text-muted">{label}</dt>
                           <dd
                             className={
-                              'm-0 text-lg font-semibold tabular-nums ' +
+                              'm-0 text-base font-semibold tabular-nums ' +
                               (usageText[tone] ?? '')
                             }
                           >

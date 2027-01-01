@@ -230,7 +230,7 @@ export default function StatusPages({
       [background:color-mix(in_srgb,var(--console-purple-panel)_45%,var(--panel))] shadow-pixel-lg pixel-tint-accent-edge below-28rem:items-start below-28rem:flex-col`}
         aria-label="Public status page"
       >
-        <div className="min-w-0 [overflow-wrap:anywhere] [&_h2]:mb-[.1875rem] [&_h2]:text-[1.0625rem]">
+        <div className="min-w-0 [overflow-wrap:anywhere] [&_h2]:mb-[.1875rem] [&_h2]:text-[.9375rem]">
           <h2>{page.title}</h2>
           <small className="block text-muted">
             {page.enabled
@@ -266,7 +266,7 @@ export default function StatusPages({
           </Button>
         </div>
       </section>
-      <div className="grid [align-items:start] gap-4 mb-3 *:min-w-0 [&_.card]:mx-0 below-60rem:grid-cols-[minmax(0,1fr)] above-74rem:grid-cols-[minmax(0,1.9fr)_minmax(18rem,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 mb-3 *:min-w-0 [&_.card]:m-0">
         {empty ? (
           <Card>
             <CardHeader>
@@ -361,7 +361,7 @@ export default function StatusPages({
                     tabIndex={-1}
                     key={item.id}
                   >
-                    <div className="grid justify-items-start gap-2 [&_h3]:text-[.9375rem] [&_h3]:font-[600] [&_h3]:[overflow-wrap:anywhere]">
+                    <div className="grid justify-items-start gap-2 [&_h3]:text-[.875rem] [&_h3]:font-[600] [&_h3]:[overflow-wrap:anywhere]">
                       <StatusBadge state={item.state} />
                       <h3>{item.title}</h3>
                     </div>

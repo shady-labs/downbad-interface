@@ -165,10 +165,7 @@ function StartHere({
     );
   if (flow.skipped) return <EmptyMonitors start={start} />;
   return (
-    <section
-      className="dev-tools max-w-[46rem] mx-auto my-4"
-      aria-label="Choose your first task"
-    >
+    <section className="dev-tools my-4" aria-label="Choose your first task">
       <h1 className="page-heading">Welcome to {flow.name}</h1>
       <p>
         Check uptime from outside, or connect a server for CPU and memory. You

@@ -427,15 +427,14 @@ function MonitorForm({
   const remote =
     type === 'http' && (primary !== 'iad1' || extra.some((r) => r !== 'iad1'));
   const min = remote ? 300 : pilot ? 120 : 30;
+  // New monitors check once a day; a shorter interval is a choice, which keeps
+  // the scheduler from running checks nobody asked to be that frequent.
+  const dailyCheckSeconds = 86400;
   const [periods, setPeriods] = useState<
     Partial<Record<Monitor['type'], string>>
   >({});
   const requested =
-    periods[type] ??
-    String(
-      item?.intervalSeconds ??
-        (type === 'heartbeat' ? 86400 : pilot ? 120 : 60),
-    );
+    periods[type] ?? String(item?.intervalSeconds ?? dailyCheckSeconds);
   const [editedRemote, edited] = useState(false);
   const limited = remote && !editedRemote && Number(requested) < min;
   const interval = limited ? String(min) : requested;
@@ -789,7 +788,14 @@ function MonitorForm({
             )}
             <div className="two-fields">
               <label>
-                Interval in seconds
+                <span>
+                  Interval in seconds
+                  {Number(interval) > 0 && (
+                    <span className="text-muted">
+                      {' · ' + everyLabel(Number(interval))}
+                    </span>
+                  )}
+                </span>
                 <Input
                   name="intervalSeconds"
                   type="number"
@@ -857,8 +863,13 @@ function MonitorForm({
             {(!fromServer && name) || defaultName || 'Review settings'}
           </strong>
           <span>
-            {paused ? 'Paused' : 'Every ' + (interval || '—') + 's'} · Mark down
-            after {failures || '—'} failure{failures === '1' ? '' : 's'}
+            {paused
+              ? 'Paused'
+              : Number(interval) > 0
+                ? 'Checks ' + everyLabel(Number(interval))
+                : 'No interval'}{' '}
+            · Mark down after {failures || '—'} failure
+            {failures === '1' ? '' : 's'}
           </span>
           <span>
             {audience === 'Project only'
@@ -1578,9 +1589,9 @@ export default function Monitors({
                     key={item.id}
                   >
                     <div>
-                      <h3 className="m-0 text-[1rem] leading-[normal]">
+                      <h3 className="m-0 text-[.875rem] leading-[normal]">
                         <a
-                          className="text-left font-mono font-[600] text-[1rem] leading-[normal] text-text [overflow-wrap:anywhere] cursor-pointer [border:0] p-0 [background:none] group-hover:text-(--console-purple) after:absolute after:inset-0 after:content-['']"
+                          className="text-left font-mono font-[600] text-[.875rem] leading-[normal] text-text [overflow-wrap:anywhere] cursor-pointer [border:0] p-0 [background:none] group-hover:text-(--console-purple) after:absolute after:inset-0 after:content-['']"
                           id={'open-' + item.id}
                           aria-label={item.name + suffix}
                           onClick={(e) => {
