@@ -170,12 +170,18 @@ before and after a change that touches loading; do not guess.
   member/nonmember scope, two workspaces, missing deployment metadata, immutable
   approved template bytes, temporary-target rejection and the first scheduled
   result when changing imports.
-- Keep `/delhi` local and `/delhi/pilot` isolated: fixed health target, separate
-  consent and cookie, private single-use fragments stripped before requests,
-  signed releases and a 24-hour default trial. Ongoing hosting needs explicit
-  terms acceptance and a separate local Windows installation decision. Preserve
-  legacy clients, pause ownership and withdrawal. No live invitations or
-  analytics during checks; pairing does not prove installation or traffic.
+- Keep `/delhi` local and `/delhi/pilot` isolated: fixed first-party health
+  target, separate consent and cookie, private single-use fragments stripped
+  before requests, signed releases and a 24-hour default trial. Ongoing hosting
+  needs explicit terms acceptance and a separate local Windows installation
+  decision. Preserve legacy clients, pause ownership and withdrawal. No live
+  invitations or analytics during checks; pairing does not prove installation or
+  traffic.
+- Delhi customer comparisons require DNS admission, separate host consent,
+  workspace owner opt-in and per-monitor selection. A renewed signed review link
+  has access only to customer scope and sign-out. Clear its fragment before
+  requests. Comparison readings cannot enter primary history or change alerts.
+  Keep evidence provisional.
 - Lifecycle settings stay on the dashboard session; the build header travels
   only on agent reports. Never interpolate host data, credentials or arbitrary
   URLs into update commands. Verify releases and signed manifests before
@@ -265,6 +271,27 @@ Build first (`node scripts/build.ts`) when the test reads built assets.
   evidence and reconcile issue/board status after authorized delivery. Keep
   partial issues and epics open until their full scope is verified. Never put
   private project data in public updates.
+
+## Current work · Delhi customer beta · 1 Jan 2027
+
+[Delhi #204](https://github.com/shady-labs/downbad-infra/issues/204) adds an
+invite-only comparison. Guard Mode verifies the workspace and endpoint DNS
+proof, then offers the workload to the existing paired host. The host page
+reviews, declines or withdraws that scope. Workspace owners separately opt in
+and select Delhi under a monitor’s additional locations. The API owns all
+authorization, expiry, job scheduling and the release gate.
+
+Deploy the API before this web contract and verify the signed worker separately.
+Test the first-party and review-only sessions on isolated fixtures, then review
+production readiness with matched regional evidence and host consent. Put
+release checks and unresolved decisions on the epic and companion PRs.
+
+### Files
+
+| Path                                      | Purpose                                                                             | Why this owner                                                                                              |
+| ----------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `src/pages/guard-mode/CustomerProbes.tsx` | DNS admission form and customer scope offer for administrators                      | The existing pilot controls retain pairing and first-party state; admission owns a separate DNS proof draft |
+| `src/shared/community.ts`                 | Validates approved endpoints and consent shape and checks owner monitor eligibility | Guard Mode, pilot controls and Monitors share the same public-safe endpoint boundary                        |
 
 ## Current work · Managed probe selection · 1 Jan 2027
 

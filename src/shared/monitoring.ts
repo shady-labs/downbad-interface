@@ -1,12 +1,14 @@
 import type {
   Check,
   Monitor,
+  ProbeRegion,
   Region,
   Server,
   Incident,
   ServerSample,
 } from './contracts.ts';
 import { locations } from './diagnostics.ts';
+import { delhiLabel } from './community.ts';
 
 export function targetIdentity(value: string, type: string) {
   if (type === 'tcp') return value.trim().toLowerCase();
@@ -229,6 +231,15 @@ export function isManagedRegion(value: unknown): value is Region {
   return value === 'iad1' || value === 'bom1' || value === 'sin1';
 }
 
+export function isProbeRegion(value: unknown): value is ProbeRegion {
+  return value === 'del1' || isManagedRegion(value);
+}
+
+export function probeRegionName(value: unknown) {
+  if (value === 'del1') return delhiLabel;
+  return isManagedRegion(value) ? locations[value] : 'Location unavailable';
+}
+
 export function secondaryRegions(item?: Monitor): Region[] {
   const requested = item?.secondaryRegions;
   return Array.isArray(requested)
@@ -281,6 +292,7 @@ export function settingsMatch(before: Monitor, now?: Monitor) {
     ) &&
     (before.regionMode ?? 'pinned') === (now.regionMode ?? 'pinned') &&
     secondaryRegions(before).join() === secondaryRegions(now).join() &&
+    !!before.delhiCommunity === !!now.delhiCommunity &&
     before.timeoutSeconds === now.timeoutSeconds &&
     before.paused === now.paused &&
     before.published === now.published &&

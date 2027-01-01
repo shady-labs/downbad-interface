@@ -1,4 +1,8 @@
 import type { AdminPilot } from '../../shared/contracts.ts';
+import {
+  communityEndpoint,
+  customerScopeValid,
+} from '../../shared/community.ts';
 
 export const pilotPath = '/admin/community';
 export const labels = {
@@ -73,7 +77,16 @@ export function snapshot(pilot: AdminPilot) {
       pilot.ongoing,
       pilot.promotionPending,
       pilot.canPromote,
+      pilot.customerControls,
+      pilot.customerDispatchOpen,
     ].some((v) => v !== undefined && typeof v !== 'boolean') ||
+    (pilot.customerScope !== undefined &&
+      (!pilot.ongoing || !customerScopeValid(pilot.customerScope))) ||
+    (pilot.customerProject !== undefined &&
+      (!pilot.customerProject ||
+        typeof pilot.customerProject.workspace !== 'string' ||
+        !pilot.customerProject.workspace ||
+        !communityEndpoint(pilot.customerProject.endpoint))) ||
     (pilot.ongoing &&
       (!pilot.guided || pilot.stop !== 0 || pilot.promotionPending)) ||
     typeof pilot.ready !== 'boolean' ||
@@ -104,4 +117,26 @@ export function snapshot(pilot: AdminPilot) {
   )
     throw new Error('Unexpected pilot response.');
   return pilot;
+}
+
+export async function customerProof(workspace: string, target: string) {
+  const endpoint = communityEndpoint(target);
+  const id = workspace.trim();
+  if (!endpoint || !/^[A-Za-z0-9_-]{1,100}$/.test(id)) return null;
+  const url = new URL(endpoint);
+  if (!['/health', '/healthz', '/readyz'].includes(url.pathname)) return null;
+  const digest = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(id + '\n' + endpoint),
+  );
+  const value = btoa(String.fromCharCode(...new Uint8Array(digest)))
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replace(/=+$/, '');
+  return {
+    workspace: id,
+    endpoint,
+    name: '_pninefive-delhi.' + url.hostname,
+    value: 'pninefive-delhi=' + value,
+  };
 }

@@ -62,13 +62,14 @@ test('pilot gateway isolates host cookies and worker calls from dashboard identi
     });
     res.setHeader('Set-Cookie', [
       '__Host-p95pilot=fixture; Secure; HttpOnly; Path=/; SameSite=Strict',
+      '__Host-p95pilot-review=scope; Secure; HttpOnly; Path=/; SameSite=Strict',
       'overline-session=other; HttpOnly; Path=/',
     ]);
     res.end('{}');
   });
   const base = await listen(t, createSite(api));
   const cookie =
-    'overline-session=dashboard; __Host-p95pilot=fixture; extra=other';
+    'overline-session=dashboard; __Host-p95pilot=fixture; __Host-p95pilot-review=scope; extra=other';
   const headers = {
     cookie,
     origin: base,
@@ -82,13 +83,14 @@ test('pilot gateway isolates host cookies and worker calls from dashboard identi
   const response = await post(route);
   assert.deepEqual(seen[0], {
     path: route,
-    cookie: '__Host-p95pilot=fixture',
+    cookie: '__Host-p95pilot=fixture; __Host-p95pilot-review=scope',
     auth: undefined,
     workspace: undefined,
     origin: base,
   });
   assert.deepEqual(response.headers.getSetCookie(), [
     '__Host-p95pilot=fixture; Secure; HttpOnly; Path=/; SameSite=Strict',
+    '__Host-p95pilot-review=scope; Secure; HttpOnly; Path=/; SameSite=Strict',
   ]);
   for (const path of [
     '/v1/community/poll',
@@ -111,9 +113,31 @@ test('pilot gateway isolates host cookies and worker calls from dashboard identi
     '/v1/community/browser/connect',
     '/v1/community/browser/promote',
     '/v1/community/browser/decline-promotion',
+    '/v1/community/browser/redeem-review',
+    '/v1/community/browser/accept-customer-scope',
+    '/v1/community/browser/decline-customer-scope',
+    '/v1/community/browser/withdraw-customer-scope',
   ]) {
     await post(path);
     assert.deepEqual(seen.at(-1), { ...seen[0], path });
+  }
+  for (const action of ['review', 'poll', 'result']) {
+    const path = '/v1/community/beta-' + action;
+    assert.equal((await post(path)).status, 403);
+    const { origin: _origin, ...opaque } = headers;
+    const result = await fetch(base + path, {
+      method: 'POST',
+      headers: opaque,
+      body: '{}',
+    });
+    assert.deepEqual(seen.at(-1), {
+      path,
+      cookie: undefined,
+      auth: undefined,
+      workspace: undefined,
+      origin: undefined,
+    });
+    assert.deepEqual(result.headers.getSetCookie(), []);
   }
   const app = await post('/app/api/me');
   assert.equal(seen.at(-1)?.cookie, 'overline-session=dashboard');
@@ -132,7 +156,105 @@ test('pilot gateway isolates host cookies and worker calls from dashboard identi
     ).status,
     400,
   );
-  assert.equal(seen.length, 10);
+  assert.equal(
+    (
+      await fetch(base + route, {
+        method: 'POST',
+        headers: { cookie: cookie + '; __Host-p95pilot-review=other' },
+      })
+    ).status,
+    400,
+  );
+  assert.equal(seen.length, 17);
+});
+
+test('a paired review redeems a one-use claim and accepts only the exact customer scope revision', async (t) => {
+  const signal = new AbortController().signal;
+  const token = 'a'.repeat(43);
+  assert.deepEqual(parseLink('#review=' + token), {
+    kind: 'review',
+    value: token,
+  });
+  assert.deepEqual(parseLink('#review=short'), { kind: 'invalid' });
+  const session = {
+    state: 'fresh',
+    ongoing: true,
+    guided: true,
+    expires: 1893400000,
+    stop: 0,
+    customerReviewOnly: true,
+    session: 'current-review',
+    start: 0,
+    end: 24,
+    lastSuccess: 0,
+    lastAttempt: 0,
+    next: 0,
+    recent: [],
+    customerScope: {
+      state: 'pending',
+      revision: 'revision-1',
+      endpoint: 'https://example.org/health',
+      maxChecksPerHour: 2,
+    },
+  };
+  const requests: unknown[] = [];
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async (url: string, options: RequestInit) => {
+      requests.push({ url, body: JSON.parse(String(options.body)) });
+      return Response.json(session);
+    },
+  );
+  const accept = {
+    action: 'accept-customer-scope',
+    consent: true,
+    policy: 'delhi-customer-1',
+    customerRevision: 'revision-1',
+  } as const;
+  await assert.rejects(
+    updatePilot(accept, undefined, signal),
+    /No pilot session/,
+  );
+  await updatePilot(
+    { action: 'redeem-review', review: token },
+    undefined,
+    signal,
+  );
+  await updatePilot(accept, session.session, signal);
+  await updatePilot(
+    { action: 'withdraw-customer-scope', customerRevision: 'revision-1' },
+    session.session,
+    signal,
+  );
+  assert.deepEqual(requests, [
+    {
+      url: '/v1/community/browser/redeem-review',
+      body: { review: token },
+    },
+    {
+      url: '/v1/community/browser/accept-customer-scope',
+      body: {
+        consent: true,
+        policy: 'delhi-customer-1',
+        customerRevision: 'revision-1',
+        session: session.session,
+      },
+    },
+    {
+      url: '/v1/community/browser/withdraw-customer-scope',
+      body: { customerRevision: 'revision-1', session: session.session },
+    },
+  ]);
+  assert.throws(() =>
+    parsePilot({
+      ...session,
+      customerScope: {
+        ...session.customerScope,
+        endpoint: 'https://user:secret@example.org/health',
+      },
+    }),
+  );
 });
 
 test('pilot consent and hours fail closed before any request', async () => {

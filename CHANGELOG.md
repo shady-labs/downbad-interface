@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add separate Delhi beta controls for administrators, paired hosts and admitted
+  workspace owners. A customer can explicitly add Delhi as a comparison. The
+  managed primary still controls alerts.
+
 - Show the recorded location of HTTP checks. Where enabled, choose Auto or pin a
   primary region and compare additional locations in one history view.
 

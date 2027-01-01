@@ -13,6 +13,11 @@ the same monitor history. The primary controls normal alert decisions. See
 [the regional roadmap](ai/roadmap.md#current-questions) for rollout and the
 separate opt-in New Delhi beta.
 
+An admitted workspace owner can opt in under **Monitors**. Add New Delhi to the
+approved endpoint under **Additional locations**. Guard Mode manages the DNS
+admission and scope offer. The paired host can review the offer from
+[pilot controls](https://pninefive.xyz/delhi/pilot).
+
 ## Run locally
 
 Use Node 24:

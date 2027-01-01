@@ -35,10 +35,12 @@ it is not a sprint schedule or a shipped-work archive.
 - [New Delhi community checks for customer monitors](https://github.com/shady-labs/downbad-infra/issues/204)
   is P1. Use the same location picker after
   [matched pilot validation](https://github.com/shady-labs/downbad-infra/issues/164)
-  and host approval for the expanded scope. Start with workspace opt-in,
-  explicit per-monitor selection and capped verified public HTTPS checks. Auto
-  uses managed regions at launch. Delhi customer impact requires managed
-  confirmation. Website evidence keeps its source and freshness.
+  and host approval for the expanded scope. Guard Mode admits one verified HTTPS
+  endpoint. The existing paired host reviews that scope, then the owner opts in
+  and selects Delhi on the monitor. Delhi appears as a comparison. Auto uses
+  managed regions and normal alerts follow the managed primary. Expansion
+  requires operator release approval. Website evidence remains provisional and
+  retains its source and freshness.
 - [Organizations #173](https://github.com/shady-labs/downbad-interface/issues/173):
   the API and web halves are built. Later stays unscheduled: viewer role, SSO,
   per-project roles beyond membership, moving a project between organizations

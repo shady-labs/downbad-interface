@@ -99,9 +99,10 @@ export interface List<T> {
 }
 
 export type Region = 'iad1' | 'bom1' | 'sin1';
+export type ProbeRegion = Region | 'del1';
 export type RegionMode = 'auto' | 'pinned';
 export interface Check {
-  region?: Region;
+  region?: ProbeRegion;
   httpStatus?: number;
   durationMs?: number;
   slowMs?: number;
@@ -123,6 +124,7 @@ export interface Monitor {
   region?: Region;
   regionMode?: RegionMode;
   secondaryRegions?: Region[];
+  delhiCommunity?: boolean;
   coverageGap?: number;
   timeoutSeconds?: number;
   id: string;
@@ -144,11 +146,22 @@ export interface Monitor {
 }
 
 export interface RegionHistory {
-  region: Region;
+  region: ProbeRegion;
   coverageGap: number | null;
   checkedAt: number | null;
   items: Check[];
   analytics?: MonitorAnalytics;
+  expectedIntervalSeconds?: number;
+  website?: {
+    at: number;
+    validUntil: number;
+    tls: '1.2' | '1.3';
+    hsts: boolean;
+    csp: boolean;
+    nosniff: boolean;
+    dnsObserved: boolean;
+    dnsChanged?: boolean;
+  };
 }
 
 export interface MonitorRegions {
@@ -391,8 +404,23 @@ export interface PilotHosting {
   guided?: boolean;
   ongoing?: boolean;
   promotionPending?: boolean;
+  customerScope?: CustomerProbeScope;
+}
+export interface CustomerProbeScope {
+  state: 'pending' | 'accepted' | 'declined' | 'withdrawn';
+  revision: string;
+  endpoint: string;
+  maxChecksPerHour: number;
+}
+export interface DelhiBeta {
+  enabled: boolean;
+  canManage: boolean;
+  endpoint: string;
 }
 export interface AdminPilot extends PilotHosting {
+  customerControls?: boolean;
+  customerDispatchOpen?: boolean;
+  customerProject?: { workspace: string; endpoint: string };
   canPromote?: boolean;
   state:
     | 'empty'
@@ -679,6 +707,7 @@ export interface PilotReading {
   error: string;
 }
 export interface PilotSession extends PilotHosting {
+  customerReviewOnly?: boolean;
   accepted?: number;
   reservedKiB?: number;
   limitMiB?: number;
