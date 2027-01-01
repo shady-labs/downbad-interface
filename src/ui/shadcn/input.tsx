@@ -18,7 +18,7 @@ export function Input({
         data-slot="checkbox"
         type="checkbox"
         className={cn(
-          "inline-grid flex-none appearance-none place-content-center rounded-[1px] bg-background p-0 checked:before:size-[0.55rem] checked:before:bg-primary checked:before:content-[''] checked:before:[clip-path:polygon(0_48%,35%_76%,100%_0,100%_34%,36%_100%,0_75%)] focus-visible:outline-(color:--console-purple)",
+          "inline-grid flex-none appearance-none place-content-center rounded-[1px] bg-background p-0 checked:before:size-[0.55rem] checked:before:bg-primary light:checked:before:bg-(--console-purple) checked:before:content-[''] checked:before:[clip-path:polygon(0_48%,35%_76%,100%_0,100%_34%,36%_100%,0_75%)] focus-visible:outline-(color:--console-purple)",
           className,
         )}
         {...props}
