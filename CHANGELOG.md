@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Dashboard pages read at the sidebar's size: smaller titles, tighter cards and
+  tables, and the breadcrumb on the collapse button's line. Server charts,
+  status pages and integrations fill whole rows instead of half-width tiles.
+- Switch projects from the top of the sidebar; the profile menu keeps theme,
+  documentation and sign out. The collapsed sidebar names each icon on hover and
+  the open page reads in teal beside a yellow icon.
+- New monitors check once a day by default; choose a shorter interval when a
+  check needs it.
+- Account lists email, GitHub and passkeys as compact rows. Saved passkeys fold
+  away, rename in place and removals ask once more.
+
 - Sign-in, email link, GitHub return and Guard Mode notices show their text on
   one line again instead of one character per line.
 - Start the first-party probe trial at verified pairing. Pause at 24 hours for

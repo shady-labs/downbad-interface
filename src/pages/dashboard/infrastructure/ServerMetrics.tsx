@@ -178,7 +178,7 @@ export function ServerMetrics({
   const waiting = api && span !== 'Live' && !grouped;
   return (
     <>
-      <div className="flex flex-wrap justify-between gap-[.7rem] mt-5 [&_h3]:text-[1rem]">
+      <div className="flex flex-wrap justify-between gap-[.7rem] mt-5 [&_h3]:text-[.875rem]">
         <div>
           <h3>Telemetry</h3>
           <p className="hint">
@@ -217,7 +217,9 @@ export function ServerMetrics({
       {waiting ? (
         !error && <Loading inline label="Loading history…" />
       ) : (
-        <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 my-[.8rem] below-600px:grid-cols-[minmax(0,1fr)]">
+        // Usage on one row of three, traffic on a row of two: every row is
+        // filled, so no tile is left hanging at half width.
+        <div className="grid grid-cols-6 gap-3 my-3 below-600px:grid-cols-1">
           {['CPU', 'Memory', 'Disk', 'Network in', 'Network out'].map(
             (title, k) => {
               const format = (n: number) =>
@@ -269,7 +271,14 @@ export function ServerMetrics({
               const average =
                 readings.reduce((n, row) => n + metric(row.sums), 0) / count;
               return (
-                <Card className="metric-tile block" key={title}>
+                <Card
+                  className={
+                    'metric-tile block ' +
+                    (k < 3 ? 'col-span-2' : 'col-span-3') +
+                    ' below-600px:col-span-1'
+                  }
+                  key={title}
+                >
                   <header>
                     <h3>{title}</h3>
                     <strong

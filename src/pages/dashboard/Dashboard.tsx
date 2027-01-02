@@ -24,6 +24,7 @@ import {
   useState,
   useReducer,
   type ComponentType,
+  type ReactElement,
 } from 'react';
 import { ActionForm, field } from '../../components/forms.tsx';
 import { Brand } from '../../components/Brand.tsx';
@@ -75,12 +76,18 @@ import { importHash } from './github/callback.ts';
 import {
   canCreateWorkspace,
   invitationToken,
+  workspaceActions,
   ownedWorkspaceLimit,
   roleNames,
 } from './members/model.ts';
 import { Dialog } from '../../ui/shadcn/dialog.tsx';
 import { AccessState } from '../../components/AccessState.tsx';
 import { Input } from '../../ui/shadcn/input.tsx';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '../../ui/shadcn/tooltip.tsx';
 const Invitation = lazy(() => import('./members/Invitation.tsx'));
 // An invitation link carries its token in the fragment. Take it out of the
 // address bar once, as this module loads and before anything renders, and keep
@@ -707,16 +714,17 @@ function DashboardLayout({
     account.workspaces.some(
       (other) => other.name === item.name && other.slug !== item.slug,
     );
-  // Where you work, a shadcn menu from the profile row: switch project or
-  // workspace, then God Mode for administrators, the theme, Documentation and
-  // sign out. Everything you manage lives in Settings, the row just above. The
-  // theme row holds Night, System and Light; choosing one keeps the menu open.
-  const profileMenu = (
+  // Where you work: the switcher at the top of the rail lists projects under
+  // each workspace, then New project and New workspace. It sits above the
+  // pages it changes, one click from anywhere, instead of inside the profile.
+  const manageProjects =
+    organization !== null && workspaceActions(organization.role).manageProjects;
+  const workspaceMenu = (
     <DropdownMenuContent
-      side={compact ? 'right' : 'top'}
-      align={compact ? 'end' : 'start'}
+      side={compact ? 'right' : 'bottom'}
+      align="start"
       className="w-(--radix-dropdown-menu-trigger-width) min-w-64"
-      aria-label="Profile and workspaces"
+      aria-label="Projects and workspaces"
     >
       {projectGroups.map(({ org, projects }, index) => (
         <DropdownMenuGroup key={org?.slug ?? 'projects'}>
@@ -766,6 +774,18 @@ function DashboardLayout({
           })}
         </DropdownMenuGroup>
       ))}
+      {(manageProjects || organizations.length > 0) && !demo && !visit && (
+        <DropdownMenuSeparator />
+      )}
+      {manageProjects && !demo && !visit && (
+        <DropdownMenuItem
+          onSelect={() =>
+            dispatch({ type: 'dialog-opened', dialog: 'new-project' })
+          }
+        >
+          + New project
+        </DropdownMenuItem>
+      )}
       {organizations.length > 0 && !demo && !visit && (
         <DropdownMenuItem
           disabled={!canCreateWorkspace(organizations)}
@@ -785,6 +805,24 @@ function DashboardLayout({
           + New workspace
         </DropdownMenuItem>
       )}
+    </DropdownMenuContent>
+  );
+
+  // The profile row: God Mode for administrators, the theme, Documentation
+  // and sign out. Everything you manage lives in Settings, the row just above.
+  // The theme row holds Night, System and Light; choosing one keeps the menu
+  // open.
+  const profileMenu = (
+    <DropdownMenuContent
+      side={compact ? 'right' : 'top'}
+      align={compact ? 'end' : 'start'}
+      className="w-(--radix-dropdown-menu-trigger-width) min-w-64"
+      aria-label="Profile"
+    >
+      <DropdownMenuLabel className="grid text-xs font-normal text-muted">
+        <span className="font-semibold text-text">{account.user.name}</span>
+        {account.user.handle && <span>@{account.user.handle}</span>}
+      </DropdownMenuLabel>
       <DropdownMenuSeparator />
       {account.admin && !visit && (
         <DropdownMenuItem asChild>
@@ -1173,36 +1211,72 @@ function DashboardLayout({
         {!visit && !demo && <ApprovalLink />}
         {/* One panel on phones; on wider screens its groups sit in the rail. */}
         <div className="rail-menu">
-          <button
-            className="rail-item rail-search"
-            type="button"
-            aria-label="Search and quick actions"
-            aria-keyshortcuts="Meta+K Control+K"
-            title={'Search and quick actions (' + searchKeys + ')'}
-            onClick={() => dispatch({ type: 'quick-actions-opened' })}
-          >
-            <svg
-              className="console-icon"
-              viewBox="0 0 16 16"
-              aria-hidden="true"
-            >
-              <circle cx="7" cy="7" r="4.5" />
-              <path d="m10.5 10.5 4 4" />
-            </svg>
-            <span className="rail-label">Search</span>
-            <kbd className="rail-label">
-              <span>
-                {searchKeys === '⌘K' ? (
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M6 6V4a2 2 0 1 0-2 2h8a2 2 0 1 0-2-2v8a2 2 0 1 0 2-2H4a2 2 0 1 0 2 2V6" />
+          <DropdownMenu>
+            <RailTip label={workspaceLabel} show={compact}>
+              <DropdownMenuTrigger asChild>
+                <button
+                  className="rail-item rail-workspace"
+                  type="button"
+                  aria-label={'Switch project: ' + workspaceLabel}
+                >
+                  <span className="rail-initial" aria-hidden="true">
+                    {initial(account.workspace.name)}
+                  </span>
+                  <span className="rail-label">
+                    {account.workspace.name}
+                    {organization &&
+                      organization.name !== account.workspace.name && (
+                        <small>{organization.name}</small>
+                      )}
+                  </span>
+                  <svg
+                    className="console-icon rail-label"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                  >
+                    <path d="m5 6 3-3 3 3M5 10l3 3 3-3" />
                   </svg>
-                ) : (
-                  'Ctrl'
-                )}
-              </span>
-              <span>K</span>
-            </kbd>
-          </button>
+                </button>
+              </DropdownMenuTrigger>
+            </RailTip>
+            {workspaceMenu}
+          </DropdownMenu>
+          <RailTip label={'Search · ' + searchKeys} show={compact}>
+            <button
+              className="rail-item rail-search"
+              type="button"
+              aria-label="Search and quick actions"
+              aria-keyshortcuts="Meta+K Control+K"
+              title={
+                compact
+                  ? undefined
+                  : 'Search and quick actions (' + searchKeys + ')'
+              }
+              onClick={() => dispatch({ type: 'quick-actions-opened' })}
+            >
+              <svg
+                className="console-icon"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <circle cx="7" cy="7" r="4.5" />
+                <path d="m10.5 10.5 4 4" />
+              </svg>
+              <span className="rail-label">Search</span>
+              <kbd className="rail-label">
+                <span>
+                  {searchKeys === '⌘K' ? (
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M6 6V4a2 2 0 1 0-2 2h8a2 2 0 1 0-2-2v8a2 2 0 1 0 2-2H4a2 2 0 1 0 2 2V6" />
+                    </svg>
+                  ) : (
+                    'Ctrl'
+                  )}
+                </span>
+                <span>K</span>
+              </kbd>
+            </button>
+          </RailTip>
           <nav
             id="workspace-navigation"
             className="react-nav"
@@ -1217,22 +1291,22 @@ function DashboardLayout({
               // your place; the collapsed rail always lists every page.
               const open = compact || !closedGroups.includes(group.name);
               const link = (item: (typeof group.items)[number]) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  title={compact ? item.label : undefined}
-                  aria-label={item.label}
-                  aria-current={item.current ? 'page' : undefined}
-                >
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 16 16"
-                    className="console-icon"
+                <RailTip key={item.label} label={item.label} show={compact}>
+                  <a
+                    href={item.href}
+                    aria-label={item.label}
+                    aria-current={item.current ? 'page' : undefined}
                   >
-                    <path d={item.icon} />
-                  </svg>
-                  <span>{item.label}</span>
-                </a>
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 16 16"
+                      className="console-icon"
+                    >
+                      <path d={item.icon} />
+                    </svg>
+                    <span>{item.label}</span>
+                  </a>
+                </RailTip>
               );
               return (
                 <Collapsible
@@ -1273,58 +1347,54 @@ function DashboardLayout({
             })}
           </nav>
           <div className="react-rail-actions">
-            <a
-              className="rail-item rail-settings"
-              href="#settings"
-              aria-label="Settings"
-              title={compact ? 'Settings' : undefined}
-              aria-current={inSettings ? 'page' : undefined}
-            >
-              <svg
-                className="console-icon"
-                viewBox="0 0 16 16"
-                aria-hidden="true"
+            <RailTip label="Settings" show={compact}>
+              <a
+                className="rail-item rail-settings"
+                href="#settings"
+                aria-label="Settings"
+                aria-current={inSettings ? 'page' : undefined}
               >
-                <path d={settingsIcon} />
-              </svg>
-              <span className="rail-label">Settings</span>
-            </a>
+                <svg
+                  className="console-icon"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                >
+                  <path d={settingsIcon} />
+                </svg>
+                <span className="rail-label">Settings</span>
+              </a>
+            </RailTip>
             <DropdownMenu>
               <div className="rail-profile">
-                <DropdownMenuTrigger asChild>
-                  <button
-                    className="rail-item rail-account"
-                    type="button"
-                    aria-label={
-                      'Profile and workspaces: ' +
-                      account.user.name +
-                      ', ' +
-                      workspaceLabel
-                    }
-                    title={workspaceLabel}
-                  >
-                    <span className="rail-initial" aria-hidden="true">
-                      {initial(account.workspace.name)}
-                    </span>
-                    <span className="rail-label">
-                      {account.workspace.name}
-                      <small>
-                        {organization &&
-                        organization.name !== account.workspace.name
-                          ? organization.name + ' · '
-                          : ''}
-                        {account.user.name}
-                      </small>
-                    </span>
-                    <svg
-                      className="console-icon rail-label"
-                      viewBox="0 0 16 16"
-                      aria-hidden="true"
+                <RailTip label={account.user.name} show={compact}>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      className="rail-item rail-account"
+                      type="button"
+                      aria-label={'Profile: ' + account.user.name}
                     >
-                      <path d="m4 10 4-4 4 4" />
-                    </svg>
-                  </button>
-                </DropdownMenuTrigger>
+                      <span
+                        className="rail-initial rail-person"
+                        aria-hidden="true"
+                      >
+                        {initial(account.user.name)}
+                      </span>
+                      <span className="rail-label">
+                        {account.user.name}
+                        {account.user.handle && (
+                          <small>@{account.user.handle}</small>
+                        )}
+                      </span>
+                      <svg
+                        className="console-icon rail-label"
+                        viewBox="0 0 16 16"
+                        aria-hidden="true"
+                      >
+                        <path d="m4 10 4-4 4 4" />
+                      </svg>
+                    </button>
+                  </DropdownMenuTrigger>
+                </RailTip>
               </div>
               {profileMenu}
             </DropdownMenu>
@@ -1779,5 +1849,27 @@ function RailResizer({
         handle.addEventListener('pointercancel', end);
       }}
     />
+  );
+}
+
+// Collapsed, the rail is icons only: each one names itself on hover or focus,
+// to the right of the rail. Open, the row's own text says it.
+function RailTip({
+  label,
+  show,
+  children,
+}: {
+  label: string;
+  show: boolean;
+  children: ReactElement;
+}) {
+  if (!show) return children;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side="right" sideOffset={10}>
+        {label}
+      </TooltipContent>
+    </Tooltip>
   );
 }

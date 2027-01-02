@@ -287,22 +287,30 @@ code, deployments), Widgets (every widget, one row per server, opening the same
 builder as Servers → Embed) and Activity (assistant changes and API calls).
 `integrations/pages.ts` maps every existing `#developers?…` link to one page.
 Settings (`#settings`) is one row above the profile: Account (sign-in, times,
-the rare legacy claim) and Organization (`#members`). The profile menu switches
-projects and workspaces, then holds God Mode for administrators, the theme
-(Night, System and Light as icon segments; System follows the device, and the
-menu stays open on a choice), Documentation and sign out. Pages carry no tool
-row above the title. The sidebar and cards carry a fine random paper grain from
-a 256px grey tile behind their contents: soft light in Night, yellow fibres in
-Light, fainter on cards. The ⌘ in the search keycap is drawn at the K's cap
-height. The frosted search is the one glass surface. The rail never scrolls or
-shows a scrollbar: only the page list scrolls when the window is short, with a
-fade at the cut edge. It is 16.5rem wide and can be dragged between 14rem and
-24rem (arrow keys on the edge, double-click resets); the width is saved per
-browser. Open, the logo is static and the rail icon collapses it. Collapsed, the
-logo is the expand button and turns into the same rail icon after a short rest.
-Motion answers an action: the rail eases, groups unfold, a new page fades in and
-the theme cross-fades; reduced motion gets the end state. The dark theme is
-shown as Night; its stored value stays `graphite`.
+the rare legacy claim) and Organization (`#members`). The project switcher sits
+under the logo at the top of the rail: projects grouped by workspace, then New
+project (owners and admins) and New workspace. The profile row shows the person
+and holds God Mode for administrators, the theme (Night, System and Light as
+icon segments; System follows the device, and the menu stays open on a choice),
+Documentation and sign out. Collapsed, every rail icon names itself in a tooltip
+to its right, and groups part on a short rule. The open page is teal text beside
+a yellow icon. The main column starts level with the rail header (the breadcrumb
+is a 2rem row on the collapse button's line) and reads at the rail's scale: 13px
+body, 24px title, 14px item names. Card rows fill the width; never leave a tile
+at half width. New monitors default to a daily check. Account lists sign-in
+methods as compact rows with actions on the right; removals confirm in the row.
+Pages carry no tool row above the title. The sidebar and cards carry a fine
+random paper grain from a 256px grey tile behind their contents: soft light in
+Night, yellow fibres in Light, fainter on cards. The ⌘ in the search keycap is
+drawn at the K's cap height. The frosted search is the one glass surface. The
+rail never scrolls or shows a scrollbar: only the page list scrolls when the
+window is short, with a fade at the cut edge. It is 16.5rem wide and can be
+dragged between 14rem and 24rem (arrow keys on the edge, double-click resets);
+the width is saved per browser. Open, the logo is static and the rail icon
+collapses it. Collapsed, the logo is the expand button and turns into the same
+rail icon after a short rest. Motion answers an action: the rail eases, groups
+unfold, a new page fades in and the theme cross-fades; reduced motion gets the
+end state. The dark theme is shown as Night; its stored value stays `graphite`.
 
 UI parts come from shadcn: owned source in `src/ui/shadcn/` on Radix, restyled
 through shadcn's token names in `tailwind.css`, which point at the cartridge

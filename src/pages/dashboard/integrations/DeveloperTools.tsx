@@ -206,13 +206,7 @@ export function MCP({
           2,
         );
   return (
-    <div
-      className={
-        expanded
-          ? 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,23rem),1fr))] gap-4 below-34rem:gap-0'
-          : 'max-w-[46rem]'
-      }
-    >
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3 [&_.card]:m-0">
       <Card className="dev-tools px-5">
         <CardTitle>Connect an assistant</CardTitle>
         <p>
@@ -398,7 +392,7 @@ export function Guide({
   section: keyof ReturnType<typeof guides>;
 }) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,23rem),1fr))] gap-4 below-34rem:gap-0">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3 [&_.card]:m-0">
       {guides()[section].map(([title, text, code, anchor]) => (
         <Card className="dev-tools px-5" key={title}>
           <CardTitle>{title}</CardTitle>
