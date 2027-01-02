@@ -1527,7 +1527,7 @@ export default function Monitors({
                   {Object.keys(counts).length > 1 && (
                     <ToggleGroup
                       type="single"
-                      className="gap-2 below-600px:flex-nowrap below-600px:overflow-x-auto below-600px:max-w-full below-600px:pb-1 below-600px:*:flex-none"
+                      className="gap-2"
                       aria-label="Show checks by status"
                       value={counts[filter] ? filter : 'all'}
                       onValueChange={(state) => {
